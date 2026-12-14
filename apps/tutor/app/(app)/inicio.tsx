@@ -16,6 +16,7 @@ import { AVISO_SEM_SALVAR } from '../../src/lib/cacheOffline';
 import { useLembretes } from '../../src/lembretes/LembretesProvider';
 import type { Lembrete, TipoLembrete } from '../../src/lembretes/types';
 import { AvatarPet } from '../../src/pets/AvatarPet';
+import { molduraDaBorda } from '../../src/pets/bordas';
 import { coresDoPet } from '../../src/pets/coresPet';
 import {
   antirrabicaEmDia,
@@ -258,7 +259,7 @@ export default function Inicio() {
               }
               style={[estilos.petChip, ativo ? estilos.petChipAtivo : estilos.petChipInativo]}
             >
-              <AvatarPet especie={pet.especie} foto={pet.foto_url} size={32} />
+              <AvatarPet especie={pet.especie} foto={pet.foto_url} size={32} borda={pet.borda} />
               <Text style={[estilos.petNome, ativo && estilos.petNomeAtivo]}>{pet.nome}</Text>
               {seniores.has(pet.id) ? <Text style={estilos.etiquetaSenior}>Sênior</Text> : null}
             </Tocavel>
@@ -284,7 +285,7 @@ export default function Inicio() {
               accessibilityLabel={`Abrir ${petAtivo.nome}`}
               onPress={() => router.push({ pathname: '/pet/[id]', params: { id: petAtivo.id } })}
               escala={0.98}
-              style={[estilos.destaque, { backgroundColor: coresAtivo?.fundo ?? colors.primarySurface }]}
+              style={[estilos.destaque, { backgroundColor: coresAtivo?.fundo ?? colors.primarySurface }, molduraDaBorda(petAtivo.borda)]}
             >
               {petAtivo.foto_url ? (
                 <Image source={{ uri: petAtivo.foto_url }} style={estilos.destaqueFoto} accessibilityLabel={`Foto de ${petAtivo.nome}`} />

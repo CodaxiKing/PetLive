@@ -24,6 +24,7 @@ import { shadow } from '../../src/theme/tokens'
 import { fontFamily, typography } from '../../src/theme/typography'
 import { useLimitesPlano } from '../../src/premium/useLimitesPlano'
 import { AvisoLimitesPlano } from '../../src/premium/AvisoLimitesPlano'
+import { molduraDaBorda } from '../../src/pets/bordas'
 import { limiteCadastroAtingido } from '../../src/premium/limites'
 
 /** "Vermífugo da Mia" -> "Vermífugo": no cartão da Mia o nome já está no topo. */
@@ -124,7 +125,7 @@ export default function Pets() {
                   accessibilityLabel={`Abrir ${pet.nome}`}
                   onPress={() => abrirPet(pet)}
                   escala={0.98}
-                  style={estilos.cartao}
+                  style={[estilos.cartao, molduraDaBorda(pet.borda)]}
                 >
                   <View style={[estilos.retrato, { backgroundColor: cores.fundo }]}>
                     {pet.foto_url ? (

@@ -15,6 +15,7 @@ const CONVITES = {
   carteirinha_pdf: { titulo: 'Carteirinha em PDF', texto: 'Salve ou envie a carteirinha completa em PDF para o veterinário. O link de compartilhar continua grátis.' },
   viagem_pdf: { titulo: 'Checklist de viagem em PDF', texto: 'Leve a lista da viagem em PDF. A lista e o salvar continuam no plano grátis.' },
   qualidade_pdf: { titulo: 'Resumo para o veterinário', texto: 'Gere o resumo da qualidade de vida em PDF para a consulta. As respostas e o histórico continuam grátis.' },
+  bordas: { titulo: 'Todas as bordas', texto: 'Escolha qualquer borda para a foto do pet, sem esperar a conquista. As bordas de conquista continuam grátis.' },
   despesas: { titulo: 'Exportar despesas', texto: 'Exporte os gastos em CSV ou PDF e veja o histórico completo, além dos últimos 3 meses.' },
 } as const;
 

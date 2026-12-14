@@ -25,6 +25,7 @@ const RECURSOS = [
   'Carteirinha em PDF e anexos de exames',
   'Histórico completo de passeios e despesas',
   'Todos os temas do cartão do pet',
+  'Todas as bordas da foto do pet',
 ];
 
 /**

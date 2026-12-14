@@ -709,6 +709,15 @@ O PetLive organiza informações e não substitui o atendimento veterinário. Es
 - **Plano.** A guarda usa o Premium do titular, e quem foi convidado não precisa de Premium. Se o Premium do titular acabar, a guarda fica **suspensa** (as pessoas veem o aviso e não acessam o pet) e volta sozinha quando o plano for reativado.
 - **Privacidade.** Cada alteração fica registrada com autor e horário. O titular vê quem tem acesso a cada pet e desde quando.
 
+### 5.46 Conquistas e bordas da foto do pet (Fase 2)
+
+- **Conquista** é um marco do pet que **fica para sempre**, diferente do selo de cuidado (5.27), que some quando a condição deixa de valer. Continua **sem ranking, sem pontos e sem aviso de cobrança**.
+- Conquistas: **Primeira vacina**, **Primeira pesagem**, **Primeira consulta**, **Primeira memória** (marco na linha do tempo), **Primeiro passeio**, **10 passeios**, **30 doses dadas**, **Carteirinha completa** e **1 ano juntos**. O servidor registra as novas quando o tutor abre a tela; pet em memória mantém as que tinha.
+- **Borda** é a moldura da foto do pet, mostrada no avatar, nos cartões do Início e da aba Pets. São 13: **3 livres** (sem borda, Céu e Lilás), **5 de conquista** (Saúde com a primeira vacina, Explorador com 10 passeios, Cuidadoso com 30 doses, Ouro com a carteirinha completa e Veterano com 1 ano) e **5 só do Premium** (Arco-íris, Noite, Coral, Esmeralda e Festa).
+- **Premium abre a coleção inteira**, inclusive as de conquista. Vale o plano do **titular** do pet, também para a família da guarda compartilhada.
+- A regra é conferida **no servidor**. Quando o Premium acaba, as bordas que só ele liberava saem dos pets; as conquistadas ficam.
+- O que protege o pet nunca fica atrás de assinatura: o Premium vende a aparência, não a conquista.
+
 ---
 
 ## 6. Modelos de reserva por serviço (Fase 3)
@@ -833,6 +842,7 @@ A divisão abaixo é uma **proposta para validar**. Regra geral: tudo que proteg
 | Widget e atalhos | `[a definir]` | Sim |
 | Linha do tempo | Marcos e até `[x]` fotos | Fotos sem limite `[a definir]` |
 | Cartão do pet | 1 tema | Todos os temas |
+| Conquistas e bordas da foto do pet (5.46) | Conquistas, 3 bordas livres e as 5 de conquista | Todas as 13 bordas |
 | Ficha de emergência por link | Sim | Sim |
 | Modo memorial | Sim | Sim |
 | Pet sênior e escala de qualidade de vida | Sim | Sim, mais o resumo em PDF para o veterinário |

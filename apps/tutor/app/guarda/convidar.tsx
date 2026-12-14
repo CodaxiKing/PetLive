@@ -90,7 +90,7 @@ export default function ConvidarGuarda() {
               onPress={() => alternar(p.id)}
               style={[estilos.pet, marcado && estilos.petMarcado]}
             >
-              <AvatarPet especie={p.especie} foto={p.foto_url} size={48} />
+              <AvatarPet especie={p.especie} foto={p.foto_url} size={48} borda={p.borda} />
               <View style={estilos.flex}>
                 <Text style={estilos.petNome}>{p.nome}</Text>
                 <Text style={estilos.petSub}>{p.especie === 'gato' ? 'Gato' : 'Cão'}</Text>

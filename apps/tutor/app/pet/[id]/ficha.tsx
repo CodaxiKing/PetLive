@@ -91,7 +91,7 @@ export default function TelaFicha() {
       <ScrollView style={estilos.flex} contentContainerStyle={estilos.conteudo} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <View style={estilos.pet}>
           <View style={estilos.avatar}>
-            <AvatarPet especie={pet.especie} foto={pet.foto_url} size={60} />
+            <AvatarPet especie={pet.especie} foto={pet.foto_url} size={60} borda={pet.borda} />
           </View>
           <View style={estilos.flex}>
             <Text style={estilos.petNome} numberOfLines={1}>

@@ -85,7 +85,7 @@ export default function PetPerdido() {
           <View style={estilos.pets}>
             {pets.map((p) => (
               <Tocavel key={p.id} accessibilityRole="radio" accessibilityState={{ selected: p.id === petId }} onPress={() => setPetId(p.id)} style={[estilos.pet, p.id === petId && estilos.petAtivo]}>
-                <AvatarPet especie={p.especie} foto={p.foto_url} size={32} />
+                <AvatarPet especie={p.especie} foto={p.foto_url} size={32} borda={p.borda} />
                 <Text style={[estilos.petNome, p.id === petId && estilos.textoClaro]}>{p.nome}</Text>
               </Tocavel>
             ))}

@@ -113,7 +113,7 @@ export default function TelaEnviarFicha() {
 
         <View style={estilos.cartao}>
           <View style={estilos.avatar}>
-            <AvatarPet especie={pet.especie} foto={pet.foto_url} size={44} />
+            <AvatarPet especie={pet.especie} foto={pet.foto_url} size={44} borda={pet.borda} />
           </View>
           <View style={estilos.flex}>
             <Text style={estilos.cartaoValor}>{pet.nome}</Text>

@@ -81,7 +81,7 @@ export default function EstouACaminho() {
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.linhaChips}>
               {pets.map((p) => (
                 <Pressable key={p.id} accessibilityRole="radio" accessibilityState={{ selected: p.id === petId }} onPress={() => setPetId(p.id)} style={[s.pet, p.id === petId && s.ativo]}>
-                  <AvatarPet especie={p.especie} foto={p.foto_url} size={30} />
+                  <AvatarPet especie={p.especie} foto={p.foto_url} size={30} borda={p.borda} />
                   <Text style={[s.chipTexto, p.id === petId && s.textoClaro]}>{p.nome}</Text>
                 </Pressable>
               ))}
