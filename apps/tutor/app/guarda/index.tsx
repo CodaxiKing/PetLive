@@ -3,6 +3,7 @@ import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, View } from 're
 import { router, useFocusEffect } from 'expo-router';
 import { Tocavel } from '../../src/components/Animacoes';
 import { BotaoPrimario } from '../../src/components/BotaoPrimario';
+import { irParaPremium } from '../../src/premium/convite';
 import { HeroiOnda } from '../../src/components/HeroiOnda';
 import { Icone } from '../../src/components/Icone';
 import {
@@ -194,7 +195,7 @@ export default function GuardaCompartilhada() {
       <View style={estilos.rodape}>
         <BotaoPrimario
           titulo={painel && !painel.premium ? 'Conhecer o Premium' : 'Convidar pessoa'}
-          onPress={() => router.push(painel && !painel.premium ? '/premium' : '/guarda/convidar')}
+          onPress={() => (painel && !painel.premium ? irParaPremium('guarda') : router.push('/guarda/convidar'))}
         />
       </View>
     </View>

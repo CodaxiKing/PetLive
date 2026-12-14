@@ -5,6 +5,7 @@ import { ArrowLeft } from 'phosphor-react-native/src/icons/ArrowLeft'
 import { useAuth } from '../../../src/auth/AuthProvider'
 import { Surgir, Tocavel } from '../../../src/components/Animacoes'
 import { BotaoPrimario } from '../../../src/components/BotaoPrimario'
+import { convidarPremium } from '../../../src/premium/convite'
 import { BotaoRedondo } from '../../../src/components/Layout'
 import { Icone, type NomeIcone } from '../../../src/components/Icone'
 import { supabase } from '../../../src/lib/supabase'
@@ -60,7 +61,7 @@ export default function TelaCarteirinha() {
   const gerarPdf = async (enviar = false) => {
     if (!pet || carregando || erroDados || ocupado.current) return
     if (plano !== 'premium') {
-      Alert.alert('Carteirinha em PDF', 'Salvar a carteirinha em PDF faz parte do Premium. A carteirinha continua disponível para compartilhar por link.')
+      convidarPremium('carteirinha_pdf')
       return
     }
     ocupado.current = true

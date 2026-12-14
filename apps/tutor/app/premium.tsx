@@ -1,6 +1,6 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { router, useFocusEffect } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ArrowLeft } from 'phosphor-react-native/src/icons/ArrowLeft';
 import { Check } from 'phosphor-react-native/src/icons/Check';
@@ -9,8 +9,10 @@ import { useAuth } from '../src/auth/AuthProvider';
 import { BotaoPrimario } from '../src/components/BotaoPrimario';
 import { BotaoRedondo } from '../src/components/Layout';
 import { textoDeErro } from '../src/lib/erros';
+import { registrarEvento } from '../src/lib/eventos';
 import { useEstadoPlano } from '../src/lib/plano';
 import { comprarNaLoja, lojaDisponivel, NOME_LOJA, ofertaDaLoja, restaurarNaLoja, type OfertaLoja } from '../src/premium/loja';
+import { conviteDe } from '../src/premium/convite';
 import { planosPremium, precoTexto, type PlanoPremium } from '../src/premium/oferta';
 import { colors } from '../src/theme/colors';
 import { shadow } from '../src/theme/tokens';
@@ -35,11 +37,23 @@ export default function Premium() {
   const plano = useEstadoPlano();
   const insets = useSafeAreaInsets();
   const premium = plano.plano === 'premium';
+  // De onde o tutor veio: o recurso bloqueado abre a tela e vai nos eventos do funil.
+  const convite = conviteDe(useLocalSearchParams<{ origem?: string }>().origem);
+  const origem = convite?.origem ?? 'perfil';
+  const visto = useRef(false);
   const [painel, setPainel] = useState<PlanoPremium | null>(null);
   const [loja, setLoja] = useState<OfertaLoja | null>(null);
   const [comprando, setComprando] = useState(false);
   const [restaurando, setRestaurando] = useState(false);
   const disponivel = lojaDisponivel();
+
+  // Conta a visita uma vez, só de quem ainda não assina.
+  const naoAssinante = !plano.carregando && !plano.erro && !premium;
+  useEffect(() => {
+    if (!naoAssinante || visto.current) return;
+    visto.current = true;
+    registrarEvento('paywall_visto', { origem });
+  }, [naoAssinante, origem]);
 
   useFocusEffect(
     useCallback(() => {
@@ -61,9 +75,11 @@ export default function Premium() {
   async function assinar() {
     if (!user || !loja) return;
     setComprando(true);
+    registrarEvento('premium_compra_iniciada', { origem, teste: temTeste });
     try {
       const r = await comprarNaLoja(user.id, loja);
       if (r === 'cancelado') return;
+      registrarEvento('premium_compra_concluida', { origem, teste: temTeste, confirmada: r === 'premium' });
       aguardarServidor();
       Alert.alert(
         r === 'premium' ? 'Premium liberado' : 'Compra em análise',
@@ -99,6 +115,13 @@ export default function Premium() {
       </BotaoRedondo>
       <Text accessibilityRole="header" style={s.tituloTopo}>Premium PetLive</Text>
     </View>
+    {convite && naoAssinante ? (
+      <View style={[s.cartao, s.convite]}>
+        <Text style={s.conviteRotulo}>Faz parte do Premium</Text>
+        <Text style={s.subtitulo}>{convite.titulo}</Text>
+        <Text style={s.conviteTexto}>{convite.texto}</Text>
+      </View>
+    ) : null}
     <View style={s.cartaoEscuro}>
       <View style={s.coroa}><CrownSimple size={22} color="#F2C14E" weight="fill" /></View>
       {plano.carregando ? <ActivityIndicator color={colors.white} accessibilityLabel="Consultando seu plano" /> : plano.erro ? <>
@@ -166,6 +189,9 @@ const s = StyleSheet.create({
   linkClaro: { fontFamily: fontFamily.bold, color: colors.primary, fontSize: 15, paddingVertical: 8 },
   cartao: { padding: 18, backgroundColor: colors.surface, borderRadius: 24, gap: 10, ...shadow.card },
   aviso: { backgroundColor: colors.warningSurface, shadowOpacity: 0, elevation: 0 },
+  convite: { backgroundColor: colors.premiumSurface, shadowOpacity: 0, elevation: 0, gap: 4 },
+  conviteRotulo: { fontFamily: fontFamily.bold, color: colors.premiumText, fontSize: 12, textTransform: 'uppercase', letterSpacing: 0.4 },
+  conviteTexto: { fontFamily: fontFamily.regular, color: colors.text, fontSize: 14, lineHeight: 21 },
   subtitulo: { fontFamily: fontFamily.bold, color: colors.black, fontSize: 17 },
   recurso: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   check: { width: 24, height: 24, borderRadius: 12, backgroundColor: colors.successSurface, alignItems: 'center', justifyContent: 'center' },

@@ -11,6 +11,7 @@ import { colors } from '../../src/theme/colors'
 import { fontFamily } from '../../src/theme/typography'
 import { useLimitesPlano } from '../../src/premium/useLimitesPlano'
 import { limiteCadastroAtingido } from '../../src/premium/limites'
+import { irParaPremium } from '../../src/premium/convite'
 
 /**
  * Cadastro do pet (protótipo PerfilPet; board P0 "Cadastro do pet com foto
@@ -81,10 +82,12 @@ export default function NovoPet() {
       />
 
       <View style={estilos.rodape}>
-        {cadastroBloqueado ? <Text accessibilityRole="alert" style={estilos.erro}>O limite de cadastro do seu plano foi atingido. Seus pets e históricos continuam disponíveis.</Text> : null}
+        {cadastroBloqueado ? <Text accessibilityRole="alert" style={estilos.erro}>O plano grátis cuida de um pet. Com o Premium você cadastra todos na mesma conta. Seus pets e históricos continuam disponíveis.</Text> : null}
         {erro ? <Text accessibilityRole="alert" style={estilos.erro}>{erro}</Text> : null}
-        {passo === 1 ? (
-          <BotaoPrimario titulo="Continuar" desabilitado={cadastroBloqueado} onPress={continuar} />
+        {cadastroBloqueado ? (
+          <BotaoPrimario titulo="Conhecer o Premium" onPress={() => irParaPremium('pet')} />
+        ) : passo === 1 ? (
+          <BotaoPrimario titulo="Continuar" onPress={continuar} />
         ) : (
           <BotaoPrimario
             titulo="Salvar pet"

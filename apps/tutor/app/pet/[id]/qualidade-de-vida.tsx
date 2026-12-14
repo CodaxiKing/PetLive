@@ -3,6 +3,7 @@ import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 
 import { useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { Tocavel } from '../../../src/components/Animacoes'
 import { BotaoPrimario } from '../../../src/components/BotaoPrimario'
+import { convidarPremium } from '../../../src/premium/convite'
 import { HeroiOnda } from '../../../src/components/HeroiOnda'
 import { Icone } from '../../../src/components/Icone'
 import { mensagemDeErro } from '../../../src/lib/cacheOffline'
@@ -96,7 +97,7 @@ export default function TelaQualidadeVida() {
   async function resumo() {
     if (!pet) return
     if (plano !== 'premium') {
-      Alert.alert('Resumo para o veterinário', 'O resumo em PDF faz parte do Premium. As respostas e o histórico continuam aqui, no plano grátis.')
+      convidarPremium('qualidade_pdf')
       return
     }
     if (historico.length === 0) {

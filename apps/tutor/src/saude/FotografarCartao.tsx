@@ -5,6 +5,7 @@ import { CameraView, useCameraPermissions } from 'expo-camera';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BotaoPrimario } from '../components/BotaoPrimario';
 import { useEstadoPlano } from '../lib/plano';
+import { irParaPremium } from '../premium/convite';
 import { colors } from '../theme/colors';
 import { typography } from '../theme/typography';
 import { conferirArquivoCartao, descartarFotoCartao, salvarFotoCartao } from './fotoCartao';
@@ -18,7 +19,7 @@ export function FotografarCartao(props: Props) {
   const [aberta, setAberta] = useState(false), [erro, setErro] = useState<string | null>(null);
   useFocusEffect(useCallback(() => () => setAberta(false), []));
   const abrir = () => {
-    if (plano.plano !== 'premium') { router.push('/premium'); return; }
+    if (plano.plano !== 'premium') { irParaPremium('cartao_foto'); return; }
     try { dadosFotoCartao(props.titulo, props.data); setErro(null); setAberta(true); }
     catch (e) { setErro(textoDeErro(e, 'Confira os campos.')); }
   };

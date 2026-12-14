@@ -3,6 +3,7 @@ import { ActivityIndicator, Alert, KeyboardAvoidingView, Linking, Platform, Pres
 import { useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { Tocavel } from '../../../src/components/Animacoes'
 import { BotaoPrimario } from '../../../src/components/BotaoPrimario'
+import { convidarPremium } from '../../../src/premium/convite'
 import { ControleSegmentado } from '../../../src/components/ControleSegmentado'
 import { HeroiOnda } from '../../../src/components/HeroiOnda'
 import { Icone } from '../../../src/components/Icone'
@@ -119,7 +120,7 @@ export default function TelaViagem() {
 
   async function pdf() {
     if (plano !== 'premium') {
-      Alert.alert('Checklist em PDF', 'O PDF faz parte do Premium. A lista e o salvar continuam no plano grátis.')
+      convidarPremium('viagem_pdf')
       return
     }
     const r = await abrirPdf(htmlChecklist(pet!, viagemAtual(), lista, feitos, companhia)).catch(() => 'erro' as const)
