@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Cabecalho, numero } from "@/components/admin/Painel";
 import { rpcAdmin } from "@/lib/admin/supabase";
+import { FunilPremium } from "./FunilPremium";
 
 type Relatorios = {
   funil: { contas: number; com_pet: number; com_vacina: number; com_lembrete: number; voltou_7d: number; premium_teste: number; premium_pago: number };
@@ -175,6 +176,8 @@ export default function RelatoriosPagina() {
           </table>
         </section>
       </div>
+
+      <FunilPremium />
 
       <div className="mt-4 grid gap-4 xl:grid-cols-[1.4fr_1fr_1fr]">
         <section className="min-w-0 admin-surface border border-borda bg-fundo shadow-sm p-6">

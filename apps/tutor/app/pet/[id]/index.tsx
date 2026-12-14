@@ -24,6 +24,7 @@ import { Mascote } from '../../../src/components/Mascote'
 import { AbaCalendario } from '../../../src/pets/AbaCalendario'
 import { conferirSelos, SELOS, type Selo } from '../../../src/pets/selos'
 import { AvatarPet } from '../../../src/pets/AvatarPet'
+import { CONQUISTAS, conferirConquistas } from '../../../src/pets/conquistas'
 import { conferirSenior } from '../../../src/pets/senior'
 import { usePets } from '../../../src/pets/PetsProvider'
 import { idadeEmAnos } from '../../../src/pets/types'
@@ -99,13 +100,26 @@ export default function PetDetalhe() {
   useFocusEffect(
     useCallback(() => {
       if (!id) return
+      let vivo = true
       carregarPesos(id).then(setPesos, () => undefined)
       carregarConsultas(id).then(setConsultas, () => undefined)
       // Pode ter virado sênior desde o último job: o servidor confere e cria a rotina.
       conferirSenior(id).then((senior) => senior && marcarSenior(id), () => undefined)
       conferirSelos(id).then(setSelos, () => undefined)
+      // Conquista nova (BUSINESS.md 5.46): o servidor só a devolve como nova uma vez.
+      conferirConquistas(id).then((c) => {
+        if (!vivo || c.novas.length === 0) return
+        const nomes = CONQUISTAS.filter((x) => c.novas.includes(x.chave)).map((x) => x.rotulo)
+        Alert.alert(nomes.length === 1 ? 'Nova conquista' : 'Novas conquistas', `${nomes.join(', ')}. Veja as bordas que você já pode usar na foto.`, [
+          { text: 'Depois', style: 'cancel' },
+          { text: 'Ver conquistas', onPress: () => router.push({ pathname: '/pet/[id]/conquistas', params: { id } }) },
+        ])
+      }, () => undefined)
       // Guarda compartilhada: nomes para o "por Ana" nos registros.
       carregarCuidadores(id).then(setCuidadores, () => setCuidadores(null))
+      return () => {
+        vivo = false
+      }
     }, [id, marcarSenior]),
   )
 
@@ -145,7 +159,7 @@ export default function PetDetalhe() {
   const vacinasEmDia = vacinas.filter((v) => (diasAte(v.proxima_dose) ?? 0) >= 0).length
   const remediosAtivos = remedios.filter(emTratamentoHoje).length
 
-  function ir(pathname: '/pet/[id]/carteirinha' | '/pet/[id]/editar' | '/pet/[id]/medicamentos' | '/pet/[id]/peso' | '/pet/[id]/consultas' | '/pet/[id]/vacina/nova' | '/pet/[id]/consultas/nova' | '/pet/[id]/linha-do-tempo' | '/pet/[id]/partida' | '/pet/[id]/senior' | '/pet/[id]/viagem' | '/pet/[id]/selos' | '/pet/[id]/conquistas' | '/pet/[id]/atualizacoes') {
+  function ir(pathname: '/pet/[id]/carteirinha' | '/pet/[id]/editar' | '/pet/[id]/medicamentos' | '/pet/[id]/peso' | '/pet/[id]/consultas' | '/pet/[id]/vacina/nova' | '/pet/[id]/consultas/nova' | '/pet/[id]/linha-do-tempo' | '/pet/[id]/partida' | '/pet/[id]/senior' | '/pet/[id]/viagem' | '/pet/[id]/selos' | '/pet/[id]/conquistas' | '/pet/[id]/retrospectiva' | '/pet/[id]/atualizacoes') {
     setMenuAberto(false)
     router.push({ pathname, params: { id: petAtual.id } })
   }
@@ -259,6 +273,11 @@ export default function PetDetalhe() {
           <Tocavel accessibilityRole="button" accessibilityLabel="Conquistas e bordas da foto" onPress={() => ir('/pet/[id]/conquistas')} style={estilos.conquistas}>
             <AvatarPet especie={petAtual.especie} foto={petAtual.foto_url} size={36} borda={petAtual.borda} />
             <Text style={estilos.conquistasTexto}>Conquistas e bordas</Text>
+            <Text style={estilos.selosMais}>›</Text>
+          </Tocavel>
+          <Tocavel accessibilityRole="button" accessibilityLabel="Retrospectiva do ano" onPress={() => ir('/pet/[id]/retrospectiva')} style={estilos.conquistas}>
+            <View style={estilos.retroIcone}><Icone nome="coracao" size={18} cor={colors.premiumText} espessura={2} /></View>
+            <Text style={estilos.conquistasTexto}>Retrospectiva do ano</Text>
             <Text style={estilos.selosMais}>›</Text>
           </Tocavel>
 
@@ -601,6 +620,7 @@ const estilos = StyleSheet.create({
   selo: { flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: 999, paddingVertical: 6, paddingHorizontal: 10 },
   seloTexto: { fontFamily: fontFamily.bold, fontSize: 12, color: colors.black },
   conquistas: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 12 },
+  retroIcone: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.premiumSurface, alignItems: 'center', justifyContent: 'center' },
   conquistasTexto: { flex: 1, fontFamily: fontFamily.bold, fontSize: 14, color: colors.black },
   selosVazio: { fontFamily: fontFamily.bold, fontSize: 13, color: '#566070' },
   selosMais: { fontFamily: fontFamily.bold, fontSize: 18, color: '#566070', paddingHorizontal: 4 },

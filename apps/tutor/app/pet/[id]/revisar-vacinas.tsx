@@ -155,7 +155,9 @@ export default function RevisarVacinas() {
               </>
             ) : null}
             <Text style={estilos.nota}>
-              A foto não foi guardada. Restam {leitura.restantes} {leitura.restantes === 1 ? 'leitura' : 'leituras'} neste mês.
+              {leitura.gratis
+                ? 'A foto não foi guardada. Esta foi a sua leitura grátis; com o Premium são 10 por mês.'
+                : `A foto não foi guardada. Restam ${leitura.restantes} ${leitura.restantes === 1 ? 'leitura' : 'leituras'} neste mês.`}
             </Text>
           </>
         )}

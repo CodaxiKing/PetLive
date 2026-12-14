@@ -22,11 +22,20 @@ Deno.test('compra com o teste de 7 dias da loja vira em_teste', () => {
 Deno.test('renovação, cancelamento, falha e vencimento', () => {
   assertEquals(traduzirEvento({ ...base, type: 'RENEWAL', period_type: 'NORMAL', price_in_purchased_currency: 19.9, currency: 'BRL', store: 'APP_STORE' }),
     { tutor: base.app_user_id, provedor: 'app_store', referencia: 'GPA.1234', status: 'ativa', inicio: '2026-11-01T12:00:00.000Z',
-      fim: '2026-11-08T12:00:00.000Z', valorCentavos: 1990, eventoEm: '2026-11-01T12:00:05.000Z' });
+      fim: '2026-11-08T12:00:00.000Z', valorCentavos: 1990, eventoEm: '2026-11-01T12:00:05.000Z', ciclo: null });
   assertEquals(traduzirEvento({ ...base, type: 'CANCELLATION' })?.status, 'cancelando');
   assertEquals(traduzirEvento({ ...base, type: 'BILLING_ISSUE' })?.status, 'pagamento_falhou');
   assertEquals(traduzirEvento({ ...base, type: 'EXPIRATION' })?.status, 'expirada');
   assertEquals(traduzirEvento({ ...base, type: 'RENEWAL', price_in_purchased_currency: 4.99, currency: 'USD' })?.valorCentavos, null);
+});
+
+Deno.test('o ciclo vem do produto da loja', () => {
+  const ciclo = (product_id?: string) => traduzirEvento({ ...base, type: 'RENEWAL', product_id })?.ciclo;
+  assertEquals(ciclo('premium_anual:base'), 'anual');
+  assertEquals(ciclo('petlive.premium.yearly'), 'anual');
+  assertEquals(ciclo('premium_mensal'), 'mensal');
+  assertEquals(ciclo('premium'), null);
+  assertEquals(ciclo(), null);
 });
 
 Deno.test('ignora teste do painel, loja desconhecida e usuário anônimo', () => {

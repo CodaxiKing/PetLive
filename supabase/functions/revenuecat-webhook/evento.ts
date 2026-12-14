@@ -8,6 +8,7 @@ export type EventoRevenueCat = {
   original_app_user_id?: string;
   store?: string;
   period_type?: string;
+  product_id?: string | null;
   original_transaction_id?: string | null;
   transaction_id?: string | null;
   purchased_at_ms?: number | null;
@@ -26,10 +27,15 @@ export type Assinatura = {
   fim: string;
   valorCentavos: number | null;
   eventoEm: string;
+  /** Ciclo pelo produto da loja; null quando o nome do produto não diz. */
+  ciclo: 'mensal' | 'anual' | null;
 };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const LOJAS: Record<string, Assinatura['provedor']> = { PLAY_STORE: 'google_play', APP_STORE: 'app_store' };
+// Produtos da loja trazem o ciclo no identificador (ex.: premium_anual, premium_mensal:base, premium.yearly).
+const cicloDoProduto = (id: string | null | undefined): Assinatura['ciclo'] =>
+  !id ? null : /anual|annual|year|12m/i.test(id) ? 'anual' : /mensal|month|1m/i.test(id) ? 'mensal' : null;
 const ATIVAM = new Set(['INITIAL_PURCHASE', 'RENEWAL', 'PRODUCT_CHANGE', 'UNCANCELLATION', 'SUBSCRIPTION_EXTENDED', 'TEMPORARY_ENTITLEMENT_GRANT']);
 
 /** null quando o evento não muda a assinatura (teste do painel, loja desconhecida, usuário anônimo). */
@@ -58,5 +64,6 @@ export function traduzirEvento(e: EventoRevenueCat): Assinatura | null {
     fim: new Date(e.expiration_at_ms).toISOString(),
     valorCentavos: e.currency === 'BRL' && typeof e.price_in_purchased_currency === 'number' ? Math.round(e.price_in_purchased_currency * 100) : null,
     eventoEm: new Date(agora).toISOString(),
+    ciclo: cicloDoProduto(e.product_id),
   };
 }

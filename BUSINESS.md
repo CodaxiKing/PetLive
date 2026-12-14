@@ -355,7 +355,7 @@ O PetLive organiza informações e não substitui o atendimento veterinário. Es
 > **Minha assinatura (tela 100):** mostra o plano, a renovação, a forma de pagamento, **mudar para mensal**, **atualizar pagamento** e **cancelar**. Ao cancelar, o app diz que o Premium vale até o fim do período pago e o que muda depois.
 
 - Teste grátis de `[7]` dias para quem nunca assinou. Cobrança avisada `[2]` dias antes.
-- Planos mensal e anual, pagos por Pix ou cartão pelo Asaas.
+- Planos mensal e anual, vendidos só pela loja de apps (Google Play e App Store). O app mostra os planos que a loja oferecer: o anual aparece quando o produto anual existir na loja, com a economia sobre 12 meses do mensal.
 - **A validar:** a Apple e o Google costumam exigir a compra da própria loja para recursos digitais vendidos dentro do app, e essas regras mudaram no Brasil. Confirmar a política vigente antes de lançar o Premium. A regra vale só para o Premium: pedidos de produtos e serviços físicos não são afetados.
 - Falha de cobrança: novas tentativas por `[3]` dias. Sem sucesso, o plano volta a Grátis no fim do período já pago.
 - Cancelar mantém o Premium até o fim do período pago.
@@ -449,7 +449,7 @@ O PetLive organiza informações e não substitui o atendimento veterinário. Es
 - **Mesma vacina com outra data é dose nova**, por exemplo o reforço do ano seguinte, e entra como nova. Se todas as vacinas lidas já estiverem cadastradas, a tela avisa "O Rex já tem todas estas vacinas" e não há nada a salvar. Se o tutor desmarcar uma nova, ela também não é salva.
 - O app avisa que a leitura pode errar. O histórico salvo é igual ao registrado à mão.
 - A imagem é guardada no armazenamento privado do pet **só se o tutor permitir** (como anexo). A cópia no serviço de leitura é apagada logo após o processamento e **não é usada para treinar modelos**.
-- Limite de **10** leituras por mês no Premium (falha na leitura não conta). Sem Premium, a tela mostra o convite para assinar. Falha na leitura leva ao registro manual.
+- Limite de **10** leituras por mês no Premium (falha na leitura não conta). **O plano grátis tem 1 leitura por conta**, para preencher as vacinas do primeiro pet; depois dela a tela mostra o convite para assinar. Guardar a foto como anexo continua só no Premium. Falha na leitura leva ao registro manual.
 
 ### 5.23 Adoção (Fase 2)
 
@@ -718,6 +718,19 @@ O PetLive organiza informações e não substitui o atendimento veterinário. Es
 - A regra é conferida **no servidor**. Quando o Premium acaba, as bordas que só ele liberava saem dos pets; as conquistadas ficam.
 - O que protege o pet nunca fica atrás de assinatura: o Premium vende a aparência, não a conquista.
 
+### 5.47 Retrospectiva do ano do pet (Fase 2)
+
+- Resumo do ano de cada pet: passeios, quilômetros e tempo de passeio, vacinas, consultas, doses dadas, peso no começo e no fim do ano, memórias da linha do tempo e conquistas do ano. Só aparecem os números maiores que zero; ano sem registros mostra um estado vazio.
+- **Imagem para compartilhar** nos formatos Stories e Post, com a foto e a borda do pet, o nome, o ano e até quatro destaques. Segue a regra do cartão do pet (5.35): **sem peso, telefone, endereço ou vacinas em detalhe**; os registros de saúde entram somados em "cuidados registrados". O tutor vê a prévia antes de compartilhar.
+- Os passeios vêm do aparelho, como no histórico. Pet em memória recebe um texto neutro, sem tom de festa.
+- Grátis para todos. Sem ranking e sem comparação entre tutores.
+
+### 5.48 Primeiros passos e entrada no app (Fase 1)
+
+- **Boas-vindas em três páginas:** lembretes que avisam, SOS com clínica 24 h e carteirinha para o veterinário. Começar e Já tenho conta ficam sempre à vista.
+- **Primeiros passos no Início:** cartão com três tarefas e progresso para o pet escolhido: registrar a primeira vacina, ligar a rotina de cuidados e salvar o veterinário. Some quando tudo está feito ou quando o tutor dispensa (a dispensa fica no aparelho).
+- **Menos coisa à vista:** no Início, uma entrada só, **Cuidados**, leva a lembretes, remédios e rotina. A tela de atalhos é agrupada por assunto. No Perfil, Minhas solicitações, Meus eventos e Plano e seguro pet só aparecem quando há algo neles.
+
 ---
 
 ## 6. Modelos de reserva por serviço (Fase 3)
@@ -842,6 +855,7 @@ A divisão abaixo é uma **proposta para validar**. Regra geral: tudo que proteg
 | Widget e atalhos | `[a definir]` | Sim |
 | Linha do tempo | Marcos e até `[x]` fotos | Fotos sem limite `[a definir]` |
 | Cartão do pet | 1 tema | Todos os temas |
+| Retrospectiva do ano do pet (5.47) | Sim | Sim |
 | Conquistas e bordas da foto do pet (5.46) | Conquistas, 3 bordas livres e as 5 de conquista | Todas as 13 bordas |
 | Ficha de emergência por link | Sim | Sim |
 | Modo memorial | Sim | Sim |
@@ -849,7 +863,7 @@ A divisão abaixo é uma **proposta para validar**. Regra geral: tudo que proteg
 | Álbum impresso (Fase 3) | Compra avulsa | Compra avulsa com desconto `[a definir]` |
 | Reconhecer o pet por foto (Fase 5) | Sim | Sim |
 | Checklist de viagem | Lista | Lista e PDF |
-| **Ler cartão de vacina por foto** | Não (mostra o convite) | `[x]` leituras por mês |
+| **Ler cartão de vacina por foto** | 1 leitura por conta, depois o convite | 10 leituras por mês |
 | Anexos de exames e carteira em PDF | Não | Sim |
 | Guarda compartilhada (dividir os cuidados de um ou mais pets) | Não | Sim, até `[4]` pessoas por pet |
 | Cuidador temporário | `[1]` acesso ativo `[a definir]` | Vários acessos |

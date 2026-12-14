@@ -1,5 +1,5 @@
 // PetLive: lê a foto do cartão de vacina e devolve as vacinas para o tutor
-// revisar antes de salvar (BUSINESS.md 5.22, Premium). A foto chega no corpo
+// revisar antes de salvar (BUSINESS.md 5.22: Premium, e uma leitura grátis por conta). A foto chega no corpo
 // da requisição, vai só para o serviço de leitura e não é guardada.
 //
 // Serviço de leitura: Claude (Anthropic) com saída estruturada. Precisa do
@@ -70,7 +70,7 @@ Deno.serve(async (req) => {
   });
   const { data: reserva, error: erroReserva } = await supabase.rpc('cartao_leitura_reservar', { p_pet_id: corpo.pet_id });
   if (erroReserva) return erro(erroReserva.message, erroReserva.hint === 'plano_limite' ? 402 : 403);
-  const leituraId = (reserva as { id: string; restantes: number }).id;
+  const { id: leituraId, restantes, gratis } = reserva as { id: string; restantes: number; gratis?: boolean };
 
   const concluir = (ok: boolean, vacinas?: number) =>
     supabase.rpc('cartao_leitura_concluir', { p_id: leituraId, p_ok: ok, p_vacinas: vacinas ?? null });
@@ -104,7 +104,7 @@ Deno.serve(async (req) => {
     }
     const leitura = resposta.parsed_output;
     await concluir(leitura.legivel, leitura.vacinas.length);
-    return cors(Response.json({ ...leitura, restantes: (reserva as { restantes: number }).restantes }));
+    return cors(Response.json({ ...leitura, restantes, gratis: gratis === true }));
   } catch (e) {
     await concluir(false);
     // Sem detalhes do provedor para o app; a vaga do mês é devolvida.

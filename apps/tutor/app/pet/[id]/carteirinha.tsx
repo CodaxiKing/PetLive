@@ -6,6 +6,7 @@ import { useAuth } from '../../../src/auth/AuthProvider'
 import { Surgir, Tocavel } from '../../../src/components/Animacoes'
 import { BotaoPrimario } from '../../../src/components/BotaoPrimario'
 import { convidarPremium } from '../../../src/premium/convite'
+import { molduraDaBorda } from '../../../src/pets/bordas'
 import { BotaoRedondo } from '../../../src/components/Layout'
 import { Icone, type NomeIcone } from '../../../src/components/Icone'
 import { supabase } from '../../../src/lib/supabase'
@@ -161,9 +162,9 @@ export default function TelaCarteirinha() {
           <View style={estilos.identidadeTopo}>
             <View style={estilos.avatar}>
               {pet.foto_url ? (
-                <Image source={{ uri: pet.foto_url }} style={estilos.avatarFoto} accessibilityLabel={`Foto de ${pet.nome}`} />
+                <Image source={{ uri: pet.foto_url }} style={[estilos.avatarFoto, molduraDaBorda(pet.borda)]} accessibilityLabel={`Foto de ${pet.nome}`} />
               ) : (
-                <AvatarPet especie={pet.especie} foto={null} size={72} />
+                <AvatarPet especie={pet.especie} foto={null} size={72} borda={pet.borda} />
               )}
             </View>
             <View style={estilos.flex}>

@@ -9,6 +9,8 @@ import { Icone, type NomeIcone } from '../../src/components/Icone';
 import { Surgir, Tocavel } from '../../src/components/Animacoes';
 import { AvisoOffline } from '../../src/components/AvisoOffline';
 import { itensEmAndamento, type ItemAndamento } from '../../src/inicio/emAndamento';
+import { PrimeirosPassos } from '../../src/inicio/CartaoPrimeirosPassos';
+import { primeirosPassos } from '../../src/inicio/primeirosPassos';
 import { minhasSolicitacoes } from '../../src/loja/loja';
 import { meusPedidosAlbumTodos } from '../../src/pets/albumPedido';
 import { chegadaAtual } from '../../src/sos/chegada';
@@ -42,16 +44,17 @@ import { shadow } from '../../src/theme/tokens';
 import { textoDeErro } from '../../src/lib/erros';
 
 /**
- * Atalhos do Início (protótipo: fundo pastel, ícone num círculo branco). Só os da Fase 1.
+ * Atalhos do Início (protótipo: fundo pastel, ícone num círculo branco).
  * O SOS não entra aqui: ele fica no meio da barra de abas (versão 2).
+ * "Cuidados" é uma entrada só para o que há a fazer pelo pet: a tela de
+ * lembretes já mostra os remédios em andamento e leva à rotina.
  */
-const ATALHOS: { nome: string; fundo: string; icone: NomeIcone; cor?: string; destino: Href | { pet: 'carteirinha' | 'medicamentos' } }[] = [
-  { nome: 'Lembretes', fundo: colors.premiumSurface, icone: 'sino', cor: colors.premiumText, destino: '/lembretes' },
+const ATALHOS: { nome: string; fundo: string; icone: NomeIcone; cor?: string; destino: Href | { pet: 'carteirinha' | 'conquistas' } }[] = [
+  { nome: 'Cuidados', fundo: colors.premiumSurface, icone: 'sino', cor: colors.premiumText, destino: '/lembretes' },
   { nome: 'Carteirinha', fundo: colors.healthSurface, icone: 'carteirinha', cor: colors.healthText, destino: { pet: 'carteirinha' } },
-  { nome: 'Remédios', fundo: colors.healthSurface, icone: 'capsula', cor: colors.healthText, destino: { pet: 'medicamentos' } },
+  { nome: 'Conquistas', fundo: colors.premiumSurface, icone: 'escudo', cor: colors.premiumText, destino: { pet: 'conquistas' } },
   { nome: 'Calcular', fundo: colors.healthSurface, icone: 'calculadora', cor: colors.healthText, destino: '/ferramentas/calculadoras' },
   { nome: 'Lugares', fundo: colors.primarySurface, icone: 'local', cor: colors.primaryDeep, destino: '/mapa' },
-  { nome: 'Rotina', fundo: colors.premiumSurface, icone: 'relogio', cor: colors.premiumText, destino: '/lembretes/rotina' },
   { nome: 'Ver todos', fundo: colors.white, icone: 'grade', destino: '/atalhos' },
 ];
 
@@ -102,7 +105,7 @@ export default function Inicio() {
   const { user } = useAuth();
 
   const { pets, petAtivo, definirPetAtivo, seniores } = usePets();
-  const { lembretes, concluirLembrete } = useLembretes();
+  const { lembretes, concluirLembrete, carregando: carregandoLembretes } = useLembretes();
   const { remedios } = useRemedios();
   const [doses, setDoses] = useState<DoseHoje[]>([]);
   const [naoLidos, setNaoLidos] = useState(0);
@@ -131,7 +134,7 @@ export default function Inicio() {
       };
     }, []),
   );
-  const { vacinas } = useVacinas();
+  const { vacinas, carregando: carregandoVacinas } = useVacinas();
   const [ola] = useState(saudacao);
   const [limiteHoje] = useState(fimDeHoje);
   const [concluindo, setConcluindo] = useState<string | null>(null);
@@ -317,6 +320,15 @@ export default function Inicio() {
               </View>
             </Tocavel>
           </Surgir>
+        ) : null}
+
+        {/* Só depois de carregar: um passo já feito não aparece como pendente. */}
+        {petAtivo && !carregandoVacinas && !carregandoLembretes ? (
+          <PrimeirosPassos
+            petId={petAtivo.id}
+            nomePet={nomePet}
+            passos={primeirosPassos({ pet: petAtivo, vacinas: vacinas.length, lembretes })}
+          />
         ) : null}
 
         {andamento.length ? (

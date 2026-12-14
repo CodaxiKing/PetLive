@@ -11,6 +11,9 @@ import { useRecurso } from '../../src/lib/configApp';
 import { useEstadoPlano } from '../../src/lib/plano';
 import { supabase } from '../../src/lib/supabase';
 import { useLembretes } from '../../src/lembretes/LembretesProvider';
+import { minhasSolicitacoes } from '../../src/loja/loja';
+import { meusEventos } from '../../src/mapa/eventos';
+import { carregarParceiros } from '../../src/parceiros/parceiros';
 import { pushDisponivel, registroPush } from '../../src/notificacoes/push';
 import { useCidade } from '../../src/mapa/useCidade';
 import { usePets } from '../../src/pets/PetsProvider';
@@ -45,6 +48,8 @@ export default function Perfil() {
   const [cidadePerfil, setCidadePerfil] = useState<string | null>(null);
   const [fotoUrl, setFotoUrl] = useState<string | null>(null);
   const [salvos, setSalvos] = useState<number | null>(null);
+  // Linhas que só aparecem quando há algo nelas: pedidos e eventos do tutor, parceiros disponíveis.
+  const [tem, setTem] = useState({ pedidos: false, eventos: false, parceiros: false });
   const [limiteHoje] = useState(fimDeHoje);
   const { lembretes } = useLembretes();
   const cidade = useCidade();
@@ -61,6 +66,10 @@ export default function Perfil() {
   useFocusEffect(
     useCallback(() => {
       if (!user) return;
+      // Falha de rede mantém o que já estava à vista.
+      minhasSolicitacoes().then((l) => setTem((t) => ({ ...t, pedidos: l.length > 0 })), () => undefined);
+      meusEventos().then((l) => setTem((t) => ({ ...t, eventos: l.length > 0 })), () => undefined);
+      carregarParceiros().then((l) => setTem((t) => ({ ...t, parceiros: l.length > 0 })), () => undefined);
       supabase
         .from('profiles')
         .select('nome, telefone, cidade, avatar_url')
@@ -118,9 +127,9 @@ export default function Perfil() {
     { rotulo: 'Notificações', icone: 'sino', acao: () => router.push('/avisos') },
     { rotulo: 'Guarda compartilhada', icone: 'pessoas', acao: () => router.push('/guarda') },
     ...(comunidade ? [{ rotulo: 'Comunidade', icone: 'coracao' as const, acao: () => router.push('/comunidade') }] : []),
-    { rotulo: 'Minhas solicitações', icone: 'sacola', acao: () => router.push('/pedidos') },
-    { rotulo: 'Meus eventos', icone: 'local', acao: () => router.push('/eventos/meus') },
-    { rotulo: 'Plano e seguro pet', icone: 'escudo', acao: () => router.push('/parceiros/seguro') },
+    ...(tem.pedidos ? [{ rotulo: 'Minhas solicitações', icone: 'sacola' as const, acao: () => router.push('/pedidos') }] : []),
+    ...(tem.eventos ? [{ rotulo: 'Meus eventos', icone: 'local' as const, acao: () => router.push('/eventos/meus') }] : []),
+    ...(tem.parceiros ? [{ rotulo: 'Plano e seguro pet', icone: 'escudo' as const, acao: () => router.push('/parceiros/seguro') }] : []),
     { rotulo: 'Privacidade e dados', icone: 'escudo', acao: () => router.push('/privacidade') },
   ];
 

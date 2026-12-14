@@ -22,7 +22,7 @@ Deno.serve(async (req) => {
   const servico = createClient(Deno.env.get('SUPABASE_URL') ?? '', Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '', { auth: { persistSession: false } });
   const { data, error } = await servico.rpc('assinatura_loja_evento', {
     p_tutor: a.tutor, p_provedor: a.provedor, p_referencia: a.referencia, p_status: a.status,
-    p_inicio: a.inicio, p_fim: a.fim, p_valor_centavos: a.valorCentavos, p_evento_em: a.eventoEm,
+    p_inicio: a.inicio, p_fim: a.fim, p_valor_centavos: a.valorCentavos, p_evento_em: a.eventoEm, p_ciclo: a.ciclo,
   });
   // Erro devolve 500 para o RevenueCat tentar de novo mais tarde.
   if (error) return new Response('erro ao registrar', { status: 500 });
