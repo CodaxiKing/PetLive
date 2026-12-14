@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "test:campanhas": "node --test scripts/testar-campanhas.mjs",
-    "test:lojista": "node --test scripts/testar-acesso-lojista.mjs"
+    "test:lojista": "node --test scripts/testar-acesso-lojista.mjs scripts/testar-modelo-lojista.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.118.0",

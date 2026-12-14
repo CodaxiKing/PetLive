@@ -4,7 +4,7 @@ Todas as tabelas do esquema `public` do Supabase que o app do tutor, o site, o p
 
 ## Como foi levantado
 
-- **Fonte:** as 148 migrações de `supabase/migrations`, aplicadas em ordem num Postgres em memória (`supabase/tests/banco-memoria.mjs`). O banco hospedado `petlive-dev` foi conferido quando havia 135 tabelas; `pet_conquistas` e a coluna `pets.borda` entram nele quando a migração `20270117000000_conquistas_bordas.sql` for aplicada.
+- **Fonte:** as 149 migrações de `supabase/migrations`, aplicadas em ordem num Postgres em memória (`supabase/tests/banco-memoria.mjs`). O banco hospedado `petlive-dev` foi conferido quando havia 135 tabelas; `pet_conquistas`, a coluna `pets.borda` e `lojista_contas` entram nele quando as migrações `20270117000000_conquistas_bordas.sql` e `20270122000000_painel_lojista.sql` forem aplicadas.
 - **Uso:** nomes de tabelas e funções do banco citados no código de `apps/tutor`, `apps/web/src` (site, `admin` e `lojista`) e `supabase/functions`.
   - **direto**: o código lê ou grava a tabela pela API (`from(...)`).
   - **função**: o código chama uma função do banco (`rpc(...)`) que lê ou grava a tabela, inclusive por funções que ela chama.
@@ -15,11 +15,11 @@ Todas as tabelas do esquema `public` do Supabase que o app do tutor, o site, o p
 
 | | Tabelas |
 |---|---|
-| Total no banco | 136 |
+| Total no banco | 137 |
 | Usadas pelo app do tutor | 114 |
 | Usadas pelo site | 19 |
 | Usadas pelo painel admin | 70 |
-| Usadas pelo painel do lojista | 7 |
+| Usadas pelo painel do lojista | 21 |
 | Usadas pelas funções do servidor | 34 |
 | Tocadas por tarefas agendadas (cron) | 49 |
 | Sem uso atual | 1 (`carteirinha_acessos`) |
@@ -32,8 +32,8 @@ Todas as tabelas do esquema `public` do Supabase que o app do tutor, o site, o p
 | [`medication_doses`](#medication_doses) | Schema inicial | direto | função | função |  |  |  |
 | [`medications`](#medications) | Schema inicial | direto | função | função |  |  |  |
 | [`notification_prefs`](#notification_prefs) | Schema inicial | direto |  | função |  | função | sim |
-| [`pets`](#pets) | Schema inicial | direto | função | direto |  | direto | sim |
-| [`profiles`](#profiles) | Schema inicial | direto | função | função |  | função | sim |
+| [`pets`](#pets) | Schema inicial | direto | função | direto | função | direto | sim |
+| [`profiles`](#profiles) | Schema inicial | direto | função | função | função | função | sim |
 | [`push_tokens`](#push_tokens) | Schema inicial | função |  | função |  | função | sim |
 | [`reminders`](#reminders) | Schema inicial | direto |  | função |  |  | sim |
 | [`vaccinations`](#vaccinations) | Schema inicial | direto | função | função |  |  | sim |
@@ -133,25 +133,25 @@ Todas as tabelas do esquema `public` do Supabase que o app do tutor, o site, o p
 | [`lgpd_worker_config`](#lgpd_worker_config) | Lgpd worker seguro | função |  |  |  | função |  |
 | [`addresses`](#addresses) | Marketplace base | direto |  |  |  |  |  |
 | [`products`](#products) | Marketplace base | função |  | função | função | função | sim |
-| [`request_events`](#request_events) | Marketplace base | função |  |  |  |  |  |
-| [`request_items`](#request_items) | Marketplace base | função |  |  |  | função | sim |
-| [`requests`](#requests) | Marketplace base | função |  |  |  | função | sim |
+| [`request_events`](#request_events) | Marketplace base | função |  |  | função |  |  |
+| [`request_items`](#request_items) | Marketplace base | função |  |  | função | função | sim |
+| [`requests`](#requests) | Marketplace base | função |  |  | função | função | sim |
 | [`services`](#services) | Marketplace base | função |  | função | função |  | sim |
 | [`store_hours`](#store_hours) | Marketplace base | função |  |  | função |  |  |
 | [`store_members`](#store_members) | Marketplace base | função |  | função | função | função | sim |
 | [`stores`](#stores) | Marketplace base | função |  | função | função | função | sim |
-| [`time_off`](#time_off) | Marketplace base | função |  |  |  |  |  |
+| [`time_off`](#time_off) | Marketplace base | função |  |  | função |  |  |
 | [`conversations`](#conversations) | Chat loja | função |  |  |  |  |  |
 | [`messages`](#messages) | Chat loja | direto |  |  |  |  |  |
 | [`reviews`](#reviews) | Avaliacoes lojas estoque | função |  | função |  |  |  |
 | [`store_documents`](#store_documents) | Loja cadastro moderacao |  |  | função | função |  |  |
 | [`store_place_claims`](#store_place_claims) | Loja cadastro moderacao |  |  | função | função |  |  |
 | [`store_reports`](#store_reports) | Loja cadastro moderacao | função |  | função |  |  |  |
-| [`daycare_plans`](#daycare_plans) | Regras servico | função |  |  |  |  |  |
-| [`lodging_rates`](#lodging_rates) | Regras servico | função |  |  |  |  |  |
-| [`request_days`](#request_days) | Regras servico | função |  |  |  |  |  |
-| [`service_extras`](#service_extras) | Regras servico | função |  |  |  |  |  |
-| [`walk_rules`](#walk_rules) | Regras servico | função |  |  |  |  | sim |
+| [`daycare_plans`](#daycare_plans) | Regras servico | função |  |  | função |  |  |
+| [`lodging_rates`](#lodging_rates) | Regras servico | função |  |  | função |  |  |
+| [`request_days`](#request_days) | Regras servico | função |  |  | função |  |  |
+| [`service_extras`](#service_extras) | Regras servico | função |  |  | função |  |  |
+| [`walk_rules`](#walk_rules) | Regras servico | função |  |  | função |  | sim |
 | [`walk_events`](#walk_events) | Passeio ao vivo | direto |  |  |  |  |  |
 | [`walk_points`](#walk_points) | Passeio ao vivo | direto |  |  |  |  |  |
 | [`walks`](#walks) | Passeio ao vivo | direto |  |  |  |  | sim |
@@ -159,11 +159,12 @@ Todas as tabelas do esquema `public` do Supabase que o app do tutor, o site, o p
 | [`coupon_uses`](#coupon_uses) | Pagamentos pix | função |  |  |  |  |  |
 | [`coupons`](#coupons) | Pagamentos pix | função |  |  |  |  |  |
 | [`payment_customers`](#payment_customers) | Pagamentos pix |  |  |  |  | função |  |
-| [`payments`](#payments) | Pagamentos pix | função |  |  |  | função | sim |
-| [`sos_arrivals`](#sos_arrivals) | Sos pre chegada | função |  |  |  |  |  |
+| [`payments`](#payments) | Pagamentos pix | função |  |  | função | função | sim |
+| [`sos_arrivals`](#sos_arrivals) | Sos pre chegada | função |  |  | função |  |  |
 | [`album_formatos`](#album_formatos) | Album pedido | função |  |  |  |  |  |
 | [`album_orders`](#album_orders) | Album pedido | função |  |  |  | função | sim |
 | [`pet_conquistas`](#pet_conquistas) | Conquistas bordas | função |  |  |  |  |  |
+| [`lojista_contas`](#lojista_contas) | Painel lojista |  |  |  | função |  |  |
 
 ## Colunas de cada tabela
 
@@ -2857,6 +2858,25 @@ Conquistas permanentes do pet (BUSINESS.md 5.46). A borda escolhida fica em `pet
 | `pet_id` | uuid | sim |  | `pets` |
 | `conquista` | text | sim |  |  |
 | `conquistada_em` | timestamp with time zone | sim | `now()` |  |
+
+### Painel lojista
+
+<a id="lojista_contas"></a>
+#### `lojista_contas`
+
+Modelo de negócio da conta do lojista (BUSINESS.md 5.49): o porte e os ramos, perguntados no primeiro login do painel.
+
+- **Usada por:** Painel do lojista
+- **Segurança por linha (RLS):** ligada
+- **Criada em:** `supabase/migrations/20270122000000_painel_lojista.sql`
+
+| Coluna | Tipo | Obrigatória | Padrão | Referência |
+|---|---|---|---|---|
+| `user_id` | uuid | sim |  | `users` |
+| `porte` | text | sim |  |  |
+| `ramos` | text[] | sim |  |  |
+| `definido_em` | timestamp with time zone | sim | `now()` |  |
+| `atualizado_em` | timestamp with time zone | sim | `now()` |  |
 
 ## Arquivos (Storage)
 

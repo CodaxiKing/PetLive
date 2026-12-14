@@ -208,6 +208,9 @@ Em uma frase: a carteira de saúde do pet, com lembretes e um mapa de lugares pe
 
 ### 4.3 Painel do lojista (computador), Fase 3
 
+- **Modelo de negócio da conta** (seção 5.49): perguntado no primeiro login, define quantas lojas cabem na conta e quais menus aparecem. Muda em Minha conta.
+- **Visão geral** com a situação do cadastro, o que espera resposta e os números dos últimos 30 dias. Quem tem mais de uma loja vê todas lado a lado em **Minhas lojas**.
+- **Cadastro e configurações da loja pelo site:** dados, endereço, atendimento, retirada e entrega, horários, folgas, documentos e envio para análise.
 - Solicitações com lista e detalhe, aceite e resposta.
 - Catálogo em tabela, cadastro e edição de produto, importação por planilha.
 - Serviços, agenda semanal, recebimentos e configurações.
@@ -730,6 +733,24 @@ O PetLive organiza informações e não substitui o atendimento veterinário. Es
 - **Boas-vindas em três páginas:** lembretes que avisam, SOS com clínica 24 h e carteirinha para o veterinário. Começar e Já tenho conta ficam sempre à vista.
 - **Primeiros passos no Início:** cartão com três tarefas e progresso para o pet escolhido: registrar a primeira vacina, ligar a rotina de cuidados e salvar o veterinário. Some quando tudo está feito ou quando o tutor dispensa (a dispensa fica no aparelho).
 - **Menos coisa à vista:** no Início, uma entrada só, **Cuidados**, leva a lembretes, remédios e rotina. A tela de atalhos é agrupada por assunto. No Perfil, Minhas solicitações, Meus eventos e Plano e seguro pet só aparecem quando há algo neles.
+
+### 5.49 Modelo de negócio do lojista (Fase 3)
+
+- No **primeiro login** do painel, antes de qualquer tela, a conta responde duas perguntas: o **tamanho** do negócio e **o que oferece**. A resposta fica na conta (não na loja), vale para o site e para o app do lojista e pode ser mudada em **Minha conta**.
+- **Tamanho (porte):**
+
+| Porte | Lojas na conta | O que muda |
+|---|---|---|
+| Uma loja | 1 | Painel de uma loja só, sem troca de unidade |
+| Mais de uma loja | até 5 | Seletor de loja, tela **Minhas lojas** com os números de todas lado a lado, cadastro de novas unidades |
+| Trabalho por conta própria | 1 perfil | Só serviços: sem vitrine de produtos e sem entrega |
+
+- **O que oferece (ramos):** petshop, clínica veterinária, banho e tosa, creche, hotelzinho, passeador e outro. Marca-se um ou mais. Os ramos sugerem o tipo da loja nova e ligam os tipos de serviço que ela pode criar: por horário (clínica, banho e tosa, outro), creche por dia, hospedagem por diária e passeio.
+- **Com a loja escolhida, vale o cadastro dela:** o menu de produtos aparece se a loja vende produtos, serviços e agenda se oferece serviços, e emergências só em clínica. Sem loja cadastrada, valem os ramos da conta.
+- **O limite de lojas é conferido no servidor.** Quem escolheu uma loja só e tenta cadastrar a segunda recebe o aviso para mudar o modelo. Não dá para reduzir o porte enquanto a conta tiver mais lojas do que o novo porte permite.
+- Conta que cadastrou loja antes de existir a pergunta segue com o limite antigo de 5 até responder.
+- **O que cada pessoa da equipe vê:** dono e gerente mudam cadastro, catálogo, horários e veem o valor dos pedidos concluídos; a equipe atende solicitações, vê a agenda e acerta o estoque, sem ver faturamento nem documentos.
+- **A loja vê do tutor só o primeiro nome e o pet.** Telefone e e-mail não aparecem nos pedidos; o contato é pelo chat. O endereço aparece só em entrega e passeio. Pedido que ainda espera o Pix não chega à loja.
 
 ---
 
