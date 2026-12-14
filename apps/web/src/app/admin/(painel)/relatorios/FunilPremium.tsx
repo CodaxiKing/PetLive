@@ -110,7 +110,7 @@ export function FunilPremium() {
               </tr>
             </tfoot>
           </table>
-          <p className="mt-4 text-[11px] leading-relaxed text-cinza">Conversão: concluíram a compra entre os que viram o paywall. O total conta cada tutor uma vez, mesmo que ele apareça em mais de uma origem.</p>
+          <p className="mt-4 text-[11px] leading-relaxed text-cinza">Conversão: concluíram a compra, já confirmada pela loja, entre os que viram o paywall. O total conta cada tutor uma vez, mesmo que ele apareça em mais de uma origem.</p>
         </div>
       )}
     </section>

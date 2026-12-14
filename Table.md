@@ -4,7 +4,7 @@ Todas as tabelas do esquema `public` do Supabase que o app do tutor, o site, o p
 
 ## Como foi levantado
 
-- **Fonte:** as 139 migrações de `supabase/migrations`, aplicadas em ordem num Postgres em memória (`supabase/tests/banco-memoria.mjs`). O banco hospedado `petlive-dev` foi conferido e tem exatamente as mesmas 135 tabelas.
+- **Fonte:** as 148 migrações de `supabase/migrations`, aplicadas em ordem num Postgres em memória (`supabase/tests/banco-memoria.mjs`). O banco hospedado `petlive-dev` foi conferido quando havia 135 tabelas; `pet_conquistas` e a coluna `pets.borda` entram nele quando a migração `20270117000000_conquistas_bordas.sql` for aplicada.
 - **Uso:** nomes de tabelas e funções do banco citados no código de `apps/tutor`, `apps/web/src` (site, `admin` e `lojista`) e `supabase/functions`.
   - **direto**: o código lê ou grava a tabela pela API (`from(...)`).
   - **função**: o código chama uma função do banco (`rpc(...)`) que lê ou grava a tabela, inclusive por funções que ela chama.
@@ -15,8 +15,8 @@ Todas as tabelas do esquema `public` do Supabase que o app do tutor, o site, o p
 
 | | Tabelas |
 |---|---|
-| Total no banco | 135 |
-| Usadas pelo app do tutor | 113 |
+| Total no banco | 136 |
+| Usadas pelo app do tutor | 114 |
 | Usadas pelo site | 19 |
 | Usadas pelo painel admin | 70 |
 | Usadas pelo painel do lojista | 7 |
@@ -163,6 +163,7 @@ Todas as tabelas do esquema `public` do Supabase que o app do tutor, o site, o p
 | [`sos_arrivals`](#sos_arrivals) | Sos pre chegada | função |  |  |  |  |  |
 | [`album_formatos`](#album_formatos) | Album pedido | função |  |  |  |  |  |
 | [`album_orders`](#album_orders) | Album pedido | função |  |  |  | função | sim |
+| [`pet_conquistas`](#pet_conquistas) | Conquistas bordas | função |  |  |  |  |  |
 
 ## Colunas de cada tabela
 
@@ -273,6 +274,7 @@ Pets do tutor. Cada tutor só vê os seus.
 | `cor_etiqueta` | text |  |  |  |
 | `ativo` | boolean | sim | `true` |  |
 | `criado_em` | timestamp with time zone | sim | `now()` |  |
+| `borda` | text | sim | `'nenhuma'::text` |  |
 | `atualizado_em` | timestamp with time zone | sim | `now()` |  |
 | `alergias` | text |  |  |  |
 | `veterinario` | text |  |  |  |
@@ -2838,6 +2840,23 @@ Fotos privadas do cartão de vacina e exames do pet.
 | `pago_em` | timestamp with time zone |  |  |  |
 | `criado_em` | timestamp with time zone | sim | `now()` |  |
 | `atualizado_em` | timestamp with time zone | sim | `now()` |  |
+
+### Conquistas bordas
+
+<a id="pet_conquistas"></a>
+#### `pet_conquistas`
+
+Conquistas permanentes do pet (BUSINESS.md 5.46). A borda escolhida fica em `pets.borda`.
+
+- **Usada por:** App do tutor
+- **Segurança por linha (RLS):** ligada
+- **Criada em:** `supabase/migrations/20270117000000_conquistas_bordas.sql`
+
+| Coluna | Tipo | Obrigatória | Padrão | Referência |
+|---|---|---|---|---|
+| `pet_id` | uuid | sim |  | `pets` |
+| `conquista` | text | sim |  |  |
+| `conquistada_em` | timestamp with time zone | sim | `now()` |  |
 
 ## Arquivos (Storage)
 

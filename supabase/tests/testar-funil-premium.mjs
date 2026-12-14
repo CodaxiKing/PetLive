@@ -44,6 +44,8 @@ try {
   await evento(caio, 'paywall_visto', { origem: ' ' });
   await evento(ana, 'paywall_visto', { origem: 'perfil' });
   await evento(caio, 'premium_compra_iniciada', {});
+  // Compra que a loja ainda não confirmou não conta como concluída.
+  await evento(caio, 'premium_compra_concluida', { teste: false, confirmada: false });
   // Origem que o painel ainda não conhece entra do mesmo jeito.
   await evento(caio, 'premium_bloqueio', { origem: 'novidade' });
   // Fora do período de 30 dias e evento que não é do funil.

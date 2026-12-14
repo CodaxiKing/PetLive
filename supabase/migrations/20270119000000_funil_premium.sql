@@ -4,6 +4,8 @@
 -- Cada etapa conta tutores diferentes, não toques: quem bateu três vezes no
 -- mesmo bloqueio conta uma vez. A origem vem de props->>'origem'; sem origem
 -- é quem abriu a tela do Premium pelo perfil. Tudo agregado, sem nomes.
+-- Compra concluída é só a que a loja confirmou ("confirmada": true): a que
+-- ficou em análise na loja ainda não é venda.
 
 create or replace function public.admin_funil_premium(p_dias int default 30)
 returns jsonb
@@ -26,6 +28,7 @@ begin
       from eventos_uso e
       where e.ocorreu_em >= v_desde
         and e.evento in ('premium_bloqueio', 'paywall_visto', 'premium_compra_iniciada', 'premium_compra_concluida')
+        and (e.evento <> 'premium_compra_concluida' or e.props -> 'confirmada' = 'true'::jsonb)
     ),
     por_origem as (
       select origem,
