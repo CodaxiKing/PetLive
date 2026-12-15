@@ -1,6 +1,7 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { ActivityIndicator, Alert, Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
+import { useAuth } from '../../../../../src/auth/AuthProvider'
 import { Tocavel } from '../../../../../src/components/Animacoes'
 import { AvisoOffline } from '../../../../../src/components/AvisoOffline'
 import { BotaoPrimario } from '../../../../../src/components/BotaoPrimario'
@@ -9,6 +10,7 @@ import { HeroiOnda } from '../../../../../src/components/HeroiOnda'
 import { Icone } from '../../../../../src/components/Icone'
 import { mensagemDeErro } from '../../../../../src/lib/cacheOffline'
 import { textoDeErro } from '../../../../../src/lib/erros'
+import { repositorioPasseiosLocal } from '../../../../../src/passeios/local'
 import { usePets } from '../../../../../src/pets/PetsProvider'
 import { dataParaExibicao } from '../../../../../src/pets/types'
 import { useLimitesPlano } from '../../../../../src/premium/useLimitesPlano'
@@ -37,6 +39,9 @@ import {
 } from '../../../../../src/saude/condicoesRegras'
 import { isoLocal } from '../../../../../src/saude/diarioRegras'
 import { GraficoDiario, LegendaDiario } from '../../../../../src/saude/GraficoDiario'
+import { minutosPorDia, registrosParaGrafico, resumoPasseios, resumoPeso, serieDePeso } from '../../../../../src/saude/obesidade'
+import { CompararFotos, LembretesCondicao, PesoEPasseios } from '../../../../../src/saude/PainelExtras'
+import { carregarPesos, type RegistroPeso } from '../../../../../src/saude/peso'
 import { colors } from '../../../../../src/theme/colors'
 import { fontFamily } from '../../../../../src/theme/typography'
 
@@ -60,6 +65,8 @@ function quando(iso: string): string {
  */
 export default function PainelCondicao() {
   const { id, condicao: condicaoId } = useLocalSearchParams<{ id: string; condicao: string }>()
+  const { user } = useAuth()
+  const usuarioId = user?.id
   const { pets } = usePets()
   const limites = useLimitesPlano()
   const pet = pets.find((p) => p.id === id) ?? null
@@ -70,6 +77,9 @@ export default function PainelCondicao() {
   const [registros, setRegistros] = useState<RegistroCondicao[] | null>(null)
   const [tratamentos, setTratamentos] = useState<Tratamento[]>([])
   const [fotos, setFotos] = useState<Record<string, string>>({})
+  const [pesos, setPesos] = useState<RegistroPeso[]>([])
+  /** Null = os passeios deste aparelho ainda não foram lidos. */
+  const [minutos, setMinutos] = useState<Map<string, number> | null>(null)
   const [erro, setErro] = useState<string | null>(null)
   const [periodo, setPeriodo] = useState(1)
   const [ligando, setLigando] = useState(false)
@@ -86,20 +96,31 @@ export default function PainelCondicao() {
       setCondicao(c)
       setRegistros(regs)
       setErro(null)
-      const caminhos = regs.slice(0, HISTORICO).flatMap((r) => (r.foto_path ? [r.foto_path] : []))
+      // As fotos do histórico e a mais antiga de todas, para comparar com a mais recente.
+      const caminhos = regs.flatMap((r, i) => (r.foto_path && (i < HISTORICO || !regs.slice(i + 1).some((x) => x.foto_path)) ? [r.foto_path] : []))
       urlsFotosCondicao(caminhos).then(setFotos, () => undefined)
       // Sem a lista de tratamentos o painel segue valendo.
       carregarTratamentos(id).then(setTratamentos, () => undefined)
+      if (c.tipo === 'obesidade') {
+        carregarPesos(id).then(setPesos, () => undefined)
+        if (usuarioId) repositorioPasseiosLocal(usuarioId).carregar().then((lista) => setMinutos(minutosPorDia(lista, id)), () => setMinutos(null))
+      }
     } catch (e) {
       setErro(mensagemDeErro(textoDeErro(e)))
     }
-  }, [id, condicaoId])
+  }, [id, condicaoId, usuarioId])
 
   useFocusEffect(
     useCallback(() => {
       carregarCatalogo().then(setCatalogo)
       carregar()
     }, [carregar]),
+  )
+
+  const obesidade = condicao?.tipo === 'obesidade'
+  const paraGrafico = useMemo(
+    () => (obesidade ? registrosParaGrafico(registros ?? [], pesos, minutos ?? new Map()) : (registros ?? [])),
+    [obesidade, registros, pesos, minutos],
   )
 
   if (!pet) return <View style={estilos.tela} />
@@ -148,7 +169,7 @@ export default function PainelCondicao() {
   }
 
   function confirmarEncerrar() {
-    Alert.alert(`Encerrar o acompanhamento de ${definicao!.nome}?`, 'Os registros continuam guardados e você pode reabrir depois. Encerrar aqui não muda nenhum tratamento: isso é com o veterinário.', [
+    Alert.alert(`Encerrar o acompanhamento de ${definicao!.nome}?`, 'Os registros continuam guardados e você pode reabrir depois. Os lembretes continuam avisando até você apagar. Encerrar aqui não muda nenhum tratamento: isso é com o veterinário.', [
       { text: 'Cancelar', style: 'cancel' },
       { text: 'Encerrar', onPress: () => mudarAtiva(false) },
     ])
@@ -193,7 +214,11 @@ export default function PainelCondicao() {
           {condicao.observacao ? <Text style={estilos.sub}>{condicao.observacao}</Text> : null}
         </View>
 
-        {registros.length > 0 && (graficos.length > 0 || definicao.episodio) ? (
+        {obesidade ? (
+          <PesoEPasseios petId={pet.id} peso={resumoPeso(serieDePeso(registros, pesos), hoje)} passeios={minutos ? resumoPasseios(minutos, hoje, dias) : null} />
+        ) : null}
+
+        {paraGrafico.length > 0 && (graficos.length > 0 || definicao.episodio) ? (
           <>
             <ControleSegmentado opcoes={PERIODOS.map((p) => p.rotulo)} ativo={periodo} onSelecionar={setPeriodo} />
             {graficos.some((g) => g.tipo === 'escala') ? <LegendaDiario /> : null}
@@ -201,7 +226,7 @@ export default function PainelCondicao() {
               <GraficoDiario rotulo={`${definicao.registro.plural.charAt(0).toLocaleUpperCase('pt-BR')}${definicao.registro.plural.slice(1)} por dia`} serie={serieEpisodios(registros, definicao, hoje, dias)} />
             ) : null}
             {graficos.map((g) => (
-              <GraficoDiario key={g.chave} rotulo={g.tipo === 'numero' ? `${g.rotulo} (${g.unidade})` : g.rotulo} serie={serieCampo(registros, g, hoje, dias)} />
+              <GraficoDiario key={g.chave} rotulo={g.tipo === 'numero' ? `${g.rotulo} (${g.unidade})` : g.rotulo} serie={serieCampo(paraGrafico, g, hoje, dias)} />
             ))}
           </>
         ) : null}
@@ -239,7 +264,15 @@ export default function PainelCondicao() {
               </Tocavel>
             ))
           )}
+          {podeEditar && condicao.ativa ? (
+            <Pressable accessibilityRole="button" hitSlop={8} onPress={() => router.push({ pathname: '/pet/[id]/remedio/novo', params: { id: pet.id } })}>
+              <Text style={estilos.acao}>Cadastrar remédio prescrito</Text>
+            </Pressable>
+          ) : null}
         </View>
+
+        <LembretesCondicao petId={pet.id} condicaoId={condicao.id} definicao={definicao} podeEditar={podeEditar} podeCriar={podeEditar && condicao.ativa} />
+        <CompararFotos registros={registros} urls={fotos} definicao={definicao} />
 
         <View style={estilos.bloco}>
           <Text style={estilos.secao}>Histórico</Text>

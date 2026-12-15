@@ -23,6 +23,8 @@ import { usePets } from '../../../src/pets/PetsProvider'
 import { idadeEmAnos } from '../../../src/pets/types'
 import { progressoDias } from '../../../src/remedios/doses'
 import type { Remedio } from '../../../src/remedios/types'
+import { linhasAlergias, textoAlergias, type PerfilAlergias } from '../../../src/saude/alergias'
+import { carregarPerfilAlergias } from '../../../src/saude/alergiasDados'
 import { diasAte, type Vacina } from '../../../src/saude/types'
 import { colors } from '../../../src/theme/colors'
 import { shadow } from '../../../src/theme/tokens'
@@ -49,6 +51,8 @@ export default function TelaCarteirinha() {
 
   const [vacinas, setVacinas] = useState<Vacina[]>([])
   const [remedios, setRemedios] = useState<Remedio[]>([])
+  const [perfil, setPerfil] = useState<PerfilAlergias | null>(null)
+  const [erroAlergias, setErroAlergias] = useState(false)
   const [carregando, setCarregando] = useState(true)
   const [perfilTutor, setPerfilTutor] = useState<{ id: string; nome: string | null } | null>(null)
   const tutor = perfilTutor?.id === user?.id ? perfilTutor?.nome ?? null : null
@@ -64,10 +68,15 @@ export default function TelaCarteirinha() {
       Alert.alert('Carteirinha em PDF', 'Salvar a carteirinha em PDF faz parte do Premium. A carteirinha continua disponível para compartilhar por link.')
       return
     }
+    // Um PDF sem as alergias cadastradas pareceria completo: melhor não gerar.
+    if (campos.alergias && !perfil) {
+      Alert.alert('Alergias não carregadas', 'Não deu para ler as alergias cadastradas. Abra a carteirinha de novo com internet ou desmarque Alergias e condições.')
+      return
+    }
     ocupado.current = true
     setGerando(true)
     try {
-      const html = htmlCarteirinha(pet, tutor, vacinas, remedios, campos)
+      const html = htmlCarteirinha(perfil ? { ...pet, alergias: textoAlergias(perfil, pet.alergias) } : pet, tutor, vacinas, remedios, campos)
       const resultado = await (enviar ? compartilharPdf(html) : abrirPdf(html))
       if (resultado === 'sem-modulo') Alert.alert('Atualize o app', 'O PDF precisa da versão mais nova do PetLive na loja de apps.')
       if (resultado === 'indisponivel') Alert.alert('Envio indisponível', 'Use a prévia para imprimir ou salvar o PDF neste aparelho.')
@@ -86,6 +95,9 @@ export default function TelaCarteirinha() {
       setCarregando(true)
       setErroDados(false)
       setOpcoesPdf(false)
+      setPerfil(null)
+      setErroAlergias(false)
+      carregarPerfilAlergias(id).then((p) => vivo && setPerfil(p), () => vivo && setErroAlergias(true))
       Promise.all([
         supabase.from('vaccinations').select('*').eq('pet_id', id).order('aplicada_em', { ascending: false }),
         remediosEmUso(id),
@@ -126,6 +138,7 @@ export default function TelaCarteirinha() {
     )
   }
 
+  const alergias = perfil ? linhasAlergias(perfil) : []
   const proxima = proximaVacina(vacinas)
   const especie = pet.especie === 'gato' ? 'Gato' : 'Cão'
   const dados = [
@@ -274,10 +287,14 @@ export default function TelaCarteirinha() {
               </View>
             </Bloco>
 
-            {pet.alergias ? (
+            {alergias.length > 0 || pet.alergias || erroAlergias ? (
               <Bloco icone="alerta" titulo="Alergias e condições" fundo={colors.healthSurface} cor={colors.healthText} indice={4}>
                 <View style={estilos.alergias}>
-                  {pet.alergias.split(/[,;\n]/).map((a) => a.trim()).filter(Boolean).map((a) => (
+                  {erroAlergias ? <Text accessibilityRole="alert" style={estilos.textoLivre}>Não deu para carregar as alergias cadastradas. Esta lista pode estar incompleta.</Text> : null}
+                  {alergias.map((a) => (
+                    <Text key={`perfil-${a}`} style={[estilos.selo, estilos.seloVencida]}>{a}</Text>
+                  ))}
+                  {(pet.alergias ?? '').split(/[,;\n]/).map((a) => a.trim()).filter(Boolean).map((a) => (
                     <Text key={a} style={[estilos.selo, estilos.seloVencida]}>{a}</Text>
                   ))}
                 </View>

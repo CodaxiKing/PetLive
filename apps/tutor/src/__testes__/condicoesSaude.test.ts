@@ -55,8 +55,12 @@ describe('catálogo de condições', () => {
 
   it('a migração semeia o mesmo catálogo do app', () => {
     const sql = readFileSync(new URL('../../../../supabase/migrations/20270118000000_condicoes_saude.sql', import.meta.url), 'utf8')
-    const json = sql.split('$catalogo$')[1]
-    expect(JSON.parse(json ?? 'null')).toEqual(CATALOGO_EMBUTIDO)
+    // A migração dos sintomas troca os campos de otite e de olhos.
+    const troca = readFileSync(new URL('../../../../supabase/migrations/20270126000000_minha_saude_alergias_lembretes.sql', import.meta.url), 'utf8')
+    const novos = JSON.parse(troca.split('$sintomas$')[1] ?? '[]') as { tipo: string; campos: unknown }[]
+    expect(novos.map((n) => n.tipo)).toEqual(['otite', 'ocular'])
+    const catalogo = (JSON.parse(sql.split('$catalogo$')[1] ?? '[]') as { tipo: string }[]).map((c) => ({ ...c, ...novos.find((n) => n.tipo === c.tipo) }))
+    expect(catalogo).toEqual(CATALOGO_EMBUTIDO)
   })
 
   it('recusa linha malformada do servidor', () => {

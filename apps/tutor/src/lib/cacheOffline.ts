@@ -20,6 +20,8 @@ const TABELAS = new Set([
   'profiles',
   'vaccine_schedule',
   'saved_places',
+  'alergias_pet',
+  'restricoes_alimentares',
 ]);
 
 const PREFIXO = 'petlive-cache:';

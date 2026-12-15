@@ -200,6 +200,11 @@ export default function TelaCompartilhar() {
                 </View>
                 <Interruptor ligado={ligado} rotulo={s.titulo} onToggle={() => alternar(s.chave)} />
               </View>
+              {ligado && texto === 'alergias' ? (
+                <Tocavel accessibilityRole="button" onPress={() => router.push({ pathname: '/pet/[id]/saude/alergias', params: { id: pet.id } })}>
+                  <Text style={estilos.itemDescricao}>O perfil de alergias já vai junto; toque para abrir. Abaixo, escreva o que mais quiser informar.</Text>
+                </Tocavel>
+              ) : null}
               {ligado && texto ? (
                 <TextInput
                   value={textos[texto]}
