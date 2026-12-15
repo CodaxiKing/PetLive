@@ -8,7 +8,7 @@ import type { Lembrete, Repeticao, TipoLembrete } from './types'
  * gravados em `reminders` com origem = 'rotina'. Assim usam o mesmo push
  * agendado, a tela Avisos e o Não perturbe dos outros lembretes.
  */
-export type ItemRotina = 'antipulgas' | 'vermifugo' | 'banho' | 'dentes' | 'aniversario'
+export type ItemRotina = 'antipulgas' | 'vermifugo' | 'banho' | 'dentes' | 'tosa' | 'unhas' | 'ouvidos' | 'escovacao' | 'acessorios' | 'aniversario'
 
 type Definicao = {
   item: ItemRotina
@@ -61,6 +61,56 @@ export const ITENS_ROTINA: Definicao[] = [
     tipo: 'outro',
     repetir: 'customizado',
     intervaloDias: 2,
+    fundo: '#F3F5F8',
+    padrao: false,
+  },
+  {
+    item: 'tosa',
+    rotulo: () => 'Tosa',
+    titulo: (pet) => `Tosa do ${pet.nome}`,
+    tipo: 'banho_tosa',
+    repetir: 'customizado',
+    intervaloDias: 30,
+    fundo: '#FFF0C9',
+    padrao: false,
+  },
+  {
+    item: 'unhas',
+    rotulo: () => 'Cortar as unhas',
+    titulo: (pet) => `Cortar as unhas do ${pet.nome}`,
+    tipo: 'outro',
+    repetir: 'customizado',
+    intervaloDias: 30,
+    fundo: '#E0F1FA',
+    padrao: false,
+  },
+  {
+    item: 'ouvidos',
+    rotulo: () => 'Limpar os ouvidos',
+    titulo: (pet) => `Limpar os ouvidos do ${pet.nome}`,
+    tipo: 'outro',
+    repetir: 'customizado',
+    intervaloDias: 15,
+    fundo: '#EADCFB',
+    padrao: false,
+  },
+  {
+    item: 'escovacao',
+    rotulo: () => 'Escovar os pelos',
+    titulo: (pet) => `Escovar os pelos do ${pet.nome}`,
+    tipo: 'outro',
+    repetir: 'semanal',
+    intervaloDias: null,
+    fundo: '#D8F2E3',
+    padrao: false,
+  },
+  {
+    item: 'acessorios',
+    rotulo: () => 'Higienizar os acessórios',
+    titulo: (pet) => `Higienizar os acessórios do ${pet.nome}`,
+    tipo: 'outro',
+    repetir: 'customizado',
+    intervaloDias: 15,
     fundo: '#F3F5F8',
     padrao: false,
   },
@@ -152,6 +202,11 @@ export function proximaDoItem(
     return isoLocal(proximoDiaDoMes(escolha.dia, horario, agora), horario)
   }
   if (existente?.ativo) return isoLocal(dataDoIso(existente.proxima_em), horario)
+  if (definicao.repetir === 'semanal') {
+    const inicio = new Date(agora)
+    inicio.setDate(inicio.getDate() + 7)
+    return isoLocal(inicio, horario)
+  }
   if (definicao.item === 'dentes') return isoLocal(aPartirDe(agora, horario, agora), horario)
   const inicio = new Date(agora)
   inicio.setDate(inicio.getDate() + (definicao.intervaloDias ?? 0))
@@ -169,6 +224,12 @@ export function descricaoItem(definicao: Definicao, escolha: EscolhaRotina, pet:
       return 'A cada 15 dias'
     case 'dentes':
       return 'Dia sim, dia não'
+    case 'tosa':
+    case 'unhas':
+    case 'ouvidos':
+    case 'escovacao':
+    case 'acessorios':
+      return definicao.repetir === 'semanal' ? 'Toda semana' : `A cada ${definicao.intervaloDias} dias`
     case 'aniversario': {
       if (!pet.nascimento) return 'Cadastre a data de nascimento do pet'
       const [, m, d] = pet.nascimento.split('-')

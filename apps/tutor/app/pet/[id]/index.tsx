@@ -471,6 +471,16 @@ export default function PetDetalhe() {
             <Pressable accessibilityRole="button" onPress={() => ir('/pet/[id]/saude')} style={estilos.opcao}>
               <Text style={estilos.opcaoTexto}>Minha Saúde</Text>
             </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => {
+                setMenuAberto(false)
+                router.push({ pathname: '/cuidados', params: { petId: petAtual.id } })
+              }}
+              style={estilos.opcao}
+            >
+              <Text style={estilos.opcaoTexto}>Cuidados de hoje</Text>
+            </Pressable>
             <Pressable accessibilityRole="button" onPress={() => ir('/pet/[id]/alimentacao')} style={estilos.opcao}>
               <Text style={estilos.opcaoTexto}>Alimentação</Text>
             </Pressable>

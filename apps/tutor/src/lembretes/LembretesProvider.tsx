@@ -13,7 +13,7 @@ import { supabase } from '../lib/supabase'
 import { useAuth } from '../auth/AuthProvider'
 import { agendarUmLembrete, cancelarLembrete } from '../notificacoes/sincronizarLembretes'
 import type { Lembrete, LembreteForm } from './types'
-import { LEMBRETE_FORM_VAZIO, formParaRegistro, proximaOcorrencia } from './types'
+import { LEMBRETE_FORM_VAZIO, formParaRegistro, proximaAposConclusao } from './types'
 
 interface LembretesContextValue {
   lembretes: Lembrete[]
@@ -28,6 +28,12 @@ interface LembretesContextValue {
 }
 
 const LembretesContext = createContext<LembretesContextValue | undefined>(undefined)
+
+function hojeLocal(): string {
+  const d = new Date()
+  const p = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
+}
 
 export function LembretesProvider({ children }: { children: ReactNode }) {
   const { session } = useAuth()
@@ -103,25 +109,24 @@ export function LembretesProvider({ children }: { children: ReactNode }) {
 
     const repete = lembrete.repetir && lembrete.repetir !== 'nao'
     const proxima = repete
-      ? proximaOcorrencia(lembrete.proxima_em, lembrete.repetir!, lembrete.intervalo_dias ?? 0)
+      ? proximaAposConclusao(lembrete.proxima_em, lembrete.repetir!, lembrete.intervalo_dias ?? 0, hojeLocal())
       : null
 
-    const atualizacao = repete
-      ? supabase
-          .from('reminders')
-          .update({ proxima_em: proxima, ultimo_aviso_em: new Date().toISOString() })
-          .eq('id', lembrete.id)
-      : supabase
-          .from('reminders')
-          .update({ ativo: false, ultimo_aviso_em: new Date().toISOString() })
-          .eq('id', lembrete.id)
+    // A função avança o lembrete e guarda quem fez, numa só transação.
+    const atualizacao = supabase.rpc('concluir_cuidado', {
+      p_reminder: lembrete.id,
+      p_prevista: lembrete.proxima_em,
+      p_proxima: proxima,
+    })
 
-    return Promise.resolve(atualizacao).then(({ error }) => {
+    return Promise.resolve(atualizacao).then(({ data, error }) => {
       setSalvando(false)
       if (error) {
         setErro(mensagemDeErro(error.message))
         return false
       }
+      // Outra pessoa que cuida do pet já tinha concluído: só atualiza a lista.
+      if (data === false) return recarregar().then(() => true)
       registrarEvento('lembrete_concluido', { tipo: lembrete.tipo })
       setLembretes((atual) => {
         const restantes = atual.filter((l) => l.id !== lembrete.id)
@@ -141,7 +146,7 @@ export function LembretesProvider({ children }: { children: ReactNode }) {
       }).catch(() => {})
       return true
     })
-  }, [])
+  }, [recarregar])
 
   const removerLembrete = useCallback((id: string) => {
     setSalvando(true)

@@ -20,7 +20,14 @@ const ATALHOS: Atalho[] = [
   { nome: 'Adoção', descricao: 'Conheça pets de ONGs verificadas', fundo: colors.primarySurface, icone: 'pata', destino: () => '/adocao' },
   { nome: 'Lugares', descricao: 'Clínicas, petshops e mais', fundo: colors.primarySurface, icone: 'local', destino: () => '/mapa' },
   { nome: 'Calculadoras', descricao: 'Ração, idade e peso', fundo: colors.healthSurface, icone: 'calculadora', destino: () => '/ferramentas/calculadoras' },
-  { nome: 'Rotina', descricao: 'Banho, dentes e vermífugo', fundo: colors.premiumSurface, icone: 'relogio', destino: () => '/lembretes/rotina' },
+  {
+    nome: 'Cuidados de hoje',
+    descricao: 'O que fazer hoje e o que já foi feito',
+    fundo: colors.premiumSurface,
+    icone: 'check',
+    destino: (petId) => (petId ? { pathname: '/cuidados', params: { petId } } : '/pet/novo'),
+  },
+  { nome: 'Rotina', descricao: 'Banho, tosa, unhas, dentes e vermífugo', fundo: colors.premiumSurface, icone: 'relogio', destino: () => '/lembretes/rotina' },
   { nome: 'Lembretes', descricao: 'Doses e consultas', fundo: colors.premiumSurface, icone: 'sino', destino: () => '/lembretes' },
   {
     nome: 'Medicamentos',
