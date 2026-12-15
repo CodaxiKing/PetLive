@@ -38,6 +38,8 @@ type RemedioComPet = {
   horarios: (string | number)[] | null
   inicio: string
   fim: string | null
+  /** Ausente em banco sem a coluna: conta como remédio. */
+  tipo?: 'remedio' | 'suplemento'
   pets: { nome: string } | null
 }
 
@@ -83,7 +85,8 @@ export async function sincronizarDoses(): Promise<number> {
   const hoje = diaIso(new Date())
   const { data, error } = await supabase
     .from('medications')
-    .select('id, pet_id, nome, dose, horarios, inicio, fim, pets(nome)')
+    // '*' traz `tipo` quando a coluna existe, sem quebrar onde ela ainda não existe.
+    .select('*, pets(nome)')
     .eq('ativo', true)
     .lte('inicio', diaIso(new Date(Date.now() + DIAS_A_FRENTE * 86_400_000)))
     .or(`fim.is.null,fim.gte.${hoje}`)
@@ -129,11 +132,11 @@ export async function sincronizarDoses(): Promise<number> {
     const hora = `${String(quando.getHours()).padStart(2, '0')}:${String(quando.getMinutes()).padStart(2, '0')}`
     await Notifications.scheduleNotificationAsync({
       identifier: `${PREFIXO}${remedio.id}-${quando.getTime()}`,
-      content: conteudo(`Remédio do ${pet} às ${hora}`, `${remedio.nome} · ${remedio.dose}. Toque em Dei quando der.`, {
+      content: conteudo(`${remedio.tipo === 'suplemento' ? 'Suplemento' : 'Remédio'} do ${pet} às ${hora}`, `${remedio.nome} · ${remedio.dose}. Toque em Dei quando der.`, {
         tipo: 'dose',
         medication_id: remedio.id,
         prevista_para: quando.toISOString(),
-        url: `/pet/${remedio.pet_id}/medicamentos`,
+        url: `/pet/${remedio.pet_id}/${remedio.tipo === 'suplemento' ? 'suplementos' : 'medicamentos'}`,
       }),
       trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: momentoAvisoDose(quando), channelId: CANAL_PADRAO },
     })

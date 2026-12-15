@@ -147,9 +147,9 @@ export default function PetDetalhe() {
   const raca = petAtual.raca || (petAtual.especie === 'gato' ? 'Gato' : 'Cão')
   const sexo = petAtual.sexo === 'femea' ? 'fêmea' : petAtual.sexo === 'macho' ? 'macho' : null
   const vacinasEmDia = vacinas.filter((v) => (diasAte(v.proxima_dose) ?? 0) >= 0).length
-  const remediosAtivos = remedios.filter(emTratamentoHoje).length
+  const remediosAtivos = remedios.filter((r) => r.tipo !== 'suplemento' && emTratamentoHoje(r)).length
 
-  function ir(pathname: '/pet/[id]/carteirinha' | '/pet/[id]/editar' | '/pet/[id]/medicamentos' | '/pet/[id]/peso' | '/pet/[id]/consultas' | '/pet/[id]/vacina/nova' | '/pet/[id]/consultas/nova' | '/pet/[id]/linha-do-tempo' | '/pet/[id]/partida' | '/pet/[id]/senior' | '/pet/[id]/viagem' | '/pet/[id]/selos' | '/pet/[id]/atualizacoes' | '/pet/[id]/diario' | '/pet/[id]/diario/registro') {
+  function ir(pathname: '/pet/[id]/carteirinha' | '/pet/[id]/editar' | '/pet/[id]/medicamentos' | '/pet/[id]/peso' | '/pet/[id]/consultas' | '/pet/[id]/vacina/nova' | '/pet/[id]/consultas/nova' | '/pet/[id]/linha-do-tempo' | '/pet/[id]/partida' | '/pet/[id]/senior' | '/pet/[id]/viagem' | '/pet/[id]/selos' | '/pet/[id]/atualizacoes' | '/pet/[id]/diario' | '/pet/[id]/diario/registro' | '/pet/[id]/suplementos') {
     setMenuAberto(false)
     router.push({ pathname, params: { id: petAtual.id } })
   }
@@ -464,6 +464,9 @@ export default function PetDetalhe() {
             </Pressable>
             <Pressable accessibilityRole="button" onPress={() => ir('/pet/[id]/medicamentos')} style={estilos.opcao}>
               <Text style={estilos.opcaoTexto}>Remédios e doses</Text>
+            </Pressable>
+            <Pressable accessibilityRole="button" onPress={() => ir('/pet/[id]/suplementos')} style={estilos.opcao}>
+              <Text style={estilos.opcaoTexto}>Suplementos</Text>
             </Pressable>
             <Pressable accessibilityRole="button" onPress={() => ir('/pet/[id]/diario')} style={estilos.opcao}>
               <Text style={estilos.opcaoTexto}>Diário de saúde</Text>

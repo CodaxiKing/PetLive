@@ -52,12 +52,16 @@ async function carregarTudo(petId: string): Promise<Dados> {
 
   if (error) throw new Error(error.message)
 
+  // Suplementos têm a tela própria. O filtro é aqui, e não na consulta, para
+  // a tela seguir funcionando num banco que ainda não tem a coluna `tipo`.
   const lista = (
     (data ?? []) as (Omit<Remedio, 'horarios'> & { horarios: (string | number)[] | null })[]
-  ).map((linha) => ({
-    ...linha,
-    horarios: normalizarHorarios(linha.horarios),
-  }))
+  )
+    .filter((linha) => linha.tipo !== 'suplemento')
+    .map((linha) => ({
+      ...linha,
+      horarios: normalizarHorarios(linha.horarios),
+    }))
 
   const emCurso = lista.filter((r) => r.ativo && emTratamentoHoje(r))
   // Gerar as doses de hoje é escrita: sem internet segue com o que já existe.
