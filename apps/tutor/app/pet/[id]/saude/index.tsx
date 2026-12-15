@@ -87,6 +87,17 @@ export default function TelaMinhaSaude() {
           </View>
         ) : null}
 
+        <Tocavel accessibilityRole="button" onPress={() => router.push({ pathname: '/pet/[id]/saude/alergias', params: { id: pet.id } })} style={estilos.cartao}>
+          <View style={estilos.icone}>
+            <Icone nome="alerta" size={20} cor={colors.healthText} espessura={2.2} />
+          </View>
+          <View style={estilos.flex}>
+            <Text style={estilos.nome}>Perfil de alergias</Text>
+            <Text style={estilos.sub}>O que vai na ficha de emergência e na carteirinha</Text>
+          </View>
+          <Icone nome="seta" size={18} cor={colors.textMuted} />
+        </Tocavel>
+
         {ativas.map((c, indice) => {
           const definicao = doCatalogo(c.tipo)
           if (!definicao) return null

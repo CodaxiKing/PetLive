@@ -1,5 +1,7 @@
 import { supabase } from '../lib/supabase'
 import type { Pet } from '../pets/types'
+import { textoAlergias } from './alergias'
+import { carregarPerfilAlergias } from './alergiasDados'
 import { carregarCatalogo, carregarCondicoes, carregarRegistrosDoPet, urlsFotosCondicao } from './condicoes'
 import { carregarConsultas } from './consultas'
 import { carregarDiario } from './diario'
@@ -32,7 +34,7 @@ export async function carregarRelatorio(pet: Pet, usuarioId: string, dias: numbe
   const desde = inicioDoPeriodo(hoje, dias)
   const desdeInstante = new Date(`${desde}T00:00:00`)
 
-  const [catalogo, condicoes, registros, diario, pesos, consultas, resTratamentos, resVacinas, resPerfil] = await Promise.all([
+  const [catalogo, condicoes, registros, diario, pesos, consultas, resTratamentos, resVacinas, resPerfil, perfilAlergias] = await Promise.all([
     carregarCatalogo(),
     carregarCondicoes(pet.id),
     carregarRegistrosDoPet(pet.id, desdeInstante),
@@ -43,6 +45,7 @@ export async function carregarRelatorio(pet: Pet, usuarioId: string, dias: numbe
     supabase.from('medications').select('*').eq('pet_id', pet.id).order('nome'),
     supabase.from('vaccinations').select('nome, aplicada_em, proxima_dose').eq('pet_id', pet.id).order('aplicada_em', { ascending: false }),
     supabase.from('profiles').select('nome').eq('id', usuarioId).maybeSingle(),
+    carregarPerfilAlergias(pet.id),
   ])
   if (resTratamentos.error) throw new Error(resTratamentos.error.message)
   if (resVacinas.error) throw new Error(resVacinas.error.message)
@@ -90,7 +93,7 @@ export async function carregarRelatorio(pet: Pet, usuarioId: string, dias: numbe
       nascimento: pet.nascimento ?? null,
       castrado: pet.castrado ?? null,
       peso_atual: pet.peso_atual ?? null,
-      alergias: pet.alergias ?? null,
+      alergias: textoAlergias(perfilAlergias, pet.alergias),
     },
     tutor: (resPerfil.data as { nome: string | null } | null)?.nome ?? null,
     hoje,

@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
-import { useLocalSearchParams } from 'expo-router'
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { useAuth } from '../../../src/auth/AuthProvider'
 import { Tocavel } from '../../../src/components/Animacoes'
 import { BotaoPrimario } from '../../../src/components/BotaoPrimario'
@@ -16,6 +16,8 @@ import { abrirWhatsAppComTexto, idadePeso, ITENS_FICHA, mensagemFicha, secoesFic
 import { FolhaQR } from '../../../src/pets/FolhaQR'
 import { gerarLink, PRAZOS } from '../../../src/pets/linkCarteirinha'
 import { usePets } from '../../../src/pets/PetsProvider'
+import { textoAlergias as juntarAlergias, type PerfilAlergias } from '../../../src/saude/alergias'
+import { carregarPerfilAlergias } from '../../../src/saude/alergiasDados'
 import { colors } from '../../../src/theme/colors'
 import { fontFamily } from '../../../src/theme/typography'
 import { textoDeErro } from '../../../src/lib/erros'
@@ -35,9 +37,21 @@ export default function TelaFicha() {
 
   const [ligados, setLigados] = useState<Set<string>>(() => new Set(ITENS_FICHA.map((i) => i.chave)))
   const [alergias, setAlergias] = useState<string | null>(null)
+  const [perfil, setPerfil] = useState<PerfilAlergias | 'erro' | null>(null)
   const [prazo, setPrazo] = useState(1)
   const [enviando, setEnviando] = useState<'whatsapp' | 'qr' | null>(null)
   const [qr, setQr] = useState<{ codigo: string; expira_em: string } | null>(null)
+
+  useFocusEffect(
+    useCallback(() => {
+      if (!id) return
+      let vivo = true
+      carregarPerfilAlergias(id).then((p) => vivo && setPerfil(p), () => vivo && setPerfil('erro'))
+      return () => {
+        vivo = false
+      }
+    }, [id]),
+  )
 
   if (!pet) {
     return (
@@ -78,8 +92,15 @@ export default function TelaFicha() {
     }
   }
 
+  // O servidor monta a lista na hora de gerar; aqui é só a prévia.
+  const previaAlergias =
+    perfil === 'erro'
+      ? 'Não deu para mostrar agora. As alergias cadastradas vão na ficha.'
+      : perfil == null
+        ? textoAlergias.trim() || 'Carregando'
+        : (juntarAlergias(perfil, textoAlergias) ?? 'Nenhuma informada')
   const subtitulos: Record<string, string> = {
-    alergias: textoAlergias.trim() || 'Nenhuma informada',
+    alergias: previaAlergias,
     remedios: 'Nome e dose atual',
     vacinas: 'Datas e se estão em dia',
     contato: 'Para a clínica falar com você',
@@ -110,7 +131,7 @@ export default function TelaFicha() {
             <View style={estilos.itemLinha}>
               <View style={estilos.flex}>
                 <Text style={estilos.itemTitulo}>{item.titulo}</Text>
-                <Text style={estilos.itemSub} numberOfLines={1}>
+                <Text style={estilos.itemSub} numberOfLines={item.chave === 'alergias' ? 4 : 1}>
                   {subtitulos[item.chave]}
                 </Text>
               </View>
@@ -127,6 +148,11 @@ export default function TelaFicha() {
                 maxLength={500}
                 style={estilos.campo}
               />
+            ) : null}
+            {item.chave === 'alergias' && ligados.has('alergias') ? (
+              <Tocavel accessibilityRole="button" onPress={() => router.push({ pathname: '/pet/[id]/saude/alergias', params: { id: pet.id } })}>
+                <Text style={estilos.linkAlergias}>Abrir o perfil de alergias</Text>
+              </Tocavel>
             ) : null}
           </View>
         ))}
@@ -184,6 +210,7 @@ const estilos = StyleSheet.create({
   itemLinha: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   itemTitulo: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.black },
   itemSub: { fontFamily: fontFamily.regular, fontSize: 13, color: '#566070' },
+  linkAlergias: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.primaryDeep, paddingVertical: 6 },
   campo: {
     backgroundColor: colors.white,
     borderRadius: 16,

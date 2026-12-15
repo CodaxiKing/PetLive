@@ -10,6 +10,7 @@ import { mensagemDeErro } from '../../../../../src/lib/cacheOffline'
 import { textoDeErro } from '../../../../../src/lib/erros'
 import { mascaraData, mascaraHora } from '../../../../../src/lib/mascaras'
 import { escolherFoto, type AtivoFoto } from '../../../../../src/pets/CampoFoto'
+import { repositorioPasseiosLocal } from '../../../../../src/passeios/local'
 import { usePets } from '../../../../../src/pets/PetsProvider'
 import { dataParaExibicao, dataParaIso } from '../../../../../src/pets/types'
 import { useLimitesPlano } from '../../../../../src/premium/useLimitesPlano'
@@ -38,6 +39,8 @@ import {
 } from '../../../../../src/saude/condicoesRegras'
 import { isoLocal } from '../../../../../src/saude/diarioRegras'
 import { COR_TOM } from '../../../../../src/saude/GraficoDiario'
+import { minutosPorDia } from '../../../../../src/saude/obesidade'
+import { carregarPesos, registrarPeso, type RegistroPeso } from '../../../../../src/saude/peso'
 import { colors } from '../../../../../src/theme/colors'
 import { fontFamily } from '../../../../../src/theme/typography'
 
@@ -118,6 +121,8 @@ export default function TelaRegistroCondicao() {
   const [fotoSalva, setFotoSalva] = useState<string | null>(null)
   const [fotoUrl, setFotoUrl] = useState<string | null>(null)
   const [salvando, setSalvando] = useState(false)
+  const [ultimoPeso, setUltimoPeso] = useState<RegistroPeso | null>(null)
+  const [minutos, setMinutos] = useState<Map<string, number>>(() => new Map())
 
   useEffect(() => {
     if (!id || !condicaoId) return
@@ -151,7 +156,28 @@ export default function TelaRegistroCondicao() {
     }
   }, [id, condicaoId, registroId])
 
+  // Obesidade: sugere o que já está em Peso e em Passeios, sem preencher sozinho.
+  const obesidade = definicao?.tipo === 'obesidade'
+  const usuarioId = user?.id
+  useEffect(() => {
+    if (!obesidade || !id || !usuarioId) return
+    let vivo = true
+    carregarPesos(id).then((lista) => vivo && setUltimoPeso(lista.at(-1) ?? null), () => undefined)
+    repositorioPasseiosLocal(usuarioId).carregar().then((lista) => vivo && setMinutos(minutosPorDia(lista, id)), () => undefined)
+    return () => {
+      vivo = false
+    }
+  }, [obesidade, id, usuarioId])
+
   if (!pet) return <View style={estilos.tela} />
+
+  function sugestao(chave: string): { texto: string; valor: number } | null {
+    if (!obesidade) return null
+    if (chave === 'peso' && ultimoPeso) return { texto: `Usar ${formatarNumero(ultimoPeso.peso)} kg, de ${dataParaExibicao(ultimoPeso.medido_em)}`, valor: ultimoPeso.peso }
+    const doDia = minutos.get(dataParaIso(data) ?? '')
+    if (chave === 'atividade' && doDia) return { texto: `Usar ${doDia} min dos passeios do dia`, valor: doDia }
+    return null
+  }
 
   const definir = (chave: string, valor: ValorCampo | null) =>
     setValores((v) => {
@@ -215,6 +241,11 @@ export default function TelaRegistroCondicao() {
       await salvarRegistro(condicaoId, { registrado_em: instante.toISOString(), dados, observacao: anotacao, foto_path: foto }, existente?.id)
       // A foto antiga só sai depois que o registro novo está gravado.
       if (existente?.foto_path && existente.foto_path !== foto) await removerFotoCondicao(existente.foto_path)
+      // O peso de hoje vale também para a tela Peso e a ficha do pet.
+      const peso = dados.peso
+      if (obesidade && typeof peso === 'number' && dia === isoLocal(new Date()) && peso !== existente?.dados.peso) {
+        await registrarPeso(pet.id, peso).catch(() => Alert.alert('Registro salvo', 'Só não deu para atualizar a tela Peso. Registre o peso por lá quando puder.'))
+      }
       router.back()
     } catch (e) {
       if (enviada) await removerFotoCondicao(enviada)
@@ -245,6 +276,7 @@ export default function TelaRegistroCondicao() {
 
   function campo(c: CampoCondicao) {
     const valor = valores[c.chave]
+    const dica = c.tipo === 'numero' ? sugestao(c.chave) : null
     return (
       <View key={c.chave} style={estilos.card}>
         <Text style={estilos.cardRotulo}>{c.rotulo}</Text>
@@ -265,6 +297,12 @@ export default function TelaRegistroCondicao() {
             <Text style={estilos.unidade}>{c.unidade}</Text>
           </View>
         ) : null}
+        {dica && !numeros[c.chave]?.trim() ? (
+          <Pressable accessibilityRole="button" hitSlop={10} onPress={() => setNumeros((n) => ({ ...n, [c.chave]: formatarNumero(dica.valor) }))}>
+            <Text style={estilos.limpar}>{dica.texto}</Text>
+          </Pressable>
+        ) : null}
+        {obesidade && c.chave === 'peso' ? <Text style={estilos.cardAjuda}>O peso de hoje também vai para a tela Peso.</Text> : null}
         {c.tipo === 'opcao' ? (
           <View style={estilos.pilulas}>
             {c.opcoes.map((o) => (

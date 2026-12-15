@@ -10,7 +10,7 @@ import {
   Text,
   View,
 } from 'react-native'
-import { router } from 'expo-router'
+import { router, useLocalSearchParams } from 'expo-router'
 import { Tocavel } from '../../src/components/Animacoes'
 import { BotaoPrimario } from '../../src/components/BotaoPrimario'
 import { Campo } from '../../src/components/Campo'
@@ -75,9 +75,12 @@ function PetChip({ pet, onPress }: { pet: Pet | null; onPress: () => void }) {
 export default function NovoLembrete() {
   const { criarLembrete, salvando } = useLembretes()
   const { pets, petAtivo } = usePets()
-  const [etapa, setEtapa] = useState<'tipo' | 'detalhes'>('tipo')
+  // Aberto pelo painel de uma condição: já vem com o pet, o título e o vínculo.
+  const { pet: petParam, titulo: tituloParam, condicao: condicaoParam } = useLocalSearchParams<{ pet?: string; titulo?: string; condicao?: string }>()
+  const petDaCondicao = condicaoParam && petParam ? petParam : null
+  const [etapa, setEtapa] = useState<'tipo' | 'detalhes'>(petDaCondicao ? 'detalhes' : 'tipo')
   const [escolha, setEscolha] = useState<Escolha | null>(null)
-  const [form, setForm] = useState({ ...LEMBRETE_FORM_VAZIO, pet_id: petAtivo?.id ?? null })
+  const [form, setForm] = useState({ ...LEMBRETE_FORM_VAZIO, pet_id: petDaCondicao ?? petAtivo?.id ?? null, titulo: petDaCondicao ? (tituloParam ?? '') : '' })
   const [escolhendoPet, setEscolhendoPet] = useState(false)
   const horaEditada = useRef(false)
 
@@ -121,7 +124,8 @@ export default function NovoLembrete() {
       Alert.alert('Falta o intervalo', 'Informe a cada quantos dias repete.')
       return
     }
-    const lembrete = await criarLembrete(form)
+    // Trocou o pet: o lembrete vale, mas deixa de pertencer à condição.
+    const lembrete = await criarLembrete({ ...form, condicao_id: petDaCondicao && form.pet_id === petDaCondicao ? condicaoParam : null })
     if (lembrete) router.back()
   }
 
