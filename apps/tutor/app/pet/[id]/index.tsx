@@ -29,6 +29,8 @@ import { idadeEmAnos } from '../../../src/pets/types'
 import { carregarConsultas, type Consulta } from '../../../src/saude/consultas'
 import { GraficoPeso } from '../../../src/saude/GraficoPeso'
 import { carregarPesos, formatarKg, type RegistroPeso } from '../../../src/saude/peso'
+import { petsComRegistro } from '../../../src/saude/diario'
+import { isoLocal } from '../../../src/saude/diarioRegras'
 import { dataParaExibicao, diasAte, rotuloDose } from '../../../src/saude/types'
 import { useVacinas } from '../../../src/saude/VacinasProvider'
 import { useRemedios } from '../../../src/remedios/RemediosProvider'
@@ -86,6 +88,8 @@ export default function PetDetalhe() {
   const [menuAberto, setMenuAberto] = useState(false)
   const [calendarioAberto, setCalendarioAberto] = useState(false)
   const [selos, setSelos] = useState<Set<Selo>>(new Set())
+  // Diário de saúde: já tem registro hoje? Null enquanto não se sabe.
+  const [diarioHoje, setDiarioHoje] = useState<boolean | null>(null)
 
   const pet = pets.find((p) => p.id === id) ?? null
 
@@ -103,6 +107,7 @@ export default function PetDetalhe() {
       // Pode ter virado sênior desde o último job: o servidor confere e cria a rotina.
       conferirSenior(id).then((senior) => senior && marcarSenior(id), () => undefined)
       conferirSelos(id).then(setSelos, () => undefined)
+      petsComRegistro([id], isoLocal(new Date())).then((feitos) => setDiarioHoje(feitos.has(id)), () => undefined)
       // Guarda compartilhada: nomes para o "por Ana" nos registros.
       carregarCuidadores(id).then(setCuidadores, () => setCuidadores(null))
     }, [id, marcarSenior]),
@@ -142,9 +147,9 @@ export default function PetDetalhe() {
   const raca = petAtual.raca || (petAtual.especie === 'gato' ? 'Gato' : 'Cão')
   const sexo = petAtual.sexo === 'femea' ? 'fêmea' : petAtual.sexo === 'macho' ? 'macho' : null
   const vacinasEmDia = vacinas.filter((v) => (diasAte(v.proxima_dose) ?? 0) >= 0).length
-  const remediosAtivos = remedios.filter(emTratamentoHoje).length
+  const remediosAtivos = remedios.filter((r) => r.tipo !== 'suplemento' && emTratamentoHoje(r)).length
 
-  function ir(pathname: '/pet/[id]/carteirinha' | '/pet/[id]/editar' | '/pet/[id]/medicamentos' | '/pet/[id]/peso' | '/pet/[id]/consultas' | '/pet/[id]/vacina/nova' | '/pet/[id]/consultas/nova' | '/pet/[id]/linha-do-tempo' | '/pet/[id]/partida' | '/pet/[id]/senior' | '/pet/[id]/viagem' | '/pet/[id]/selos' | '/pet/[id]/atualizacoes') {
+  function ir(pathname: '/pet/[id]/carteirinha' | '/pet/[id]/editar' | '/pet/[id]/medicamentos' | '/pet/[id]/peso' | '/pet/[id]/consultas' | '/pet/[id]/vacina/nova' | '/pet/[id]/consultas/nova' | '/pet/[id]/linha-do-tempo' | '/pet/[id]/partida' | '/pet/[id]/senior' | '/pet/[id]/viagem' | '/pet/[id]/selos' | '/pet/[id]/atualizacoes' | '/pet/[id]/diario' | '/pet/[id]/diario/registro' | '/pet/[id]/suplementos' | '/pet/[id]/saude' | '/pet/[id]/relatorio' | '/pet/[id]/corpo' | '/pet/[id]/alimentacao' | '/pet/[id]/validades') {
     setMenuAberto(false)
     router.push({ pathname, params: { id: petAtual.id } })
   }
@@ -253,6 +258,24 @@ export default function PetDetalhe() {
               </View>
             ))}
             {selos.size === 0 ? <Text style={estilos.selosVazio}>Selos de cuidado ›</Text> : <Text style={estilos.selosMais}>›</Text>}
+          </Tocavel>
+
+          <Tocavel
+            accessibilityRole="button"
+            accessibilityLabel={diarioHoje ? 'Diário de saúde: registrado hoje' : 'Diário de saúde: registrar o dia de hoje'}
+            onPress={() => ir(diarioHoje === false && !somenteLeitura ? '/pet/[id]/diario/registro' : '/pet/[id]/diario')}
+            style={[estilos.diario, diarioHoje ? estilos.diarioFeito : null]}
+          >
+            <View style={estilos.seniorIcone}>
+              <Icone nome={diarioHoje ? 'check' : 'coracao'} size={20} cor={diarioHoje ? colors.successText : colors.primaryDeep} espessura={2.2} />
+            </View>
+            <View style={estilos.flex}>
+              <Text style={estilos.diarioTitulo}>Diário de saúde</Text>
+              <Text style={estilos.diarioSub}>
+                {diarioHoje ? 'Registrado hoje' : `Como ${petAtual.sexo === 'femea' ? 'a' : 'o'} ${petAtual.nome} está hoje?`}
+              </Text>
+            </View>
+            <Icone nome="seta" size={18} cor={colors.textMuted} />
           </Tocavel>
 
           {seniores.has(petAtual.id) ? (
@@ -442,6 +465,37 @@ export default function PetDetalhe() {
             <Pressable accessibilityRole="button" onPress={() => ir('/pet/[id]/medicamentos')} style={estilos.opcao}>
               <Text style={estilos.opcaoTexto}>Remédios e doses</Text>
             </Pressable>
+            <Pressable accessibilityRole="button" onPress={() => ir('/pet/[id]/suplementos')} style={estilos.opcao}>
+              <Text style={estilos.opcaoTexto}>Suplementos</Text>
+            </Pressable>
+            <Pressable accessibilityRole="button" onPress={() => ir('/pet/[id]/saude')} style={estilos.opcao}>
+              <Text style={estilos.opcaoTexto}>Minha Saúde</Text>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => {
+                setMenuAberto(false)
+                router.push({ pathname: '/cuidados', params: { petId: petAtual.id } })
+              }}
+              style={estilos.opcao}
+            >
+              <Text style={estilos.opcaoTexto}>Cuidados de hoje</Text>
+            </Pressable>
+            <Pressable accessibilityRole="button" onPress={() => ir('/pet/[id]/alimentacao')} style={estilos.opcao}>
+              <Text style={estilos.opcaoTexto}>Alimentação</Text>
+            </Pressable>
+            <Pressable accessibilityRole="button" onPress={() => ir('/pet/[id]/validades')} style={estilos.opcao}>
+              <Text style={estilos.opcaoTexto}>Validades</Text>
+            </Pressable>
+            <Pressable accessibilityRole="button" onPress={() => ir('/pet/[id]/corpo')} style={estilos.opcao}>
+              <Text style={estilos.opcaoTexto}>Mapa corporal</Text>
+            </Pressable>
+            <Pressable accessibilityRole="button" onPress={() => ir('/pet/[id]/relatorio')} style={estilos.opcao}>
+              <Text style={estilos.opcaoTexto}>Relatório veterinário</Text>
+            </Pressable>
+            <Pressable accessibilityRole="button" onPress={() => ir('/pet/[id]/diario')} style={estilos.opcao}>
+              <Text style={estilos.opcaoTexto}>Diário de saúde</Text>
+            </Pressable>
             <Pressable accessibilityRole="button" onPress={() => ir('/pet/[id]/linha-do-tempo')} style={estilos.opcao}>
               <Text style={estilos.opcaoTexto}>Linha do tempo</Text>
             </Pressable>
@@ -453,7 +507,7 @@ export default function PetDetalhe() {
               }}
               style={estilos.opcao}
             >
-              <Text style={estilos.opcaoTexto}>Cartão de vacina e exames</Text>
+              <Text style={estilos.opcaoTexto}>Documentos de saúde</Text>
             </Pressable>
             <Pressable accessibilityRole="button" onPress={() => ir('/pet/[id]/viagem')} style={estilos.opcao}>
               <Text style={estilos.opcaoTexto}>Checklist de viagem</Text>
@@ -596,6 +650,10 @@ const estilos = StyleSheet.create({
   selosVazio: { fontFamily: fontFamily.bold, fontSize: 13, color: '#566070' },
   selosMais: { fontFamily: fontFamily.bold, fontSize: 18, color: '#566070', paddingHorizontal: 4 },
   senior: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#FFF0C9', borderRadius: 26, padding: 12, marginTop: 14 },
+  diario: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.primarySurface, borderRadius: 26, padding: 12, marginTop: 14 },
+  diarioFeito: { backgroundColor: colors.successSurface },
+  diarioTitulo: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.black },
+  diarioSub: { fontFamily: fontFamily.regular, fontSize: 13, color: colors.text },
   seniorIcone: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
   seniorTitulo: { fontFamily: fontFamily.bold, fontSize: 16, color: '#4A3800' },
   seniorSub: { fontFamily: fontFamily.regular, fontSize: 13, color: '#8A6414' },

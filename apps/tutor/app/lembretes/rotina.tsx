@@ -166,6 +166,9 @@ export default function Rotina() {
             })}
 
             <Text style={estilos.nota}>
+              Os intervalos são um ponto de partida. A frequência certa de tosa, unhas e ouvidos varia com a raça e a pelagem: siga a orientação do veterinário.
+            </Text>
+            <Text style={estilos.nota}>
               Cada lembrete aparece também na tela de Lembretes e respeita o Não perturbe.
             </Text>
           </>

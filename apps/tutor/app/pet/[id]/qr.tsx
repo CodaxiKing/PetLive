@@ -11,8 +11,8 @@ import { carregarQr, salvarQr, urlQr, type QrPet } from '../../../src/pets/qrCol
 import { colors } from '../../../src/theme/colors';
 import { fontFamily } from '../../../src/theme/typography';
 
-const escolhas = { show_photo: 'Foto do pet', show_phone: 'Seu telefone', show_allergies: 'Alergias e condições', active: 'QR ativo' } as const;
-const iniciais = { show_photo: false, show_phone: false, show_allergies: false, active: true };
+const escolhas = { show_photo: 'Foto do pet', show_phone: 'Seu telefone', show_allergies: 'Alergias e condições', show_microchip: 'Número do microchip', active: 'QR ativo' } as const;
+const iniciais = { show_photo: false, show_phone: false, show_allergies: false, show_microchip: false, active: true };
 
 export default function QrColeira() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -38,7 +38,7 @@ function EditorQr({ pet, nome }: { pet: string; nome: string }) {
     let vivo = true;
     carregarQr(pet).then((q) => {
       if (!vivo) return;
-      setSalvo(q); setCampos(q ?? iniciais); setErro(null); setCarregando(false); setCarregado(true);
+      setSalvo(q); setCampos(q ? { ...iniciais, ...q, show_microchip: q.show_microchip === true } : iniciais); setErro(null); setCarregando(false); setCarregado(true);
     }).catch(() => { if (vivo) { setErro('Não foi possível carregar o QR. Tente novamente.'); setCarregando(false); setCarregado(false); } });
     return () => { vivo = false; ciclo.current++; };
   // A tentativa permite repetir a consulta após falha de rede.
@@ -83,13 +83,13 @@ function EditorQr({ pet, nome }: { pet: string; nome: string }) {
         <View ref={etiqueta} collapsable={false} onLayout={() => setPronto(true)} style={s.etiqueta}>
           <EtiquetaColeira nome={nome} url={urlQr(salvo.code)} />
         </View>
-        <Text style={s.texto}>Página pública: nome e espécie{salvo.show_photo ? ', foto' : ''}{salvo.show_phone ? ', telefone do tutor' : ''}{salvo.show_allergies ? ', alergias e condições' : ''}. O endereço permanece o mesmo ao salvar.</Text>
+        <Text style={s.texto}>Página pública: nome e espécie{salvo.show_photo ? ', foto' : ''}{salvo.show_phone ? ', telefone do tutor' : ''}{salvo.show_allergies ? ', alergias e condições' : ''}{salvo.show_microchip ? ', número do microchip (se cadastrado)' : ''}. O endereço permanece o mesmo ao salvar.</Text>
         {alterado ? <Text style={s.texto}>Salve as permissões antes de baixar.</Text> : null}
         <BotaoPrimario titulo="Baixar etiqueta PNG" desabilitado={alterado || !pronto || ocupado} onPress={() => { void executar(true); }} />
       </> : salvo ? <Text style={s.texto}>QR desativado. A etiqueta não mostra dados até você ativar novamente.</Text> : null}
     </> : null}
     {erro ? <View><Text accessibilityRole="alert" style={s.erro}>{erro}</Text><Pressable accessibilityRole="button" onPress={() => setTentativa((n) => n + 1)}><Text style={s.link}>Recarregar QR</Text></Pressable></View> : null}
-    <Text style={s.texto}>Ao ativar foto, telefone ou alergias, você permite que qualquer pessoa com a etiqueta ou o link veja esses dados. Você pode desativar o QR a qualquer momento. Não incluímos endereço ou histórico de saúde.</Text>
+    <Text style={s.texto}>Ao ativar foto, telefone, alergias ou microchip, você permite que qualquer pessoa com a etiqueta ou o link veja esses dados. Você pode desativar o QR a qualquer momento. Não incluímos endereço ou histórico de saúde.</Text>
   </ScrollView>;
 }
 const s = StyleSheet.create({

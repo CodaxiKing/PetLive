@@ -11,6 +11,7 @@ import { supabase } from '../../../src/lib/supabase'
 import { voltarOuInicio } from '../../../src/lib/voltar'
 import { usePlano } from '../../../src/lib/plano'
 import { abrirPdf, compartilharPdf } from '../../../src/lib/pdf'
+import { formatarMicrochip } from '../../../src/pets/microchip'
 import { AvatarPet } from '../../../src/pets/AvatarPet'
 import { camposPdf, camposPdfIniciais, htmlCarteirinha } from '../../../src/pets/carteirinhaPdf'
 import {
@@ -262,6 +263,14 @@ export default function TelaCarteirinha() {
                     {pet.raca ?? 'Não informada'}
                   </Text>
                 </View>
+                {pet.microchip ? (
+                  <View style={estilos.cuidado}>
+                    <Text style={estilos.cuidadoRotulo}>Microchip</Text>
+                    <Text style={estilos.cuidadoValor} selectable>
+                      {formatarMicrochip(pet.microchip)}
+                    </Text>
+                  </View>
+                ) : null}
               </View>
             </Bloco>
 

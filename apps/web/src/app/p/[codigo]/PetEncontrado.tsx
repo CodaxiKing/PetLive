@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 
-type Pet = { nome: string; especie: string; foto?: string | null; telefone?: string | null; alergias?: string | null };
+type Pet = { nome: string; especie: string; foto?: string | null; telefone?: string | null; alergias?: string | null; microchip?: string | null };
 type Resultado = { valido?: boolean; limite?: boolean; pet?: Pet; procurado?: { desde: string; mensagem: string | null } };
 type Envio = 'parado' | 'localizando' | 'enviando' | 'enviado' | 'negado' | 'erro' | 'limite';
 
@@ -86,6 +86,7 @@ export default function PetEncontrado() {
       {procurado ? <section role="alert" className="mb-6 rounded-2xl bg-[#C0392B] p-5 text-white"><p className="text-sm font-extrabold tracking-widest">PROCURA-SE</p><p className="mt-1 font-bold">O tutor está procurando {pet.nome} desde {new Date(procurado.desde).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}. Envie sua localização abaixo: ele recebe na hora.</p>{procurado.mensagem ? <p className="mt-3 whitespace-pre-wrap">“{procurado.mensagem}”</p> : null}</section> : null}
       <h1 className="text-3xl font-bold">{pet.nome}</h1><p className="my-3">{pet.especie === 'gato' ? 'Gato' : 'Cão'}</p>
       {pet.alergias ? <section className="my-6 rounded-2xl bg-rose-50 p-5"><h2 className="font-bold">Alergias e condições</h2><p className="whitespace-pre-wrap">{pet.alergias}</p></section> : null}
+      {pet.microchip ? <section className="my-6 rounded-2xl bg-neutral-100 p-5"><h2 className="font-bold">Microchip</h2><p className="font-mono tracking-wider">{pet.microchip}</p><p className="mt-1 text-sm">Uma clínica veterinária pode ler o chip e conferir este número.</p></section> : null}
       {telefone ? <div className="my-6 flex flex-wrap gap-4"><a className="rounded-full bg-black px-6 py-3 text-white" href={`tel:+${whatsapp}`}>Ligar para o tutor</a><a className="rounded-full bg-black px-6 py-3 text-white" href={`https://wa.me/${whatsapp}`} rel="noreferrer">WhatsApp do tutor</a></div> : <p className="my-6">O tutor não disponibilizou telefone neste QR.</p>}
       <EnviarLocalizacao codigo={codigo} nome={pet.nome} />
       <p className="text-sm">Somente os dados autorizados pelo tutor aparecem aqui. Aproxime-se com cuidado e não persiga o pet.</p>

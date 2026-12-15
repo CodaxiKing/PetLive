@@ -6,6 +6,7 @@ import { cadastrarPet } from './cadastrarPet'
 import { carregarPetsConta, criarCargaPets } from './carregarPetsConta'
 import { escreverPet, excluirPet } from './escreverPet'
 import type { Pet, PetForm } from './types'
+import { normalizarMicrochip } from './microchip'
 import { FORM_VAZIO, formParaRegistro } from './types'
 import { textoDeErro } from '../lib/erros'
 
@@ -102,7 +103,9 @@ export function PetsProvider({ children }: { children: ReactNode }) {
     setErro(null)
     try {
       const { tutor_id: _tutorIdNaoAlterado, ...dadosPet } = formParaRegistro(form, tutorId)
-      const pet = await escreverPet(tutorId, id, dadosPet)
+      // Campo de microchip esvaziado na edição: apaga o número que estava salvo.
+      const apagarMicrochip = form.microchip !== undefined && !normalizarMicrochip(form.microchip)
+      const pet = await escreverPet(tutorId, id, apagarMicrochip ? { ...dadosPet, microchip: null } : dadosPet)
       carga.invalidar()
       setCarregando(false)
       setPets((atual) => atual.map((p) => (p.id === id ? pet : p)))

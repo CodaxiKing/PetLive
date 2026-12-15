@@ -142,6 +142,27 @@ function RaizProtegida() {
                 <Stack.Screen name="apoio-luto" />
                 <Stack.Screen name="pet/[id]/senior" />
                 <Stack.Screen name="pet/[id]/qualidade-de-vida" />
+                <Stack.Screen name="pet/[id]/diario/index" />
+                <Stack.Screen name="pet/[id]/diario/registro" />
+                <Stack.Screen name="pet/[id]/suplementos" />
+                <Stack.Screen name="pet/[id]/validades" />
+                <Stack.Screen name="pet/[id]/suplemento/novo" />
+                <Stack.Screen name="pet/[id]/suplemento/[suplemento]" />
+                <Stack.Screen name="pet/[id]/relatorio" />
+                <Stack.Screen name="pet/[id]/alimentacao/index" />
+                <Stack.Screen name="pet/[id]/alimentacao/alimento" />
+                <Stack.Screen name="pet/[id]/alimentacao/refeicao" />
+                <Stack.Screen name="pet/[id]/alimentacao/restricoes" />
+                <Stack.Screen name="pet/[id]/alimentacao/transicao" />
+                <Stack.Screen name="pet/[id]/corpo/index" />
+                <Stack.Screen name="pet/[id]/corpo/nova" />
+                <Stack.Screen name="pet/[id]/corpo/[marcacao]/index" />
+                <Stack.Screen name="pet/[id]/corpo/[marcacao]/registro" />
+                <Stack.Screen name="pet/[id]/corpo/[marcacao]/comparar" />
+                <Stack.Screen name="pet/[id]/saude/index" />
+                <Stack.Screen name="pet/[id]/saude/nova" />
+                <Stack.Screen name="pet/[id]/saude/[condicao]/index" />
+                <Stack.Screen name="pet/[id]/saude/[condicao]/registro" />
                 <Stack.Screen name="cuidados/fogos" />
                 <Stack.Screen name="pet/[id]/viagem" />
                 <Stack.Screen name="pet/[id]/selos" />
@@ -161,6 +182,8 @@ function RaizProtegida() {
                 <Stack.Screen name="lembretes/index" />
                 <Stack.Screen name="lembretes/novo" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
                 <Stack.Screen name="lembretes/rotina" />
+                <Stack.Screen name="cuidados/index" />
+                <Stack.Screen name="cuidados/historico" />
                 <Stack.Screen name="avisos" />
                 <Stack.Screen name="avisos/caixa" />
                 <Stack.Screen name="termos" options={{ animation: 'fade_from_bottom' }} />
