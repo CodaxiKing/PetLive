@@ -142,6 +142,8 @@ function RaizProtegida() {
                 <Stack.Screen name="apoio-luto" />
                 <Stack.Screen name="pet/[id]/senior" />
                 <Stack.Screen name="pet/[id]/qualidade-de-vida" />
+                <Stack.Screen name="pet/[id]/diario" />
+                <Stack.Screen name="pet/[id]/diario-historico" />
                 <Stack.Screen name="cuidados/fogos" />
                 <Stack.Screen name="pet/[id]/viagem" />
                 <Stack.Screen name="pet/[id]/selos" />

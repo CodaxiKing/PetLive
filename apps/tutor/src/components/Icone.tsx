@@ -24,6 +24,7 @@ import { LockSimple } from 'phosphor-react-native/src/icons/LockSimple';
 import { MagnifyingGlass } from 'phosphor-react-native/src/icons/MagnifyingGlass';
 import { MagnifyingGlassMinus } from 'phosphor-react-native/src/icons/MagnifyingGlassMinus';
 import { MapPin } from 'phosphor-react-native/src/icons/MapPin';
+import { Notebook } from 'phosphor-react-native/src/icons/Notebook';
 import { NavigationArrow } from 'phosphor-react-native/src/icons/NavigationArrow';
 import { PawPrint } from 'phosphor-react-native/src/icons/PawPrint';
 import { PencilSimple } from 'phosphor-react-native/src/icons/PencilSimple';
@@ -89,6 +90,7 @@ const DESENHOS = {
   engrenagem: GearSix,
   coracao: Heart,
   navegador: Globe,
+  diario: Notebook,
 } satisfies Record<string, ComponentType<IconProps>>;
 
 export type NomeIcone = keyof typeof DESENHOS;

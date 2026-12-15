@@ -37,6 +37,7 @@ import {
   type DoseHoje,
 } from '../../src/remedios/doses';
 import { useRemedios } from '../../src/remedios/RemediosProvider';
+import { petsComDiarioHoje } from '../../src/saude/diario';
 import { useVacinas } from '../../src/saude/VacinasProvider';
 import { colors } from '../../src/theme/colors';
 import { fontFamily } from '../../src/theme/typography';
@@ -133,6 +134,22 @@ export default function Inicio() {
         vivo = false;
       };
     }, []),
+  );
+  // Diário de saúde: o cartão mostra se o de hoje já foi registrado.
+  const [diarioHoje, setDiarioHoje] = useState<boolean | null>(null);
+  const petAtivoId = petAtivo?.id;
+  useFocusEffect(
+    useCallback(() => {
+      if (!petAtivoId) return;
+      let vivo = true;
+      petsComDiarioHoje([petAtivoId]).then(
+        (feitos) => vivo && setDiarioHoje(feitos.has(petAtivoId)),
+        () => vivo && setDiarioHoje(null),
+      );
+      return () => {
+        vivo = false;
+      };
+    }, [petAtivoId]),
   );
   const { vacinas, carregando: carregandoVacinas } = useVacinas();
   const [ola] = useState(saudacao);
@@ -355,6 +372,26 @@ export default function Inicio() {
               ))}
             </View>
           </>
+        ) : null}
+
+        {petAtivo ? (
+          <Tocavel
+            accessibilityRole="button"
+            accessibilityLabel={diarioHoje ? 'Diário de saúde de hoje já registrado. Ver ou atualizar' : 'Registrar o diário de saúde de hoje'}
+            onPress={() => router.push({ pathname: '/pet/[id]/diario', params: { id: petAtivo.id } })}
+            style={[estilos.lista, estilos.linha]}
+          >
+            <View style={[estilos.linhaIcone, { backgroundColor: diarioHoje ? colors.successSurface : colors.healthSurface }]}>
+              <Icone nome={diarioHoje ? 'check' : 'diario'} size={20} cor={diarioHoje ? colors.successText : colors.healthText} espessura={diarioHoje ? 2.2 : 1.8} />
+            </View>
+            <View style={estilos.flex}>
+              <Text style={estilos.linhaTitulo} numberOfLines={1}>Diário de saúde</Text>
+              <Text style={estilos.linhaSub} numberOfLines={1}>
+                {diarioHoje ? 'Já registrado hoje · toque para ver' : `Como ${petAtivo.sexo === 'femea' ? 'a' : 'o'} ${nomePet} está hoje? Leva 1 minuto`}
+              </Text>
+            </View>
+            <Icone nome="seta" size={18} cor={colors.textMuted} />
+          </Tocavel>
         ) : null}
 
         <View style={estilos.secao}>

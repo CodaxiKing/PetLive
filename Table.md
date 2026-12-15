@@ -4,7 +4,7 @@ Todas as tabelas do esquema `public` do Supabase que o app do tutor, o site, o p
 
 ## Como foi levantado
 
-- **Fonte:** as 149 migrações de `supabase/migrations`, aplicadas em ordem num Postgres em memória (`supabase/tests/banco-memoria.mjs`). O banco hospedado `petlive-dev` foi conferido quando havia 135 tabelas; `pet_conquistas`, a coluna `pets.borda` e `lojista_contas` entram nele quando as migrações `20270117000000_conquistas_bordas.sql` e `20270122000000_painel_lojista.sql` forem aplicadas.
+- **Fonte:** as 150 migrações de `supabase/migrations`, aplicadas em ordem num Postgres em memória (`supabase/tests/banco-memoria.mjs`). O banco hospedado `petlive-dev` foi conferido quando havia 135 tabelas; `pet_conquistas`, a coluna `pets.borda`, `lojista_contas`, `diario_saude` e `diario_sintomas` entram nele quando as migrações `20270117000000_conquistas_bordas.sql`, `20270122000000_painel_lojista.sql` e `20270123000000_diario_saude.sql` forem aplicadas.
 - **Uso:** nomes de tabelas e funções do banco citados no código de `apps/tutor`, `apps/web/src` (site, `admin` e `lojista`) e `supabase/functions`.
   - **direto**: o código lê ou grava a tabela pela API (`from(...)`).
   - **função**: o código chama uma função do banco (`rpc(...)`) que lê ou grava a tabela, inclusive por funções que ela chama.
@@ -15,8 +15,8 @@ Todas as tabelas do esquema `public` do Supabase que o app do tutor, o site, o p
 
 | | Tabelas |
 |---|---|
-| Total no banco | 137 |
-| Usadas pelo app do tutor | 114 |
+| Total no banco | 139 |
+| Usadas pelo app do tutor | 116 |
 | Usadas pelo site | 19 |
 | Usadas pelo painel admin | 70 |
 | Usadas pelo painel do lojista | 21 |
@@ -165,6 +165,8 @@ Todas as tabelas do esquema `public` do Supabase que o app do tutor, o site, o p
 | [`album_orders`](#album_orders) | Album pedido | função |  |  |  | função | sim |
 | [`pet_conquistas`](#pet_conquistas) | Conquistas bordas | função |  |  |  |  |  |
 | [`lojista_contas`](#lojista_contas) | Painel lojista |  |  |  | função |  |  |
+| [`diario_saude`](#diario_saude) | Diario saude | direto |  |  |  |  |  |
+| [`diario_sintomas`](#diario_sintomas) | Diario saude | direto |  |  |  |  |  |
 
 ## Colunas de cada tabela
 
@@ -2877,6 +2879,57 @@ Modelo de negócio da conta do lojista (BUSINESS.md 5.49): o porte e os ramos, p
 | `ramos` | text[] | sim |  |  |
 | `definido_em` | timestamp with time zone | sim | `now()` |  |
 | `atualizado_em` | timestamp with time zone | sim | `now()` |  |
+
+### Diario saude
+
+<a id="diario_saude"></a>
+#### `diario_saude`
+
+Diário de saúde: um registro por pet e por dia. Quem divide a guarda lê e registra. A gravação passa pela função `diario_salvar`; os avisos de alteração relevante vêm de `diario_alertas`. Só organiza; não é diagnóstico.
+
+- **Usada por:** App do tutor
+- **Segurança por linha (RLS):** ligada
+- **Criada em:** `supabase/migrations/20270123000000_diario_saude.sql`
+
+| Coluna | Tipo | Obrigatória | Padrão | Referência |
+|---|---|---|---|---|
+| `id` | uuid | sim | `gen_random_uuid()` |  |
+| `pet_id` | uuid | sim |  | `pets` |
+| `data` | date | sim |  |  |
+| `humor` | text |  |  |  |
+| `apetite` | text |  |  |  |
+| `energia` | text |  |  |  |
+| `agua` | text |  |  |  |
+| `sono` | text |  |  |  |
+| `fezes` | text |  |  |  |
+| `urina` | text |  |  |  |
+| `coceira` | text |  |  |  |
+| `mobilidade` | text |  |  |  |
+| `anotacao` | text |  |  |  |
+| `criado_por` | uuid |  | `auth.uid()` | `profiles` |
+| `atualizado_por` | uuid |  |  | `profiles` |
+| `criado_em` | timestamp with time zone | sim | `now()` |  |
+| `atualizado_em` | timestamp with time zone | sim | `now()` |  |
+
+<a id="diario_sintomas"></a>
+#### `diario_sintomas`
+
+Sintomas livres de um dia do diário de saúde, com anotação e foto (bucket `anexos`, pasta `<uid>/diario/`).
+
+- **Usada por:** App do tutor
+- **Segurança por linha (RLS):** ligada
+- **Criada em:** `supabase/migrations/20270123000000_diario_saude.sql`
+
+| Coluna | Tipo | Obrigatória | Padrão | Referência |
+|---|---|---|---|---|
+| `id` | uuid | sim | `gen_random_uuid()` |  |
+| `registro_id` | uuid | sim |  | `diario_saude` |
+| `pet_id` | uuid | sim |  | `pets` |
+| `nome` | text | sim |  |  |
+| `anotacao` | text |  |  |  |
+| `foto_path` | text |  |  |  |
+| `criado_por` | uuid |  | `auth.uid()` | `profiles` |
+| `criado_em` | timestamp with time zone | sim | `now()` |  |
 
 ## Arquivos (Storage)
 

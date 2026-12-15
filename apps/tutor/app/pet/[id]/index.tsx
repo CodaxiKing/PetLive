@@ -30,6 +30,7 @@ import { usePets } from '../../../src/pets/PetsProvider'
 import { idadeEmAnos } from '../../../src/pets/types'
 import { carregarConsultas, type Consulta } from '../../../src/saude/consultas'
 import { GraficoPeso } from '../../../src/saude/GraficoPeso'
+import { petsComDiarioHoje } from '../../../src/saude/diario'
 import { carregarPesos, formatarKg, type RegistroPeso } from '../../../src/saude/peso'
 import { dataParaExibicao, diasAte, rotuloDose } from '../../../src/saude/types'
 import { useVacinas } from '../../../src/saude/VacinasProvider'
@@ -88,6 +89,7 @@ export default function PetDetalhe() {
   const [menuAberto, setMenuAberto] = useState(false)
   const [calendarioAberto, setCalendarioAberto] = useState(false)
   const [selos, setSelos] = useState<Set<Selo>>(new Set())
+  const [diarioHoje, setDiarioHoje] = useState(false)
 
   const pet = pets.find((p) => p.id === id) ?? null
 
@@ -103,6 +105,7 @@ export default function PetDetalhe() {
       let vivo = true
       carregarPesos(id).then(setPesos, () => undefined)
       carregarConsultas(id).then(setConsultas, () => undefined)
+      petsComDiarioHoje([id]).then((feitos) => setDiarioHoje(feitos.has(id)), () => undefined)
       // Pode ter virado sênior desde o último job: o servidor confere e cria a rotina.
       conferirSenior(id).then((senior) => senior && marcarSenior(id), () => undefined)
       conferirSelos(id).then(setSelos, () => undefined)
@@ -159,7 +162,7 @@ export default function PetDetalhe() {
   const vacinasEmDia = vacinas.filter((v) => (diasAte(v.proxima_dose) ?? 0) >= 0).length
   const remediosAtivos = remedios.filter(emTratamentoHoje).length
 
-  function ir(pathname: '/pet/[id]/carteirinha' | '/pet/[id]/editar' | '/pet/[id]/medicamentos' | '/pet/[id]/peso' | '/pet/[id]/consultas' | '/pet/[id]/vacina/nova' | '/pet/[id]/consultas/nova' | '/pet/[id]/linha-do-tempo' | '/pet/[id]/partida' | '/pet/[id]/senior' | '/pet/[id]/viagem' | '/pet/[id]/selos' | '/pet/[id]/conquistas' | '/pet/[id]/retrospectiva' | '/pet/[id]/atualizacoes') {
+  function ir(pathname: '/pet/[id]/carteirinha' | '/pet/[id]/editar' | '/pet/[id]/medicamentos' | '/pet/[id]/peso' | '/pet/[id]/consultas' | '/pet/[id]/vacina/nova' | '/pet/[id]/consultas/nova' | '/pet/[id]/linha-do-tempo' | '/pet/[id]/partida' | '/pet/[id]/senior' | '/pet/[id]/viagem' | '/pet/[id]/selos' | '/pet/[id]/conquistas' | '/pet/[id]/retrospectiva' | '/pet/[id]/atualizacoes' | '/pet/[id]/diario') {
     setMenuAberto(false)
     router.push({ pathname, params: { id: petAtual.id } })
   }
@@ -425,9 +428,10 @@ export default function PetDetalhe() {
           ) : null}
           </Surgir>
 
-          {/* Atalhos do pet (protótipo Pet): remédios, carteirinha e compartilhar. */}
+          {/* Atalhos do pet (protótipo Pet): diário de saúde, remédios, carteirinha e compartilhar. */}
           <View style={estilos.atalhos}>
             {[
+              { rotulo: 'Diário', descricao: diarioHoje ? 'Diário de saúde, já registrado hoje' : 'Diário de saúde, registrar hoje', icone: diarioHoje ? ('check' as const) : ('diario' as const), cor: diarioHoje ? colors.successText : colors.healthText, acao: () => ir('/pet/[id]/diario') },
               { rotulo: 'Remédios', icone: 'capsula' as const, cor: colors.healthText, acao: () => ir('/pet/[id]/medicamentos') },
               { rotulo: 'Carteirinha', icone: 'carteirinha' as const, cor: colors.premiumText, acao: () => ir('/pet/[id]/carteirinha') },
               { rotulo: 'Compartilhar', icone: 'compartilhar' as const, cor: colors.primaryDeep, acao: () => router.push(`/pet/${petAtual.id}/compartilhar`) },
@@ -435,6 +439,7 @@ export default function PetDetalhe() {
               <Tocavel
                 key={atalho.rotulo}
                 accessibilityRole="button"
+                accessibilityLabel={'descricao' in atalho ? atalho.descricao : atalho.rotulo}
                 onPress={atalho.acao}
                 estiloExterno={estilos.flex}
                 style={estilos.atalho}

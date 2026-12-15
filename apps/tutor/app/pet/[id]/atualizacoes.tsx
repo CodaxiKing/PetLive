@@ -29,6 +29,7 @@ const VISUAL: Record<TipoAtividade, NomeIcone> = {
   consulta: 'cruz',
   remedio: 'capsula',
   dose: 'check',
+  diario: 'diario',
 };
 
 function hora(iso: string): string {

@@ -35,7 +35,7 @@ export type Cuidadores = {
   pessoas: { user_id: string; nome: string; voce: boolean; desde: string }[];
 };
 
-export type TipoAtividade = 'vacina' | 'vermifugo' | 'peso' | 'consulta' | 'remedio' | 'dose';
+export type TipoAtividade = 'vacina' | 'vermifugo' | 'peso' | 'consulta' | 'remedio' | 'dose' | 'diario';
 export type Atividade = { id: string; pet_id: string; autor_id: string | null; tipo: TipoAtividade; resumo: string; criado_em: string };
 
 const SITE = (process.env.EXPO_PUBLIC_SITE_URL || 'https://petlive.app').replace(/\/$/, '');
