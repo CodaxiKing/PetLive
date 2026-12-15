@@ -23,6 +23,7 @@ import { textoDeErro } from '../../../../src/lib/erros'
 import { escolherFoto, type AtivoFoto } from '../../../../src/pets/CampoFoto'
 import { usePets } from '../../../../src/pets/PetsProvider'
 import { useLimitesPlano } from '../../../../src/premium/useLimitesPlano'
+import { registrarMomentoPositivo } from '../../../../src/avaliacao/avaliacao'
 import { adiarLembreteDiario } from '../../../../src/saude/diarioLembrete'
 import { apagarDia, carregarDia, enviarFotoDiario, removerFotoDiario, salvarDia, urlFotoDiario } from '../../../../src/saude/diario'
 import {
@@ -216,6 +217,7 @@ export default function TelaRegistroDiario() {
       if (data === hoje) await adiarLembreteDiario(pet.id)
       // A foto antiga só sai depois que o registro novo está gravado.
       if (existente?.foto_path && existente.foto_path !== pronto.foto_path) await removerFotoDiario(existente.foto_path)
+      registrarMomentoPositivo()
       router.back()
     } catch (e) {
       // O registro não foi gravado: a foto recém-enviada não fica solta no storage.

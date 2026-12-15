@@ -7,6 +7,7 @@ import {
   useState,
   type ReactNode,
 } from 'react'
+import { registrarMomentoPositivo } from '../avaliacao/avaliacao'
 import { mensagemDeErro } from '../lib/cacheOffline'
 import { registrarEvento } from '../lib/eventos'
 import { supabase } from '../lib/supabase'
@@ -128,6 +129,7 @@ export function LembretesProvider({ children }: { children: ReactNode }) {
       // Outra pessoa que cuida do pet já tinha concluído: só atualiza a lista.
       if (data === false) return recarregar().then(() => true)
       registrarEvento('lembrete_concluido', { tipo: lembrete.tipo })
+      registrarMomentoPositivo()
       setLembretes((atual) => {
         const restantes = atual.filter((l) => l.id !== lembrete.id)
         if (repete) {
