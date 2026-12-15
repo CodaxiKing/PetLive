@@ -84,26 +84,28 @@ create or replace function public.exportar_meus_dados() returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare
   v_tutor uuid := auth.uid();
-  v_saude jsonb := '{}'::jsonb;
-  v_linhas jsonb;
-  t text;
+  v_saude jsonb;
 begin
   if v_tutor is null then raise exception 'Entre na sua conta.'; end if;
-  foreach t in array array[
-    'diario_saude', 'condicoes_saude', 'condicao_registros', 'marcacoes_corpo', 'marcacao_registros',
-    'alimentos_pet', 'refeicoes_plano', 'refeicoes_servidas', 'restricoes_alimentares', 'transicoes_alimentares',
-    'suplemento_observacoes'
-  ] loop
-    execute format(
-      'select coalesce(jsonb_agg(to_jsonb(x) order by x.id), ''[]''::jsonb) from public.%I x where x.pet_id in (select p.id from public.pets p where p.tutor_id = $1)', t)
-      into v_linhas using v_tutor;
-    v_saude := v_saude || jsonb_build_object(t, v_linhas);
-  end loop;
-  -- Cuidados concluídos: os dos seus pets e os que você mesmo concluiu.
-  select coalesce(jsonb_agg(to_jsonb(c) order by c.feito_em, c.id), '[]'::jsonb) into v_linhas
-    from public.cuidados_feitos c
-   where c.feito_por = v_tutor or c.pet_id in (select p.id from public.pets p where p.tutor_id = v_tutor);
-  v_saude := v_saude || jsonb_build_object('cuidados_feitos', v_linhas);
+  -- Uma consulta por tabela, escrita por extenso: sem SQL dinâmico, o
+  -- "supabase db lint" consegue conferir cada uma.
+  with meus as (select p.id from public.pets p where p.tutor_id = v_tutor)
+  select jsonb_build_object(
+    'diario_saude', coalesce((select jsonb_agg(to_jsonb(x) order by x.id) from public.diario_saude x where x.pet_id in (select id from meus)), '[]'::jsonb),
+    'condicoes_saude', coalesce((select jsonb_agg(to_jsonb(x) order by x.id) from public.condicoes_saude x where x.pet_id in (select id from meus)), '[]'::jsonb),
+    'condicao_registros', coalesce((select jsonb_agg(to_jsonb(x) order by x.id) from public.condicao_registros x where x.pet_id in (select id from meus)), '[]'::jsonb),
+    'marcacoes_corpo', coalesce((select jsonb_agg(to_jsonb(x) order by x.id) from public.marcacoes_corpo x where x.pet_id in (select id from meus)), '[]'::jsonb),
+    'marcacao_registros', coalesce((select jsonb_agg(to_jsonb(x) order by x.id) from public.marcacao_registros x where x.pet_id in (select id from meus)), '[]'::jsonb),
+    'alimentos_pet', coalesce((select jsonb_agg(to_jsonb(x) order by x.id) from public.alimentos_pet x where x.pet_id in (select id from meus)), '[]'::jsonb),
+    'refeicoes_plano', coalesce((select jsonb_agg(to_jsonb(x) order by x.id) from public.refeicoes_plano x where x.pet_id in (select id from meus)), '[]'::jsonb),
+    'refeicoes_servidas', coalesce((select jsonb_agg(to_jsonb(x) order by x.id) from public.refeicoes_servidas x where x.pet_id in (select id from meus)), '[]'::jsonb),
+    'restricoes_alimentares', coalesce((select jsonb_agg(to_jsonb(x) order by x.id) from public.restricoes_alimentares x where x.pet_id in (select id from meus)), '[]'::jsonb),
+    'transicoes_alimentares', coalesce((select jsonb_agg(to_jsonb(x) order by x.id) from public.transicoes_alimentares x where x.pet_id in (select id from meus)), '[]'::jsonb),
+    'suplemento_observacoes', coalesce((select jsonb_agg(to_jsonb(x) order by x.id) from public.suplemento_observacoes x where x.pet_id in (select id from meus)), '[]'::jsonb),
+    -- Cuidados concluídos: os dos seus pets e os que você mesmo concluiu.
+    'cuidados_feitos', coalesce((select jsonb_agg(to_jsonb(c) order by c.feito_em, c.id) from public.cuidados_feitos c
+      where c.feito_por = v_tutor or c.pet_id in (select id from meus)), '[]'::jsonb)
+  ) into v_saude;
   return public.exportar_meus_dados_sem_saude_ampliada() || jsonb_build_object('saude_ampliada', v_saude);
 end $$;
 revoke all on function public.exportar_meus_dados() from public, anon;
