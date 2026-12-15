@@ -109,7 +109,7 @@ export default function TelaSuplemento() {
         onPress: async () => {
           setLancando(true)
           try {
-            await salvarDespesa(null, { pet_id: pet.id, categoria: 'remedios', valor_centavos: preco, data: hojeIso(), anotacao: `Suplemento: ${suplemento.nome}`.slice(0, 200), recibo_path: null })
+            await salvarDespesa(null, { pet_id: pet.id, categoria: 'suplementos', valor_centavos: preco, data: hojeIso(), anotacao: `Suplemento: ${suplemento.nome}`.slice(0, 200), recibo_path: null })
             Alert.alert('Lançado', 'A compra está em Despesas.')
           } catch (e) {
             Alert.alert('Não deu para lançar', mensagemDeErro(textoDeErro(e)))

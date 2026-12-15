@@ -1,7 +1,8 @@
 import { supabase } from '../lib/supabase'
 
 /** Despesas do pet (BUSINESS.md 5.32): só registro, privado do tutor. */
-export type Categoria = 'racao' | 'veterinario' | 'banho_tosa' | 'remedios' | 'acessorios' | 'hotel_creche' | 'outros'
+import type { Categoria } from './categorias'
+export { CATEGORIAS, chaveMes, reais, ROTULO_CATEGORIA, type Categoria } from './categorias'
 
 export type Despesa = {
   id: string
@@ -12,28 +13,6 @@ export type Despesa = {
   anotacao: string | null
   recibo_path: string | null
   criado_em: string
-}
-
-export const CATEGORIAS: { valor: Categoria; rotulo: string; cor: string }[] = [
-  { valor: 'racao', rotulo: 'Ração', cor: '#9AD6F8' },
-  { valor: 'veterinario', rotulo: 'Veterinário', cor: '#FDE0E6' },
-  { valor: 'banho_tosa', rotulo: 'Banho e tosa', cor: '#FFE9A8' },
-  { valor: 'remedios', rotulo: 'Remédios', cor: '#E4D3FA' },
-  { valor: 'acessorios', rotulo: 'Acessórios', cor: '#FFD3B5' },
-  { valor: 'hotel_creche', rotulo: 'Hotel e creche', cor: '#C9E7F5' },
-  { valor: 'outros', rotulo: 'Outros', cor: '#D2EFDD' },
-]
-
-export const ROTULO_CATEGORIA = Object.fromEntries(CATEGORIAS.map((c) => [c.valor, c.rotulo])) as Record<Categoria, string>
-
-/** 12345 -> "R$ 123,45". */
-export function reais(centavos: number): string {
-  return (centavos / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
-}
-
-/** "2026-11" do mês, para agrupar. */
-export function chaveMes(dataIso: string): string {
-  return dataIso.slice(0, 7)
 }
 
 export async function carregarDespesas(desde: string): Promise<Despesa[]> {
