@@ -172,6 +172,9 @@ function RaizProtegida() {
                 <Stack.Screen name="premium/assinatura" />
                 <Stack.Screen name="despesas/index" />
                 <Stack.Screen name="despesas/nova" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
+                <Stack.Screen name="despesas/recorrentes" />
+                <Stack.Screen name="despesas/recorrente" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
+                <Stack.Screen name="despesas/comparar" />
                 <Stack.Screen name="ficha/enviar" />
                 <Stack.Screen name="mapa/pet-friendly" />
                 <Stack.Screen name="atalhos" />
