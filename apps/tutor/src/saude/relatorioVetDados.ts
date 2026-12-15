@@ -1,3 +1,4 @@
+import { todasAsPaginas } from '../lib/paginas'
 import { supabase } from '../lib/supabase'
 import type { Pet } from '../pets/types'
 import { textoAlergias } from './alergias'
@@ -5,9 +6,10 @@ import { carregarPerfilAlergias } from './alergiasDados'
 import { carregarCatalogo, carregarCondicoes, carregarRegistrosDoPet, urlsFotosCondicao } from './condicoes'
 import { carregarConsultas } from './consultas'
 import { carregarDiario } from './diario'
-import { isoLocal } from './diarioRegras'
+import { isoLocal, somarDiasIso } from './diarioRegras'
 import { carregarPesos } from './peso'
-import { inicioDoPeriodo, type CondicaoRelatorio, type DadosRelatorio, type TratamentoRelatorio } from './relatorioVet'
+import { ultimaConsulta } from './preConsulta'
+import { inicioDoPeriodo, type CondicaoRelatorio, type ConsultaAnterior, type DadosRelatorio, type TratamentoRelatorio } from './relatorioVet'
 
 /** No máximo esta quantidade de fotos tem o endereço gerado para o PDF. */
 const LIMITE_FOTOS = 48
@@ -27,18 +29,20 @@ type LinhaTratamento = {
 /**
  * Tudo o que entra no relatório do pet no período. Qualquer leitura que
  * falhe derruba o relatório inteiro: é melhor não gerar do que entregar ao
- * veterinário um documento com uma parte faltando sem aviso.
+ * veterinário um documento com uma parte faltando sem aviso. `diasAntes`
+ * traz também os registros anteriores ao período, para comparar.
  */
-export async function carregarRelatorio(pet: Pet, usuarioId: string, dias: number): Promise<DadosRelatorio> {
+export async function carregarRelatorio(pet: Pet, usuarioId: string, dias: number, diasAntes = 0): Promise<DadosRelatorio> {
   const hoje = isoLocal(new Date())
   const desde = inicioDoPeriodo(hoje, dias)
   const desdeInstante = new Date(`${desde}T00:00:00`)
+  const inicioLeitura = somarDiasIso(desde, -diasAntes)
 
   const [catalogo, condicoes, registros, diario, pesos, consultas, resTratamentos, resVacinas, resPerfil, perfilAlergias] = await Promise.all([
     carregarCatalogo(),
     carregarCondicoes(pet.id),
-    carregarRegistrosDoPet(pet.id, desdeInstante),
-    carregarDiario(pet.id, desde),
+    carregarRegistrosDoPet(pet.id, new Date(`${inicioLeitura}T00:00:00`)),
+    carregarDiario(pet.id, inicioLeitura),
     carregarPesos(pet.id),
     carregarConsultas(pet.id),
     // '*' para funcionar também em banco que ainda não tem `tipo` e `condicao_id`.
@@ -53,14 +57,16 @@ export async function carregarRelatorio(pet: Pet, usuarioId: string, dias: numbe
   const linhas = (resTratamentos.data ?? []) as LinhaTratamento[]
   const dadas = new Map<string, number>()
   if (linhas.length > 0) {
-    const { data, error } = await supabase
-      .from('medication_doses')
-      .select('medication_id')
-      .in('medication_id', linhas.map((l) => l.id))
-      .gte('confirmada_em', desdeInstante.toISOString())
-      .limit(5000)
-    if (error) throw new Error(error.message)
-    for (const dose of (data ?? []) as { medication_id: string }[]) dadas.set(dose.medication_id, (dadas.get(dose.medication_id) ?? 0) + 1)
+    const doses = await todasAsPaginas<{ medication_id: string }>((de, ate) =>
+      supabase
+        .from('medication_doses')
+        .select('medication_id')
+        .in('medication_id', linhas.map((l) => l.id))
+        .gte('confirmada_em', desdeInstante.toISOString())
+        .order('id')
+        .range(de, ate),
+    )
+    for (const dose of doses) dadas.set(dose.medication_id, (dadas.get(dose.medication_id) ?? 0) + 1)
   }
   const tratamentos: TratamentoRelatorio[] = linhas.map((l) => ({
     id: l.id,
@@ -80,7 +86,7 @@ export async function carregarRelatorio(pet: Pet, usuarioId: string, dias: numbe
     return definicao ? [{ condicao, definicao, registros: registros.filter((r) => r.condicao_id === condicao.id) }] : []
   })
 
-  const caminhos = registros.flatMap((r) => (r.foto_path ? [r.foto_path] : [])).slice(0, LIMITE_FOTOS)
+  const caminhos = registros.flatMap((r) => (r.foto_path && new Date(r.registrado_em) >= desdeInstante ? [r.foto_path] : [])).slice(0, LIMITE_FOTOS)
   // Sem as fotos o relatório ainda vale: os registros continuam listados.
   const fotos = await urlsFotosCondicao(caminhos).catch(() => ({}))
 
@@ -106,4 +112,14 @@ export async function carregarRelatorio(pet: Pet, usuarioId: string, dias: numbe
     consultas,
     fotos,
   }
+}
+
+/**
+ * O relatório pré-consulta: do dia da última consulta até hoje, mais o mesmo
+ * número de dias antes, para comparar. Null sem consulta anterior registrada.
+ */
+export async function carregarPreConsulta(pet: Pet, usuarioId: string): Promise<{ dados: DadosRelatorio; consulta: ConsultaAnterior } | null> {
+  const anterior = ultimaConsulta(await carregarConsultas(pet.id), isoLocal(new Date()))
+  if (!anterior) return null
+  return { dados: await carregarRelatorio(pet, usuarioId, anterior.dias, anterior.dias), consulta: anterior.consulta }
 }

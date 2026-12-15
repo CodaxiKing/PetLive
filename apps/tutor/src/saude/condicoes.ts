@@ -1,3 +1,4 @@
+import { todasAsPaginas } from '../lib/paginas'
 import { supabase } from '../lib/supabase'
 import { CATALOGO_EMBUTIDO, type Condicao } from './condicoesCatalogo'
 import { juntarCatalogo, type CondicaoPet, type DadosRegistro, type RegistroCondicao } from './condicoesRegras'
@@ -85,15 +86,16 @@ export async function carregarRegistros(condicaoId: string, limite = 300): Promi
 
 /** Registros de todas as condições do pet desde um instante (resumos da tela Minha Saúde). */
 export async function carregarRegistrosDoPet(petId: string, desde: Date): Promise<RegistroCondicao[]> {
-  const { data, error } = await supabase
-    .from('condicao_registros')
-    .select(COLUNAS_REGISTRO)
-    .eq('pet_id', petId)
-    .gte('registrado_em', desde.toISOString())
-    .order('registrado_em', { ascending: false })
-    .limit(1000)
-  if (error) throw new Error(error.message)
-  return (data ?? []) as RegistroCondicao[]
+  return todasAsPaginas<RegistroCondicao>((de, ate) =>
+    supabase
+      .from('condicao_registros')
+      .select(COLUNAS_REGISTRO)
+      .eq('pet_id', petId)
+      .gte('registrado_em', desde.toISOString())
+      .order('registrado_em', { ascending: false })
+      .order('id')
+      .range(de, ate),
+  )
 }
 
 export async function carregarRegistro(id: string): Promise<RegistroCondicao | null> {
