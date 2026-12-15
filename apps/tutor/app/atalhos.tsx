@@ -30,6 +30,13 @@ const ATALHOS: Atalho[] = [
     destino: (petId) => (petId ? { pathname: '/pet/[id]/medicamentos', params: { id: petId } } : '/pet/novo'),
   },
   {
+    nome: 'Minha Saúde',
+    descricao: 'Condições em acompanhamento',
+    fundo: colors.healthSurface,
+    icone: 'coracao',
+    destino: (petId) => (petId ? { pathname: '/pet/[id]/saude', params: { id: petId } } : '/pet/novo'),
+  },
+  {
     nome: 'Suplementos',
     descricao: 'Doses, estoque e reposição',
     fundo: colors.premiumSurface,
