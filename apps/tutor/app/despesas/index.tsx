@@ -197,6 +197,24 @@ function DespesasDaConta() {
               ))}
             </>
           ) : null}
+          <View style={estilos.atalhos}>
+            <Tocavel accessibilityRole="button" onPress={() => router.push({ pathname: '/despesas/recorrentes', params: filtro ? { pet: filtro } : {} })} style={estilos.atalho}>
+              <Icone nome="relogio" size={20} />
+              <View style={estilos.flex}>
+                <Text style={estilos.itemTitulo}>Despesas recorrentes</Text>
+                <Text style={estilos.itemSub}>O que se repete e a previsão dos próximos meses</Text>
+              </View>
+              <Icone nome="seta" size={16} />
+            </Tocavel>
+            <Tocavel accessibilityRole="button" onPress={() => router.push({ pathname: '/despesas/comparar', params: filtro ? { pet: filtro } : {} })} style={estilos.atalho}>
+              <Icone nome="calculadora" size={20} />
+              <View style={estilos.flex}>
+                <Text style={estilos.itemTitulo}>Comparar períodos</Text>
+                <Text style={estilos.itemSub}>Este período contra o anterior, por categoria</Text>
+              </View>
+              <Icone nome="seta" size={16} />
+            </Tocavel>
+          </View>
           <Text style={estilos.nota}>Só registro: o PetLive não paga nem cobra nada por aqui. Seus gastos ficam só na sua conta.</Text>
           <AcoesDespesas mes={mostrado} petId={filtro} />
         </ScrollView>
@@ -247,6 +265,8 @@ const estilos = StyleSheet.create({
   itemTitulo: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },
   itemSub: { fontFamily: fontFamily.regular, fontSize: 12, color: '#566070' },
   itemValor: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },
+  atalhos: { gap: 8, marginTop: 4 },
+  atalho: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 22, paddingVertical: 14, paddingHorizontal: 16 },
   nota: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 17, color: '#566070' },
   rodape: { paddingHorizontal: 24, paddingTop: 12, paddingBottom: 28 },
 })
