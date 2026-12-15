@@ -218,6 +218,16 @@ export default function TelaSuplementos() {
               {mensal != null ? <Text style={estilos.custo}>Cerca de {reais(mensal)} por mês</Text> : null}
             </View>
           ) : null}
+
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Efeitos, resultados e custo de ${s.nome}`}
+            onPress={() => router.push({ pathname: '/pet/[id]/suplemento/[suplemento]', params: { id: s.pet_id, suplemento: s.id } })}
+            style={estilos.linkObs}
+          >
+            <Text style={estilos.linkObsTexto}>Efeitos, resultados e custo</Text>
+            <Icone nome="seta" size={14} cor={colors.primaryDeep} />
+          </Pressable>
         </View>
       </Surgir>
     )
@@ -341,6 +351,8 @@ const estilos = StyleSheet.create({
   reporTexto: { fontFamily: fontFamily.bold, fontSize: 13, color: colors.black },
   previsao: { fontFamily: fontFamily.semiBold, fontSize: 13, color: colors.successText },
   previsaoBaixa: { color: colors.warningText },
+  linkObs: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 },
+  linkObsTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.primaryDeep },
   custo: { fontFamily: fontFamily.regular, fontSize: 12, color: colors.text },
   encerrados: { backgroundColor: colors.surface, borderRadius: 24, paddingHorizontal: 18 },
   encerrado: { paddingVertical: 12 },

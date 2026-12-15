@@ -35,6 +35,10 @@ export type CuidadoPendente = {
   atrasoDias: number
 }
 
+// Avisos que não são um cuidado a marcar: o aniversário e o lembrete do diário
+// (que se resolve ao registrar o dia, na tela do diário).
+const FORA_DOS_CUIDADOS = ['aniversario', 'diario_saude']
+
 const diaDe = (iso: string) => iso.split('T')[0] ?? iso
 const p2 = (n: number) => String(n).padStart(2, '0')
 
@@ -46,11 +50,11 @@ function diasEntre(deIso: string, ateIso: string): number {
 
 /**
  * Lembretes do pet que vencem hoje ou estão atrasados, do mais antigo ao
- * mais novo. O aviso de aniversário fica de fora: não é um cuidado a fazer.
+ * mais novo. Avisos que não são um cuidado a fazer ficam de fora.
  */
 export function cuidadosPendentes(lembretes: LembreteDoDia[], petId: string, hoje: string): CuidadoPendente[] {
   return lembretes
-    .filter((l) => l.ativo && l.pet_id === petId && l.rotina_item !== 'aniversario' && diaDe(l.proxima_em) <= hoje)
+    .filter((l) => l.ativo && l.pet_id === petId && !FORA_DOS_CUIDADOS.includes(l.rotina_item ?? '') && diaDe(l.proxima_em) <= hoje)
     .sort((a, b) => a.proxima_em.localeCompare(b.proxima_em))
     .map((lembrete) => ({
       lembrete,

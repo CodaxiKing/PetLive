@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { useAuth } from '../../../../src/auth/AuthProvider'
 import { Surgir, Tocavel } from '../../../../src/components/Animacoes'
@@ -14,6 +14,8 @@ import { textoDeErro } from '../../../../src/lib/erros'
 import { usePets } from '../../../../src/pets/PetsProvider'
 import { useLimitesPlano } from '../../../../src/premium/useLimitesPlano'
 import { carregarDiario } from '../../../../src/saude/diario'
+import { HORARIOS_LEMBRETE_DIARIO, alertasDoDiario, orientacaoAlertas } from '../../../../src/saude/diarioAlertas'
+import { carregarLembreteDiario, definirLembreteDiario } from '../../../../src/saude/diarioLembrete'
 import {
   AVISO_DIARIO,
   ORDEM_GRAFICOS,
@@ -52,6 +54,9 @@ export default function TelaDiario() {
   const [erro, setErro] = useState<string | null>(null)
   const [periodo, setPeriodo] = useState(0)
   const [cuidadores, setCuidadores] = useState<Cuidadores | null>(null)
+  // undefined = ainda carregando; null = desligado; 'HH:MM' = ligado.
+  const [lembrete, setLembrete] = useState<string | null | undefined>(undefined)
+  const [mudandoLembrete, setMudandoLembrete] = useState(false)
 
   // Recarrega ao voltar do registro do dia.
   useFocusEffect(
@@ -67,6 +72,7 @@ export default function TelaDiario() {
         (e) => vivo && setErro(mensagemDeErro(textoDeErro(e))),
       )
       carregarCuidadores(id).then((c) => vivo && setCuidadores(c), () => undefined)
+      carregarLembreteDiario(id).then((l) => vivo && setLembrete(l?.horario ?? null), () => undefined)
       return () => {
         vivo = false
       }
@@ -81,6 +87,16 @@ export default function TelaDiario() {
   const dias = PERIODOS[periodo].dias
   const abrir = (data?: string) => router.push({ pathname: '/pet/[id]/diario/registro', params: data ? { id: pet.id, data } : { id: pet.id } })
   // " · por Ana" só quando o pet é dividido e foi outra pessoa que registrou.
+  const alertas = alertasDoDiario(lista, hoje)
+
+  function mudarLembrete(horario: string | null) {
+    if (!pet || mudandoLembrete) return
+    setMudandoLembrete(true)
+    definirLembreteDiario(pet, horario, deHoje != null)
+      .then(() => setLembrete(horario), (e) => Alert.alert('Não deu para salvar o lembrete', mensagemDeErro(textoDeErro(e))))
+      .finally(() => setMudandoLembrete(false))
+  }
+
   const porQuem = (autor?: string | null) =>
     cuidadores?.pessoas.length && autor && autor !== session?.user.id ? ` · por ${nomeAutor(autor, session?.user.id, cuidadores)}` : ''
 
@@ -119,6 +135,30 @@ export default function TelaDiario() {
               </View>
               {seguidos > 1 ? <Text style={estilos.seguidos}>{seguidos} dias seguidos</Text> : null}
             </Tocavel>
+
+            {alertas.length > 0 ? (
+              <View style={estilos.alerta} accessibilityRole="alert">
+                <Text style={estilos.alertaTitulo}>Vale conversar com o veterinário</Text>
+                {alertas.map((a) => (
+                  <View key={a.chave}>
+                    <Text style={estilos.alertaItem}>{a.titulo}</Text>
+                    <Text style={estilos.alertaDetalhe}>{a.detalhe}</Text>
+                  </View>
+                ))}
+                <Text style={estilos.alertaDetalhe}>{orientacaoAlertas(alertas)}</Text>
+                <View style={estilos.alertaAcoes}>
+                  <Pressable accessibilityRole="button" onPress={() => router.push('/mapa')} style={estilos.alertaBotao}>
+                    <Text style={estilos.alertaBotaoTexto}>Ver clínicas</Text>
+                  </Pressable>
+                  <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/pet/[id]/relatorio', params: { id: pet.id } })} style={estilos.alertaBotao}>
+                    <Text style={estilos.alertaBotaoTexto}>Relatório</Text>
+                  </Pressable>
+                  <Pressable accessibilityRole="button" accessibilityLabel="Emergência: abrir o SOS" onPress={() => router.push('/sos')} style={[estilos.alertaBotao, estilos.alertaSos]}>
+                    <Text style={[estilos.alertaBotaoTexto, estilos.alertaSosTexto]}>SOS</Text>
+                  </Pressable>
+                </View>
+              </View>
+            ) : null}
 
             <ControleSegmentado opcoes={PERIODOS.map((p) => p.rotulo)} ativo={periodo} onSelecionar={setPeriodo} />
 
@@ -164,6 +204,26 @@ export default function TelaDiario() {
               </>
             )}
 
+            {lembrete !== undefined && !somenteLeitura ? (
+              <View style={estilos.lembrete}>
+                <Text style={estilos.lembreteTitulo}>Lembrar de preencher todo dia</Text>
+                <View style={estilos.lembretePills} accessibilityRole="radiogroup">
+                  {[null, ...HORARIOS_LEMBRETE_DIARIO].map((h) => (
+                    <Pressable
+                      key={h ?? 'nao'}
+                      accessibilityRole="radio"
+                      accessibilityState={{ checked: lembrete === h, disabled: mudandoLembrete }}
+                      disabled={mudandoLembrete}
+                      onPress={() => mudarLembrete(h)}
+                      style={[estilos.pill, lembrete === h && estilos.pillAtiva]}
+                    >
+                      <Text style={[estilos.pillTexto, lembrete === h && estilos.pillTextoAtivo]}>{h ?? 'Não lembrar'}</Text>
+                    </Pressable>
+                  ))}
+                </View>
+              </View>
+            ) : null}
+
             <Text style={estilos.aviso}>{AVISO_DIARIO}</Text>
           </>
         ) : null}
@@ -198,5 +258,21 @@ const estilos = StyleSheet.create({
   diaResumo: { fontFamily: fontFamily.semiBold, fontSize: 14, lineHeight: 19, color: colors.black },
   diaObs: { fontFamily: fontFamily.regular, fontSize: 12, color: colors.textMuted, marginTop: 2 },
   aviso: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 18, color: colors.textMuted, marginTop: 4 },
+  alerta: { backgroundColor: colors.warningSurface, borderRadius: 24, padding: 16, gap: 8 },
+  alertaTitulo: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.black },
+  alertaItem: { fontFamily: fontFamily.semiBold, fontSize: 14, lineHeight: 20, color: colors.black },
+  alertaDetalhe: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.text },
+  alertaAcoes: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4 },
+  alertaBotao: { minHeight: 44, justifyContent: 'center', borderRadius: 22, paddingHorizontal: 16, backgroundColor: colors.white },
+  alertaBotaoTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.black },
+  alertaSos: { backgroundColor: colors.emergency },
+  alertaSosTexto: { color: colors.white },
+  lembrete: { backgroundColor: colors.surface, borderRadius: 24, padding: 16, gap: 10 },
+  lembreteTitulo: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },
+  lembretePills: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  pill: { minHeight: 44, justifyContent: 'center', borderRadius: 999, borderWidth: 1.5, borderColor: colors.border, paddingHorizontal: 14, backgroundColor: colors.white },
+  pillAtiva: { backgroundColor: colors.black, borderColor: colors.black },
+  pillTexto: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.black },
+  pillTextoAtivo: { color: colors.white },
   rodape: { paddingHorizontal: 24, paddingTop: 12, paddingBottom: 28 },
 })

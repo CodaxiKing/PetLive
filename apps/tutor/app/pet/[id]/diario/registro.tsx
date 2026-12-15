@@ -23,6 +23,7 @@ import { textoDeErro } from '../../../../src/lib/erros'
 import { escolherFoto, type AtivoFoto } from '../../../../src/pets/CampoFoto'
 import { usePets } from '../../../../src/pets/PetsProvider'
 import { useLimitesPlano } from '../../../../src/premium/useLimitesPlano'
+import { adiarLembreteDiario } from '../../../../src/saude/diarioLembrete'
 import { apagarDia, carregarDia, enviarFotoDiario, removerFotoDiario, salvarDia, urlFotoDiario } from '../../../../src/saude/diario'
 import {
   AVISO_DIARIO,
@@ -211,6 +212,8 @@ export default function TelaRegistroDiario() {
         pronto.foto_path = enviada
       }
       await salvarDia(pet.id, data, pronto)
+      // Com o dia de hoje registrado, o lembrete diário passa para amanhã.
+      if (data === hoje) await adiarLembreteDiario(pet.id)
       // A foto antiga só sai depois que o registro novo está gravado.
       if (existente?.foto_path && existente.foto_path !== pronto.foto_path) await removerFotoDiario(existente.foto_path)
       router.back()

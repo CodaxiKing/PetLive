@@ -1,5 +1,6 @@
 import { supabase } from '../lib/supabase'
 import { carregarDosesHoje, emTratamentoHoje, garantirDosesHoje, type DoseHoje } from './doses'
+import type { ObservacaoSuplemento, TipoObservacao } from './suplementoObs'
 import type { RegistroSuplemento } from './suplementos'
 import { normalizarHorarios, type Remedio } from './types'
 
@@ -77,4 +78,33 @@ export async function urlsFotosEmbalagem(caminhos: string[]): Promise<Record<str
   if (caminhos.length === 0) return {}
   const { data } = await supabase.storage.from('anexos').createSignedUrls(caminhos, 3600)
   return Object.fromEntries((data ?? []).flatMap((d) => (d.signedUrl && d.path ? [[d.path, d.signedUrl] as const] : [])))
+}
+
+/** Um suplemento pelo id (tela de efeitos e resultados). */
+export async function carregarSuplemento(id: string): Promise<Remedio | null> {
+  const { data, error } = await supabase.from('medications').select('*').eq('id', id).maybeSingle()
+  if (error) throw new Error(error.message)
+  return data ? lerLinha(data as Linha) : null
+}
+
+export async function carregarObservacoes(medicationId: string): Promise<ObservacaoSuplemento[]> {
+  const { data, error } = await supabase
+    .from('suplemento_observacoes')
+    .select('id, medication_id, pet_id, tipo, data, texto, criado_por')
+    .eq('medication_id', medicationId)
+    .order('data', { ascending: false })
+    .order('criado_em', { ascending: false })
+    .limit(200)
+  if (error) throw new Error(error.message)
+  return (data ?? []) as ObservacaoSuplemento[]
+}
+
+export async function criarObservacao(suplemento: Pick<Remedio, 'id' | 'pet_id'>, observacao: { tipo: TipoObservacao; texto: string; data: string }): Promise<void> {
+  const { error } = await supabase.from('suplemento_observacoes').insert({ medication_id: suplemento.id, pet_id: suplemento.pet_id, ...observacao })
+  if (error) throw new Error(error.message)
+}
+
+export async function apagarObservacao(id: string): Promise<void> {
+  const { error } = await supabase.from('suplemento_observacoes').delete().eq('id', id)
+  if (error) throw new Error(error.message)
 }
