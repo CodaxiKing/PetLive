@@ -22,6 +22,7 @@ import {
   type RefeicaoDoDia,
   type RefeicaoServida,
 } from '../../../../src/alimentacao/regras'
+import { consumoDiarioG, formatarPeso, previsaoRacao, situacaoDaTransicao, textoFase, textoPrevisaoRacao } from '../../../../src/alimentacao/estoque'
 import { carregarCuidadores, nomeAutor, type Cuidadores } from '../../../../src/guarda/guarda'
 import { useAuth } from '../../../../src/auth/AuthProvider'
 import { mensagemDeErro } from '../../../../src/lib/cacheOffline'
@@ -33,6 +34,14 @@ import { colors } from '../../../../src/theme/colors'
 import { fontFamily } from '../../../../src/theme/typography'
 
 const p2 = (n: number) => String(n).padStart(2, '0')
+
+function textoTroca(t: DadosAlimentacao['transicao'], hoje: string): string {
+  if (!t) return 'Cronograma para mudar de ração aos poucos e histórico das trocas'
+  const s = situacaoDaTransicao(t, hoje)
+  if (s.quando === 'antes') return `Para ${t.para_nome}: começa em ${s.faltam} ${s.faltam === 1 ? 'dia' : 'dias'}`
+  if (s.quando === 'depois') return `Para ${t.para_nome}: cronograma terminado, falta encerrar`
+  return `Para ${t.para_nome}: dia ${s.dia} de ${t.dias} · ${textoFase(s.fase.nova).toLocaleLowerCase('pt-BR')}`
+}
 const horaAgora = () => `${p2(new Date().getHours())}:${p2(new Date().getMinutes())}`
 const horaDe = (iso: string) => `${p2(new Date(iso).getHours())}:${p2(new Date(iso).getMinutes())}`
 
@@ -85,7 +94,7 @@ export default function TelaAlimentacao() {
     const nome = nomeAutor(s.criado_por, session?.user.id, cuidadores)
     return nome === 'Você' ? 'você' : nome
   }
-  const ir = (pathname: '/pet/[id]/alimentacao/alimento' | '/pet/[id]/alimentacao/refeicao' | '/pet/[id]/alimentacao/restricoes', extra: Record<string, string> = {}) =>
+  const ir = (pathname: '/pet/[id]/alimentacao/alimento' | '/pet/[id]/alimentacao/refeicao' | '/pet/[id]/alimentacao/restricoes' | '/pet/[id]/alimentacao/transicao', extra: Record<string, string> = {}) =>
     router.push({ pathname, params: { id: pet.id, ...extra } })
 
   async function servir(r: RefeicaoDoDia) {
@@ -275,17 +284,36 @@ export default function TelaAlimentacao() {
                 )}
               </View>
               {dados.alimentos.length === 0 ? <Text style={estilos.sub}>Nenhum alimento cadastrado.</Text> : null}
-              {dados.alimentos.map((a, i) => (
+              {dados.alimentos.map((a, i) => {
+                const previsao = previsaoRacao(a.estoque_g, consumoDiarioG(dados.plano, a.id), hoje)
+                return (
                 <Tocavel key={a.id} accessibilityRole="button" disabled={somenteLeitura} onPress={() => ir('/pet/[id]/alimentacao/alimento', { alimento: a.id })} style={[estilos.alimento, i > 0 && estilos.divisoria]}>
                   <View style={estilos.flex}>
                     <Text style={estilos.refeicaoTitulo} numberOfLines={1}>{a.nome}</Text>
                     <Text style={estilos.sub} numberOfLines={1}>
                       {[rotuloTipoAlimento(a.tipo), a.marca, a.embalagem_g ? `embalagem de ${String(a.embalagem_g / 1000).replace('.', ',')} kg` : null].filter(Boolean).join(' · ')}
                     </Text>
+                    {a.estoque_g != null ? (
+                      <Text style={previsao?.baixo ? estilos.atrasada : estilos.sub} numberOfLines={2}>
+                        {`Em casa: ${formatarPeso(a.estoque_g)}`}
+                        {previsao ? ` · ${textoPrevisaoRacao(previsao)}` : ''}
+                        {previsao?.baixo ? ' · hora de comprar' : ''}
+                      </Text>
+                    ) : null}
                   </View>
                   <Icone nome="seta" size={16} cor={colors.textMuted} />
                 </Tocavel>
-              ))}
+                )
+              })}
+              {dados.alimentos.length >= 2 || dados.transicao ? (
+                <Pressable accessibilityRole="button" onPress={() => ir('/pet/[id]/alimentacao/transicao')} style={[estilos.alimento, estilos.divisoria]}>
+                  <View style={estilos.flex}>
+                    <Text style={estilos.refeicaoTitulo}>Troca de ração</Text>
+                    <Text style={estilos.sub}>{textoTroca(dados.transicao, hoje)}</Text>
+                  </View>
+                  <Icone nome="seta" size={16} cor={colors.textMuted} />
+                </Pressable>
+              ) : null}
             </View>
 
             <Text style={estilos.aviso}>{AVISO_ALIMENTACAO}</Text>

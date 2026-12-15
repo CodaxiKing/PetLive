@@ -53,6 +53,8 @@ export type Alimento = {
   composicao: string | null
   /** Tamanho da embalagem em gramas. */
   embalagem_g: number | null
+  /** Quanto ainda tem em casa, em gramas; null quando o tutor não controla. */
+  estoque_g: number | null
   ativo: boolean
 }
 
@@ -127,11 +129,11 @@ export function normalizarHorario(bruto: string): string | null {
 
 const limpar = (texto: string) => texto.trim().replace(/\s+/g, ' ')
 
-export type AlimentoForm = { nome: string; marca: string; tipo: TipoAlimento | null; composicao: string; embalagem: string }
-export const ALIMENTO_VAZIO: AlimentoForm = { nome: '', marca: '', tipo: null, composicao: '', embalagem: '' }
-export type AlimentoPronto = { nome: string; marca: string | null; tipo: TipoAlimento; composicao: string | null; embalagem_g: number | null }
+export type AlimentoForm = { nome: string; marca: string; tipo: TipoAlimento | null; composicao: string; embalagem: string; estoque: string }
+export const ALIMENTO_VAZIO: AlimentoForm = { nome: '', marca: '', tipo: null, composicao: '', embalagem: '', estoque: '' }
+export type AlimentoPronto = { nome: string; marca: string | null; tipo: TipoAlimento; composicao: string | null; embalagem_g: number | null; estoque_g: number | null }
 
-/** Confere o cadastro do alimento. A embalagem é digitada em kg (ração) e guardada em gramas. */
+/** Confere o cadastro do alimento. Embalagem e estoque são digitados em kg e guardados em gramas. */
 export function montarAlimento(f: AlimentoForm): { erro: string } | { alimento: AlimentoPronto } {
   const nome = limpar(f.nome)
   if (!nome) return { erro: 'Digite o nome da ração ou do alimento.' }
@@ -140,6 +142,11 @@ export function montarAlimento(f: AlimentoForm): { erro: string } | { alimento: 
   if (f.composicao.length > 600) return { erro: 'A composição pode ter até 600 caracteres.' }
   const kg = lerQuantidade(f.embalagem, 100)
   if (kg === undefined) return { erro: 'Digite o peso da embalagem em kg, como 10 ou 1,5.' }
+  // Estoque aceita zero (acabou): por isso não passa por lerQuantidade.
+  const estoqueTexto = f.estoque.trim().replace(',', '.')
+  if (estoqueTexto && !/^\d{1,3}(\.\d{1,2})?$/.test(estoqueTexto)) return { erro: 'Digite quanto tem em casa em kg, como 3 ou 0,5.' }
+  const estoqueKg = estoqueTexto ? Number(estoqueTexto) : null
+  if (estoqueKg != null && estoqueKg > 100) return { erro: 'O estoque pode ter até 100 kg.' }
   return {
     alimento: {
       nome,
@@ -147,6 +154,7 @@ export function montarAlimento(f: AlimentoForm): { erro: string } | { alimento: 
       tipo: f.tipo,
       composicao: f.composicao.trim() || null,
       embalagem_g: kg == null ? null : Math.round(kg * 1000),
+      estoque_g: estoqueKg == null ? null : Math.round(estoqueKg * 1000),
     },
   }
 }

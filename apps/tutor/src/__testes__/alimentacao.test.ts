@@ -18,7 +18,7 @@ import {
   type RefeicaoServida,
 } from '../alimentacao/regras'
 
-const alimento = (id: string, nome: string): Alimento => ({ id, pet_id: 'p', nome, marca: null, tipo: 'racao_seca', composicao: null, embalagem_g: null, ativo: true })
+const alimento = (id: string, nome: string): Alimento => ({ id, pet_id: 'p', nome, marca: null, tipo: 'racao_seca', composicao: null, embalagem_g: null, estoque_g: null, ativo: true })
 const plano = (id: string, horario: string, quantidade = 80, extra: Partial<RefeicaoPlano> = {}): RefeicaoPlano => ({ id, pet_id: 'p', alimento_id: 'a1', horario, quantidade, unidade: 'g', observacao: null, ativo: true, ...extra })
 const servida = (id: string, dia: string, extra: Partial<RefeicaoServida> = {}): RefeicaoServida => ({
   id,
@@ -66,11 +66,14 @@ describe('alimentação', () => {
     expect(montarAlimento(ALIMENTO_VAZIO)).toEqual({ erro: 'Digite o nome da ração ou do alimento.' })
     expect(montarAlimento({ ...ALIMENTO_VAZIO, nome: 'Ração X' })).toEqual({ erro: 'Escolha o tipo do alimento.' })
     expect(montarAlimento({ ...ALIMENTO_VAZIO, nome: 'Ração X', tipo: 'racao_seca', embalagem: 'dez' })).toHaveProperty('erro')
-    expect(montarAlimento({ nome: '  Ração   Adulto ', marca: ' Marca ', tipo: 'racao_seca', composicao: ' Frango e arroz ', embalagem: '10,1' })).toEqual({
-      alimento: { nome: 'Ração Adulto', marca: 'Marca', tipo: 'racao_seca', composicao: 'Frango e arroz', embalagem_g: 10100 },
+    expect(montarAlimento({ nome: '  Ração   Adulto ', marca: ' Marca ', tipo: 'racao_seca', composicao: ' Frango e arroz ', embalagem: '10,1', estoque: '2,5' })).toEqual({
+      alimento: { nome: 'Ração Adulto', marca: 'Marca', tipo: 'racao_seca', composicao: 'Frango e arroz', embalagem_g: 10100, estoque_g: 2500 },
     })
+    expect(montarAlimento({ ...ALIMENTO_VAZIO, nome: 'Ração X', tipo: 'racao_seca', estoque: '0' })).toMatchObject({ alimento: { estoque_g: 0 } })
+    expect(montarAlimento({ ...ALIMENTO_VAZIO, nome: 'Ração X', tipo: 'racao_seca', estoque: 'muito' })).toHaveProperty('erro')
+    expect(montarAlimento({ ...ALIMENTO_VAZIO, nome: 'Ração X', tipo: 'racao_seca', estoque: '500' })).toHaveProperty('erro')
     expect(montarAlimento({ ...ALIMENTO_VAZIO, nome: 'Sachê', tipo: 'racao_umida' })).toEqual({
-      alimento: { nome: 'Sachê', marca: null, tipo: 'racao_umida', composicao: null, embalagem_g: null },
+      alimento: { nome: 'Sachê', marca: null, tipo: 'racao_umida', composicao: null, embalagem_g: null, estoque_g: null },
     })
   })
 

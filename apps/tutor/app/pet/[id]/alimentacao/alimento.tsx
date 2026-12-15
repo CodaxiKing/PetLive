@@ -4,7 +4,7 @@ import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { BotaoPrimario } from '../../../../src/components/BotaoPrimario'
 import { Campo } from '../../../../src/components/Campo'
 import { HeroiOnda } from '../../../../src/components/HeroiOnda'
-import { apagarAlimento, carregarAlimentacao, salvarAlimento } from '../../../../src/alimentacao/dados'
+import { apagarAlimento, carregarAlimentacao, definirEstoque, salvarAlimento } from '../../../../src/alimentacao/dados'
 import { ALIMENTO_VAZIO, TIPOS_ALIMENTO, montarAlimento, type AlimentoForm, type TipoAlimento } from '../../../../src/alimentacao/regras'
 import { mensagemDeErro } from '../../../../src/lib/cacheOffline'
 import { textoDeErro } from '../../../../src/lib/erros'
@@ -23,6 +23,7 @@ export default function TelaAlimento() {
   const [pronto, setPronto] = useState(!alimentoId)
   const [noPlano, setNoPlano] = useState(0)
   const [salvando, setSalvando] = useState(false)
+  const [embalagemSalva, setEmbalagemSalva] = useState<number | null>(null)
   const mudar = (parte: Partial<AlimentoForm>) => setForm((f) => ({ ...f, ...parte }))
 
   useFocusEffect(
@@ -38,7 +39,9 @@ export default function TelaAlimento() {
             tipo: TIPOS_ALIMENTO.some((t) => t.valor === a.tipo) ? (a.tipo as TipoAlimento) : null,
             composicao: a.composicao ?? '',
             embalagem: a.embalagem_g ? String(a.embalagem_g / 1000).replace('.', ',') : '',
+            estoque: a.estoque_g != null ? String(a.estoque_g / 1000).replace('.', ',') : '',
           })
+          setEmbalagemSalva(a.embalagem_g)
           setNoPlano(d.plano.filter((r) => r.alimento_id === a.id).length)
           setPronto(true)
         },
@@ -63,6 +66,21 @@ export default function TelaAlimento() {
     } finally {
       setSalvando(false)
     }
+  }
+
+  /** Embalagem nova aberta: o estoque volta ao tamanho da embalagem cadastrada. */
+  function abrirEmbalagem() {
+    if (!alimentoId || !embalagemSalva) return
+    const kg = String(embalagemSalva / 1000).replace('.', ',')
+    Alert.alert('Abriu uma embalagem nova?', `O estoque passa a ser ${kg} kg. O que restava da embalagem anterior não é somado.`, [
+      { text: 'Cancelar', style: 'cancel' },
+      {
+        text: 'Sim, abri',
+        onPress: () => {
+          definirEstoque(alimentoId, embalagemSalva).then(() => mudar({ estoque: kg }), (e) => Alert.alert('Não deu para salvar', mensagemDeErro(textoDeErro(e))))
+        },
+      },
+    ])
   }
 
   function apagar() {
@@ -111,6 +129,13 @@ export default function TelaAlimento() {
               multiline
             />
             <Campo rotulo="Peso da embalagem em kg (opcional)" placeholder="Ex.: 10,1" keyboardType="decimal-pad" value={form.embalagem} onChangeText={(embalagem) => mudar({ embalagem })} maxLength={6} />
+            <Campo rotulo="Quanto tem em casa, em kg (opcional)" placeholder="Ex.: 3,5" keyboardType="decimal-pad" value={form.estoque} onChangeText={(estoque) => mudar({ estoque })} maxLength={6} />
+            <Text style={estilos.sub}>Com o estoque informado, cada refeição em gramas marcada como servida desconta daqui, e a tela de Alimentação mostra para quantos dias ainda dá.</Text>
+            {alimentoId && embalagemSalva ? (
+              <Pressable accessibilityRole="button" onPress={abrirEmbalagem} hitSlop={8} style={estilos.apagar}>
+                <Text style={estilos.acao}>Abri uma embalagem nova</Text>
+              </Pressable>
+            ) : null}
 
             <BotaoPrimario titulo={alimentoId ? 'Salvar' : 'Cadastrar'} carregando={salvando} onPress={salvar} />
             {alimentoId ? (
@@ -137,5 +162,7 @@ const estilos = StyleSheet.create({
   pillTexto: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.black },
   pillTextoAtivo: { color: colors.white },
   apagar: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+  sub: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted },
+  acao: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.primaryDeep },
   apagarTexto: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.danger },
 })
