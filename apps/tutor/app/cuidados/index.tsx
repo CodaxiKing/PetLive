@@ -9,11 +9,14 @@ import { formatarQuantidade, refeicoesDoDia, textoRestricoes, type RefeicaoDoDia
 import { useAuth } from '../../src/auth/AuthProvider'
 import { carregarFeitos } from '../../src/cuidados/dados'
 import { cuidadosPendentes, diaLocal, feitosNoDia, horaLocal, resumoHoje, rotuloPendente, somarHoje, type CuidadoFeito, type CuidadoPendente } from '../../src/cuidados/regras'
+import { EscolherResponsavel } from '../../src/guarda/EscolherResponsavel'
 import { carregarCuidadores, nomeAutor, type Cuidadores } from '../../src/guarda/guarda'
+import { podeDistribuir, rotuloResponsavel } from '../../src/guarda/permissoes'
 import { useLembretes } from '../../src/lembretes/LembretesProvider'
 import { mensagemDeErro } from '../../src/lib/cacheOffline'
 import { textoDeErro } from '../../src/lib/erros'
 import { usePets } from '../../src/pets/PetsProvider'
+import { motivoSomenteLeitura } from '../../src/premium/limites'
 import { useLimitesPlano } from '../../src/premium/useLimitesPlano'
 import { carregarDosesHoje, confirmarDose, garantirDosesHoje, horaDaDose, type DoseHoje } from '../../src/remedios/doses'
 import { useRemedios } from '../../src/remedios/RemediosProvider'
@@ -32,7 +35,7 @@ export default function CuidadosDeHoje() {
   const { petId: petParam } = useLocalSearchParams<{ petId?: string }>()
   const { session } = useAuth()
   const { pets, petAtivo } = usePets()
-  const { lembretes, concluirLembrete, recarregar: recarregarLembretes } = useLembretes()
+  const { lembretes, concluirLembrete, definirResponsavel, recarregar: recarregarLembretes } = useLembretes()
   const { remedios } = useRemedios()
   const limites = useLimitesPlano()
 
@@ -47,6 +50,7 @@ export default function CuidadosDeHoje() {
   const [cuidadores, setCuidadores] = useState<Cuidadores | null>(null)
   const [erro, setErro] = useState<string | null>(null)
   const [ocupado, setOcupado] = useState<string | null>(null)
+  const [distribuindo, setDistribuindo] = useState<CuidadoPendente | null>(null)
 
   const hoje = diaLocal(new Date())
   const remediosDoPet = remedios.filter((r) => r.pet_id === petId && r.ativo)
@@ -98,6 +102,7 @@ export default function CuidadosDeHoje() {
     { pendentes: dosesDoDia.filter((d) => !d.confirmada_em).length, feitos: dosesDoDia.filter((d) => d.confirmada_em).length },
     { pendentes: refeicoes.filter((r) => !r.servida).length, feitos: refeicoes.filter((r) => r.servida).length },
   ])
+  const distribuir = !somenteLeitura && podeDistribuir(cuidadores)
   const carregandoTudo = feitos == null && doses == null && alimentacao == null && !erro
   const autor = (id: string | null) => {
     if (!cuidadores || cuidadores.pessoas.length === 0 || !id) return null
@@ -161,6 +166,7 @@ export default function CuidadosDeHoje() {
         {pet && !carregandoTudo ? (
           <>
             <Text style={estilos.resumo} accessibilityRole="header">{resumoHoje(contagem)}</Text>
+            {somenteLeitura ? <Text style={estilos.sub}>{motivoSomenteLeitura(limites?.dados, pet.id)}</Text> : null}
             {alimentacao?.restricoes.length ? (
               <View style={estilos.restricoes}>
                 <Text style={estilos.itemTitulo}>Não pode comer</Text>
@@ -181,6 +187,13 @@ export default function CuidadosDeHoje() {
                   <View style={estilos.flex}>
                     <Text style={estilos.itemTitulo} numberOfLines={2}>{c.lembrete.titulo}</Text>
                     <Text style={c.atrasoDias > 0 ? estilos.atrasado : estilos.sub}>{rotuloPendente(c)}</Text>
+                    {distribuir ? (
+                      <Pressable accessibilityRole="button" accessibilityHint="Escolhe quem faz este cuidado" hitSlop={10} onPress={() => setDistribuindo(c)}>
+                        <Text style={estilos.quemFaz}>{rotuloResponsavel(c.lembrete.responsavel_id, session?.user.id, cuidadores) ?? 'Escolher quem faz'}</Text>
+                      </Pressable>
+                    ) : c.lembrete.responsavel_id ? (
+                      <Text style={estilos.sub}>{rotuloResponsavel(c.lembrete.responsavel_id, session?.user.id, cuidadores)}</Text>
+                    ) : null}
                   </View>
                   {botao(c.lembrete.id, 'Feito', `Marcar como feito: ${c.lembrete.titulo}`, () => concluir(c))}
                 </View>
@@ -251,6 +264,17 @@ export default function CuidadosDeHoje() {
           </>
         ) : null}
       </ScrollView>
+      <EscolherResponsavel
+        visivel={distribuindo !== null}
+        cuidado={distribuindo?.lembrete.titulo}
+        cuidadores={cuidadores}
+        atual={distribuindo?.lembrete.responsavel_id}
+        onEscolher={(id) => {
+          const lembrete = lembretes.find((l) => l.id === distribuindo?.lembrete.id)
+          if (lembrete) definirResponsavel(lembrete, id).catch((e) => Alert.alert('Não deu para salvar', mensagemDeErro(textoDeErro(e))))
+        }}
+        onFechar={() => setDistribuindo(null)}
+      />
     </View>
   )
 }
@@ -278,6 +302,7 @@ const estilos = StyleSheet.create({
   divisoria: { borderTopWidth: 1, borderTopColor: colors.border },
   itemTitulo: { fontFamily: fontFamily.bold, fontSize: 15, lineHeight: 20, color: colors.black },
   feito: { fontFamily: fontFamily.semiBold, fontSize: 13, color: colors.successText, marginTop: 2 },
+  quemFaz: { fontFamily: fontFamily.bold, fontSize: 13, color: colors.primaryDeep, marginTop: 4 },
   atrasado: { fontFamily: fontFamily.semiBold, fontSize: 13, color: colors.warningText, marginTop: 2 },
   botao: { minWidth: 72, height: 44, paddingHorizontal: 16, borderRadius: 22, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
   selo: { backgroundColor: colors.black },

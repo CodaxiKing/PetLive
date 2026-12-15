@@ -22,6 +22,8 @@ export interface Lembrete {
   rotina_item?: 'antipulgas' | 'vermifugo' | 'banho' | 'dentes' | 'tosa' | 'unhas' | 'ouvidos' | 'escovacao' | 'acessorios' | 'diario_saude' | 'aniversario' | 'senior_consulta' | 'senior_pesagem' | 'senior_exames' | null
   /** Condição de Minha Saúde a que o lembrete pertence. */
   condicao_id?: string | null
+  /** Quem faz o cuidado e recebe o aviso; sem ninguém, o aviso vai para quem criou. */
+  responsavel_id?: string | null
   criado_em: string
 }
 
@@ -36,6 +38,7 @@ export interface LembreteForm {
   intervalo_dias: string
   aviso_antes: boolean
   condicao_id?: string | null
+  responsavel_id?: string | null
 }
 
 export const LEMBRETE_FORM_VAZIO: LembreteForm = {
@@ -161,6 +164,7 @@ export function formParaRegistro(form: LembreteForm, tutorId: string) {
     intervalo_dias: form.repetir === 'customizado' ? Number(form.intervalo_dias) || null : null,
     aviso_antes: form.aviso_antes,
     ...(form.condicao_id ? { condicao_id: form.condicao_id } : {}),
+    ...(form.pet_id && form.responsavel_id ? { responsavel_id: form.responsavel_id } : {}),
   }
 }
 

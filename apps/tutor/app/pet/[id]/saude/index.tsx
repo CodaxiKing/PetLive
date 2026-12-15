@@ -10,6 +10,7 @@ import { mensagemDeErro } from '../../../../src/lib/cacheOffline'
 import { textoDeErro } from '../../../../src/lib/erros'
 import { usePets } from '../../../../src/pets/PetsProvider'
 import { dataParaExibicao } from '../../../../src/pets/types'
+import { motivoSomenteLeitura } from '../../../../src/premium/limites'
 import { useLimitesPlano } from '../../../../src/premium/useLimitesPlano'
 import { carregarCatalogo, carregarCondicoes, carregarRegistrosDoPet } from '../../../../src/saude/condicoes'
 import { AVISO_CONDICAO, CATALOGO_EMBUTIDO, type Condicao } from '../../../../src/saude/condicoesCatalogo'
@@ -141,7 +142,7 @@ export default function TelaMinhaSaude() {
       </ScrollView>
 
       <View style={estilos.rodape}>
-        {somenteLeitura ? <Text style={estilos.leitura}>Este pet está somente em leitura no plano atual.</Text> : null}
+        {somenteLeitura ? <Text style={estilos.leitura}>{motivoSomenteLeitura(limites?.dados, id)}</Text> : null}
         <BotaoPrimario
           titulo="Adicionar condição"
           desabilitado={somenteLeitura || condicoes == null}

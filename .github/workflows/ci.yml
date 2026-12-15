@@ -145,6 +145,7 @@ jobs:
           node supabase/tests/testar-limites-plano.mjs
           node supabase/tests/testar-admin-integracoes.mjs
           node supabase/tests/testar-campanhas-revisao.mjs
+          node supabase/tests/testar-guarda-permissoes.mjs
 
       - name: Configurar Supabase CLI
         uses: supabase/setup-cli@v1

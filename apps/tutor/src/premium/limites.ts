@@ -1,4 +1,13 @@
-export type LimitesPlano = { ativos: boolean; petsLimite: number | null; petsSomenteLeitura: string[]; petsAtivos?: number; podeCadastrarPet?: boolean };
+import type { PermissaoGuarda } from '../guarda/permissoes';
+
+export type LimitesPlano = {
+  ativos: boolean; petsLimite: number | null;
+  /** Pets que esta conta não pode alterar: pelo plano ou porque a guarda é só para ver. */
+  petsSomenteLeitura: string[];
+  petsAtivos?: number; podeCadastrarPet?: boolean;
+  /** Pets de outra pessoa que dividem com esta conta, e o que ela pode fazer. */
+  permissoes?: Record<string, PermissaoGuarda>;
+};
 export function conferirLimites(valor: unknown): LimitesPlano {
   if (!valor || typeof valor !== 'object') throw new Error('Resposta de limites inválida.');
   const d = valor as Record<string, unknown>;
@@ -12,6 +21,24 @@ export function conferirLimites(valor: unknown): LimitesPlano {
     d.pode_cadastrar_pet !== (!d.limites_ativos || d.pets_limite === null || Number(d.pets_ativos) < Number(d.pets_limite)))) throw new Error('Quota de cadastro inconsistente.');
   return { ativos: d.limites_ativos, petsLimite: d.pets_limite as number | null, petsSomenteLeitura: d.pets_somente_leitura,
     ...(cadastro ? { petsAtivos: d.pets_ativos as number, podeCadastrarPet: d.pode_cadastrar_pet as boolean } : {}) };
+}
+
+/** Junta o que a guarda compartilhada permite: pet "só ver" entra em somente leitura. */
+export function comPermissoes(limites: LimitesPlano, vinculos: { pet_id: string; permissao: PermissaoGuarda }[]): LimitesPlano {
+  if (vinculos.length === 0) return limites;
+  const soVer = vinculos.filter((v) => v.permissao === 'ver').map((v) => v.pet_id);
+  return {
+    ...limites,
+    petsSomenteLeitura: [...new Set([...limites.petsSomenteLeitura, ...soVer])],
+    permissoes: Object.fromEntries(vinculos.map((v) => [v.pet_id, v.permissao])),
+  };
+}
+
+/** Por que o pet está somente em leitura, para a tela explicar. */
+export function motivoSomenteLeitura(limites: LimitesPlano | null | undefined, petId: string): string {
+  return limites?.permissoes?.[petId] === 'ver'
+    ? 'Sua permissão neste pet é só para ver. Peça ao titular para poder registrar.'
+    : 'Este pet está somente em leitura no plano atual.';
 }
 
 export function limiteCadastroAtingido(limites: LimitesPlano | null | undefined): boolean {

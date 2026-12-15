@@ -10,6 +10,7 @@ import { mensagemDeErro } from '../../../../src/lib/cacheOffline'
 import { textoDeErro } from '../../../../src/lib/erros'
 import { usePets } from '../../../../src/pets/PetsProvider'
 import { dataParaExibicao } from '../../../../src/pets/types'
+import { motivoSomenteLeitura } from '../../../../src/premium/limites'
 import { useLimitesPlano } from '../../../../src/premium/useLimitesPlano'
 import { carregarMarcacoes, carregarRegistrosDoPet } from '../../../../src/saude/corpo'
 import {
@@ -121,7 +122,7 @@ export default function TelaMapaCorporal() {
           }
         />
         <Text style={estilos.dica}>
-          {somenteLeitura ? 'Este pet está somente em leitura no plano atual.' : 'Toque no lugar do corpo onde você notou a ferida, coceira, nódulo ou lesão.'}
+          {somenteLeitura ? motivoSomenteLeitura(limites?.dados, id) : 'Toque no lugar do corpo onde você notou a ferida, coceira, nódulo ou lesão.'}
           {outroLado > 0 ? ` Há ${outroLado} ${outroLado === 1 ? 'marcação aberta' : 'marcações abertas'} no outro lado.` : ''}
         </Text>
 

@@ -103,7 +103,7 @@ export default function Convite() {
           {aberto ? (
             <>
               <p className="mt-4 max-w-md text-[15px] leading-relaxed text-cinza">
-                Quem divide a guarda vê e atualiza vacinas, remédios, peso e lembretes, e tudo aparece para os dois na hora. Não precisa de Premium.
+                Quem divide a guarda acompanha vacinas, remédios, peso e lembretes, e registra os cuidados quando o titular permite. O app mostra a sua permissão antes de você aceitar. Não precisa de Premium.
               </p>
               <ol className="mt-8 w-full max-w-md space-y-3 text-left">
                 {["Baixe o PetLive no celular.", "Entre ou crie a conta com o e-mail que recebeu o convite.", "Volte aqui e toque em Abrir no app."].map((passo, i) => (

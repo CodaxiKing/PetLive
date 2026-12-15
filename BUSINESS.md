@@ -699,7 +699,13 @@ O PetLive organiza informações e não substitui o atendimento veterinário. Es
 - **Convite para vários pets.** O titular escolhe **um ou mais pets** e informa o e-mail. Se a pessoa já tem conta, recebe o convite no app (Caixa de avisos e push) e por e-mail. Se não tem, recebe um e-mail com link para criar a conta e aceitar.
 - **O acesso só começa quando a pessoa aceita.** O convite mostra quem convidou, os pets e o que a pessoa vai poder fazer, com **Aceitar** e **Recusar**. Vale por **`[7]` dias** e o titular pode cancelar antes. A pessoa pode aceitar só alguns dos pets do convite.
 - **Até `[4]` pessoas por pet**, além do titular. O titular pode incluir a mesma pessoa em mais pets depois ou tirar um pet sem tirar os outros.
-- **O que quem divide a guarda pode fazer.** Ver e atualizar o cadastro do pet, vacinas e vermífugo, remédios e doses (**Feito**), peso, consultas, lembretes, rotina, anexos, passeios e linha do tempo. Despesas só aparecem se o titular liberar.
+- **O que quem divide a guarda pode fazer.** O titular escolhe no convite, e pode mudar depois, por pessoa e por pet:
+  - **Só ver:** vê cadastro, saúde, remédios, lembretes, rotina, anexos, passeios e linha do tempo, sem registrar.
+  - **Registrar** (já vem escolhido no convite): também registra, pesa, marca dose e cuidado como **Feito** e muda ou apaga só o que registrou.
+  - **Administrar:** também muda o cadastro do pet e o que os outros registraram. É o acesso de quem já dividia a guarda antes desta escolha existir.
+
+  Despesas só aparecem se o titular liberar.
+- **Quem faz cada cuidado.** Lembretes e itens da rotina podem ficar com uma pessoa que registra (ou com o titular). Ela recebe na hora o aviso de que o cuidado ficou com ela e, no dia, é quem recebe o aviso do lembrete. Sem responsável, o aviso vai para quem criou. Se a pessoa sai da guarda ou passa a só ver, o cuidado fica sem responsável. Com a guarda suspensa, o aviso volta para quem criou.
 - **O que só o titular faz.** Apagar o pet, registrar a partida e o memorial, convidar ou remover pessoas, criar acesso de cuidador e cuidar do plano e dos pagamentos. Quem divide a guarda não vê o celular, o e-mail, a foto nem os outros pets do titular, só o nome.
 - **Todos ficam atualizados.** Uma alteração feita por uma pessoa aparece para as outras **na hora**, com o app aberto, e na próxima abertura, com ele fechado. Cada registro mostra **quem fez** ("Registrado por Ana"). A tela **Atualizações do pet** lista o que cada pessoa fez, por dia.
 - **Aviso da alteração.** Quando outra pessoa registra vacina, dose, remédio novo, peso ou consulta, os demais recebem um aviso na Caixa de avisos ("Ana registrou a vacina V10 do Rex"). O push desse aviso é opcional, em Notificações.
@@ -2279,7 +2285,7 @@ Na Fase 1 só valem as linhas do tutor e do anônimo. As de loja entram na Fase 
 | Quem | Pode |
 | --- | --- |
 | Tutor | Ler e escrever os próprios `pets`, saúde, lembretes, `addresses`, `requests`, `reviews`, `messages` e `subscriptions`. Ler `stores` e `products` publicados |
-| Guarda compartilhada (`guardian`) | Ler e escrever nos pets em que consta em `pet_members`, sem apagar o pet, convidar pessoas nem ver pagamentos |
+| Guarda compartilhada (`guardian`) | Ler os pets em que consta em `pet_members` e escrever conforme `permissao` (`ver`, `registrar` ou `administrar`), sem apagar o pet, convidar pessoas nem ver pagamentos |
 | Lojista | Ler e escrever dados da própria loja e `requests`, `deliveries`, `conversations` e `reviews` dela, conforme a função em `store_members` |
 | Anônimo | Nada direto. A página `/p/[codigo]` chama uma função pública que devolve só os campos liberados |
 | Admin | Acesso por função em `admin_members`, via funções seguras. Toda leitura de dado de saúde exige autorização do tutor e grava `audit_log` |

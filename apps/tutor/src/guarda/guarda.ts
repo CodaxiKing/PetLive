@@ -1,12 +1,15 @@
 import { supabase } from '../lib/supabase';
 import type { Especie } from '../pets/types';
+import type { PermissaoGuarda } from './permissoes';
 
 /** Guarda compartilhada (BUSINESS.md 5.45): chamadas às funções guarda_* do banco. */
 
 export type PetResumo = { id: string; nome: string; especie: Especie; foto_url: string | null };
-export type PessoaGuarda = { user_id: string; nome: string; desde: string; pets: PetResumo[] };
-export type ConviteEnviado = { id: string; email: string; pets: PetResumo[]; expira_em: string };
-export type GuardaComigo = { titular_id: string; titular: string; suspensa: boolean; pets: PetResumo[] };
+/** Permissão por pet (id do pet -> permissão). Servidor antigo não manda. */
+export type PermissoesPorPet = Record<string, PermissaoGuarda>;
+export type PessoaGuarda = { user_id: string; nome: string; desde: string; pets: PetResumo[]; permissoes?: PermissoesPorPet };
+export type ConviteEnviado = { id: string; email: string; pets: PetResumo[]; permissao?: PermissaoGuarda; expira_em: string };
+export type GuardaComigo = { titular_id: string; titular: string; suspensa: boolean; pets: PetResumo[]; permissoes?: PermissoesPorPet };
 export type ConviteRecebido = { id: string; titular: string; pets: PetResumo[]; expira_em: string };
 
 export type PainelGuarda = {
@@ -27,12 +30,13 @@ export type Convite =
       titular: string;
       proprio: boolean;
       pets: PetResumo[];
+      permissao?: PermissaoGuarda;
       expira_em: string;
     };
 
 export type Cuidadores = {
   titular: { user_id: string; nome: string; voce: boolean };
-  pessoas: { user_id: string; nome: string; voce: boolean; desde: string }[];
+  pessoas: { user_id: string; nome: string; voce: boolean; desde: string; permissao?: PermissaoGuarda }[];
 };
 
 export type TipoAtividade = 'vacina' | 'vermifugo' | 'peso' | 'consulta' | 'remedio' | 'dose';
@@ -55,8 +59,12 @@ export async function carregarPainel(): Promise<PainelGuarda> {
   return data as PainelGuarda;
 }
 
-export async function convidar(petIds: string[], email: string): Promise<{ id: string; token: string; tem_conta: boolean; expira_em: string }> {
-  const { data, error } = await supabase.rpc('guarda_convidar', { p_pet_ids: petIds, p_email: email.trim() });
+export async function convidar(
+  petIds: string[],
+  email: string,
+  permissao: PermissaoGuarda,
+): Promise<{ id: string; token: string; tem_conta: boolean; expira_em: string }> {
+  const { data, error } = await supabase.rpc('guarda_convidar', { p_pet_ids: petIds, p_email: email.trim(), p_permissao: permissao });
   falha(error);
   return data as { id: string; token: string; tem_conta: boolean; expira_em: string };
 }
@@ -80,6 +88,12 @@ export async function responderConvite(
 
 export async function cancelarConvite(id: string): Promise<void> {
   const { error } = await supabase.rpc('guarda_cancelar', { p_id: id });
+  falha(error);
+}
+
+/** Titular muda o que a pessoa pode fazer em alguns pets (ou em todos, sem petIds). */
+export async function mudarPermissao(userId: string, permissao: PermissaoGuarda, petIds?: string[]): Promise<void> {
+  const { error } = await supabase.rpc('guarda_mudar_permissao', { p_user_id: userId, p_permissao: permissao, p_pet_ids: petIds ?? null });
   falha(error);
 }
 

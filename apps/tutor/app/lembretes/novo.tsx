@@ -18,6 +18,10 @@ import { HeroiOnda } from '../../src/components/HeroiOnda'
 import { Icone, type NomeIcone } from '../../src/components/Icone'
 import { MarcaPata } from '../../src/components/MarcaPata'
 import { Mascote } from '../../src/components/Mascote'
+import { useAuth } from '../../src/auth/AuthProvider'
+import { EscolherResponsavel } from '../../src/guarda/EscolherResponsavel'
+import { podeDistribuir, rotuloResponsavel } from '../../src/guarda/permissoes'
+import { useCuidadores } from '../../src/guarda/useCuidadores'
 import { useLembretes } from '../../src/lembretes/LembretesProvider'
 import type { Repeticao, TipoLembrete } from '../../src/lembretes/types'
 import { LEMBRETE_FORM_VAZIO, PLACEHOLDER_TITULO, TIPOS } from '../../src/lembretes/types'
@@ -73,7 +77,8 @@ function PetChip({ pet, onPress }: { pet: Pet | null; onPress: () => void }) {
  * os demais seguem para título, pet, data, hora, repetição e aviso.
  */
 export default function NovoLembrete() {
-  const { criarLembrete, salvando } = useLembretes()
+  const { criarLembrete, salvando, erro } = useLembretes()
+  const { user } = useAuth()
   const { pets, petAtivo } = usePets()
   // Aberto pelo painel de uma condição: já vem com o pet, o título e o vínculo.
   const { pet: petParam, titulo: tituloParam, condicao: condicaoParam } = useLocalSearchParams<{ pet?: string; titulo?: string; condicao?: string }>()
@@ -89,6 +94,10 @@ export default function NovoLembrete() {
     setForm((atual) => ({ ...atual, [campo]: valor }))
 
   const pet = form.pet_id ? (pets.find((p) => p.id === form.pet_id) ?? null) : null
+  const cuidadores = useCuidadores(form.pet_id ? [form.pet_id] : [])[form.pet_id ?? '']
+  const [escolhendoQuem, setEscolhendoQuem] = useState(false)
+  // O erro do provedor pode ser de antes desta tela: só aparece depois de tentar salvar.
+  const [tentou, setTentou] = useState(false)
 
   function continuar(alvo: Escolha | 'outro') {
     if (alvo === 'outro') {
@@ -124,6 +133,7 @@ export default function NovoLembrete() {
       Alert.alert('Falta o intervalo', 'Informe a cada quantos dias repete.')
       return
     }
+    setTentou(true)
     // Trocou o pet: o lembrete vale, mas deixa de pertencer à condição.
     const lembrete = await criarLembrete({ ...form, condicao_id: petDaCondicao && form.pet_id === petDaCondicao ? condicaoParam : null })
     if (lembrete) router.back()
@@ -139,7 +149,8 @@ export default function NovoLembrete() {
               key={p?.id ?? 'todos'}
               accessibilityRole="button"
               onPress={() => {
-                alterar('pet_id', p?.id ?? null)
+                // Cada pet tem as próprias pessoas: trocou o pet, escolhe de novo.
+                setForm((atual) => ({ ...atual, pet_id: p?.id ?? null, responsavel_id: null }))
                 setEscolhendoPet(false)
               }}
               style={[estilos.opcaoPet, form.pet_id === (p?.id ?? null) && estilos.opcaoPetAtiva]}
@@ -254,6 +265,24 @@ export default function NovoLembrete() {
             <Icone nome="seta" size={18} />
           </Pressable>
 
+          {pet && podeDistribuir(cuidadores) ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Quem faz: ${rotuloResponsavel(form.responsavel_id, user?.id, cuidadores) ?? 'ninguém em especial'}`}
+              onPress={() => setEscolhendoQuem(true)}
+              style={({ pressed }) => [estilos.cartaoPet, pressed && { opacity: 0.7 }]}
+            >
+              <View style={estilos.petAvatarGrande}>
+                <Icone nome="pessoas" size={22} />
+              </View>
+              <View style={estilos.flex}>
+                <Text style={estilos.paraRotulo}>Quem faz</Text>
+                <Text style={estilos.paraNome}>{rotuloResponsavel(form.responsavel_id, user?.id, cuidadores) ?? 'Ninguém em especial'}</Text>
+              </View>
+              <Icone nome="seta" size={18} />
+            </Pressable>
+          ) : null}
+
           <View style={estilos.linha}>
             <View style={estilos.flex}>
               <Campo
@@ -305,9 +334,10 @@ export default function NovoLembrete() {
           <View style={estilos.aviso}>
             <View style={estilos.flex}>
               <Text style={estilos.avisoTitulo}>Aviso: {textoAntecedencias(ANTECEDENCIAS_MIN[form.tipo]).toLowerCase()}</Text>
-              <Text style={estilos.avisoTexto}>Você recebe uma notificação no celular.</Text>
+              <Text style={estilos.avisoTexto}>{form.responsavel_id && form.responsavel_id !== user?.id ? 'A pessoa escolhida recebe uma notificação no celular.' : 'Você recebe uma notificação no celular.'}</Text>
             </View>
           </View>
+          {tentou && erro ? <Text style={estilos.erro} accessibilityRole="alert">{erro}</Text> : null}
         </View>
       </ScrollView>
 
@@ -320,6 +350,13 @@ export default function NovoLembrete() {
         />
       </View>
       {seletorPet}
+      <EscolherResponsavel
+        visivel={escolhendoQuem}
+        cuidadores={cuidadores}
+        atual={form.responsavel_id}
+        onEscolher={(id) => alterar('responsavel_id', id)}
+        onFechar={() => setEscolhendoQuem(false)}
+      />
     </KeyboardAvoidingView>
   )
 }
@@ -417,6 +454,7 @@ const estilos = StyleSheet.create({
   paraRotulo: { fontSize: 12, fontFamily: fontFamily.regular, color: colors.textMuted },
   paraNome: { fontSize: 17, fontFamily: fontFamily.bold, color: colors.black },
   linha: { flexDirection: 'row', gap: 10 },
+  erro: { fontSize: 13, lineHeight: 18, fontFamily: fontFamily.medium, color: colors.danger },
   aviso: {
     flexDirection: 'row',
     alignItems: 'center',

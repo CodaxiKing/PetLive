@@ -13,6 +13,7 @@ export type LembreteDoDia = {
   proxima_em: string
   ativo: boolean
   rotina_item?: string | null
+  responsavel_id?: string | null
 }
 
 /** Linha de public.cuidados_feitos. */

@@ -10,6 +10,7 @@ import { mensagemDeErro } from '../../../../../src/lib/cacheOffline'
 import { textoDeErro } from '../../../../../src/lib/erros'
 import { usePets } from '../../../../../src/pets/PetsProvider'
 import { dataParaExibicao } from '../../../../../src/pets/types'
+import { motivoSomenteLeitura } from '../../../../../src/premium/limites'
 import { useLimitesPlano } from '../../../../../src/premium/useLimitesPlano'
 import { apagarMarcacao, apagarRegistro, carregarMarcacao, definirResolvida, urlsFotosCorpo } from '../../../../../src/saude/corpo'
 import {
@@ -195,7 +196,7 @@ export default function TelaMarcacao() {
 
       {marcacao.resolvida_em ? null : (
         <View style={estilos.rodape}>
-          {somenteLeitura ? <Text style={estilos.leitura}>Este pet está somente em leitura no plano atual.</Text> : null}
+          {somenteLeitura ? <Text style={estilos.leitura}>{motivoSomenteLeitura(limites?.dados, id)}</Text> : null}
           <BotaoPrimario
             titulo="Registrar acompanhamento"
             desabilitado={somenteLeitura}

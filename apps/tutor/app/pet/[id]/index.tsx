@@ -74,6 +74,8 @@ export default function PetDetalhe() {
   const { session } = useAuth()
   const limites = useLimitesPlano()
   const somenteLeitura = limites?.dados?.petsSomenteLeitura.includes(id) === true
+  // Na guarda compartilhada, a ficha é do titular e de quem administra.
+  const semFicha = somenteLeitura || limites?.dados?.permissoes?.[id] === 'registrar'
   const comunidade = useRecurso('comunidade', false)
   const { pets, petsMemoria, seniores, marcarSenior, definirPetAtivo, removerPet } = usePets()
   const { vacinas, removerVacina } = useVacinas()
@@ -459,7 +461,7 @@ export default function PetDetalhe() {
       <Modal visible={menuAberto} transparent animationType="fade" onRequestClose={() => setMenuAberto(false)}>
         <Pressable style={estilos.fundoModal} onPress={() => setMenuAberto(false)} accessibilityLabel="Fechar menu">
           <View style={estilos.folha}>
-            <Pressable accessibilityRole="button" disabled={somenteLeitura} accessibilityState={{ disabled: somenteLeitura }} onPress={() => ir('/pet/[id]/editar')} style={estilos.opcao}>
+            <Pressable accessibilityRole="button" disabled={semFicha} accessibilityState={{ disabled: semFicha }} onPress={() => ir('/pet/[id]/editar')} style={estilos.opcao}>
               <Text style={estilos.opcaoTexto}>Editar {petAtual.nome}</Text>
             </Pressable>
             <Pressable accessibilityRole="button" onPress={() => ir('/pet/[id]/medicamentos')} style={estilos.opcao}>

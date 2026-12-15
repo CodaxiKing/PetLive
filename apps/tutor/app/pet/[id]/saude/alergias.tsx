@@ -9,6 +9,7 @@ import { Interruptor } from '../../../../src/components/Interruptor'
 import { mensagemDeErro } from '../../../../src/lib/cacheOffline'
 import { textoDeErro } from '../../../../src/lib/erros'
 import { usePets } from '../../../../src/pets/PetsProvider'
+import { motivoSomenteLeitura } from '../../../../src/premium/limites'
 import { useLimitesPlano } from '../../../../src/premium/useLimitesPlano'
 import {
   ALERGIA_FORM_VAZIO,
@@ -162,7 +163,7 @@ export default function TelaAlergias() {
               ) : null}
 
               {somenteLeitura ? (
-                <Text style={estilos.sub}>Este pet está somente em leitura no plano atual.</Text>
+                <Text style={estilos.sub}>{motivoSomenteLeitura(limites?.dados, id)}</Text>
               ) : (
                 <>
                   <Text style={estilos.secao}>{editando ? 'Corrigir alergia' : 'Adicionar'}</Text>

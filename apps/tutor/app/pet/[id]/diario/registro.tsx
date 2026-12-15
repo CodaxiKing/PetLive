@@ -22,6 +22,7 @@ import { mensagemDeErro } from '../../../../src/lib/cacheOffline'
 import { textoDeErro } from '../../../../src/lib/erros'
 import { escolherFoto, type AtivoFoto } from '../../../../src/pets/CampoFoto'
 import { usePets } from '../../../../src/pets/PetsProvider'
+import { motivoSomenteLeitura } from '../../../../src/premium/limites'
 import { useLimitesPlano } from '../../../../src/premium/useLimitesPlano'
 import { registrarMomentoPositivo } from '../../../../src/avaliacao/avaliacao'
 import { adiarLembreteDiario } from '../../../../src/saude/diarioLembrete'
@@ -378,7 +379,7 @@ export default function TelaRegistroDiario() {
       )}
 
       <View style={estilos.rodape}>
-        {somenteLeitura ? <Text style={estilos.leitura}>Este pet está somente em leitura no plano atual.</Text> : null}
+        {somenteLeitura ? <Text style={estilos.leitura}>{motivoSomenteLeitura(limites?.dados, id)}</Text> : null}
         <BotaoPrimario titulo={existente ? 'Salvar alterações' : 'Salvar o dia'} carregando={salvando} desabilitado={carregando || somenteLeitura} onPress={salvar} />
       </View>
     </KeyboardAvoidingView>

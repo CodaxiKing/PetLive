@@ -13,6 +13,7 @@ import { escolherFoto, type AtivoFoto } from '../../../../../src/pets/CampoFoto'
 import { repositorioPasseiosLocal } from '../../../../../src/passeios/local'
 import { usePets } from '../../../../../src/pets/PetsProvider'
 import { dataParaExibicao, dataParaIso } from '../../../../../src/pets/types'
+import { motivoSomenteLeitura } from '../../../../../src/premium/limites'
 import { useLimitesPlano } from '../../../../../src/premium/useLimitesPlano'
 import { parseHorarios } from '../../../../../src/remedios/types'
 import {
@@ -407,7 +408,7 @@ export default function TelaRegistroCondicao() {
       )}
 
       <View style={estilos.rodape}>
-        {somenteLeitura ? <Text style={estilos.leitura}>Este pet está somente em leitura no plano atual.</Text> : null}
+        {somenteLeitura ? <Text style={estilos.leitura}>{motivoSomenteLeitura(limites?.dados, id)}</Text> : null}
         <BotaoPrimario titulo={existente ? 'Salvar alterações' : 'Salvar'} carregando={salvando} desabilitado={!definicao || somenteLeitura} onPress={salvar} />
       </View>
     </KeyboardAvoidingView>

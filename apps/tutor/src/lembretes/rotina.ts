@@ -130,6 +130,8 @@ export type EscolhaRotina = {
   ligado: boolean
   /** Antipulgas: dia do mês (1 a 28, para existir em todo mês). */
   dia: number
+  /** Guarda compartilhada: quem faz e recebe o aviso. */
+  responsavel?: string | null
 }
 
 export type EstadoRotina = {
@@ -263,6 +265,7 @@ export async function carregarRotina(petId: string, horarioPadrao: string): Prom
         linha && definicao.item === 'antipulgas'
           ? dataDoIso(linha.proxima_em).getDate()
           : Math.min(new Date().getDate(), 28),
+      responsavel: linha?.responsavel_id ?? null,
     }
   }
 
@@ -274,6 +277,8 @@ export async function carregarRotina(petId: string, horarioPadrao: string): Prom
 
 /** Grava todos os itens do pet de uma vez (um por pet e item). */
 export async function salvarRotina(pet: Pet, estado: EstadoRotina): Promise<Lembrete[]> {
+  // A coluna só vai quando alguém é (ou era) responsável por algum item.
+  const comResponsavel = ITENS_ROTINA.some((d) => estado.itens[d.item].responsavel || estado.existentes[d.item]?.responsavel_id)
   const linhas = ITENS_ROTINA.map((definicao) => {
     const escolha = estado.itens[definicao.item]
     const existente = estado.existentes[definicao.item]
@@ -292,6 +297,7 @@ export async function salvarRotina(pet: Pet, estado: EstadoRotina): Promise<Lemb
       intervalo_dias: definicao.intervaloDias,
       aviso_antes: true,
       ativo,
+      ...(comResponsavel ? { responsavel_id: ativo ? (escolha.responsavel ?? null) : null } : {}),
     }
   })
 

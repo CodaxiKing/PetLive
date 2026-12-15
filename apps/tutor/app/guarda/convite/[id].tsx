@@ -6,6 +6,7 @@ import { BotaoPrimario } from '../../../src/components/BotaoPrimario';
 import { HeroiOnda } from '../../../src/components/HeroiOnda';
 import { Icone } from '../../../src/components/Icone';
 import { abrirConvite, nomesPets, responderConvite, type Convite } from '../../../src/guarda/guarda';
+import { dadosPermissao, type PermissaoGuarda } from '../../../src/guarda/permissoes';
 import { mensagemDeErro } from '../../../src/lib/cacheOffline';
 import { AvatarPet } from '../../../src/pets/AvatarPet';
 import { usePets } from '../../../src/pets/PetsProvider';
@@ -18,6 +19,13 @@ const SITUACAO: Record<string, string> = {
   recusado: 'Este convite foi recusado.',
   cancelado: 'Quem convidou cancelou este convite.',
   expirado: 'Este convite expirou. Peça um novo.',
+};
+
+/** O que a pessoa vai poder fazer, antes de aceitar. */
+const RESUMO: Record<PermissaoGuarda, (titular: string) => string> = {
+  ver: () => 'Você vai ver vacinas, remédios, peso, lembretes e o resto do histórico, sem registrar.',
+  registrar: (titular) => `Você vai ver o histórico, registrar cuidados e marcar o que foi feito. O que você registrar aparece para ${titular} na hora, com o seu nome.`,
+  administrar: (titular) => `Você vai ver e atualizar a ficha, vacinas, remédios, peso e lembretes, inclusive o que os outros registraram. O que você registrar aparece para ${titular} na hora, com o seu nome.`,
 };
 
 /**
@@ -114,7 +122,7 @@ export default function ConviteGuarda() {
             })}
             <View style={estilos.resumo}>
               <Text style={estilos.resumoTexto}>
-                Você vai ver e atualizar vacinas, remédios, peso e lembretes. O que você registrar aparece para {convite.titular} na hora, com o seu nome. Você pode sair da guarda quando quiser.
+                {RESUMO[dadosPermissao(convite.permissao).valor](convite.titular)} Você pode sair da guarda quando quiser.
               </Text>
             </View>
             <View style={estilos.linhaValidade}>

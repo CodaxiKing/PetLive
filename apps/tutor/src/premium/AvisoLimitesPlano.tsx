@@ -2,9 +2,15 @@ import { StyleSheet, Text, View } from 'react-native';
 import { colors } from '../theme/colors';
 import { typography } from '../theme/typography';
 import type { LimitesPlano } from './limites';
-import { limiteCadastroAtingido } from './limites';
+import { limiteCadastroAtingido, motivoSomenteLeitura } from './limites';
 
 export function AvisoLimitesPlano({ limites, petId }: { limites: LimitesPlano | null; petId?: string }) {
+  if (petId && limites?.permissoes?.[petId] === 'ver') {
+    return <View style={s.aviso}>
+      <Text style={s.titulo}>Você só vê este pet</Text>
+      <Text style={s.texto}>{motivoSomenteLeitura(limites, petId)}</Text>
+    </View>;
+  }
   if (!limites?.ativos || (petId && !limites.petsSomenteLeitura.includes(petId))) return null;
   return <View style={s.aviso}>
     <Text style={s.titulo}>{petId ? 'Este pet está somente em leitura' : 'Limites do seu plano'}</Text>
