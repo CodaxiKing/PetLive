@@ -149,7 +149,7 @@ export default function PetDetalhe() {
   const vacinasEmDia = vacinas.filter((v) => (diasAte(v.proxima_dose) ?? 0) >= 0).length
   const remediosAtivos = remedios.filter((r) => r.tipo !== 'suplemento' && emTratamentoHoje(r)).length
 
-  function ir(pathname: '/pet/[id]/carteirinha' | '/pet/[id]/editar' | '/pet/[id]/medicamentos' | '/pet/[id]/peso' | '/pet/[id]/consultas' | '/pet/[id]/vacina/nova' | '/pet/[id]/consultas/nova' | '/pet/[id]/linha-do-tempo' | '/pet/[id]/partida' | '/pet/[id]/senior' | '/pet/[id]/viagem' | '/pet/[id]/selos' | '/pet/[id]/atualizacoes' | '/pet/[id]/diario' | '/pet/[id]/diario/registro' | '/pet/[id]/suplementos' | '/pet/[id]/saude') {
+  function ir(pathname: '/pet/[id]/carteirinha' | '/pet/[id]/editar' | '/pet/[id]/medicamentos' | '/pet/[id]/peso' | '/pet/[id]/consultas' | '/pet/[id]/vacina/nova' | '/pet/[id]/consultas/nova' | '/pet/[id]/linha-do-tempo' | '/pet/[id]/partida' | '/pet/[id]/senior' | '/pet/[id]/viagem' | '/pet/[id]/selos' | '/pet/[id]/atualizacoes' | '/pet/[id]/diario' | '/pet/[id]/diario/registro' | '/pet/[id]/suplementos' | '/pet/[id]/saude' | '/pet/[id]/relatorio') {
     setMenuAberto(false)
     router.push({ pathname, params: { id: petAtual.id } })
   }
@@ -470,6 +470,9 @@ export default function PetDetalhe() {
             </Pressable>
             <Pressable accessibilityRole="button" onPress={() => ir('/pet/[id]/saude')} style={estilos.opcao}>
               <Text style={estilos.opcaoTexto}>Minha Saúde</Text>
+            </Pressable>
+            <Pressable accessibilityRole="button" onPress={() => ir('/pet/[id]/relatorio')} style={estilos.opcao}>
+              <Text style={estilos.opcaoTexto}>Relatório veterinário</Text>
             </Pressable>
             <Pressable accessibilityRole="button" onPress={() => ir('/pet/[id]/diario')} style={estilos.opcao}>
               <Text style={estilos.opcaoTexto}>Diário de saúde</Text>

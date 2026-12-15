@@ -275,6 +275,17 @@ export default function PainelCondicao() {
 
         <Text style={estilos.aviso}>{AVISO_CONDICAO}</Text>
 
+        {registros.length > 0 ? (
+          <Tocavel
+            accessibilityRole="button"
+            onPress={() => router.push({ pathname: '/pet/[id]/relatorio', params: { id: pet.id, condicao: condicao.id } })}
+            style={estilos.relatorio}
+          >
+            <Text style={estilos.relatorioTexto}>Gerar relatório desta condição em PDF</Text>
+            <Icone nome="seta" size={16} cor={colors.black} />
+          </Tocavel>
+        ) : null}
+
         {podeEditar ? (
           <View style={estilos.acoes}>
             <Pressable accessibilityRole="button" hitSlop={8} onPress={condicao.ativa ? confirmarEncerrar : () => mudarAtiva(true)}>
@@ -357,6 +368,8 @@ const estilos = StyleSheet.create({
   registroTexto: { fontFamily: fontFamily.medium, fontSize: 14, lineHeight: 20, color: colors.text },
   miniatura: { width: 52, height: 52, borderRadius: 12, backgroundColor: colors.disabled },
   aviso: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 18, color: colors.textMuted, marginTop: 4 },
+  relatorio: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: 54, paddingHorizontal: 18, borderRadius: 27, backgroundColor: colors.primarySurface },
+  relatorioTexto: { flexShrink: 1, fontFamily: fontFamily.bold, fontSize: 14, color: colors.black },
   acoes: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 10, paddingHorizontal: 4 },
   rodape: { paddingHorizontal: 24, paddingTop: 12, paddingBottom: 28, gap: 8 },
   leitura: { fontFamily: fontFamily.medium, fontSize: 13, color: colors.warningText, textAlign: 'center' },
