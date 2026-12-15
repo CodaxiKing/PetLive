@@ -1,0 +1,122 @@
+# Tasks do que ainda falta, a partir da auditoria de 2026-12-14 (Health Tracker e módulos novos).
+# TAG|MODULO|FASE|PRIORIDADE|TITULO
+# --- Diário de saúde (P0) ---
+BACKEND|Diário de saúde|F2|P0|Schema e RLS do diário de saúde: registro diário por pet (humor, apetite, energia, água, sono, fezes, urina, coceira, mobilidade e sintomas), com guarda compartilhada
+APP-CLIENTE|Diário de saúde|F2|P0|Tela Registro rápido do dia: humor, apetite, energia, água, sono, fezes, urina, coceira e mobilidade
+APP-CLIENTE|Diário de saúde|F2|P0|Sintomas personalizados no registro do dia, com anotação e foto
+APP-CLIENTE|Diário de saúde|F2|P0|Histórico do diário com gráficos semanais e mensais por indicador
+APP-CLIENTE|Diário de saúde|F2|P0|Atalho do diário no Início e na página do pet, com estado "já registrado hoje"
+APP-CLIENTE|Diário de saúde|F2|P1|Lembrete diário opcional para preencher o diário
+BACKEND|Diário de saúde|F2|P1|Regras de alteração relevante nos registros (ex.: apetite reduzido por vários dias), só com orientação de procurar o veterinário
+APP-CLIENTE|Diário de saúde|F2|P1|Aviso de alteração relevante no diário, sem diagnóstico, com atalho para clínicas e SOS
+BACKEND|Diário de saúde|F2|P1|Incluir diário de saúde na exportação e na exclusão LGPD
+# --- Suplementação (P0) ---
+BACKEND|Suplementação|F2|P0|Estender medications com tipo (remédio ou suplemento), categoria, estoque, tamanho da embalagem, custo e foto da embalagem
+APP-CLIENTE|Suplementação|F2|P0|Tela Suplementos do pet: lista por categoria, reaproveitando doses, lembretes e botão Dei
+APP-CLIENTE|Suplementação|F2|P0|Cadastro de suplemento: dosagem prescrita pelo veterinário, frequência, horários e foto da embalagem
+APP-CLIENTE|Suplementação|F2|P0|Controle de estoque com previsão de término e aviso de reposição
+APP-CLIENTE|Suplementação|F2|P1|Registro de efeitos adversos e de resultados percebidos por suplemento
+APP-CLIENTE|Suplementação|F2|P1|Custo mensal do suplemento, com lançamento opcional em Despesas
+APP-CLIENTE|Suplementação|F2|P2|Leitura de código de barras para cadastrar suplemento
+BACKEND|Suplementação|Futuro|P3|Catálogo de suplementos: composição, finalidade, contraindicações e fabricantes
+# --- Minha Saúde: condições crônicas (P0) ---
+BACKEND|Minha Saúde|F2|P0|Schema e RLS de condições de saúde do pet (diagnosticadas pelo veterinário) e de registros por condição, com campos configuráveis por tipo
+BACKEND|Minha Saúde|F2|P0|Catálogo de condições e seus campos: alergias, dermatite atópica, diabetes, obesidade, doença renal, epilepsia, artrite e artrose, cardíaca, gastrointestinal, otite, ansiedade de separação, displasia, urinária e ocular
+APP-CLIENTE|Minha Saúde|F2|P0|Tela Minha Saúde: condições do pet, adicionar e encerrar condição
+APP-CLIENTE|Minha Saúde|F2|P0|Painel da condição: resumo, gráficos, histórico e tratamentos ligados (remédios e suplementos)
+APP-CLIENTE|Minha Saúde|F2|P0|Registro de dermatite e alergias: coceira de 0 a 10, regiões afetadas, vermelhidão, queda de pelos, fotos, alimentação, produtos de banho e exposição a alérgenos
+APP-CLIENTE|Minha Saúde|F2|P0|Registro de epilepsia: diário de crises com duração, frequência e medicamento
+APP-CLIENTE|Minha Saúde|F2|P0|Registro de diabetes: glicemia, alimentação e insulina prescrita
+APP-CLIENTE|Minha Saúde|F2|P1|Registro de problemas gastrointestinais e urinários: vômitos, fezes, frequência urinária, hidratação e alimentação
+APP-CLIENTE|Minha Saúde|F2|P1|Registro de doença renal e cardíaca: consumo de água, frequência respiratória em repouso, sintomas e exames
+APP-CLIENTE|Minha Saúde|F2|P1|Registro de artrite, artrose e displasia: mobilidade, dor, atividades e fisioterapia
+APP-CLIENTE|Minha Saúde|F2|P1|Registro de obesidade: evolução de peso, alimentação e atividade, ligado a Peso e Passeios
+APP-CLIENTE|Minha Saúde|F2|P1|Registro de otite e doenças oculares: sintomas, tratamento prescrito, fotos e lembretes
+APP-CLIENTE|Minha Saúde|F2|P1|Registro de ansiedade de separação: episódios e acompanhamento profissional
+APP-CLIENTE|Minha Saúde|F2|P1|Perfil de alergias estruturado, exibido na ficha de emergência e na carteirinha
+APP-CLIENTE|Minha Saúde|F2|P0|Avisos de saúde em todas as telas de condição: o app organiza registros e não diagnostica nem prescreve
+BACKEND|Minha Saúde|F2|P1|Incluir condições e registros na exportação e na exclusão LGPD
+# --- Relatório veterinário (P0) ---
+APP-CLIENTE|Relatório veterinário|F2|P0|Relatório veterinário em PDF: período, condições, diário, remédios, suplementos, peso, vacinas e consultas
+APP-CLIENTE|Relatório veterinário|F2|P0|Relatório por condição com gráficos e fotos da evolução
+APP-CLIENTE|Relatório veterinário|F2|P1|Relatório pré-consulta: o que mudou desde a última consulta
+APP-CLIENTE|Relatório veterinário|F2|P1|Personalizar seções do relatório (Premium)
+# --- Mapa corporal e fotos (P0) ---
+BACKEND|Mapa corporal|F2|P0|Schema, RLS e storage das marcações no corpo (região, tipo, tamanho, foto e data)
+APP-CLIENTE|Mapa corporal|F2|P0|Mapa corporal interativo de cão e de gato: marcar feridas, coceiras, nódulos e lesões
+APP-CLIENTE|Mapa corporal|F2|P0|Histórico de cada marcação com fotos e evolução
+APP-CLIENTE|Mapa corporal|F2|P1|Comparador de fotografias lado a lado por marcação ou condição (Premium)
+# --- Alimentação (P0) ---
+BACKEND|Alimentação|F2|P0|Schema e RLS de alimentos do pet, refeições, petiscos, restrições e estoque de ração
+APP-CLIENTE|Alimentação|F2|P0|Cadastro de ração e alimento: marca, tipo, composição e embalagem
+APP-CLIENTE|Alimentação|F2|P0|Plano de refeições com horários e quantidades, e registro do que foi servido
+APP-CLIENTE|Alimentação|F2|P0|Restrições alimentares do pet, exibidas para cotutores e cuidador temporário
+APP-CLIENTE|Alimentação|F2|P1|Controle de petiscos: quantidade e frequência
+APP-CLIENTE|Alimentação|F2|P1|Estoque de ração com previsão de término e aviso
+APP-CLIENTE|Alimentação|F2|P1|Transição alimentar: cronograma de troca de ração com lembretes
+APP-CLIENTE|Alimentação|F2|P1|Meta calórica e dieta terapêutica definidas pelo veterinário, com acompanhamento
+APP-CLIENTE|Alimentação|F2|P1|Histórico alimentar: trocas de ração e adaptação
+APP-CLIENTE|Alimentação|F2|P2|Alimentação natural: registro de refeições e plano do profissional
+BACKEND|Alimentação|F2|P1|Base de alimentos seguros e proibidos para cães e gatos, revisada por veterinário, no pacote de conteúdo
+APP-CLIENTE|Alimentação|F2|P1|Consultor de alimentos: buscar um alimento e ver se é seguro, com atalho para intoxicação e SOS quando tóxico
+# --- Rotina de cuidados (P0) ---
+APP-CLIENTE|Rotina de cuidados|F2|P0|Novos itens na rotina: tosa, corte de unhas, limpeza de ouvidos, escovação dos pelos e higienização de acessórios
+APP-CLIENTE|Rotina de cuidados|F2|P0|Tela Cuidados de hoje: tudo previsto para o dia, com marcar como feito
+BACKEND|Rotina de cuidados|F2|P0|Histórico de conclusão dos cuidados, com quem fez (guarda compartilhada)
+APP-CLIENTE|Rotina de cuidados|F2|P2|Registro de brincadeiras e atividades do dia
+# --- Controle de validade e documentos ---
+APP-CLIENTE|Saúde|F2|P1|Controle de validade de medicamentos, suplementos e alimentos, com aviso antes de vencer
+APP-CLIENTE|Saúde|F2|P1|Cofre de documentos: novos tipos (receita, laudo e certificado) e anexo em PDF
+APP-CLIENTE|Pets|F2|P1|Campo de microchip no cadastro do pet, exibido na carteirinha e no QR
+APP-CLIENTE|Saúde|F2|P2|Controle ambiental: temperatura, umidade e possíveis desencadeadores de alergia no registro do dia
+# --- Família (P1) ---
+BACKEND|Guarda compartilhada|F2|P1|Permissões por pessoa na guarda compartilhada (ver, registrar e administrar)
+APP-CLIENTE|Guarda compartilhada|F2|P1|Distribuir tarefas de cuidado entre cotutores, com aviso ao responsável
+# --- PetLive ID (P1) ---
+APP-CLIENTE|QR e identidade|F2|P1|Conferir e completar o aviso ao tutor quando o QR da coleira é lido
+WEB|QR e identidade|Futuro|P2|Venda da plaquinha física com QR: página de pedido, pagamento e envio
+# --- Finanças (P1) ---
+APP-CLIENTE|Despesas|F2|P1|Novas categorias de despesa: suplementos, exames, vacinas, plano de saúde e brinquedos
+APP-CLIENTE|Despesas|F2|P1|Despesas recorrentes com previsão dos próximos meses
+APP-CLIENTE|Despesas|F2|P1|Comparação de gastos entre períodos
+# --- Inteligência artificial (P1) ---
+BACKEND|PetLive AI|F2|P1|Função de leitura de receita por foto, com dados extraídos para o tutor confirmar
+APP-CLIENTE|PetLive AI|F2|P1|Ler receita por foto e criar remédio ou suplemento depois da confirmação
+BACKEND|PetLive AI|F2|P1|Função de leitura de exame: organizar resultados e explicar termos, sem interpretar diagnóstico
+APP-CLIENTE|PetLive AI|F2|P1|Ler exame por foto ou PDF e guardar no cofre de documentos
+BACKEND|PetLive AI|F2|P1|Resumo de saúde do pet por IA a partir do histórico, com limites por plano
+APP-CLIENTE|PetLive AI|F2|P1|Tela Resumo de saúde e inclusão no relatório veterinário
+BACKEND|PetLive AI|F2|P1|Análise de tendências nos registros (Premium), sem apontar causa nem diagnóstico
+APP-CLIENTE|PetLive AI|F2|P1|Assistente PetLive: dúvidas gerais de cuidado, com avisos, limites e encaminhamento ao veterinário e ao SOS
+BACKEND|PetLive AI|F2|P1|Assistente: função com contexto do pet, salvaguardas (sem diagnóstico, dose ou prescrição), limite de uso e registro de consentimento
+APP-CLIENTE|PetLive AI|F2|P2|Lembretes inteligentes sugeridos a partir do histórico
+# --- Emergência ---
+BACKEND|SOS|F2|P1|Ampliar a biblioteca de plantas e alimentos tóxicos no pacote de emergência, revisada por veterinário
+APP-CLIENTE|SOS|F2|P1|Triagem orientativa: sinais de alerta e quando ir já à clínica, sem diagnóstico, revisada por veterinário
+# --- Academy e jornadas (P1 e P2) ---
+BACKEND|Academy|F2|P1|Schema e editor no admin para artigos da biblioteca, com revisor, espécie, raça, fase da vida e condição
+APP-CLIENTE|Academy|F2|P1|Biblioteca de conhecimento: categorias, busca e leitura offline
+APP-CLIENTE|Academy|F2|P1|Conteúdo personalizado por espécie, raça, idade e condições do pet
+WEB|Academy|F2|P2|Biblioteca pública no site para aquisição orgânica
+APP-CLIENTE|Jornadas|F2|P1|Jornada Filhote: vacinação, socialização, crescimento e alimentação
+APP-CLIENTE|Jornadas|F2|P1|Modo pós-operatório: medicação, repouso, evolução da recuperação e fotos
+APP-CLIENTE|Jornadas|F2|P2|Jornada Recém-adotado: adaptação, documentação e primeiros cuidados, ligada à adoção
+APP-CLIENTE|Jornadas|F2|P2|Jornada Adulto: prevenção, atividade e manutenção da saúde
+APP-CLIENTE|Jornadas|F2|P2|Jornada Gestante: acompanhamento com orientação profissional
+# --- Fitness (P2) ---
+APP-CLIENTE|Fitness|F2|P2|Escore de condição corporal com guia visual e histórico
+APP-CLIENTE|Fitness|F2|P2|Registro de exercícios além do passeio e metas que respeitam limitações clínicas
+BACKEND|Fitness|Futuro|P3|Integração com coleiras inteligentes
+# --- Comportamento (P2) ---
+BACKEND|Comportamento|F2|P2|Schema e RLS do diário comportamental e de comandos de adestramento
+APP-CLIENTE|Comportamento|F2|P2|Diário comportamental: ansiedade, medos e fobias, reatividade e gatilhos
+APP-CLIENTE|Comportamento|F2|P2|Adestramento: comandos aprendidos e rotinas para filhotes
+APP-CLIENTE|Comportamento|F2|P2|Socialização e enriquecimento ambiental: histórico e sugestões de atividades
+APP-CLIENTE|Comportamento|F2|P2|Comportamento felino: arranhaduras, caixa de areia e interações
+# --- Premium e ecossistema ---
+BACKEND|Premium|F2|P1|Regras de plano dos módulos novos: histórico e gráficos completos, tendências, comparador de fotos e relatório personalizado só no Premium
+APP-CLIENTE|Premium|F2|P1|Atualizar a tela Premium e os convites com os recursos novos, sem travar saúde básica nem emergência
+WEB|Site|F2|P1|Atualizar o site com o posicionamento "Uma vida inteira de cuidados, em um só lugar" e os módulos novos
+WEB|Ecossistema|Futuro|P3|PetLive Vet: acesso do veterinário ao histórico autorizado pelo tutor
+WEB|Ecossistema|Futuro|P3|PetLive Creators: programa de embaixadores e influenciadores
+WEB|Ecossistema|Futuro|P3|PetLive Insights: indicadores agregados e anônimos de saúde
