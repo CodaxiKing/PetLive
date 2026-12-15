@@ -1,6 +1,33 @@
 import { supabase } from '../lib/supabase'
 
-export type TipoDocumentoSaude = 'cartao_vacina' | 'exame'
+export type TipoDocumentoSaude = 'cartao_vacina' | 'exame' | 'receita' | 'laudo' | 'certificado'
+
+export const ROTULOS_DOCUMENTO: Record<TipoDocumentoSaude, string> = {
+  cartao_vacina: 'Cartão de vacina',
+  exame: 'Exame',
+  receita: 'Receita',
+  laudo: 'Laudo',
+  certificado: 'Certificado',
+}
+
+export const EXEMPLOS_DOCUMENTO: Record<TipoDocumentoSaude, string> = {
+  cartao_vacina: 'Ex.: Carteira atualizada',
+  exame: 'Ex.: Hemograma',
+  receita: 'Ex.: Antibiótico da otite',
+  laudo: 'Ex.: Ultrassom abdominal',
+  certificado: 'Ex.: Microchip ou castração',
+}
+
+/** Extensão e tipo do arquivo a enviar: PDF, ou foto em PNG, WebP ou JPEG. */
+export function formatoDoArquivo(mimeType?: string | null, nome?: string | null): { extensao: string; contentType: string } {
+  const mime = (mimeType ?? '').toLowerCase()
+  if (mime.includes('pdf') || /\.pdf$/i.test(nome ?? '')) return { extensao: 'pdf', contentType: 'application/pdf' }
+  if (mime.includes('png')) return { extensao: 'png', contentType: 'image/png' }
+  if (mime.includes('webp')) return { extensao: 'webp', contentType: 'image/webp' }
+  return { extensao: 'jpg', contentType: 'image/jpeg' }
+}
+
+export const ehPdf = (caminho: string) => /\.pdf$/i.test(caminho)
 
 export type DocumentoSaude = {
   id: string
@@ -29,15 +56,15 @@ export async function enviarDocumentoSaude(
   petId: string,
   uri: string,
   mimeType?: string,
+  nome?: string | null,
 ): Promise<string> {
-  const extensao = mimeType?.includes('png') ? 'png' : mimeType?.includes('webp') ? 'webp' : 'jpg'
+  const { extensao, contentType } = formatoDoArquivo(mimeType, nome)
   const caminho = `${tutorId}/saude/${petId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${extensao}`
   const bytes = await (await fetch(uri)).arrayBuffer()
-  if (bytes.byteLength > 10 * 1024 * 1024) throw new Error('A imagem deve ter no máximo 10 MB.')
-  const { error } = await supabase.storage.from('anexos').upload(caminho, bytes, {
-    contentType: mimeType ?? `image/${extensao === 'jpg' ? 'jpeg' : extensao}`,
-  })
-  if (error) throw new Error('Não foi possível enviar a imagem. Tente novamente.')
+  if (bytes.byteLength > 10 * 1024 * 1024) throw new Error('O arquivo deve ter no máximo 10 MB.')
+  if (bytes.byteLength === 0) throw new Error('Não foi possível ler o arquivo. Escolha de novo.')
+  const { error } = await supabase.storage.from('anexos').upload(caminho, bytes, { contentType })
+  if (error) throw new Error('Não foi possível enviar o arquivo. Tente novamente.')
   return caminho
 }
 

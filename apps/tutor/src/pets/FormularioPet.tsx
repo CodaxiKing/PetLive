@@ -198,6 +198,16 @@ export function FormularioPet({ form, onChange, titulo, passo, foto, onFoto, onV
               onChangeText={(v) => onChange('peso', v)}
             />
 
+            <Campo
+              rotulo="Microchip (opcional)"
+              placeholder="15 dígitos, como no certificado"
+              autoCapitalize="characters"
+              autoCorrect={false}
+              maxLength={24}
+              value={form.microchip ?? ''}
+              onChangeText={(v) => onChange('microchip', v)}
+            />
+
             <Rotulo>Castrado</Rotulo>
             <Pilulas
               opcoes={CASTRADO}

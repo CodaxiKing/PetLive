@@ -1,3 +1,4 @@
+import { formatarMicrochip, normalizarMicrochip, validarMicrochip } from './microchip'
 export type Especie = 'cao' | 'gato'
 export type Sexo = 'macho' | 'femea'
 
@@ -18,6 +19,8 @@ export interface Pet {
   alergias?: string | null
   veterinario?: string | null
   observacoes?: string | null
+  /** Número do microchip, só dígitos e letras maiúsculas. */
+  microchip?: string | null
   /** Partida registrada (modo memorial): fora da lista ativa, nada apagado. */
   em_memoria?: boolean
   ativo: boolean
@@ -33,6 +36,8 @@ export interface PetForm {
   nascimento: string
   peso: string
   castrado: boolean
+  /** Opcional. Só existe no formulário quando a tela mostra o campo. */
+  microchip?: string
 }
 
 export const FORM_VAZIO: PetForm = {
@@ -83,6 +88,10 @@ export function validarFormularioPet(form: PetForm): string | null {
     const peso = Number(texto)
     if (!/^\d+(\.\d{1,2})?$/.test(texto) || peso <= 0 || peso > 999.99) return 'Informe um peso maior que zero, com até duas casas decimais.'
   }
+  if (form.microchip) {
+    const erroMicrochip = validarMicrochip(form.microchip)
+    if (erroMicrochip) return erroMicrochip
+  }
   return null
 }
 
@@ -97,6 +106,8 @@ export function formParaRegistro(form: PetForm, tutorId: string) {
     sexo: form.sexo,
     peso_atual: form.peso.trim() ? Number(form.peso.trim().replace(',', '.')) : null,
     castrado: form.castrado,
+    // Só vai quando preenchido: apagar o número é tratado por quem edita o pet.
+    ...(normalizarMicrochip(form.microchip) ? { microchip: normalizarMicrochip(form.microchip) } : {}),
   }
 }
 
@@ -110,6 +121,7 @@ export function registroParaForm(pet: Pet): PetForm {
     nascimento: dataParaExibicao(pet.nascimento),
     peso: pet.peso_atual != null ? String(pet.peso_atual).replace('.', ',') : '',
     castrado: pet.castrado ?? false,
+    microchip: formatarMicrochip(pet.microchip),
   }
 }
 
