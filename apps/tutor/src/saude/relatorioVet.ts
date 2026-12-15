@@ -24,6 +24,46 @@ export const PERIODOS_RELATORIO = [
   { rotulo: '6 meses', dias: 180 },
 ] as const
 
+/** Seções que dá para tirar do relatório. Os dados do pet e as alergias vão sempre. */
+export const SECOES_RELATORIO = [
+  { chave: 'condicoes', rotulo: 'Condições em acompanhamento' },
+  { chave: 'fotos', rotulo: 'Fotos das condições' },
+  { chave: 'diario', rotulo: 'Diário de saúde' },
+  { chave: 'tratamentos', rotulo: 'Remédios e suplementos' },
+  { chave: 'peso', rotulo: 'Peso' },
+  { chave: 'vacinas', rotulo: 'Vacinas' },
+  { chave: 'consultas', rotulo: 'Consultas' },
+] as const
+export type SecaoRelatorio = (typeof SECOES_RELATORIO)[number]['chave']
+
+/** Lê a escolha guardada no aparelho; o que não reconhece fica de fora. */
+export function lerOcultas(bruto: string | null): SecaoRelatorio[] {
+  try {
+    const lista: unknown = JSON.parse(bruto ?? '[]')
+    return Array.isArray(lista) ? SECOES_RELATORIO.map((s) => s.chave).filter((c) => lista.includes(c)) : []
+  } catch {
+    return []
+  }
+}
+
+export type ConsultaAnterior = {
+  motivo: string
+  /** 'YYYY-MM-DD'. */
+  realizada_em: string
+  /** A consulta é mais antiga que o máximo: o relatório não chega até ela. */
+  limitada: boolean
+}
+
+/** O que mudou em uma parte dos registros (ver preConsulta.ts). */
+export type GrupoMudanca = { secao: SecaoRelatorio; titulo: string; itens: string[] }
+
+export type OpcoesRelatorio = {
+  /** Seções que o tutor tirou; o PDF diz quais foram. */
+  ocultas?: SecaoRelatorio[]
+  /** Pré-consulta: as mudanças vão no começo do documento. */
+  preConsulta?: { consulta: ConsultaAnterior; mudancas: GrupoMudanca[] } | null
+}
+
 export type PetRelatorio = {
   nome: string
   especie: string | null
@@ -253,10 +293,27 @@ function secaoConsultas(d: DadosRelatorio, desde: string): string {
     .join('')}</tbody></table>`
 }
 
+/** Uma frase sobre com o que as mudanças são comparadas. */
+export function textoComparacaoConsulta(c: ConsultaAnterior, dias: number): string {
+  const quando = `Última consulta: ${data(c.realizada_em)}, ${c.motivo}.`
+  const antes = `${dias} ${dias === 1 ? 'dia anterior' : 'dias anteriores'}`
+  return c.limitada
+    ? `${quando} Como faz mais de ${dias} dias, o relatório cobre os últimos ${dias} dias e compara com os ${antes}.`
+    : `${quando} "Antes" é o período de mesmo tamanho até a véspera dela (${antes}).`
+}
+
+function secaoMudancas(consulta: ConsultaAnterior, grupos: GrupoMudanca[], dias: number): string {
+  return `<h2>O que mudou desde a última consulta</h2><p class="sub">${e(textoComparacaoConsulta(consulta, dias))}</p>${
+    grupos.length
+      ? grupos.map((g) => `<p><strong>${e(g.titulo)}</strong></p><ul>${g.itens.map((i) => `<li>${e(i)}</li>`).join('')}</ul>`).join('')
+      : '<p>Nenhuma mudança nos registros deste período.</p>'
+  }`
+}
+
 const ESTILO = `*{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;color:#202630;margin:28px;font-size:11.5px;line-height:1.45}
 header{border-bottom:3px solid #9ad6f8;padding-bottom:14px;margin-bottom:8px}h1{font-size:24px;margin:0 0 4px}
 h2{font-size:15px;margin:22px 0 8px;color:#1A5577;page-break-after:avoid}h3{font-size:14px;margin:0 0 4px}
-p{margin:6px 0}.sub{color:#566070}.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}
+p{margin:6px 0}ul{margin:2px 0 8px;padding-left:18px}.sub{color:#566070}.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}
 .linha{padding:6px 0;border-bottom:1px solid #e1e6ee;display:flex;justify-content:space-between;gap:12px}.linha span{color:#566070}.linha strong{text-align:right}
 table{width:100%;border-collapse:collapse;margin-top:6px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #e1e6ee;vertical-align:top}th{background:#E0F1FA;font-size:10.5px}
 tr{page-break-inside:avoid}.quando{white-space:nowrap}
@@ -269,9 +326,11 @@ figcaption{font-size:10px;color:#566070;text-align:center}.aviso{margin-top:26px
 /**
  * HTML do relatório. Com `condicaoId`, sai o relatório de uma condição só
  * (gráficos, registros e mais fotos); sem ele, o relatório completo. Seções
- * sem nenhum dado no período não aparecem.
+ * sem nenhum dado no período não aparecem, e as que o tutor tirou são citadas
+ * no fim, para quem lê saber que o documento não traz tudo.
  */
-export function htmlRelatorio(d: DadosRelatorio, condicaoId?: string | null): string {
+export function htmlRelatorio(d: DadosRelatorio, condicaoId?: string | null, { ocultas = [], preConsulta = null }: OpcoesRelatorio = {}): string {
+  const tem = (s: SecaoRelatorio) => !ocultas.includes(s)
   const desde = inicioDoPeriodo(d.hoje, d.dias)
   const { pet } = d
   const identidade = [pet.especie === 'gato' ? 'Gato' : pet.especie === 'cao' || pet.especie === 'cachorro' ? 'Cão' : null, pet.raca, pet.sexo === 'femea' ? 'Fêmea' : pet.sexo === 'macho' ? 'Macho' : null]
@@ -288,33 +347,44 @@ export function htmlRelatorio(d: DadosRelatorio, condicaoId?: string | null): st
 
   const umaSo = condicaoId ? d.condicoes.filter((c) => c.condicao.id === condicaoId) : null
   const condicoes = umaSo ?? d.condicoes.filter((c) => c.condicao.ativa || c.registros.some((r) => diaDoInstante(r.registrado_em) >= desde))
-  const secoesCondicoes = condicoes.map((c) => secaoCondicao(c, d, desde, umaSo ? 12 : 3)).join('')
+  const secoesCondicoes = condicoes.map((c) => secaoCondicao(c, d, desde, umaSo ? 12 : tem('fotos') ? 3 : 0)).join('')
   const ligadosDaCondicao = umaSo ? { ...d, tratamentos: d.tratamentos.filter((t) => t.condicao_id === condicaoId) } : d
 
   const corpo = umaSo
     ? `${secoesCondicoes}${secaoTratamentos(ligadosDaCondicao, desde)}`
-    : `${secoesCondicoes ? `<h2>Condições em acompanhamento</h2>${secoesCondicoes}` : ''}${secaoDiario(d, desde)}${secaoTratamentos(d, desde)}${secaoPeso(d, desde)}${secaoVacinas(d)}${secaoConsultas(d, desde)}`
-  const titulo = umaSo?.[0] ? `Relatório de ${umaSo[0].definicao.nome}` : 'Relatório de saúde'
+    : [
+        tem('condicoes') && secoesCondicoes ? `<h2>Condições em acompanhamento</h2>${secoesCondicoes}` : '',
+        tem('diario') ? secaoDiario(d, desde) : '',
+        tem('tratamentos') ? secaoTratamentos(d, desde) : '',
+        tem('peso') ? secaoPeso(d, desde) : '',
+        tem('vacinas') ? secaoVacinas(d) : '',
+        tem('consultas') ? secaoConsultas(d, desde) : '',
+      ].join('')
+  const retiradas = umaSo ? [] : SECOES_RELATORIO.filter((s) => !tem(s.chave)).map((s) => s.rotulo)
+  const titulo = umaSo?.[0] ? `Relatório de ${umaSo[0].definicao.nome}` : preConsulta ? 'Relatório pré-consulta' : 'Relatório de saúde'
 
   return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>${ESTILO}</style></head><body>
     <header><h1>${e(pet.nome)}</h1><div class="sub">${e([identidade, titulo].filter(Boolean).join(' · '))}</div>
     <div class="sub">Período: ${e(data(desde))} a ${e(data(d.hoje))} (${d.dias} dias) · Gerado em ${e(data(d.hoje))}</div></header>
     ${dadosPet ? `<div class="grid">${dadosPet}</div>` : ''}
+    ${preConsulta && !umaSo ? secaoMudancas(preConsulta.consulta, preConsulta.mudancas.filter((g) => tem(g.secao)), d.dias) : ''}
     ${corpo.trim() ? corpo : '<p class="sub">Nenhum registro no período escolhido.</p>'}
+    ${retiradas.length ? `<p class="sub">O tutor escolheu não incluir: ${e(retiradas.join(', '))}.</p>` : ''}
     <p class="aviso">${e(AVISO_RELATORIO)}</p>
   </body></html>`
 }
 
 /** O relatório teria algum conteúdo além do cabeçalho? */
-export function relatorioTemDados(d: DadosRelatorio, condicaoId?: string | null): boolean {
+export function relatorioTemDados(d: DadosRelatorio, condicaoId?: string | null, ocultas: SecaoRelatorio[] = []): boolean {
+  const tem = (s: SecaoRelatorio) => !ocultas.includes(s)
   const desde = inicioDoPeriodo(d.hoje, d.dias)
   if (condicaoId) return d.condicoes.some((c) => c.condicao.id === condicaoId)
   return (
-    d.condicoes.length > 0 ||
-    d.diario.some((r) => r.data >= desde) ||
-    d.tratamentos.length > 0 ||
-    d.pesos.some((p) => p.medido_em >= desde) ||
-    d.vacinas.length > 0 ||
-    d.consultas.some((c) => c.realizada_em.slice(0, 10) >= desde)
+    (tem('condicoes') && d.condicoes.length > 0) ||
+    (tem('diario') && d.diario.some((r) => r.data >= desde)) ||
+    (tem('tratamentos') && d.tratamentos.length > 0) ||
+    (tem('peso') && d.pesos.some((p) => p.medido_em >= desde)) ||
+    (tem('vacinas') && d.vacinas.length > 0) ||
+    (tem('consultas') && d.consultas.some((c) => c.realizada_em.slice(0, 10) >= desde))
   )
 }
