@@ -9,7 +9,7 @@ type Diagnostico = {
   operacao: { consultado_em: string; jobs: { nome: string; instalado: boolean; ativo: boolean; ultimo_estado: string | null; ultima_execucao: string | null }[];
     push: { pendentes: number; falhas_24h: number; pendente_mais_antigo: string | null } | null; exclusao: { habilitado: boolean; aceita_pedidos: boolean; ultima_execucao: string | null } | null };
   gateway_push: { estado: "respondendo" | "falha_http" | "indisponivel"; http: number | null; latencia_ms: number };
-  configuracao: { google_places: boolean; leitura_fotos: boolean };
+  configuracao: { google_places: boolean; leitura_fotos: boolean; geoapify?: boolean };
 };
 const COMPONENTES = [
   ["assinaturas", "Contratos de assinatura"], ["planos", "Rascunhos de planos"],
@@ -22,6 +22,7 @@ const EXTERNOS = [
   ["Asaas e Pix", "Validar conta, checkout e recebimento de webhooks antes de habilitar vendas."],
   ["Firebase e Expo Push", "Configurar FCM v1 no EAS e validar entrega em um aparelho Android."],
   ["Google Places", "Conferir a chave no servidor, as restrições e a resposta das funções de lugares."],
+  ["Geoapify", "Busca de lugares ao vivo (Powered by Geoapify). O plano grátis exige este crédito visível no mapa do app; sem ele, só configure a chave com um plano pago."],
   ["E-mail", "Conferir o SMTP no Supabase e validar recebimento e confirmação de e-mail."],
 ];
 
@@ -69,7 +70,7 @@ function Inventario() {
           <div className="rounded-2xl bg-fundo p-4"><dt className="font-bold">Gateway Expo Push</dt><dd>{saude.gateway_push.estado === "respondendo" ? `Respondendo · ${saude.gateway_push.latencia_ms} ms` : saude.gateway_push.estado === "falha_http" ? `Falha HTTP ${saude.gateway_push.http}` : "Não respondeu à verificação"}</dd></div>
           <div className="rounded-2xl bg-fundo p-4"><dt className="font-bold">Fila de push</dt><dd>{saude.operacao.push ? `${saude.operacao.push.pendentes} pendentes · ${saude.operacao.push.falhas_24h} falhas nas últimas 24 h` : "Fila não instalada"}</dd></div>
           <div className="rounded-2xl bg-fundo p-4"><dt className="font-bold">Exclusão de conta</dt><dd>{!saude.operacao.exclusao?.habilitado ? "Processamento desabilitado" : saude.operacao.exclusao.aceita_pedidos ? "Habilitado · execução recente confirmada" : "Sem execução recente · novos pedidos bloqueados"}</dd></div>
-          <div className="rounded-2xl bg-fundo p-4"><dt className="font-bold">Configuração do servidor</dt><dd>Places: {saude.configuracao.google_places ? "chave presente" : "sem chave"}<br />Leitura de fotos: {saude.configuracao.leitura_fotos ? "chave presente" : "sem chave"}</dd></div>
+          <div className="rounded-2xl bg-fundo p-4"><dt className="font-bold">Configuração do servidor</dt><dd>Places: {saude.configuracao.google_places ? "chave presente" : "sem chave"}<br />Geoapify: {saude.configuracao.geoapify === undefined ? "não informado" : saude.configuracao.geoapify ? "chave presente" : "sem chave"}<br />Leitura de fotos: {saude.configuracao.leitura_fotos ? "chave presente" : "sem chave"}</dd></div>
         </dl>
         <h3 className="mb-2 mt-5 font-bold">Tarefas agendadas</h3>
         <ul className="space-y-2 text-sm">{saude.operacao.jobs.map(job => <li key={job.nome} className="rounded-xl bg-fundo p-3"><strong>{job.nome}</strong><br />{!job.instalado ? "Não instalado" : job.ativo ? "Ativo" : "Pausado"} · {job.ultimo_estado ?? "Sem execução registrada"}{job.ultima_execucao ? ` · ${new Date(job.ultima_execucao).toLocaleString("pt-BR")}` : ""}</li>)}</ul>

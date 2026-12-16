@@ -15,6 +15,7 @@ export async function verificarIntegracoes(cliente, ambiente, requisitar = fetch
     await resposta.body?.cancel();
   } catch { gateway = { estado: 'indisponivel', http: null }; }
   return { inventario, operacao, gateway_push: { ...gateway, latencia_ms: Date.now() - inicio },
-    configuracao: { google_places: Boolean(ambiente('GOOGLE_PLACES_KEY')), leitura_fotos: Boolean(ambiente('ANTHROPIC_API_KEY')) },
+    configuracao: { google_places: Boolean(ambiente('GOOGLE_PLACES_KEY')), leitura_fotos: Boolean(ambiente('ANTHROPIC_API_KEY')),
+      geoapify: Boolean(ambiente('GEOAPIFY_KEY')) },
     credenciais_push: 'nao_verificadas', cobranca: 'adiada' };
 }
