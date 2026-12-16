@@ -38,12 +38,6 @@ export default function PaginaCreditos() {
           ],
         },
         {
-          titulo: "Geoapify",
-          paragrafos: [
-            "Parte da busca de lugares ao vivo é feita pelo Geoapify (Powered by Geoapify — geoapify.com), com dados do OpenStreetMap. Só a região aproximada é enviada, sem dados da sua conta.",
-          ],
-        },
-        {
           titulo: "Overture Maps",
           paragrafos: [
             "Lugares pet (clínicas, petshops, banho e tosa, creches, hotelzinhos e parques para cães): Overture Maps Foundation, sob a Community Data License Agreement – Permissive 2.0 (cdla.dev/permissive-2-0). Inclui dados da Meta, da Microsoft, do AllThePlaces (CC0) e da Foursquare.",

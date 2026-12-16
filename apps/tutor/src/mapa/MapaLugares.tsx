@@ -202,26 +202,18 @@ export function MapaLugares({
           </Marker>
         ) : null}
       </Map>
-      {/* ODbL e plano grátis do Geoapify: os dois créditos precisam ficar visíveis no mapa. */}
-      <View style={[estilos.credito, posicaoCredito ?? estilos.creditoPadrao]}>
-        <Pressable
-          accessibilityRole="link"
-          accessibilityLabel="Dados do mapa: OpenStreetMap"
-          onPress={() => Linking.openURL('https://www.openstreetmap.org/copyright').catch(() => undefined)}
-          hitSlop={{ top: 6, bottom: 6, left: 6 }}
-        >
-          <Text style={estilos.creditoTexto} allowFontScaling={false}>© OpenStreetMap</Text>
-        </Pressable>
-        <Text style={estilos.creditoTexto} allowFontScaling={false}> · </Text>
-        <Pressable
-          accessibilityRole="link"
-          accessibilityLabel="Busca de lugares: Powered by Geoapify"
-          onPress={() => Linking.openURL('https://www.geoapify.com/').catch(() => undefined)}
-          hitSlop={{ top: 6, bottom: 6, right: 6 }}
-        >
-          <Text style={estilos.creditoTexto} allowFontScaling={false}>Powered by Geoapify</Text>
-        </Pressable>
-      </View>
+      {/* ODbL: o crédito do OpenStreetMap precisa ficar visível no mapa. */}
+      <Pressable
+        accessibilityRole="link"
+        accessibilityLabel="Dados do mapa: OpenStreetMap"
+        onPress={() => Linking.openURL('https://www.openstreetmap.org/copyright').catch(() => undefined)}
+        hitSlop={6}
+        style={[estilos.credito, posicaoCredito ?? estilos.creditoPadrao]}
+      >
+        <Text style={estilos.creditoTexto} allowFontScaling={false}>
+          © OpenStreetMap
+        </Text>
+      </Pressable>
     </View>
   );
 }
@@ -246,7 +238,6 @@ function PinGoogle({ pin, selecionado, destaque, animar, redesenhar, onPin }: { 
 const estilos = StyleSheet.create({
   credito: {
     position: 'absolute',
-    flexDirection: 'row',
     backgroundColor: 'rgba(255,255,255,0.85)',
     borderRadius: 6,
     paddingHorizontal: 6,

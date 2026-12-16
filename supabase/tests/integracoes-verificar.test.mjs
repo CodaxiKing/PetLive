@@ -11,7 +11,7 @@ test('consulta os jobs e faz somente OPTIONS num destino fixo sem credenciais', 
     return new Response(null, { status: 204 });
   });
   assert.equal(r.gateway_push.estado, 'respondendo'); assert.equal(r.credenciais_push, 'nao_verificadas');
-  assert.equal(r.configuracao.google_places, true); assert.ok(!JSON.stringify(r).includes('segredo'));
+  assert.equal(r.configuracao.google_places, true); assert.equal(r.configuracao.geoapify, true); assert.ok(!JSON.stringify(r).includes('segredo'));
 });
 test('falha externa não vira integração operacional e não oculta o diagnóstico local', async () => {
   const r = await verificarIntegracoes({ rpc: async () => ({ data: { ok: true } }) }, () => undefined, async () => { throw new Error('segredo'); });

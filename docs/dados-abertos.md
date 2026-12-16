@@ -60,13 +60,14 @@ ordem, até um responder:
 3. Overpass públicos (`overpass.private.coffee` e `overpass-api.de`).
 
 ```powershell
-npx supabase secrets set GEOAPIFY_KEY=<chave>
 npx supabase functions deploy discover-places
 ```
 
-O plano grátis do Geoapify exige o crédito "Powered by Geoapify" visível: ele
-está no mapa do app a partir da versão que traz esta mudança. **Só configure a
-chave em produção depois que essa versão estiver publicada.**
+**Não configure `GEOAPIFY_KEY` com o plano grátis.** Ele obriga a mostrar
+"Powered by Geoapify" perto do mapa para quem usa o app, e o PetLive decidiu
+não mostrar esse crédito (ele aparece só em Admin › Integrações, o que não
+atende à regra). Sem a chave, a função vai direto ao Overpass. Para ligar o
+Geoapify: plano pago, ou o crédito de volta em `MapaLugares.tsx`.
 
 ## Limites conhecidos
 
