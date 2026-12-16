@@ -28,6 +28,46 @@ categoria, até 100 m e nome parecido; o OpenStreetMap ganha e recebe telefone,
 site e endereço que faltarem). O upsert é por `(fonte, fonte_id)`, então os
 favoritos continuam apontando para o mesmo lugar.
 
+### Brasil inteiro
+
+```bash
+python scripts/importar-lugares.py --brasil
+```
+
+Usa só o Overture (o OpenStreetMap do resto do país chega pela busca ao vivo) e
+pula a região do Rio, que já tem o `places-rio.sql`. São cerca de 56 mil
+lugares em 29 arquivos em `supabase/seeds/brasil/`, fora do git porque somam
+13 MB e podem ser gerados de novo. Endereço com ponto a mais de 80 km do centro
+da própria cidade é descartado. Para aplicar em produção (PowerShell, depois de
+`npx supabase link`):
+
+```powershell
+Get-ChildItem supabase/seeds/brasil/*.sql | Sort-Object Name | ForEach-Object { npx supabase db query --linked -f $_.FullName; if ($LASTEXITCODE) { throw "Falhou em $($_.Name)" } }
+```
+
+Dá para rodar de novo sem duplicar.
+
+## Busca ao vivo
+
+Ao abrir o mapa, o app mostra o que há em `places` e chama a função
+`discover-places`, que procura na região e salva o que achar. Ela tenta, nesta
+ordem, até um responder:
+
+1. **Geoapify**, se houver o segredo `GEOAPIFY_KEY`. Plano grátis: 3.000 créditos
+   por dia, sem cartão; cada 20 lugares custam 1 crédito. Os dados são do
+   OpenStreetMap e entram com o mesmo id.
+2. **Overpass** de `OVERPASS_URL`, se definido.
+3. Overpass públicos (`overpass.private.coffee` e `overpass-api.de`).
+
+```powershell
+npx supabase secrets set GEOAPIFY_KEY=<chave>
+npx supabase functions deploy discover-places
+```
+
+O plano grátis do Geoapify exige o crédito "Powered by Geoapify" visível: ele
+está no mapa do app a partir da versão que traz esta mudança. **Só configure a
+chave em produção depois que essa versão estiver publicada.**
+
 ## Limites conhecidos
 
 - **Pet friendly:** nenhuma fonte aberta marca restaurantes, hotéis e praias que

@@ -35,6 +35,9 @@ supabase/.branches/
 supabase/.temp/
 supabase/.env
 
+# Lugares do Brasil (gerados por scripts/importar-lugares.py --brasil)
+supabase/seeds/brasil/
+
 # Backups locais do banco (scripts/backup-db.mjs)
 backups/
 

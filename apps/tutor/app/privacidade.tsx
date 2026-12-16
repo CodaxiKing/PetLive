@@ -179,7 +179,7 @@ export default function Privacidade() {
         <LinhaIcone
           icone={<Icone nome="local" />}
           rotulo="Créditos dos mapas"
-          valor="OpenStreetMap, Overture Maps e Foursquare"
+          valor="OpenStreetMap, Geoapify, Overture Maps e Foursquare"
           onPress={() => Linking.openURL('https://petlive.app/creditos').catch(() => undefined)}
           direita={seta}
         />
