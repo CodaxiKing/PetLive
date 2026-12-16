@@ -38,11 +38,12 @@ Usa só o Overture (o OpenStreetMap do resto do país chega pela busca ao vivo) 
 pula a região do Rio, que já tem o `places-rio.sql`. São cerca de 56 mil
 lugares em 29 arquivos em `supabase/seeds/brasil/`, fora do git porque somam
 13 MB e podem ser gerados de novo. Endereço com ponto a mais de 80 km do centro
-da própria cidade é descartado. Para aplicar em produção (PowerShell, depois de
-`npx supabase link`):
+da própria cidade é descartado. Para aplicar em produção, rode no PowerShell, na raiz do
+repositório (não no SQL Editor), depois de `supabase login` e `supabase link`.
+Sem Node, troque `npx` por `bun x`:
 
 ```powershell
-Get-ChildItem supabase/seeds/brasil/*.sql | Sort-Object Name | ForEach-Object { npx supabase db query --linked -f $_.FullName; if ($LASTEXITCODE) { throw "Falhou em $($_.Name)" } }
+Get-ChildItem supabase/seeds/brasil/*.sql | Sort-Object Name | ForEach-Object { Write-Host $_.Name; npx supabase db query --remote --yes -f $_.FullName; if ($LASTEXITCODE) { throw "Falhou em $($_.Name)" } }
 ```
 
 Dá para rodar de novo sem duplicar.
@@ -60,7 +61,7 @@ ordem, até um responder:
 3. Overpass públicos (`overpass.private.coffee` e `overpass-api.de`).
 
 ```powershell
-npx supabase functions deploy discover-places
+npx supabase functions deploy discover-places integracoes-verificar --use-api
 ```
 
 **Não configure `GEOAPIFY_KEY` com o plano grátis.** Ele obriga a mostrar
