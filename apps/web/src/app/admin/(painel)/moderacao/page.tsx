@@ -5,6 +5,7 @@ import { Cabecalho, EstadoPainel, CartaoNumero, haQuanto, numero, useAdmin } fro
 import { rpcAdmin } from "@/lib/admin/supabase";
 import { PetsPerdidos } from "./PetsPerdidos";
 import { Comunidade } from "./Comunidade";
+import { FotosLugares } from "./FotosLugares";
 
 type Item = {
   id: string;
@@ -207,6 +208,7 @@ export default function ModeracaoPagina() {
         </section>
       </div>
 
+      <FotosLugares pode={pode} />
       <PetsPerdidos pode={pode} />
       <Comunidade pode={pode} />
     </>

@@ -1,11 +1,13 @@
 import { StyleSheet, View } from 'react-native';
 import { colors } from '../theme/colors';
-import { IlustracaoLugar } from './IlustracaoLugar';
+import { ImagemLugar } from './ImagemLugar';
 import type { CategoriaLugar } from './lugares';
 import { CoroaDestaque } from './CoroaDestaque';
 
 type Props = {
   categoria: CategoriaLugar;
+  /** Foto aprovada do lugar, em tamanho pequeno. */
+  foto?: string | null;
   /** Pin maior com anel azul quando é o lugar selecionado (protótipo Mapa). */
   selecionado?: boolean;
   destaquePago?: boolean;
@@ -13,10 +15,10 @@ type Props = {
 };
 
 /**
- * Pin do mapa (protótipo Mapa): círculo branco com sombra, a ilustração do
- * lugar dentro e a pontinha embaixo, que marca o ponto (âncora "bottom").
+ * Pin do mapa (protótipo Mapa): círculo branco com sombra, a foto (ou o
+ * desenho) do lugar dentro e a pontinha embaixo, que marca o ponto (âncora "bottom").
  */
-export function PinLugar({ categoria, selecionado = false, destaquePago = false, animarCoroa = false }: Props) {
+export function PinLugar({ categoria, foto, selecionado = false, destaquePago = false, animarCoroa = false }: Props) {
   const tamanho = selecionado ? 64 : 49;
   const borda = selecionado ? 5 : 3.5;
   const miolo = tamanho - borda * 2;
@@ -36,7 +38,7 @@ export function PinLugar({ categoria, selecionado = false, destaquePago = false,
         ]}
       >
         <View style={{ width: miolo, height: miolo, borderRadius: miolo / 2, overflow: 'hidden' }}>
-          <IlustracaoLugar categoria={categoria} tamanho={miolo} />
+          <ImagemLugar categoria={categoria} tamanho={miolo} foto={foto} />
         </View>
       </View>
       <View style={[estilos.ponta, { borderTopColor: selecionado ? colors.primary : colors.white }]} />

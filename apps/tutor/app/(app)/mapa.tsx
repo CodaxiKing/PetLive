@@ -27,7 +27,8 @@ import { AcaoEstado, CartaoEstadoMapa } from '../../src/mapa/CartaoEstadoMapa';
 import { lugaresSalvos } from '../../src/mapa/favoritos';
 import { reunirLugares } from '../../src/mapa/descoberta';
 import { FolhaRota } from '../../src/mapa/FolhaRota';
-import { IlustracaoLugar } from '../../src/mapa/IlustracaoLugar';
+import { ImagemLugar } from '../../src/mapa/ImagemLugar';
+import { useFotosLugares } from '../../src/mapa/useFotosLugares';
 import { MapaLugares, type ControleMapa } from '../../src/mapa/MapaLugares';
 import {
   buscarLugares,
@@ -315,6 +316,7 @@ export default function Mapa() {
 
   const lugar = aba === 'lugares' ? selecionado : null;
   // Algum cartão de estado (sem internet, sem localização, sem resultados) na tela.
+  const fotoLugar = useFotosLugares(lugar ? [lugar.id] : []);
   const comEstado = aba === 'lugares' && !lugar && (Boolean(erroLugares) || Boolean(semRede) || (!posicao && !regiao && !localizando && categoria !== 'salvos') || (!carregando && lugares.length === 0));
 
   return (
@@ -633,7 +635,7 @@ export default function Mapa() {
             <View style={estilos.fichaTopo}>
               <View style={estilos.fichaFoto}>
                 <View style={estilos.fichaFotoMiolo}>
-                  <IlustracaoLugar categoria={lugar.categoria} tamanho={50} />
+                  <ImagemLugar categoria={lugar.categoria} tamanho={50} foto={fotoLugar[lugar.id]?.mini} />
                 </View>
               </View>
               <View style={estilos.fichaTexto}>

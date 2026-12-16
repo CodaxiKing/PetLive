@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { ArrowLeft } from 'phosphor-react-native/src/icons/ArrowLeft';
 import {
   ActivityIndicator,
+  Image,
   Linking,
   Pressable,
   ScrollView,
@@ -16,6 +17,8 @@ import { FolhaRota } from '../src/mapa/FolhaRota';
 import { alternarSalvo, estaSalvo } from '../src/mapa/favoritos';
 import { AtribuicaoGoogle } from '../src/mapa/AtribuicaoGoogle';
 import { GaleriaFotos } from '../src/mapa/GaleriaFotos';
+import { EnviarFotoLugar } from '../src/mapa/EnviarFotoLugar';
+import { useFotosLugares } from '../src/mapa/useFotosLugares';
 import { GlifoLugar } from '../src/mapa/GlifoLugar';
 import { SeloDestaquePago } from '../src/mapa/CoroaDestaque';
 import { useDestaques } from '../src/mapa/useDestaques';
@@ -87,6 +90,8 @@ export default function Lugar() {
     }, () => undefined);
   }, [id]);
   const destaques = useDestaques(typeof id === 'string' ? [id] : []);
+  const foto = useFotosLugares(typeof id === 'string' ? [id] : [])[id ?? ''];
+  const [fotoFalhou, setFotoFalhou] = useState(false);
 
   useEffect(() => {
     if (id) estaSalvo(id).then(setSalvo, () => undefined);
@@ -146,6 +151,14 @@ export default function Lugar() {
       <View style={estilos.hero}>
         {lugar.fotos?.length ? (
           <GaleriaFotos fotos={lugar.fotos} altura={280} />
+        ) : foto && !fotoFalhou ? (
+          <Image
+            source={{ uri: foto.grande }}
+            style={StyleSheet.absoluteFill}
+            resizeMode="cover"
+            accessibilityLabel={`Foto de ${lugar.nome}, enviada por tutor`}
+            onError={() => setFotoFalhou(true)}
+          />
         ) : (
           <MapaLugares
             centro={lugar}
@@ -357,6 +370,8 @@ export default function Lugar() {
               <Text style={estilos.enviarFichaSeta}>›</Text>
             </Pressable>
           ) : null}
+
+          {lugar.fonte !== 'google' ? <EnviarFotoLugar lugarId={lugar.id} temFoto={Boolean(foto)} /> : null}
 
           {lugar.fonte === 'google' ? (
             <View style={estilos.fonteGoogle}>
