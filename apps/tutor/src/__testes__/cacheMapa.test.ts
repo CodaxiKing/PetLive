@@ -10,6 +10,7 @@ const { dados, storage } = vi.hoisted(() => {
 });
 vi.mock('@react-native-async-storage/async-storage', () => ({ default: storage }));
 vi.mock('../lib/supabase', () => ({ supabase: {} }));
+vi.mock('../mapa/mapaGoogle', () => ({ buildTemMapaGoogle: () => false }));
 const consulta: ConsultaMapa = { usuario: 'tutor-a', lat: -22.76, lng: -43.45, raioKm: 3, categoria: 'todos', busca: '' };
 const lugar = { id: 'local-a', nome: 'Petshop', categoria: 'petshop', fonte: 'osm', lat: -22.76, lng: -43.45 } as Lugar;
 beforeEach(() => { dados.clear(); vi.clearAllMocks(); vi.useRealTimers(); });

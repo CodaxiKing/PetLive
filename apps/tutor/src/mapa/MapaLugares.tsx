@@ -1,10 +1,9 @@
 import { useEffect, useImperativeHandle, useRef, useState, type ComponentRef, type Ref } from 'react';
 import { Linking, Platform, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
-import Constants from 'expo-constants';
 import * as Location from 'expo-location';
 import { Camera, Map, Marker, type CameraRef } from '@maplibre/maplibre-react-native';
 import type MapView from 'react-native-maps';
-import { FONTE_LUGARES, type CategoriaLugar } from './lugares';
+import { MAPA_GOOGLE, type CategoriaLugar } from './lugares';
 import { PinLugar } from './PinLugar';
 import { PinEvento } from './PinEvento';
 import { PontoUsuario } from './PontoUsuario';
@@ -18,10 +17,9 @@ const ESTILO_OSM = 'https://tiles.openfreemap.org/styles/liberty';
  * Mapa do Google só com os lugares do Google (termos do Google Maps
  * Platform: conteúdo do Places aparece sobre o mapa do Google) e com a
  * chave do Maps SDK no build (app.config.js). Fora isso, OpenStreetMap.
+ * A mesma trava (lugares.ts) decide de onde vêm os lugares.
  */
-const chaves = Constants.expoConfig?.extra?.mapaGoogle as { android?: boolean; ios?: boolean } | undefined;
-export const MAPA_GOOGLE =
-  FONTE_LUGARES === 'google' && Boolean(Platform.OS === 'ios' ? chaves?.ios : chaves?.android);
+export { MAPA_GOOGLE };
 
 // Só carrega o react-native-maps com o mapa do Google ligado: o import já
 // procura o módulo nativo, e binários sem ele (OTA para builds antigos) quebrariam.

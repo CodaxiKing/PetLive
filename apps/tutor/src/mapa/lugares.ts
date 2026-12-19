@@ -1,5 +1,6 @@
 import { supabase } from '../lib/supabase';
 import { descobrirLugares, distanciaKm, reunirLugares } from './descoberta';
+import { buildTemMapaGoogle } from './mapaGoogle';
 
 /**
  * Lugares do mapa (BUSINESS.md 5.15). Duas fontes:
@@ -11,6 +12,14 @@ import { descobrirLugares, distanciaKm, reunirLugares } from './descoberta';
  */
 export const FONTE_LUGARES: 'google' | 'osm' =
   process.env.EXPO_PUBLIC_LUGARES_FONTE === 'google' ? 'google' : 'osm';
+
+/**
+ * Trava dos termos do Google: o conteúdo do Places só aparece sobre o mapa
+ * do Google. Uma OTA com a fonte 'google' num binário sem a chave do Maps
+ * SDK desenharia o mapa do OpenStreetMap, então ali tudo segue nos dados
+ * abertos.
+ */
+export const MAPA_GOOGLE = FONTE_LUGARES === 'google' && buildTemMapaGoogle();
 
 /** Categorias do mapa (batem com places.categoria no banco e com o Google). */
 export type CategoriaLugar =
@@ -94,7 +103,7 @@ async function chamarFuncao<T>(nome: string, corpo: object): Promise<T> {
 /** Sem chave do Google no servidor: usa o OpenStreetMap até a próxima abertura. */
 let googleIndisponivel = false;
 
-const usarGoogle = () => FONTE_LUGARES === 'google' && !googleIndisponivel;
+const usarGoogle = () => MAPA_GOOGLE && !googleIndisponivel;
 
 type LugarGoogle = {
   id: string;
@@ -367,7 +376,7 @@ export async function clinicaEmergenciaGoogle(posicao: {
 
 /** Favorito do Google: só nome, posição e endereço (campos básicos, mais baratos). */
 export async function lugarSalvoGoogle(placeId: string): Promise<Lugar | null> {
-  if (FONTE_LUGARES !== 'google') return null;
+  if (!MAPA_GOOGLE) return null;
   try {
     const { lugar } = await chamarFuncao<{ lugar: DetalheGoogle }>('place-details', { placeId, basico: true });
     if (lugar.lat === null || lugar.lng === null) return null;
