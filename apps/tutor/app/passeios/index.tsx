@@ -9,7 +9,7 @@ import { usePets } from '../../src/pets/PetsProvider';
 import { gravadorPasseioLocal } from '../../src/passeios/sessaoLocal';
 import { gpsPasseio } from '../../src/passeios/gps';
 import { gpsSegundoPlano, passeioSegundoPlanoDisponivel } from '../../src/passeios/segundoPlano';
-import { TrajetoPasseio } from '../../src/passeios/TrajetoPasseio';
+import { MapaPasseio } from '../../src/passeios/MapaPasseio';
 import { duracaoPasseio } from '../../src/passeios/passeio';
 import { apagarPasseiosNuvem, limparControlePasseios, sincronizadorPasseios } from '../../src/passeios/nuvem';
 import { colors } from '../../src/theme/colors';
@@ -94,7 +94,7 @@ function GravarPasseio({ tutorId }: { tutorId: string }) {
         <Text style={s.numero}>{(ultimo.distanciaM / 1000).toFixed(2).replace('.', ',')} km</Text>
         <Text style={s.texto}>{Math.floor(duracaoPasseio(ultimo, agora) / 60000)} min de tempo ativo · {ultimo.pontos.length} pontos GPS</Text>
         {!ultimo.pontos.length ? <Text style={s.texto}>{ultimo.status === 'gravando' ? 'Aguardando GPS com precisão de até 35 m. Vá para um local aberto.' : 'Nenhum ponto GPS foi registrado.'}</Text> : null}
-        <TrajetoPasseio pontos={ultimo.pontos} />
+        <MapaPasseio pontos={ultimo.pontos} aoVivo={ultimo.status === 'gravando'} />
       </View> : null}
       {atual ? <>
         {atual.status === 'gravando'
