@@ -118,6 +118,27 @@ type LugarGoogle = {
   distancia_km: number;
 };
 
+/**
+ * Modo Google: lojas aprovadas, indicações de tutores e destaques pagos da
+ * base do PetLive, que o Places não conhece. Vão primeiro na junção, então
+ * um lugar repetido (mesmo nome e categoria a menos de 50 m) fica com a
+ * versão do PetLive, que leva à loja e carrega o destaque. Falha aqui não
+ * derruba a lista do Google.
+ */
+async function buscarProprios(opcoes: { lat: number; lng: number; categoria?: CategoriaLugar | null; busca?: string | null; aberto24h?: boolean | null; raioKm?: number }, grupo: 'servicos' | 'pet_friendly'): Promise<Lugar[]> {
+  const { data, error } = await supabase.rpc('lugares_proprios_por_perto', {
+    p_lat: opcoes.lat,
+    p_lng: opcoes.lng,
+    p_categoria: opcoes.aberto24h ? 'clinica' : (opcoes.categoria ?? null),
+    p_busca: opcoes.busca?.trim() || null,
+    p_raio_km: opcoes.raioKm ?? 5,
+    p_aberto_24h: opcoes.aberto24h ? true : null,
+    p_grupo: grupo,
+  });
+  if (error) return [];
+  return (data ?? []) as Lugar[];
+}
+
 function deGoogle(l: LugarGoogle, aberto24h = false): Lugar {
   return {
     id: l.id,
@@ -172,6 +193,7 @@ export async function buscarLugares(opcoes: {
     return filtrar(reunirLugares(listas));
   }
   if (usarGoogle()) {
+    const proprios = buscarProprios(opcoes, 'servicos').catch(() => [] as Lugar[]);
     try {
       const categoria = opcoes.aberto24h ? '24h' : (opcoes.categoria ?? 'todos');
       const { lugares } = await chamarFuncao<{ lugares: LugarGoogle[] }>('places-nearby', {
@@ -181,9 +203,10 @@ export async function buscarLugares(opcoes: {
         raioKm: opcoes.raioKm ?? 5,
       });
       const termo = opcoes.busca?.trim().toLowerCase();
-      return lugares
+      const doGoogle = lugares
         .map((l) => deGoogle(l, Boolean(opcoes.aberto24h)))
         .filter((l) => !termo || l.nome.toLowerCase().includes(termo));
+      return reunirLugares([await proprios, doGoogle]);
     } catch (e) {
       if ((e as { codigo?: string }).codigo !== 'sem_chave') throw e;
       googleIndisponivel = true;
@@ -241,6 +264,7 @@ export async function buscarPetFriendly(posicao: { lat: number; lng: number }, r
   if (!usarGoogle()) {
     return buscarDadosAbertos({ ...posicao, raioKm, aoCarregar }, true);
   }
+  const proprios = buscarProprios({ ...posicao, raioKm }, 'pet_friendly').catch(() => [] as Lugar[]);
   try {
     const listas = await Promise.all(
       CATEGORIAS_PET_FRIENDLY.map((categoria) =>
@@ -249,10 +273,10 @@ export async function buscarPetFriendly(posicao: { lat: number; lng: number }, r
     );
     // Um lugar pode vir em duas categorias (parque na praia): fica a primeira.
     const vistos = new Set<string>();
-    return listas
+    const doGoogle = listas
       .flatMap(({ lugares }) => lugares.map((l) => deGoogle(l)))
-      .filter((l) => !vistos.has(l.id) && Boolean(vistos.add(l.id)))
-      .sort((a, b) => (a.distancia_km ?? 0) - (b.distancia_km ?? 0));
+      .filter((l) => !vistos.has(l.id) && Boolean(vistos.add(l.id)));
+    return reunirLugares([await proprios, doGoogle]);
   } catch (e) {
     if ((e as { codigo?: string }).codigo !== 'sem_chave') throw e;
     googleIndisponivel = true;
