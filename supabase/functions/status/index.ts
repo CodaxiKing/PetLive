@@ -3,13 +3,14 @@
 // serviço e devolve operante, lenta ou fora, com o tempo de resposta.
 // Nunca devolve dado de usuário nem detalhe de erro interno.
 import { provedorPadrao } from '../_shared/pagamentos/provedor.ts';
+import { chaveServico, chavePublica } from '../_shared/chaves.ts';
 
 type Estado = 'operante' | 'lenta' | 'fora' | 'nao_configurado';
 type Componente = { id: string; nome: string; estado: Estado; ms: number | null };
 
 const URL_SUPABASE = Deno.env.get('SUPABASE_URL') ?? '';
-const ANON = Deno.env.get('SUPABASE_ANON_KEY') ?? '';
-const SERVICO = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
+const ANON = chavePublica();
+const SERVICO = chaveServico();
 const LENTO_MS = 2500;
 const LIMITE_MS = 8000;
 
@@ -43,7 +44,7 @@ Deno.serve(async (req) => {
     medir('api', 'App e banco de dados', async () => {
       const r = await fetch(`${URL_SUPABASE}/rest/v1/rpc/status_publico`, {
         method: 'POST',
-        headers: { apikey: ANON, Authorization: `Bearer ${ANON}`, 'Content-Type': 'application/json' },
+        headers: { apikey: ANON, 'Content-Type': 'application/json' },
         body: '{}',
       });
       if (!r.ok) return false;
@@ -53,7 +54,7 @@ Deno.serve(async (req) => {
     }),
     medir('login', 'Login e contas', async () => (await fetch(`${URL_SUPABASE}/auth/v1/health`, { headers: { apikey: ANON } })).ok),
     medir('arquivos', 'Fotos e arquivos', async () =>
-      (await fetch(`${URL_SUPABASE}/storage/v1/bucket`, { headers: { apikey: SERVICO, Authorization: `Bearer ${SERVICO}` } })).ok),
+      (await fetch(`${URL_SUPABASE}/storage/v1/bucket`, { headers: { apikey: SERVICO } })).ok),
     medir('pagamentos', 'Pagamentos por Pix', async () => {
       if (!Deno.env.get('ASAAS_API_KEY')) return 'nao_configurado';
       return await provedorPadrao().saude();

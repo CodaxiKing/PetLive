@@ -4,7 +4,7 @@ Todas as tabelas do esquema `public` do Supabase que o app do tutor, o site, o p
 
 ## Como foi levantado
 
-- **Fonte:** as 153 migrações de `supabase/migrations`, aplicadas em ordem num Postgres em memória (`supabase/tests/banco-memoria.mjs`). O banco hospedado `petlive-dev` foi conferido quando havia 135 tabelas; `pet_conquistas`, a coluna `pets.borda`, `lojista_contas`, `diario_saude`, `diario_sintomas` e a coluna `places.google_place_id` entram nele quando as migrações `20270117000000_conquistas_bordas.sql`, `20270122000000_painel_lojista.sql`, `20270123000000_diario_saude.sql` `20270124010000_mapa_vinculo_google.sql` e `20270125000000_lgpd_moderacao_eventos.sql` forem aplicadas.
+- **Fonte:** as 154 migrações de `supabase/migrations`, aplicadas em ordem num Postgres em memória (`supabase/tests/banco-memoria.mjs`). O banco hospedado `petlive-dev` foi conferido quando havia 135 tabelas; `pet_conquistas`, a coluna `pets.borda`, `lojista_contas`, `diario_saude`, `diario_sintomas` e a coluna `places.google_place_id` entram nele quando as migrações `20270117000000_conquistas_bordas.sql`, `20270122000000_painel_lojista.sql`, `20270123000000_diario_saude.sql` `20270124010000_mapa_vinculo_google.sql` `20270125000000_lgpd_moderacao_eventos.sql` e `20270126000000_chaves_novas_agendamentos.sql` forem aplicadas.
 - **Uso:** nomes de tabelas e funções do banco citados no código de `apps/tutor`, `apps/web/src` (site, `admin` e `lojista`) e `supabase/functions`.
   - **direto**: o código lê ou grava a tabela pela API (`from(...)`).
   - **função**: o código chama uma função do banco (`rpc(...)`) que lê ou grava a tabela, inclusive por funções que ela chama.

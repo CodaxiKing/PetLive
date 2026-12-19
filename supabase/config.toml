@@ -450,3 +450,11 @@ verify_jwt = false
 # RevenueCat chama sem sessão; a função confere o cabeçalho Authorization.
 [functions.revenuecat-webhook]
 verify_jwt = false
+
+# Chamadas pelo pg_cron com a chave secreta no cabeçalho apikey (não é JWT):
+# a função confere a chave no código (_shared/chaves.ts).
+[functions.lgpd-delete]
+verify_jwt = false
+
+[functions.sync-app-reviews]
+verify_jwt = false

@@ -14,13 +14,14 @@ import {
 } from '../_shared/lugares.ts';
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
 import { acharVinculos } from '../_shared/mesmo-negocio.ts';
+import { chaveServico } from '../_shared/chaves.ts';
 
 /**
  * Liga os lugares do Google aos lugares próprios do PetLive por perto
  * (places.google_place_id). Erro aqui nunca atrapalha a busca.
  */
 async function vincular(cliente: SupabaseClient, centro: { lat: number; lng: number }, raioKm: number, lugares: { id: string; nome: string; lat: number; lng: number }[]) {
-  const chave = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  const chave = chaveServico();
   if (!chave || !lugares.length) return;
   try {
     const { data, error } = await cliente.rpc('lugares_proprios_por_perto', {

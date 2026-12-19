@@ -8,6 +8,7 @@ import Anthropic from 'npm:@anthropic-ai/sdk@1.3.0';
 import { zodOutputFormat } from 'npm:@anthropic-ai/sdk@1.3.0/helpers/zod';
 import { z } from 'npm:zod@4.6.7';
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { chavePublica } from '../_shared/chaves.ts';
 
 const TIPOS = ['image/jpeg', 'image/png', 'image/webp'] as const;
 const LIMITE_BYTES = 5 * 1024 * 1024;
@@ -64,7 +65,7 @@ Deno.serve(async (req) => {
   if (corpo.imagem.length * 0.75 > LIMITE_BYTES) return erro('A foto deve ter até 5 MB.', 413);
 
   // As regras (Premium, acesso ao pet e limite do mês) ficam no banco, com a conta de quem chamou.
-  const supabase = createClient(Deno.env.get('SUPABASE_URL') ?? '', Deno.env.get('SUPABASE_ANON_KEY') ?? '', {
+  const supabase = createClient(Deno.env.get('SUPABASE_URL') ?? '', chavePublica(), {
     global: { headers: { Authorization: auth } },
     auth: { persistSession: false },
   });

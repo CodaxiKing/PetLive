@@ -2,6 +2,7 @@
 // BUSINESS.md 5.15, 5.17 e 5.19: a chave fica só no servidor, cada chamada
 // passa pelo limite diário do usuário e pede só os campos necessários.
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
+import { chavePublica } from './chaves.ts';
 
 /** Pode ser trocada em teste por um servidor que imita o Google. */
 const BASE = Deno.env.get('GOOGLE_PLACES_BASE_URL') ?? 'https://places.googleapis.com/v1';
@@ -92,7 +93,7 @@ export function respostaDeErro(e: unknown): Response {
 export function clienteDoUsuario(req: Request): SupabaseClient {
   const auth = req.headers.get('Authorization');
   if (!auth) throw new ErroLugares('sem_sessao', 'Entre na sua conta para buscar lugares.');
-  return createClient(Deno.env.get('SUPABASE_URL') ?? '', Deno.env.get('SUPABASE_ANON_KEY') ?? '', {
+  return createClient(Deno.env.get('SUPABASE_URL') ?? '', chavePublica(), {
     global: { headers: { Authorization: auth } },
     auth: { persistSession: false },
   });

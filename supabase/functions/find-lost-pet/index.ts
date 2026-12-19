@@ -9,6 +9,7 @@
 import Anthropic from 'npm:@anthropic-ai/sdk@1.3.0';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { comparar, TIPOS, type Imagem } from './comparar.ts';
+import { chavePublica } from '../_shared/chaves.ts';
 
 const LIMITE_BYTES = 5 * 1024 * 1024;
 type Alerta = { alert_id: string; nome: string; especie: string; foto_url: string; visto_em: string; distancia_km: number };
@@ -59,7 +60,7 @@ Deno.serve(async (req) => {
   if (typeof corpo.lat !== 'number' || typeof corpo.lng !== 'number') return erro('Autorize a localização para buscar alertas perto de você.', 400);
 
   // Recurso ligado, limite do dia e quais alertas entram: tudo no banco, com a conta de quem chamou.
-  const supabase = createClient(Deno.env.get('SUPABASE_URL') ?? '', Deno.env.get('SUPABASE_ANON_KEY') ?? '', {
+  const supabase = createClient(Deno.env.get('SUPABASE_URL') ?? '', chavePublica(), {
     global: { headers: { Authorization: auth } },
     auth: { persistSession: false },
   });

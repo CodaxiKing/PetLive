@@ -1,6 +1,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { consultaOSM, converterOSM, validarRegiao } from '../_shared/descoberta-osm.ts';
 import { consultarOverpass, servidoresOverpass } from '../_shared/overpass.ts';
+import { chaveServico } from '../_shared/chaves.ts';
 
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
 const responder = (corpo: unknown, status = 200) => Response.json(corpo, { status, headers: { ...cors, 'Cache-Control': 'no-store' } });
@@ -14,7 +15,7 @@ Deno.serve(async (req) => {
   try {
     const token = req.headers.get('Authorization')?.replace(/^Bearer\s+/i, '');
     if (!token) return responder({ mensagem: 'Entre na sua conta.' }, 401);
-    const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
+    const admin = createClient(Deno.env.get('SUPABASE_URL')!, chaveServico(), { auth: { persistSession: false } });
     const { data: { user }, error: authError } = await admin.auth.getUser(token);
     if (authError || !user) return responder({ mensagem: 'Sessão inválida.' }, 401);
     let regiao;
