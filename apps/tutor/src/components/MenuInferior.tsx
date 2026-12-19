@@ -7,18 +7,20 @@ import { Bell } from 'phosphor-react-native/src/icons/Bell';
 import { House } from 'phosphor-react-native/src/icons/House';
 import { MapTrifold } from 'phosphor-react-native/src/icons/MapTrifold';
 import { PawPrint } from 'phosphor-react-native/src/icons/PawPrint';
+import { Storefront } from 'phosphor-react-native/src/icons/Storefront';
 import { User } from 'phosphor-react-native/src/icons/User';
 import { colors } from '../theme/colors';
 import { fontFamily } from '../theme/typography';
 import { useMovimentoReduzido } from './Animacoes';
 
-type Ícone = 'inicio' | 'pets' | 'mapa' | 'perfil' | 'avisos';
+type Ícone = 'inicio' | 'pets' | 'mapa' | 'lojas' | 'perfil' | 'avisos';
 
 /** Ícones das abas (Phosphor), como na versão 2 do protótipo. */
 const ÍCONES: Record<Ícone, ComponentType<IconProps>> = {
   inicio: House,
   pets: PawPrint,
   mapa: MapTrifold,
+  lojas: Storefront,
   perfil: User,
   avisos: Bell,
 };
@@ -27,6 +29,7 @@ const RÓTULOS: Record<string, string> = {
   inicio: 'Início',
   pets: 'Pets',
   mapa: 'Mapa',
+  lojas: 'Lojas',
   perfil: 'Perfil',
   avisos: 'Avisos',
 };
@@ -50,8 +53,11 @@ export function MenuInferior({ state, descriptors, emitter, navigateToTab, inset
   const meio = Math.ceil(state.routes.length / 2);
   const total = state.routes.length + 1;
   const vaga = (indice: number) => (indice < meio ? indice : indice + 1);
-  // Itens de 54 px distribuídos com space-between e 8 px de respiro nas pontas.
-  const passo = total > 1 && largura > 0 ? (largura - 16 - ITEM) / (total - 1) : 0;
+  // Itens de até 54 px distribuídos com space-between e 8 px de respiro nas pontas;
+  // com seis itens em tela estreita, encolhem para caber.
+  const tam = largura > 0 ? Math.min(ITEM, Math.floor((largura - 16) / total)) : ITEM - 6;
+  const tamanho = { width: tam, height: tam, borderRadius: tam / 2 };
+  const passo = total > 1 && largura > 0 ? (largura - 16 - tam) / (total - 1) : 0;
 
   useEffect(() => {
     if (reduzido) {
@@ -82,6 +88,8 @@ export function MenuInferior({ state, descriptors, emitter, navigateToTab, inset
             pointerEvents="none"
             style={[
               estilos.bolha,
+              tamanho,
+              { top: (68 - tam) / 2 },
               {
                 transform: [
                   {
@@ -124,7 +132,7 @@ export function MenuInferior({ state, descriptors, emitter, navigateToTab, inset
               accessibilityState={{ selected: focada }}
               onPress={aoPressionar}
               onLongPress={aoPressionarLongo}
-              style={[estilos.item, focada && largura === 0 && estilos.itemAtivo]}
+              style={[estilos.item, tamanho, focada && largura === 0 && estilos.itemAtivo]}
             >
               {(() => {
                 const Desenho = ÍCONES[rota.name as Ícone] ?? User;
@@ -140,7 +148,7 @@ export function MenuInferior({ state, descriptors, emitter, navigateToTab, inset
               accessibilityRole="button"
               accessibilityLabel="SOS, emergência"
               onPress={() => router.push('/sos')}
-              style={({ pressed }) => [estilos.item, estilos.sos, pressed && { opacity: 0.85 }]}
+              style={({ pressed }) => [estilos.item, tamanho, estilos.sos, pressed && { opacity: 0.85 }]}
             >
               <Text style={estilos.sosTexto}>SOS</Text>
             </Pressable>,

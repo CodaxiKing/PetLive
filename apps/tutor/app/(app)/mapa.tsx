@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft } from 'phosphor-react-native/src/icons/ArrowLeft';
 import {
   ActivityIndicator,
@@ -25,7 +25,7 @@ import { guardarMapa, lerMapa } from '../../src/mapa/cacheMapa';
 import { acharEndereco } from '../../src/mapa/geocodificar';
 import { AcaoEstado, CartaoEstadoMapa } from '../../src/mapa/CartaoEstadoMapa';
 import { lugaresSalvos } from '../../src/mapa/favoritos';
-import { reunirLugares } from '../../src/mapa/descoberta';
+import { distanciaKm, reunirLugares } from '../../src/mapa/descoberta';
 import { FolhaRota } from '../../src/mapa/FolhaRota';
 import { IlustracaoLugar } from '../../src/mapa/IlustracaoLugar';
 import { MapaLugares, type ControleMapa } from '../../src/mapa/MapaLugares';
@@ -46,6 +46,7 @@ import { colors } from '../../src/theme/colors';
 import { radius, shadow, spacing } from '../../src/theme/tokens';
 import { fontFamily, typography } from '../../src/theme/typography';
 import { textoDeErro } from '../../src/lib/erros';
+import { lerFocoLoja } from '../../src/loja/lojasAba';
 
 /** 'pet_friendly' chega da tela Pet friendly ("Ver no mapa"). */
 type Filtro = 'todos' | CategoriaLugar | '24h' | 'salvos' | 'pet_friendly';
@@ -109,7 +110,12 @@ export default function Mapa() {
   const inicioEventos = Math.max(alturaTopo + 120, alturaTela * 0.48);
   // Atalhos do Início chegam como ?filtro=clinica|banho_tosa|petshop|24h; a escolha manual
   // dos chips passa a valer assim que o toque um.
-  const { filtro, aba: abaInicial } = useLocalSearchParams<{ filtro?: string; aba?: string }>();
+  const parametros = useLocalSearchParams<{ filtro?: string; aba?: string; loja?: string; lat?: string; lng?: string; ts?: string }>();
+  const { filtro, aba: abaInicial } = parametros;
+  // Aba Lojas: "Ver no mapa" chega com a loja e o ponto dela.
+  const chaveFoco = `${parametros.loja ?? ''}|${parametros.lat ?? ''}|${parametros.lng ?? ''}|${parametros.ts ?? ''}`;
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const foco = useMemo(() => lerFocoLoja(parametros), [chaveFoco]);
   const [categoriaManual, setCategoriaManual] = useState<Filtro | null>(null);
   const filtroDoAtalho = FILTROS_DE_ATALHO.find((valor) => valor === filtro) ?? 'todos';
   const categoria: Filtro = categoriaManual ?? filtroDoAtalho;
@@ -141,8 +147,44 @@ export default function Mapa() {
   // O toque no pin também chega ao mapa logo depois; sem isto o cartão
   // do lugar abria e fechava no mesmo toque.
   const tocouPin = useRef(false);
+  // Enquanto o tutor não mexer no mapa, o cartão da loja focada fica aberto.
+  const [segurarFoco, setSegurarFoco] = useState(false);
+  const [focoVisto, setFocoVisto] = useState<string | null>(null);
+  // Loja nova chegando da aba Lojas: ajusta o estado já neste render.
+  if (foco && focoVisto !== chaveFoco) {
+    setFocoVisto(chaveFoco);
+    setSegurarFoco(true);
+    setSelecionado(null);
+    setAba('lugares');
+    setRegiao({ lat: foco.lat, lng: foco.lng });
+  }
 
   const centro = regiao ?? posicao ?? CENTRO_PADRAO;
+
+  // Loja vinda da aba Lojas: é o lugar do PetLive ligado a ela ou o mesmo ponto;
+  // se o mapa não a trouxer (raio, filtro), entra um pin só para ela.
+  const lugarDaLoja = useMemo<Lugar | null>(() => {
+    if (!foco) return null;
+    return {
+      id: `loja:${foco.lojaId}`,
+      nome: foco.nome,
+      categoria: foco.categoria,
+      endereco: foco.endereco,
+      telefone: foco.telefone,
+      horario: null,
+      website: null,
+      lat: foco.lat,
+      lng: foco.lng,
+      aberto_24h: false,
+      distancia_km: posicao ? distanciaKm(posicao, foco) : undefined,
+    };
+  }, [foco, posicao]);
+  const lojaNoMapa = foco
+    ? lugares.find((l) => foco.lugarId !== null && l.id === foco.lugarId) ??
+      lugares.find((l) => distanciaKm(l, foco) < 0.03) ??
+      null
+    : null;
+  const pinsLugares = lugarDaLoja && !lojaNoMapa ? [lugarDaLoja, ...lugares] : lugares;
   const so24h = categoria === '24h';
 
   const iniciarConsulta = useCallback(() => {
@@ -231,6 +273,10 @@ export default function Mapa() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [aba, centro.lat, centro.lng, raioKm, tentativa, filtroEvento, tipoEvento]));
 
+  useEffect(() => {
+    if (foco) mapaRef.current?.irPara(foco, 16, 600);
+  }, [foco]);
+
   // Chegou a localização real: centraliza o mapa nela.
   useEffect(() => {
     if (posicao && !regiao) {
@@ -240,6 +286,7 @@ export default function Mapa() {
 
   function escolherFiltro(valor: Filtro) {
     if (valor === categoria) return;
+    setSegurarFoco(false);
     setCategoriaManual(valor);
     setSelecionado(null);
     iniciarConsulta();
@@ -247,6 +294,7 @@ export default function Mapa() {
 
   // O texto vem do próprio envio: o estado do campo pode ainda não ter chegado.
   async function aplicarBusca(enviado: string = busca) {
+    setSegurarFoco(false);
     if (modoRegiao || aba === 'eventos') {
       // Bairro ou região: o mapa vai até lá e a busca por perto usa esse ponto.
       const texto = enviado.trim();
@@ -290,6 +338,7 @@ export default function Mapa() {
   }
 
   function selecionar(lugar: Lugar) {
+    setSegurarFoco(false);
     tocouPin.current = true;
     setTimeout(() => {
       tocouPin.current = false;
@@ -299,6 +348,7 @@ export default function Mapa() {
   }
 
   function meuLocal() {
+    setSegurarFoco(false);
     // O ponto azul anda com o GPS; a primeira posição fica de reserva.
     const agora = mapaRef.current?.posicaoUsuario() ?? posicao;
     if (agora) {
@@ -313,7 +363,7 @@ export default function Mapa() {
     }
   }
 
-  const lugar = aba === 'lugares' ? selecionado : null;
+  const lugar = aba === 'lugares' ? (selecionado ?? (segurarFoco ? (lojaNoMapa ?? lugarDaLoja) : null)) : null;
   // Algum cartão de estado (sem internet, sem localização, sem resultados) na tela.
   const comEstado = aba === 'lugares' && !lugar && (Boolean(erroLugares) || Boolean(semRede) || (!posicao && !regiao && !localizando && categoria !== 'salvos') || (!carregando && lugares.length === 0));
 
@@ -321,15 +371,15 @@ export default function Mapa() {
     <View style={estilos.tela} onLayout={(e) => setAlturaTela(e.nativeEvent.layout.height)}>
       <View style={aba === 'eventos' ? [estilos.mapaEventos, { height: inicioEventos }] : StyleSheet.absoluteFill}>
         <MapaLugares ref={mapaRef} centro={centro} zoom={13}
-          pins={aba === 'lugares' ? lugares : eventos.flatMap((e) => e.lat === null || e.lng === null ? [] : [{ id: e.id, lat: e.lat, lng: e.lng, categoria: 'parque' as const, evento: true }])}
+          pins={aba === 'lugares' ? pinsLugares : eventos.flatMap((e) => e.lat === null || e.lng === null ? [] : [{ id: e.id, lat: e.lat, lng: e.lng, categoria: 'parque' as const, evento: true }])}
           selecionado={aba === 'lugares' ? lugar?.id : null} mostrarUsuario={permissao === 'concedida'} posicaoCredito={[estilos.creditoMapa, { top: alturaTopo + 8 }]}
           creditoOsm={aba === 'lugares' && lugares.some((l) => l.fonte === 'osm' || l.fonte === 'overture')}
           onPin={(id) => {
             if (aba === 'eventos') { router.push({ pathname: '/eventos/[id]', params: { id } }); return; }
-            const escolhido = lugares.find((l) => l.id === id);
+            const escolhido = pinsLugares.find((l) => l.id === id);
             if (escolhido) selecionar(escolhido);
           }}
-          onToqueMapa={() => { if (!tocouPin.current) setSelecionado(null); }}
+          onToqueMapa={() => { if (!tocouPin.current) { setSegurarFoco(false); setSelecionado(null); } }}
         />
       </View>
 
@@ -626,7 +676,9 @@ export default function Mapa() {
         <Deslizar key={lugar.id} style={[estilos.ficha, { bottom: rodape }]}>
           <Pressable
             onPress={() =>
-              router.push({ pathname: '/lugar', params: { id: lugar.id, categoria: lugar.categoria } })
+              lugar.id.startsWith('loja:')
+                ? router.push({ pathname: '/loja/[id]', params: { id: lugar.id.slice(5) } })
+                : router.push({ pathname: '/lugar', params: { id: lugar.id, categoria: lugar.categoria } })
             }
             accessibilityRole="button"
             accessibilityLabel={`Abrir ficha de ${lugar.nome}`}

@@ -4,7 +4,7 @@ Todas as tabelas do esquema `public` do Supabase que o app do tutor, o site, o p
 
 ## Como foi levantado
 
-- **Fonte:** as 167 migrações de `supabase/migrations`, aplicadas em ordem num Postgres em memória (`supabase/tests/banco-memoria.mjs`). O banco hospedado `petlive-dev` está com as migrações até `20270126000000`; a partir de `20270127000000_diario_unificar.sql` entram com o próximo `db push`. As tabelas de saúde ampliada da main (suplementos, condições, mapa corporal, alimentação etc.) ainda não estão descritas aqui.
+- **Fonte:** as 168 migrações de `supabase/migrations`, aplicadas em ordem num Postgres em memória (`supabase/tests/banco-memoria.mjs`). O banco hospedado `petlive-dev` está com as migrações até `20270128011000`; `20270129000000_lojas_aba.sql` (função `lojas_aba` da aba Lojas, sem tabela nova) entra com o próximo `db push`. As tabelas de saúde ampliada da main (suplementos, condições, mapa corporal, alimentação etc.) ainda não estão descritas aqui.
 - **Uso:** nomes de tabelas e funções do banco citados no código de `apps/tutor`, `apps/web/src` (site, `admin` e `lojista`) e `supabase/functions`.
   - **direto**: o código lê ou grava a tabela pela API (`from(...)`).
   - **função**: o código chama uma função do banco (`rpc(...)`) que lê ou grava a tabela, inclusive por funções que ela chama.
