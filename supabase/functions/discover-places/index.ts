@@ -1,5 +1,6 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { consultaOSM, converterOSM, validarRegiao } from '../_shared/descoberta-osm.ts';
+import { consultarOverpass, servidoresOverpass } from '../_shared/overpass.ts';
 
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
 const responder = (corpo: unknown, status = 200) => Response.json(corpo, { status, headers: { ...cors, 'Cache-Control': 'no-store' } });
@@ -27,15 +28,9 @@ Deno.serve(async (req) => {
     if (recentes.length >= 12) return responder({ mensagem: 'Aguarde alguns segundos antes de buscar outra região.' }, 429);
     usuarios.set(user.id, [...recentes, agora]);
     const consulta = (async () => {
-      // Endpoint histórico do serviço Private.coffee; substituível por instância própria.
-      const url = Deno.env.get('OVERPASS_URL') || 'https://overpass.kumi.systems/api/interpreter';
-      const resposta = await fetch(url, { method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'PetLive/1.0 (https://github.com/CodaxiKing/PetLive)' },
-        body: new URLSearchParams({ data: consultaOSM(regiao) }), signal: AbortSignal.timeout(22_000) });
-      if (!resposta.ok) throw new Error(`Provedor indisponível (${resposta.status}).`);
-      const dados = await resposta.json();
-      if (dados.remark || !Array.isArray(dados.elements)) throw new Error('Consulta pública incompleta.');
-      const linhas = converterOSM(dados.elements);
+      // Servidores públicos em ordem, com reserva; OVERPASS_URLS troca a lista.
+      const elementos = await consultarOverpass(servidoresOverpass(Deno.env.get('OVERPASS_URLS'), Deno.env.get('OVERPASS_URL')), consultaOSM(regiao));
+      const linhas = converterOSM(elementos as Parameters<typeof converterOSM>[0]);
       if (!linhas.length) return [];
       const { data, error } = await admin.from('places').upsert(linhas, { onConflict: 'fonte,fonte_id' }).select(campos);
       if (error) throw error;

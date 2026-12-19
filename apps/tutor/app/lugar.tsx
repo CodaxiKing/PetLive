@@ -154,6 +154,7 @@ export default function Lugar() {
             selecionado={lugar.id}
             interativo={false}
             mostrarUsuario
+            creditoOsm={lugar.fonte === 'osm' || lugar.fonte === 'overture'}
           />
         )}
 

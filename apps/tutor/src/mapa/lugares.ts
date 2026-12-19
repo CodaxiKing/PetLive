@@ -65,6 +65,8 @@ export type Lugar = {
   /** Indicação de tutor: o lugar também aceita gatos. */
   aceita_gatos?: boolean | null;
   area_caes?: boolean;
+  /** Lugar do PetLive já ligado ao lugar dele no Google (place_id). */
+  google_place_id?: string | null;
 };
 
 export { ROTULO_CATEGORIA } from './categorias';
@@ -89,6 +91,8 @@ export const CENTRO_PADRAO = { lat: -22.9068, lng: -43.1729 };
 /** Erro de uma função de lugares, com o código que ela devolve. */
 async function chamarFuncao<T>(nome: string, corpo: object): Promise<T> {
   const { data, error } = await supabase.functions.invoke<T>(nome, { body: corpo });
+  // Sem internet: a mensagem reconhecível leva o mapa à cópia offline.
+  if (error?.name === 'FunctionsFetchError') throw new Error('Network request failed: não foi possível consultar os lugares.');
   if (error) {
     // FunctionsHttpError traz a resposta; o corpo diz o motivo (sem_chave, limite...).
     const contexto = (error as { context?: Response }).context;
@@ -139,6 +143,40 @@ async function buscarProprios(opcoes: { lat: number; lng: number; categoria?: Ca
   return (data ?? []) as Lugar[];
 }
 
+/** Serviços que o Google não tem como tipo: só por busca de texto, que é cara. */
+const SERVICOS_SEM_TIPO_NO_GOOGLE: CategoriaLugar[] = ['banho_tosa', 'creche', 'hotelzinho'];
+
+/**
+ * "Todos" no modo Google: banho e tosa, creches e hotelzinhos saem da base
+ * do PetLive (dados abertos importados), sem gastar buscas de texto do
+ * Google. O crédito do OpenStreetMap aparece no mapa quando eles entram.
+ */
+async function servicosSemTipoNoGoogle(opcoes: { lat: number; lng: number; busca?: string | null; raioKm?: number }): Promise<Lugar[]> {
+  const { data, error } = await supabase.rpc('lugares_por_perto', {
+    p_lat: opcoes.lat,
+    p_lng: opcoes.lng,
+    p_categoria: null,
+    p_busca: opcoes.busca?.trim() || null,
+    p_aberto_24h: null,
+    p_raio_km: opcoes.raioKm ?? 5,
+    p_grupo: 'servicos',
+    p_limite: 200,
+  });
+  if (error) return [];
+  return ((data ?? []) as Lugar[]).filter((l) => SERVICOS_SEM_TIPO_NO_GOOGLE.includes(l.categoria));
+}
+
+/**
+ * Junta o PetLive com o Google: o lugar do Google já ligado a um lugar do
+ * PetLive (google_place_id) sai, mesmo em outra categoria; o resto passa
+ * pela comparação de nome e distância de reunirLugares. O PetLive vem
+ * primeiro, então fica a versão dele (loja, destaque).
+ */
+export function juntarComGoogle(petlive: Lugar[][], doGoogle: Lugar[]): Lugar[] {
+  const ligados = new Set(petlive.flat().map((l) => l.google_place_id).filter((id): id is string => Boolean(id)));
+  return reunirLugares([...petlive, doGoogle.filter((l) => !ligados.has(l.id))]);
+}
+
 function deGoogle(l: LugarGoogle, aberto24h = false): Lugar {
   return {
     id: l.id,
@@ -174,7 +212,7 @@ export async function buscarLugares(opcoes: {
   incluirPetFriendly?: boolean;
   aoCarregar?: (lugares: Lugar[]) => void;
 }): Promise<Lugar[]> {
-  if (opcoes.incluirPetFriendly && !opcoes.categoria && !opcoes.aberto24h) {
+  if (opcoes.incluirPetFriendly && !opcoes.categoria && !opcoes.aberto24h && !usarGoogle()) {
     const termo = opcoes.busca?.trim().toLocaleLowerCase('pt-BR');
     const filtrar = (lista: Lugar[]) => lista.filter((lugar) => !termo || lugar.nome.toLocaleLowerCase('pt-BR').includes(termo));
     const publicar = (lista: Lugar[]) => {
@@ -193,7 +231,14 @@ export async function buscarLugares(opcoes: {
     return filtrar(reunirLugares(listas));
   }
   if (usarGoogle()) {
-    const proprios = buscarProprios(opcoes, 'servicos').catch(() => [] as Lugar[]);
+    // "Todos" custa 1 busca do Google (clínicas e petshops). O pet friendly
+    // do Google fica na tela Pet friendly; aqui entram só os do PetLive.
+    const todos = !opcoes.categoria && !opcoes.aberto24h;
+    const petlive = Promise.all([
+      buscarProprios(opcoes, 'servicos').catch(() => [] as Lugar[]),
+      todos && opcoes.incluirPetFriendly ? buscarProprios(opcoes, 'pet_friendly').catch(() => [] as Lugar[]) : Promise.resolve([] as Lugar[]),
+      todos ? servicosSemTipoNoGoogle(opcoes).catch(() => [] as Lugar[]) : Promise.resolve([] as Lugar[]),
+    ]);
     try {
       const categoria = opcoes.aberto24h ? '24h' : (opcoes.categoria ?? 'todos');
       const { lugares } = await chamarFuncao<{ lugares: LugarGoogle[] }>('places-nearby', {
@@ -206,10 +251,12 @@ export async function buscarLugares(opcoes: {
       const doGoogle = lugares
         .map((l) => deGoogle(l, Boolean(opcoes.aberto24h)))
         .filter((l) => !termo || l.nome.toLowerCase().includes(termo));
-      return reunirLugares([await proprios, doGoogle]);
+      const [proprios, petFriendly, semTipo] = await petlive;
+      return juntarComGoogle([proprios, petFriendly, semTipo], doGoogle);
     } catch (e) {
       if ((e as { codigo?: string }).codigo !== 'sem_chave') throw e;
       googleIndisponivel = true;
+      return buscarLugares(opcoes);
     }
   }
 
@@ -276,7 +323,7 @@ export async function buscarPetFriendly(posicao: { lat: number; lng: number }, r
     const doGoogle = listas
       .flatMap(({ lugares }) => lugares.map((l) => deGoogle(l)))
       .filter((l) => !vistos.has(l.id) && Boolean(vistos.add(l.id)));
-    return reunirLugares([await proprios, doGoogle]);
+    return juntarComGoogle([await proprios], doGoogle);
   } catch (e) {
     if ((e as { codigo?: string }).codigo !== 'sem_chave') throw e;
     googleIndisponivel = true;

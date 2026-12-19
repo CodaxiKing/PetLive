@@ -10,8 +10,7 @@ import { PontoUsuario } from './PontoUsuario';
 import { useAnimacaoDestaque, useDestaques } from './useDestaques';
 import { destaqueVigente } from './destaques';
 
-/** Estilo de mapa gratuito (OpenFreeMap: tiles OSM, sem chave). */
-const ESTILO_OSM = 'https://tiles.openfreemap.org/styles/liberty';
+import { ESTILOS_MAPA } from './estilosMapa';
 
 /**
  * Mapa do Google só com os lugares do Google (termos do Google Maps
@@ -86,6 +85,8 @@ type Props = {
   mostrarUsuario?: boolean;
   /** Onde fica o crédito "© OpenStreetMap" (padrão: canto de baixo à esquerda). */
   posicaoCredito?: StyleProp<ViewStyle>;
+  /** Mapa do Google com lugares de dados abertos na lista: mostra o crédito do OSM. */
+  creditoOsm?: boolean;
   ref?: Ref<ControleMapa>;
 };
 
@@ -101,9 +102,12 @@ export function MapaLugares({
   interativo = true,
   mostrarUsuario = false,
   posicaoCredito,
+  creditoOsm = false,
   ref,
 }: Props) {
   const camera = useRef<CameraRef>(null);
+  // Estilo de reserva quando o servidor de tiles principal falha.
+  const [estilo, setEstilo] = useState(0);
   const destaques = useDestaques(pins.filter((p) => !p.evento).map((p) => p.id));
   const animarCoroa = useAnimacaoDestaque();
   // No Google o ponto azul é o nativo (showsUserLocation).
@@ -138,9 +142,25 @@ export function MapaLugares({
     posicaoUsuario: () => usuario,
   }));
 
+  // ODbL: o crédito do OpenStreetMap precisa ficar visível no mapa.
+  const credito = (
+    <Pressable
+      accessibilityRole="link"
+      accessibilityLabel="Dados do mapa: OpenStreetMap"
+      onPress={() => Linking.openURL('https://www.openstreetmap.org/copyright').catch(() => undefined)}
+      hitSlop={6}
+      style={[estilos.credito, posicaoCredito ?? estilos.creditoPadrao]}
+    >
+      <Text style={estilos.creditoTexto} allowFontScaling={false}>
+        {Google ? 'Alguns lugares: © OpenStreetMap' : '© OpenStreetMap'}
+      </Text>
+    </Pressable>
+  );
+
   if (Google) {
     const { default: MapaGoogle, PROVIDER_GOOGLE } = Google;
     return (
+      <View style={StyleSheet.absoluteFill}>
       <MapaGoogle
         ref={google}
         provider={PROVIDER_GOOGLE}
@@ -163,6 +183,8 @@ export function MapaLugares({
       >
         {pins.map((pin) => <PinGoogle key={pin.id} pin={pin} selecionado={pin.id === selecionado} destaque={destaqueVigente(destaques, pin.id)} animar={animarCoroa} redesenhar={redesenhar} onPin={onPin} />)}
       </MapaGoogle>
+      {creditoOsm ? credito : null}
+      </View>
     );
   }
 
@@ -170,7 +192,9 @@ export function MapaLugares({
     <View style={StyleSheet.absoluteFill}>
       <Map
         style={StyleSheet.absoluteFill}
-        mapStyle={ESTILO_OSM}
+        key={estilo}
+        mapStyle={ESTILOS_MAPA[estilo]}
+        onDidFailLoadingMap={() => setEstilo((atual) => Math.min(atual + 1, ESTILOS_MAPA.length - 1))}
         logo={false}
         attribution={false}
         compass={false}
@@ -200,18 +224,7 @@ export function MapaLugares({
           </Marker>
         ) : null}
       </Map>
-      {/* ODbL: o crédito do OpenStreetMap precisa ficar visível no mapa. */}
-      <Pressable
-        accessibilityRole="link"
-        accessibilityLabel="Dados do mapa: OpenStreetMap"
-        onPress={() => Linking.openURL('https://www.openstreetmap.org/copyright').catch(() => undefined)}
-        hitSlop={6}
-        style={[estilos.credito, posicaoCredito ?? estilos.creditoPadrao]}
-      >
-        <Text style={estilos.creditoTexto} allowFontScaling={false}>
-          © OpenStreetMap
-        </Text>
-      </Pressable>
+      {credito}
     </View>
   );
 }

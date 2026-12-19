@@ -4,6 +4,7 @@ import { Camera, GeoJSONSource, Layer, Map, Marker, type CameraRef } from '@mapl
 import type { PontoPasseio } from './passeio';
 import { geometriaPasseio, limitesMapaPasseio } from './resumo';
 import { TrajetoPasseio } from './TrajetoPasseio';
+import { ESTILOS_MAPA } from '../mapa/estilosMapa';
 import { colors } from '../theme/colors';
 import { typography } from '../theme/typography';
 
@@ -18,6 +19,8 @@ const ZOOM_AO_VIVO = 16.5;
 export const MapaPasseio = memo(function MapaPasseio({ pontos, aoVivo = false }: { pontos: PontoPasseio[]; aoVivo?: boolean }) {
   const [falhou, setFalhou] = useState(false), [desenho, setDesenho] = useState(false);
   const camera = useRef<CameraRef>(null);
+  // Estilo de reserva quando o servidor de tiles principal falha; o desenho só depois do último.
+  const [estilo, setEstilo] = useState(0);
   const geometria = useMemo(() => geometriaPasseio(pontos), [pontos]);
   const limites = useMemo(() => limitesMapaPasseio(pontos), [pontos]);
   const ultimo = pontos.at(-1);
@@ -47,7 +50,7 @@ export const MapaPasseio = memo(function MapaPasseio({ pontos, aoVivo = false }:
           a rolagem nem respeita o canto arredondado (o mapa "fica parado" por cima da
           tela ou aparece preto); o TextureView acompanha. Sem arrastar com um dedo,
           a rolagem da página continua funcionando por cima do mapa; o zoom de pinça fica. */}
-      <Map style={StyleSheet.absoluteFill} androidView="texture" mapStyle="https://tiles.openfreemap.org/styles/liberty" logo={false} attribution compass={false} dragPan={false} touchPitch={false} touchRotate={false} onDidFailLoadingMap={() => setFalhou(true)}>
+      <Map key={estilo} style={StyleSheet.absoluteFill} androidView="texture" mapStyle={ESTILOS_MAPA[estilo]} logo={false} attribution compass={false} dragPan={false} touchPitch={false} touchRotate={false} onDidFailLoadingMap={() => { if (estilo + 1 < ESTILOS_MAPA.length) setEstilo(estilo + 1); else setFalhou(true); }}>
         <Camera ref={camera} maxZoom={18} initialViewState={aoVivo
           ? { center: [ultimo.lng, ultimo.lat], zoom: ZOOM_AO_VIVO }
           : { bounds: limites, padding: { top: 30, right: 30, bottom: 30, left: 30 } }} />
@@ -60,7 +63,7 @@ export const MapaPasseio = memo(function MapaPasseio({ pontos, aoVivo = false }:
           : pontos.length > 1 ? <Marker id="fim-passeio" lngLat={[ultimo.lng, ultimo.lat]}><View style={s.marcador}><Text style={s.rotulo}>Fim</Text></View></Marker> : null}
       </Map>
     </View>}
-    {Platform.OS !== 'web' ? <Pressable accessibilityRole="button" style={s.acao} onPress={() => { if (falhou) { setFalhou(false); setDesenho(false); } else setDesenho(!desenho); }}><Text style={s.link}>{falhou ? 'Tentar carregar mapa novamente' : desenho ? 'Ver mapa de ruas' : 'Ver desenho sem mapa de ruas'}</Text></Pressable> : null}
+    {Platform.OS !== 'web' ? <Pressable accessibilityRole="button" style={s.acao} onPress={() => { if (falhou) { setFalhou(false); setDesenho(false); setEstilo(0); } else setDesenho(!desenho); }}><Text style={s.link}>{falhou ? 'Tentar carregar mapa novamente' : desenho ? 'Ver mapa de ruas' : 'Ver desenho sem mapa de ruas'}</Text></Pressable> : null}
   </View>;
 });
 

@@ -323,6 +323,7 @@ export default function Mapa() {
         <MapaLugares ref={mapaRef} centro={centro} zoom={13}
           pins={aba === 'lugares' ? lugares : eventos.flatMap((e) => e.lat === null || e.lng === null ? [] : [{ id: e.id, lat: e.lat, lng: e.lng, categoria: 'parque' as const, evento: true }])}
           selecionado={aba === 'lugares' ? lugar?.id : null} mostrarUsuario={permissao === 'concedida'} posicaoCredito={[estilos.creditoMapa, { top: alturaTopo + 8 }]}
+          creditoOsm={aba === 'lugares' && lugares.some((l) => l.fonte === 'osm' || l.fonte === 'overture')}
           onPin={(id) => {
             if (aba === 'eventos') { router.push({ pathname: '/eventos/[id]', params: { id } }); return; }
             const escolhido = lugares.find((l) => l.id === id);

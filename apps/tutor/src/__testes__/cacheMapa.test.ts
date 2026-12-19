@@ -40,6 +40,11 @@ describe('cópia offline do mapa', () => {
     await guardarMapa({ ...consulta, usuario: '' }, [lugar]);
     expect(storage.setItem).not.toHaveBeenCalled();
   });
+  it('no modo Google guarda só os lugares que não são do Google', async () => {
+    await guardarMapa(consulta, [{ ...lugar, id: 'g', fonte: 'google' }, { ...lugar, fonte: 'tutor' }]);
+    const copia = await lerMapa(consulta);
+    expect(copia?.lugares.map((l) => [l.id, l.fonte])).toEqual([[lugar.id, 'tutor']]);
+  });
   it('descarta cópias corrompidas, inválidas ou com mais de sete dias', async () => {
     dados.set('petlive-cache:mapa-v2:tutor-a', '{');
     expect(await lerMapa(consulta)).toBeNull();
