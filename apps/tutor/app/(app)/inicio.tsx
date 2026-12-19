@@ -37,8 +37,9 @@ import {
   type DoseHoje,
 } from '../../src/remedios/doses';
 import { useRemedios } from '../../src/remedios/RemediosProvider';
-import { petsComDiarioHoje } from '../../src/saude/diario';
 import { useVacinas } from '../../src/saude/VacinasProvider';
+import { petsComRegistro } from '../../src/saude/diario';
+import { isoLocal } from '../../src/saude/diarioRegras';
 import { colors } from '../../src/theme/colors';
 import { fontFamily } from '../../src/theme/typography';
 import { shadow } from '../../src/theme/tokens';
@@ -111,6 +112,26 @@ export default function Inicio() {
   const [doses, setDoses] = useState<DoseHoje[]>([]);
   const [naoLidos, setNaoLidos] = useState(0);
 
+  // Diário de saúde: o pet escolhido já tem registro hoje? Null enquanto não se sabe.
+  const [diarioHoje, setDiarioHoje] = useState<boolean | null>(null);
+  const idPetAtivo = petAtivo?.id;
+  useFocusEffect(
+    useCallback(() => {
+      if (!idPetAtivo) return;
+      let vivo = true;
+      setDiarioHoje(null);
+      petsComRegistro([idPetAtivo], isoLocal(new Date())).then(
+        (feitos) => {
+          if (vivo) setDiarioHoje(feitos.has(idPetAtivo));
+        },
+        () => undefined,
+      );
+      return () => {
+        vivo = false;
+      };
+    }, [idPetAtivo]),
+  );
+
   // Ponto vermelho no sino: avisos ainda não lidos na caixa.
   useFocusEffect(
     useCallback(() => {
@@ -134,22 +155,6 @@ export default function Inicio() {
         vivo = false;
       };
     }, []),
-  );
-  // Diário de saúde: o cartão mostra se o de hoje já foi registrado.
-  const [diarioHoje, setDiarioHoje] = useState<boolean | null>(null);
-  const petAtivoId = petAtivo?.id;
-  useFocusEffect(
-    useCallback(() => {
-      if (!petAtivoId) return;
-      let vivo = true;
-      petsComDiarioHoje([petAtivoId]).then(
-        (feitos) => vivo && setDiarioHoje(feitos.has(petAtivoId)),
-        () => vivo && setDiarioHoje(null),
-      );
-      return () => {
-        vivo = false;
-      };
-    }, [petAtivoId]),
   );
   const { vacinas, carregando: carregandoVacinas } = useVacinas();
   const [ola] = useState(saudacao);
@@ -348,6 +353,35 @@ export default function Inicio() {
           />
         ) : null}
 
+        {petAtivo ? (
+          <Surgir indice={1}>
+            <Tocavel
+              accessibilityRole="button"
+              accessibilityLabel={diarioHoje ? `Diário de saúde: ${nomePet} já tem registro hoje` : `Diário de saúde: registrar como ${nomePet} está hoje`}
+              onPress={() =>
+                router.push(
+                  diarioHoje === false
+                    ? { pathname: '/pet/[id]/diario/registro', params: { id: petAtivo.id } }
+                    : { pathname: '/pet/[id]/diario', params: { id: petAtivo.id } },
+                )
+              }
+              escala={0.98}
+              style={[estilos.diario, diarioHoje ? estilos.diarioFeito : null]}
+            >
+              <View style={estilos.diarioIcone}>
+                <Icone nome={diarioHoje ? 'check' : 'coracao'} size={20} cor={diarioHoje ? colors.successText : colors.primaryDeep} espessura={2.2} />
+              </View>
+              <View style={estilos.flex}>
+                <Text style={estilos.linhaTitulo} numberOfLines={1}>Diário de saúde</Text>
+                <Text style={estilos.linhaSub} numberOfLines={1}>
+                  {diarioHoje ? 'Registrado hoje' : `Como ${petAtivo.sexo === 'femea' ? 'a' : 'o'} ${nomePet} está hoje?`}
+                </Text>
+              </View>
+              <Icone nome="seta" size={18} cor={colors.textMuted} />
+            </Tocavel>
+          </Surgir>
+        ) : null}
+
         {andamento.length ? (
           <>
             <Text style={[estilos.secaoTitulo, estilos.andamentoTitulo]}>Em andamento</Text>
@@ -372,26 +406,6 @@ export default function Inicio() {
               ))}
             </View>
           </>
-        ) : null}
-
-        {petAtivo ? (
-          <Tocavel
-            accessibilityRole="button"
-            accessibilityLabel={diarioHoje ? 'Diário de saúde de hoje já registrado. Ver ou atualizar' : 'Registrar o diário de saúde de hoje'}
-            onPress={() => router.push({ pathname: '/pet/[id]/diario', params: { id: petAtivo.id } })}
-            style={[estilos.lista, estilos.linha]}
-          >
-            <View style={[estilos.linhaIcone, { backgroundColor: diarioHoje ? colors.successSurface : colors.healthSurface }]}>
-              <Icone nome={diarioHoje ? 'check' : 'diario'} size={20} cor={diarioHoje ? colors.successText : colors.healthText} espessura={diarioHoje ? 2.2 : 1.8} />
-            </View>
-            <View style={estilos.flex}>
-              <Text style={estilos.linhaTitulo} numberOfLines={1}>Diário de saúde</Text>
-              <Text style={estilos.linhaSub} numberOfLines={1}>
-                {diarioHoje ? 'Já registrado hoje · toque para ver' : `Como ${petAtivo.sexo === 'femea' ? 'a' : 'o'} ${nomePet} está hoje? Leva 1 minuto`}
-              </Text>
-            </View>
-            <Icone nome="seta" size={18} cor={colors.textMuted} />
-          </Tocavel>
         ) : null}
 
         <View style={estilos.secao}>
@@ -550,6 +564,9 @@ const estilos = StyleSheet.create({
   registrarTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.black },
   secao: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginTop: 10, marginHorizontal: 4 },
   secaoTitulo: { fontFamily: fontFamily.bold, fontSize: 18, color: colors.black },
+  diario: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.primarySurface, borderRadius: 26, padding: 12, marginTop: 12 },
+  diarioFeito: { backgroundColor: colors.successSurface },
+  diarioIcone: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
   secaoAcao: { fontFamily: fontFamily.bold, fontSize: 13, color: colors.primaryDeep },
   lista: { backgroundColor: colors.surface, borderRadius: 24, overflow: 'hidden', ...shadow.card },
   linha: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 14 },

@@ -16,12 +16,18 @@ Uso:
   python scripts/importar-lugares.py                       # Rio de Janeiro
   python scripts/importar-lugares.py --bbox=-23.10,-43.80,-22.74,-43.10
   npx supabase db query --local -f supabase/seeds/places-rio.sql
+
+Brasil inteiro (só Overture, fora a região do Rio, que tem o arquivo próprio):
+  python scripts/importar-lugares.py --brasil
+Gera vários arquivos em supabase/seeds/brasil/ (fora do git): cada um é um
+comando só, pequeno o bastante para aplicar em produção.
 """
 
 import argparse
 import json
 import math
 import re
+import statistics
 import time
 import unicodedata
 import urllib.parse
@@ -33,6 +39,10 @@ import duckdb
 RAIZ = Path(__file__).resolve().parent.parent
 SAIDA = RAIZ / "supabase" / "seeds" / "places-rio.sql"
 BBOX_RIO = "-23.10,-43.80,-22.74,-43.10"  # sul, oeste, norte, leste
+SAIDA_BRASIL = RAIZ / "supabase" / "seeds" / "brasil"
+BBOX_BRASIL = "-33.80,-74.10,5.30,-28.80"
+LUGARES_POR_ARQUIVO = 2000
+DISTANCIA_MAXIMA_CIDADE_M = 80_000
 CONFIANCA_MINIMA = 0.5  # Overture: abaixo disso há muito lugar errado ou fechado
 RAIO_REPETIDO_M = 100
 
@@ -203,7 +213,33 @@ def formatar_telefone(bruto: str | None) -> str | None:
     return bruto
 
 
-def lugares_overture(bbox: str, release: str) -> list[dict]:
+def na_caixa(lat: float, lng: float, bbox: str) -> bool:
+    sul, oeste, norte, leste = (float(v) for v in bbox.split(","))
+    return sul <= lat <= norte and oeste <= lng <= leste
+
+
+def fora_da_cidade(linhas: list[tuple]) -> set[str]:
+    """Ids com o ponto longe da cidade do endereço (erro de geocodificação).
+
+    O centro é a mediana dos pontos da mesma cidade e estado; com menos de 3
+    lugares não dá para saber qual está errado, e todos ficam.
+    """
+    grupos: dict[tuple[str, str], list[tuple]] = {}
+    for linha in linhas:
+        cidade, uf = linha[9], linha[11]
+        if cidade and uf:
+            chave = (sem_acento(cidade.lower()).strip(), uf.upper().removeprefix("BR-"))
+            grupos.setdefault(chave, []).append(linha)
+    errados = set()
+    for grupo in grupos.values():
+        if len(grupo) < 3:
+            continue
+        centro = {"lat": statistics.median(l[4] for l in grupo), "lng": statistics.median(l[5] for l in grupo)}
+        errados.update(l[0] for l in grupo if distancia_m(centro, {"lat": l[4], "lng": l[5]}) > DISTANCIA_MAXIMA_CIDADE_M)
+    return errados
+
+
+def lugares_overture(bbox: str, release: str, brasil: bool = False) -> list[dict]:
     sul, oeste, norte, leste = (float(v) for v in bbox.split(","))
     con = duckdb.connect()
     con.execute("install httpfs; load httpfs; set s3_region='us-west-2';")
@@ -211,21 +247,27 @@ def lugares_overture(bbox: str, release: str) -> list[dict]:
     linhas = con.execute(
         f"""
         select id, names.primary, taxonomy.primary, confidence, bbox.ymin, bbox.xmin,
-               phones[1], websites[1], addresses[1].freeform, addresses[1].locality, operating_status
+               phones[1], websites[1], addresses[1].freeform, addresses[1].locality, operating_status,
+               addresses[1].region
         from read_parquet('{caminho}')
         where bbox.xmin between ? and ? and bbox.ymin between ? and ?
           and taxonomy.primary in ('veterinarian', 'animal_hospital', 'pet_store', 'aquatic_pet_store',
                                    'pet_groomer', 'pet_boarding', 'pet_sitting', 'dog_park', 'animal_or_pet_service')
           and confidence >= ?
+          {"and addresses[1].country = 'BR'" if brasil else ''}
         """,
         [oeste, leste, sul, norte, CONFIANCA_MINIMA],
     ).fetchall()
 
+    errados = fora_da_cidade(linhas) if brasil else set()
     lugares = []
-    for id_, nome, cat, _conf, lat, lng, telefone, site, endereco, cidade, status in linhas:
+    for id_, nome, cat, _conf, lat, lng, telefone, site, endereco, cidade, status, _uf in linhas:
         if not nome or status in ("permanently_closed", "temporarily_closed"):
             continue
-        if cidade and sem_acento(cidade.lower()) not in CIDADES:
+        if brasil:
+            if id_ in errados or na_caixa(lat, lng, BBOX_RIO):
+                continue
+        elif cidade and sem_acento(cidade.lower()) not in CIDADES:
             continue
         categoria = categoria_overture(cat, nome)
         if not categoria:
@@ -318,10 +360,10 @@ COLUNAS = ["fonte", "fonte_id", "osm_type", "osm_id", "nome", "categoria", "ende
            "horario", "website", "lat", "lng", "aberto_24h", "aceita_caes", "area_caes"]
 
 
-def gravar(lugares: list[dict], bbox: str, release: str) -> None:
+def gravar(lugares: list[dict], bbox: str, release: str, saida: Path = SAIDA) -> None:
     valores = ",\n".join("(" + ", ".join(sql(l[c]) for c in COLUNAS) + ")" for l in lugares)
     atualizar = ",\n  ".join(f"{c} = excluded.{c}" for c in COLUNAS if c not in ("fonte", "fonte_id"))
-    SAIDA.write_text(
+    saida.write_text(
         f"-- Gerado por scripts/importar-lugares.py (bbox {bbox}, Overture {release}).\n"
         f"-- {len(lugares)} lugares pet: OpenStreetMap (ODbL) e Overture Maps (CDLA-Permissive-2.0,\n"
         "-- com dados da Meta, Microsoft e Foursquare/Apache-2.0). Créditos em docs/dados-abertos.md.\n"
@@ -329,16 +371,47 @@ def gravar(lugares: list[dict], bbox: str, release: str) -> None:
         f"insert into public.places\n  ({', '.join(COLUNAS)})\nvalues\n{valores}\n"
         f"on conflict (fonte, fonte_id) do update set\n  {atualizar};\n",
         encoding="utf-8",
+        newline="\n",
     )
+
+
+def importar_brasil(release: str) -> None:
+    print(f"Brasil, Overture {release}")
+    encontrados = lugares_overture(BBOX_BRASIL, release, brasil=True)
+    lugares, repetidos = juntar([], encontrados)
+    print(f"  {len(encontrados)} lugares, {repetidos} repetidos")
+    lugares.sort(key=lambda l: l["fonte_id"])
+    SAIDA_BRASIL.mkdir(parents=True, exist_ok=True)
+    for antigo in SAIDA_BRASIL.glob("places-brasil-*.sql"):
+        antigo.unlink()
+    partes = range(0, len(lugares), LUGARES_POR_ARQUIVO)
+    for numero, inicio in enumerate(partes, 1):
+        gravar(lugares[inicio:inicio + LUGARES_POR_ARQUIVO], BBOX_BRASIL, release,
+               SAIDA_BRASIL / f"places-brasil-{numero:02d}.sql")
+    resumir(lugares)
+    print(f"{len(partes)} arquivos em {SAIDA_BRASIL.relative_to(RAIZ)}")
+
+
+def resumir(lugares: list[dict]) -> None:
+    contagem: dict[str, int] = {}
+    for l in lugares:
+        contagem[l["categoria"]] = contagem.get(l["categoria"], 0) + 1
+    print(f"Total: {len(lugares)}")
+    print("Por categoria:", dict(sorted(contagem.items(), key=lambda kv: -kv[1])))
 
 
 def main() -> None:
     args = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     args.add_argument("--bbox", default=BBOX_RIO, help="sul,oeste,norte,leste")
     args.add_argument("--release", default=None, help="release do Overture (padrão: a mais recente)")
+    args.add_argument("--brasil", action="store_true", help="Brasil inteiro, só Overture, em vários arquivos")
     opcoes = args.parse_args()
 
     release = opcoes.release or ultima_release_overture()
+    if opcoes.brasil:
+        importar_brasil(release)
+        return
+
     print(f"OpenStreetMap (Overpass) e Overture {release}, bbox {opcoes.bbox}")
     osm = lugares_osm(buscar_osm(opcoes.bbox))
     print(f"  OSM: {len(osm)}")
@@ -350,12 +423,9 @@ def main() -> None:
     todos, cruzados = juntar(osm, overture_unicos)
     print(f"  Repetidos: {internos} dentro do Overture, {cruzados} entre OSM e Overture")
 
-    contagem: dict[str, int] = {}
-    for l in todos:
-        contagem[l["categoria"]] = contagem.get(l["categoria"], 0) + 1
-    print(f"Total: {len(todos)} -> {SAIDA.relative_to(RAIZ)}")
-    print("Por categoria:", dict(sorted(contagem.items(), key=lambda kv: -kv[1])))
+    resumir(todos)
     gravar(todos, opcoes.bbox, release)
+    print(f"Gravado em {SAIDA.relative_to(RAIZ)}")
 
 
 if __name__ == "__main__":

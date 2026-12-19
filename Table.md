@@ -4,7 +4,7 @@ Todas as tabelas do esquema `public` do Supabase que o app do tutor, o site, o p
 
 ## Como foi levantado
 
-- **Fonte:** as 154 migrações de `supabase/migrations`, aplicadas em ordem num Postgres em memória (`supabase/tests/banco-memoria.mjs`). O banco hospedado `petlive-dev` foi conferido quando havia 135 tabelas; `pet_conquistas`, a coluna `pets.borda`, `lojista_contas`, `diario_saude`, `diario_sintomas` e a coluna `places.google_place_id` entram nele quando as migrações `20270117000000_conquistas_bordas.sql`, `20270122000000_painel_lojista.sql`, `20270123000000_diario_saude.sql` `20270124010000_mapa_vinculo_google.sql` `20270125000000_lgpd_moderacao_eventos.sql` e `20270126000000_chaves_novas_agendamentos.sql` forem aplicadas.
+- **Fonte:** as 167 migrações de `supabase/migrations`, aplicadas em ordem num Postgres em memória (`supabase/tests/banco-memoria.mjs`). O banco hospedado `petlive-dev` está com as migrações até `20270126000000`; a partir de `20270127000000_diario_unificar.sql` entram com o próximo `db push`. As tabelas de saúde ampliada da main (suplementos, condições, mapa corporal, alimentação etc.) ainda não estão descritas aqui.
 - **Uso:** nomes de tabelas e funções do banco citados no código de `apps/tutor`, `apps/web/src` (site, `admin` e `lojista`) e `supabase/functions`.
   - **direto**: o código lê ou grava a tabela pela API (`from(...)`).
   - **função**: o código chama uma função do banco (`rpc(...)`) que lê ou grava a tabela, inclusive por funções que ela chama.
@@ -166,7 +166,6 @@ Todas as tabelas do esquema `public` do Supabase que o app do tutor, o site, o p
 | [`pet_conquistas`](#pet_conquistas) | Conquistas bordas | função |  |  |  |  |  |
 | [`lojista_contas`](#lojista_contas) | Painel lojista |  |  |  | função |  |  |
 | [`diario_saude`](#diario_saude) | Diario saude | direto |  |  |  |  |  |
-| [`diario_sintomas`](#diario_sintomas) | Diario saude | direto |  |  |  |  |  |
 
 ## Colunas de cada tabela
 
@@ -2886,51 +2885,35 @@ Modelo de negócio da conta do lojista (BUSINESS.md 5.49): o porte e os ramos, p
 <a id="diario_saude"></a>
 #### `diario_saude`
 
-Diário de saúde: um registro por pet e por dia. Quem divide a guarda lê e registra. A gravação passa pela função `diario_salvar`; os avisos de alteração relevante vêm de `diario_alertas`. Só organiza; não é diagnóstico.
+Diário de saúde: um registro por pet e por dia, todos os campos opcionais (registro rápido). Quem divide a guarda lê e escreve o mesmo dia. Entra na exportação LGPD em `saude_ampliada`. Só organiza; não é diagnóstico.
 
 - **Usada por:** App do tutor
 - **Segurança por linha (RLS):** ligada
-- **Criada em:** `supabase/migrations/20270123000000_diario_saude.sql`
+- **Criada em:** `supabase/migrations/20270128000000_diario_saude.sql` (a versão anterior, da branch de Premium, sai em `20270127000000_diario_unificar.sql`)
 
 | Coluna | Tipo | Obrigatória | Padrão | Referência |
 |---|---|---|---|---|
 | `id` | uuid | sim | `gen_random_uuid()` |  |
 | `pet_id` | uuid | sim |  | `pets` |
-| `data` | date | sim |  |  |
+| `data` | date | sim | `current_date` |  |
 | `humor` | text |  |  |  |
 | `apetite` | text |  |  |  |
 | `energia` | text |  |  |  |
 | `agua` | text |  |  |  |
 | `sono` | text |  |  |  |
+| `sono_horas` | numeric |  |  |  |
 | `fezes` | text |  |  |  |
+| `fezes_vezes` | smallint |  |  |  |
 | `urina` | text |  |  |  |
-| `coceira` | text |  |  |  |
+| `coceira` | smallint |  |  |  |
 | `mobilidade` | text |  |  |  |
-| `anotacao` | text |  |  |  |
+| `sintomas` | text[] | sim | `'{}'` |  |
+| `observacao` | text |  |  |  |
+| `foto_path` | text |  |  |  |
 | `criado_por` | uuid |  | `auth.uid()` | `profiles` |
 | `atualizado_por` | uuid |  |  | `profiles` |
 | `criado_em` | timestamp with time zone | sim | `now()` |  |
 | `atualizado_em` | timestamp with time zone | sim | `now()` |  |
-
-<a id="diario_sintomas"></a>
-#### `diario_sintomas`
-
-Sintomas livres de um dia do diário de saúde, com anotação e foto (bucket `anexos`, pasta `<uid>/diario/`).
-
-- **Usada por:** App do tutor
-- **Segurança por linha (RLS):** ligada
-- **Criada em:** `supabase/migrations/20270123000000_diario_saude.sql`
-
-| Coluna | Tipo | Obrigatória | Padrão | Referência |
-|---|---|---|---|---|
-| `id` | uuid | sim | `gen_random_uuid()` |  |
-| `registro_id` | uuid | sim |  | `diario_saude` |
-| `pet_id` | uuid | sim |  | `pets` |
-| `nome` | text | sim |  |  |
-| `anotacao` | text |  |  |  |
-| `foto_path` | text |  |  |  |
-| `criado_por` | uuid |  | `auth.uid()` | `profiles` |
-| `criado_em` | timestamp with time zone | sim | `now()` |  |
 
 ## Arquivos (Storage)
 

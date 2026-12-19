@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { agruparPorDia, convidar, linkConvite, nomeAutor, nomesPets, responderConvite, sairDaGuarda } from '../guarda/guarda';
+import { agruparPorDia, convidar, linkConvite, mudarPermissao, nomeAutor, nomesPets, responderConvite, sairDaGuarda } from '../guarda/guarda';
 
 const m = vi.hoisted(() => ({ rpc: vi.fn() }));
 vi.mock('../lib/supabase', () => ({ supabase: { rpc: m.rpc } }));
@@ -42,8 +42,8 @@ describe('guarda compartilhada', () => {
   });
 
   it('manda os pets escolhidos e o e-mail sem espaços', async () => {
-    await convidar(['rex', 'mia'], '  ana@email.com ');
-    expect(m.rpc).toHaveBeenCalledWith('guarda_convidar', { p_pet_ids: ['rex', 'mia'], p_email: 'ana@email.com' });
+    await convidar(['rex', 'mia'], '  ana@email.com ', 'registrar');
+    expect(m.rpc).toHaveBeenCalledWith('guarda_convidar', { p_pet_ids: ['rex', 'mia'], p_email: 'ana@email.com', p_permissao: 'registrar' });
   });
 
   it('aceita só os pets escolhidos e recusa sem pets', async () => {
@@ -56,9 +56,16 @@ describe('guarda compartilhada', () => {
     expect(m.rpc).toHaveBeenCalledWith('guarda_sair', { p_pet_ids: null });
   });
 
+  it('muda a permissão em um pet ou em todos', async () => {
+    await mudarPermissao('u1', 'ver', ['rex']);
+    expect(m.rpc).toHaveBeenCalledWith('guarda_mudar_permissao', { p_user_id: 'u1', p_permissao: 'ver', p_pet_ids: ['rex'] });
+    await mudarPermissao('u1', 'administrar');
+    expect(m.rpc).toHaveBeenLastCalledWith('guarda_mudar_permissao', { p_user_id: 'u1', p_permissao: 'administrar', p_pet_ids: null });
+  });
+
   it('repassa o erro do servidor', async () => {
     m.rpc.mockResolvedValue({ data: null, error: { message: 'Rex já tem 4 pessoas na guarda.' } });
-    await expect(convidar(['rex'], 'a@b.c')).rejects.toThrow('4 pessoas');
+    await expect(convidar(['rex'], 'a@b.c', 'ver')).rejects.toThrow('4 pessoas');
   });
 
   it('monta o link do convite no site', () => {

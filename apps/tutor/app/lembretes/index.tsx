@@ -17,7 +17,13 @@ import { Icone } from '../../src/components/Icone'
 import { LinhaIcone } from '../../src/components/LinhaIcone'
 import { Mascote } from '../../src/components/Mascote'
 import { supabase } from '../../src/lib/supabase'
-import { AVISO_SEM_SALVAR } from '../../src/lib/cacheOffline'
+import { AVISO_SEM_SALVAR, mensagemDeErro } from '../../src/lib/cacheOffline'
+import { useAuth } from '../../src/auth/AuthProvider'
+import { EscolherResponsavel } from '../../src/guarda/EscolherResponsavel'
+import { podeDistribuir, rotuloResponsavel } from '../../src/guarda/permissoes'
+import { useCuidadores } from '../../src/guarda/useCuidadores'
+import { textoDeErro } from '../../src/lib/erros'
+import { useLimitesPlano } from '../../src/premium/useLimitesPlano'
 import { useLembretes } from '../../src/lembretes/LembretesProvider'
 import type { Lembrete } from '../../src/lembretes/types'
 import { permissaoConcedida, pedirPermissao } from '../../src/notificacoes/notificacoes'
@@ -63,8 +69,12 @@ function dataPorExtenso(iso: string): string {
  * conclui e recalcula a próxima; segurar apaga.
  */
 export default function Lembretes() {
-  const { lembretes, carregando, concluirLembrete, removerLembrete, recarregar } = useLembretes()
+  const { lembretes, carregando, concluirLembrete, removerLembrete, definirResponsavel, recarregar } = useLembretes()
   const { pets } = usePets()
+  const { user } = useAuth()
+  const limites = useLimitesPlano()
+  const cuidadores = useCuidadores(lembretes.flatMap((l) => (l.pet_id ? [l.pet_id] : [])))
+  const [distribuindo, setDistribuindo] = useState<Lembrete | null>(null)
   const [remedios, setRemedios] = useState<RemedioDoTutor[]>([])
   const [diaEscolhido, setDiaEscolhido] = useState<string | null>(null)
   const [atualizando, setAtualizando] = useState(false)
@@ -161,7 +171,9 @@ export default function Lembretes() {
         style: 'destructive',
         onPress: () => {
           animarLista()
-          removerLembrete(lembrete.id)
+          removerLembrete(lembrete.id).then((ok) => {
+            if (!ok) Alert.alert('Não deu para apagar', 'Confira sua internet. Em um pet que dividem com você, só quem criou, o titular ou quem administra apaga o lembrete.')
+          })
         },
       },
     ])
@@ -282,12 +294,16 @@ export default function Lembretes() {
               {secao.itens.map((lembrete, i) => {
                 const dono = petDe(lembrete.pet_id)
                 const cores = dono?.cores ?? coresDoPet({ cor_etiqueta: null }, i)
+                const quemCuida = lembrete.pet_id ? cuidadores[lembrete.pet_id] : undefined
+                const soVer = lembrete.pet_id != null && limites?.dados?.petsSomenteLeitura.includes(lembrete.pet_id) === true
+                const distribuir = !soVer && podeDistribuir(quemCuida)
                 return (
                   <Surgir key={lembrete.id} indice={i}>
                     <Tocavel
                       accessibilityRole="button"
-                      accessibilityHint="Segure para apagar"
-                      onLongPress={() => confirmarRemocao(lembrete)}
+                      accessibilityHint={soVer ? undefined : distribuir ? 'Toque para escolher quem faz. Segure para apagar' : 'Segure para apagar'}
+                      onPress={distribuir ? () => setDistribuindo(lembrete) : undefined}
+                      onLongPress={soVer ? undefined : () => confirmarRemocao(lembrete)}
                       escala={0.98}
                       style={[estilos.cartao, { backgroundColor: cores.fundo, borderColor: cores.borda }]}
                     >
@@ -299,10 +315,10 @@ export default function Lembretes() {
                           {lembrete.titulo}
                         </Text>
                         <Text style={[estilos.cartaoSub, { color: cores.texto }]} numberOfLines={1}>
-                          {[dono?.pet.nome, dataPorExtenso(lembrete.proxima_em)].filter(Boolean).join(' · ')}
+                          {[dono?.pet.nome, dataPorExtenso(lembrete.proxima_em), rotuloResponsavel(lembrete.responsavel_id, user?.id, quemCuida)].filter(Boolean).join(' · ')}
                         </Text>
                       </View>
-                      <Pressable
+                      {soVer ? null : <Pressable
                         accessibilityRole="button"
                         accessibilityLabel={`Marcar ${lembrete.titulo} como feito`}
                         hitSlop={6}
@@ -315,7 +331,7 @@ export default function Lembretes() {
                         style={estilos.feito}
                       >
                         <Text style={estilos.feitoSinal}>✓</Text>
-                      </Pressable>
+                      </Pressable>}
                     </Tocavel>
                   </Surgir>
                 )
@@ -368,6 +384,16 @@ export default function Lembretes() {
           />
         </View>
       </ScrollView>
+      <EscolherResponsavel
+        visivel={distribuindo !== null}
+        cuidado={distribuindo?.titulo}
+        cuidadores={distribuindo?.pet_id ? cuidadores[distribuindo.pet_id] : null}
+        atual={distribuindo?.responsavel_id}
+        onEscolher={(id) => {
+          if (distribuindo) definirResponsavel(distribuindo, id).catch((e) => Alert.alert('Não deu para salvar', mensagemDeErro(textoDeErro(e))))
+        }}
+        onFechar={() => setDistribuindo(null)}
+      />
     </View>
   )
 }

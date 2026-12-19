@@ -1,8 +1,17 @@
+import { avisaNesteAparelho } from '../guarda/permissoes'
 import type { Lembrete } from '../lembretes/types'
 import { ROTULO_TIPO } from '../lembretes/types'
 import { agendarLocal, cancelarLocal, contarAgendadas } from './notificacoes'
 import { momentosDoAviso } from './antecedencia'
 import { preferenciasAvisos } from './prefs'
+import { supabase } from '../lib/supabase'
+
+/** Com responsável na guarda compartilhada, só o aparelho dessa pessoa agenda. */
+async function souResponsavel(lembrete: Lembrete): Promise<boolean> {
+  if (!lembrete.responsavel_id) return true
+  const { data } = await supabase.auth.getSession()
+  return avisaNesteAparelho(lembrete, data.session?.user.id)
+}
 
 /** Prefixo dos ids que criamos, para não mexer nas notificações de terceiros. */
 const PREFIXO = 'petlive-lembrete-'
@@ -35,7 +44,9 @@ export async function sincronizarLembretes(lembretes: Lembrete[]): Promise<numbe
       avisos?.ativos[lembrete.tipo] !== false,
   )
 
-  for (const lembrete of futuros) await agendarAvisos(lembrete)
+  for (const lembrete of futuros) {
+    if (await souResponsavel(lembrete)) await agendarAvisos(lembrete)
+  }
 
   return contarAgendadas()
 }
@@ -89,5 +100,6 @@ export async function agendarUmLembrete(lembrete: Lembrete): Promise<void> {
   await cancelarLembrete(lembrete.id)
   // Desligado na tela Avisos ou lembrete inativo: nada agendado.
   if (!lembrete.ativo || lembrete.aviso_antes === false || avisos?.ativos[lembrete.tipo] === false) return
+  if (!(await souResponsavel(lembrete))) return
   await agendarAvisos(lembrete)
 }

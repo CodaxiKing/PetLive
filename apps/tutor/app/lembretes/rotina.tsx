@@ -5,6 +5,12 @@ import { BotaoPrimario } from '../../src/components/BotaoPrimario'
 import { HeroiOnda } from '../../src/components/HeroiOnda'
 import { Icone } from '../../src/components/Icone'
 import { Interruptor } from '../../src/components/Interruptor'
+import { useAuth } from '../../src/auth/AuthProvider'
+import { EscolherResponsavel } from '../../src/guarda/EscolherResponsavel'
+import { podeDistribuir, rotuloResponsavel } from '../../src/guarda/permissoes'
+import { useCuidadores } from '../../src/guarda/useCuidadores'
+import { motivoSomenteLeitura } from '../../src/premium/limites'
+import { useLimitesPlano } from '../../src/premium/useLimitesPlano'
 import { useLembretes } from '../../src/lembretes/LembretesProvider'
 import {
   carregarRotina,
@@ -44,6 +50,12 @@ export default function Rotina() {
   const [salvando, setSalvando] = useState(false)
 
   const pet = pets.find((p) => p.id === petId) ?? null
+  const { user } = useAuth()
+  const limites = useLimitesPlano()
+  const somenteLeitura = petId != null && limites?.dados?.petsSomenteLeitura.includes(petId) === true
+  const cuidadores = useCuidadores(petId ? [petId] : [])[petId ?? '']
+  const distribuir = podeDistribuir(cuidadores)
+  const [itemAberto, setItemAberto] = useState<ItemRotina | null>(null)
 
   const carregar = useCallback((id: string) => {
     carregarRotina(id, HORARIO_PADRAO)
@@ -132,10 +144,24 @@ export default function Rotina() {
                     <Interruptor
                       ligado={ligado}
                       rotulo={definicao.rotulo(pet)}
-                      desabilitado={semData || salvando}
+                      desabilitado={semData || salvando || somenteLeitura}
                       onToggle={() => mudarItem(definicao.item, { ligado: !escolha.ligado })}
                     />
                   </View>
+
+                  {distribuir && ligado && definicao.item !== 'aniversario' ? (
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={`Quem faz ${definicao.rotulo(pet)}: ${rotuloResponsavel(escolha.responsavel, user?.id, cuidadores) ?? 'ninguém em especial'}`}
+                      disabled={salvando || somenteLeitura}
+                      hitSlop={10}
+                      onPress={() => setItemAberto(definicao.item)}
+                      style={estilos.quemFaz}
+                    >
+                      <Icone nome="pessoas" size={16} />
+                      <Text style={estilos.quemFazTexto}>{rotuloResponsavel(escolha.responsavel, user?.id, cuidadores) ?? 'Escolher quem faz'}</Text>
+                    </Pressable>
+                  ) : null}
 
                   {definicao.item === 'antipulgas' && ligado ? (
                     <View style={estilos.dia}>
@@ -166,18 +192,30 @@ export default function Rotina() {
             })}
 
             <Text style={estilos.nota}>
+              Os intervalos são um ponto de partida. A frequência certa de tosa, unhas e ouvidos varia com a raça e a pelagem: siga a orientação do veterinário.
+            </Text>
+            <Text style={estilos.nota}>
               Cada lembrete aparece também na tela de Lembretes e respeita o Não perturbe.
             </Text>
           </>
         )}
       </ScrollView>
 
+      <EscolherResponsavel
+        visivel={itemAberto !== null}
+        cuidado={pet && itemAberto ? ITENS_ROTINA.find((d) => d.item === itemAberto)?.rotulo(pet) : undefined}
+        cuidadores={cuidadores}
+        atual={itemAberto ? estado?.itens[itemAberto].responsavel : null}
+        onEscolher={(id) => itemAberto && mudarItem(itemAberto, { responsavel: id })}
+        onFechar={() => setItemAberto(null)}
+      />
       <View style={estilos.rodape}>
+        {somenteLeitura && petId ? <Text style={estilos.nota}>{motivoSomenteLeitura(limites?.dados, petId)}</Text> : null}
         <BotaoPrimario
           titulo="Salvar rotina"
           icone={<Icone nome="sino" size={22} />}
           carregando={salvando}
-          desabilitado={!pet || !estado}
+          desabilitado={!pet || !estado || somenteLeitura}
           onPress={salvar}
         />
       </View>
@@ -201,6 +239,8 @@ const estilos = StyleSheet.create({
   cartaoDescricao: { ...typography.small, color: colors.textMuted },
   dia: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   diaRotulo: { flex: 1, fontSize: 12, fontFamily: typography.label.fontFamily, color: colors.primaryDark },
+  quemFaz: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 32, alignSelf: 'flex-start' },
+  quemFazTexto: { fontSize: 13, fontFamily: typography.h1.fontFamily, color: colors.black },
   passo: {
     width: 32,
     height: 32,

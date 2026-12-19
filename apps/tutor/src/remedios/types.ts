@@ -16,6 +16,18 @@ export interface Remedio {
   ativo: boolean
   observacao: string | null
   criado_em: string
+  /** 'suplemento' entra na central de suplementação; ausente em bancos antigos = remédio. */
+  tipo?: 'remedio' | 'suplemento'
+  categoria?: string | null
+  prescrito_por?: string | null
+  /** Estoque na unidade escolhida. Null = sem controle de estoque. */
+  estoque_unidade?: string | null
+  estoque_atual?: number | null
+  embalagem_qtd?: number | null
+  qtd_por_dose?: number | null
+  custo_centavos?: number | null
+  foto_path?: string | null
+  estoque_aviso_dias?: number | null
 }
 
 /** Formulário de criação. Datas em 'DD/MM/AAAA'. */

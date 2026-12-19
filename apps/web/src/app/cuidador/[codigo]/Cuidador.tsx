@@ -9,6 +9,25 @@ const URL_SUPABASE = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
 const CHAVE_ANON = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
 
 type Dose = { medication_id: string; nome: string; dose: string | null; prevista_para: string; confirmada_em: string | null; confirmada_por: string };
+type Alimentacao = {
+  restricoes: { alimento: string; motivo: string; observacao: string | null }[];
+  refeicoes: { horario: string; alimento: string; marca: string | null; quantidade: number; unidade: string; observacao: string | null; servida: boolean }[];
+};
+const MOTIVOS: Record<string, string> = { alergia: "alergia", intolerancia: "intolerância", orientacao_vet: "orientação do veterinário" };
+const UNIDADES: Record<string, [string, string]> = {
+  g: ["g", "g"],
+  ml: ["ml", "ml"],
+  xicara: ["xícara", "xícaras"],
+  colher: ["colher", "colheres"],
+  sache: ["sachê", "sachês"],
+  lata: ["lata", "latas"],
+  unidade: ["unidade", "unidades"],
+};
+function quantidade(valor: number, unidade: string): string {
+  const n = Number(valor);
+  const u = UNIDADES[unidade];
+  return `${String(n).replace(".", ",")}${u ? ` ${n <= 1 ? u[0] : u[1]}` : ""}`;
+}
 type Pet = {
   id: string;
   nome: string;
@@ -18,6 +37,8 @@ type Pet = {
   vacinas: { nome: string; proxima_dose: string | null }[] | null;
   vermifugo: string | null;
   doses: Dose[] | null;
+  /** Ausente enquanto a migração da alimentação não chega ao banco. */
+  alimentacao?: Alimentacao | null;
 };
 type Visao =
   | { valido: false }
@@ -194,6 +215,35 @@ export default function Cuidador() {
               <section className="rounded-[24px] bg-suave px-5 py-4">
                 <h3 className="text-[11px] font-bold uppercase tracking-wider text-[#6A7484]">Vacinas e vermífugo</h3>
                 <p className="mt-1 text-[15px]">{resumoVacinas(p, agora)}</p>
+              </section>
+            ) : null}
+            {p.alimentacao?.restricoes.length ? (
+              <section className="rounded-[24px] bg-[#FFF0C9] px-5 py-4">
+                <h3 className="text-[11px] font-bold uppercase tracking-wider text-[#6A7484]">Não pode comer</h3>
+                <ul className="mt-1 space-y-1">
+                  {p.alimentacao.restricoes.map((r) => (
+                    <li key={r.alimento} className="text-[15px]">
+                      <span className="font-bold">{r.alimento}</span>
+                      {MOTIVOS[r.motivo] ? ` (${MOTIVOS[r.motivo]})` : ""}
+                      {r.observacao ? ` · ${r.observacao}` : ""}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
+            {p.alimentacao?.refeicoes.length ? (
+              <section className="rounded-[24px] bg-suave px-5 py-4">
+                <h3 className="text-[11px] font-bold uppercase tracking-wider text-[#6A7484]">Refeições de hoje</h3>
+                <ul className="mt-1 space-y-2">
+                  {p.alimentacao.refeicoes.map((r) => (
+                    <li key={r.horario} className="text-[15px]">
+                      <span className="font-bold">{r.horario}</span> · {quantidade(r.quantidade, r.unidade)} de {r.alimento}
+                      {r.marca ? ` (${r.marca})` : ""}
+                      {r.observacao ? ` · ${r.observacao}` : ""}
+                      {r.servida ? <span className="font-bold text-[#1F6B45]"> · já servida</span> : null}
+                    </li>
+                  ))}
+                </ul>
               </section>
             ) : null}
             {visao.ver.contatos && p.alergias?.trim() ? (

@@ -19,7 +19,11 @@ export interface Lembrete {
   aviso_antes: boolean
   /** 'rotina' quando veio da tela Rotina de cuidados. */
   origem?: 'manual' | 'rotina'
-  rotina_item?: 'antipulgas' | 'vermifugo' | 'banho' | 'dentes' | 'aniversario' | 'senior_consulta' | 'senior_pesagem' | 'senior_exames' | 'diario_saude' | null
+  rotina_item?: 'antipulgas' | 'vermifugo' | 'banho' | 'dentes' | 'tosa' | 'unhas' | 'ouvidos' | 'escovacao' | 'acessorios' | 'diario_saude' | 'aniversario' | 'senior_consulta' | 'senior_pesagem' | 'senior_exames' | null
+  /** Condição de Minha Saúde a que o lembrete pertence. */
+  condicao_id?: string | null
+  /** Quem faz o cuidado e recebe o aviso; sem ninguém, o aviso vai para quem criou. */
+  responsavel_id?: string | null
   criado_em: string
 }
 
@@ -33,6 +37,8 @@ export interface LembreteForm {
   repetir: Repeticao
   intervalo_dias: string
   aviso_antes: boolean
+  condicao_id?: string | null
+  responsavel_id?: string | null
 }
 
 export const LEMBRETE_FORM_VAZIO: LembreteForm = {
@@ -157,7 +163,25 @@ export function formParaRegistro(form: LembreteForm, tutorId: string) {
     repetir: form.repetir,
     intervalo_dias: form.repetir === 'customizado' ? Number(form.intervalo_dias) || null : null,
     aviso_antes: form.aviso_antes,
+    ...(form.condicao_id ? { condicao_id: form.condicao_id } : {}),
+    ...(form.pet_id && form.responsavel_id ? { responsavel_id: form.responsavel_id } : {}),
   }
+}
+
+/**
+ * Próxima ocorrência depois de concluir: a primeira que cai depois de
+ * `hoje` ('YYYY-MM-DD' local). Um lembrete atrasado não volta atrasado:
+ * um diário 3 dias atrás vai para amanhã, não para 2 dias atrás.
+ */
+export function proximaAposConclusao(iso: string, repetir: Repeticao, intervaloDias: number, hoje: string): string {
+  let proxima = proximaOcorrencia(iso, repetir, intervaloDias)
+  // O limite protege de repetição sem passo (customizado com intervalo 0).
+  for (let i = 0; i < 4000 && proxima.split('T')[0]! <= hoje && proxima !== iso; i++) {
+    const seguinte = proximaOcorrencia(proxima, repetir, intervaloDias)
+    if (seguinte === proxima) break
+    proxima = seguinte
+  }
+  return proxima
 }
 
 /** Calcula a próxima ocorrência a partir da repetição. */

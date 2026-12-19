@@ -2,7 +2,7 @@ import type { Categoria } from './despesas';
 
 export type ItemRelatorio = { id: string; data: string; categoria: Categoria; valor_centavos: number; anotacao: string | null; pet_nome: string };
 export type RelatorioDespesas = { mes: string; pet_nome: string; itens: ItemRelatorio[] };
-const rotulos: Record<Categoria, string> = { racao: 'Ração', veterinario: 'Veterinário', banho_tosa: 'Banho e tosa', remedios: 'Remédios', acessorios: 'Acessórios', hotel_creche: 'Hotel e creche', outros: 'Outros' };
+const rotulos: Record<Categoria, string> = { racao: 'Ração', veterinario: 'Veterinário', banho_tosa: 'Banho e tosa', remedios: 'Remédios', acessorios: 'Acessórios', hotel_creche: 'Hotel e creche', suplementos: 'Suplementos', exames: 'Exames', vacinas: 'Vacinas', plano_saude: 'Plano de saúde', brinquedos: 'Brinquedos', outros: 'Outros' };
 const dinheiro = (n: number) => (n / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const data = (iso: string) => iso.split('-').reverse().join('/');
 export function mesValido(mes: string) { return /^(19|[2-9]\d)\d{2}-(0[1-9]|1[0-2])$/.test(mes) && mes <= '9999-11'; }

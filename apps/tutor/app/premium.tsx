@@ -23,6 +23,7 @@ const RECURSOS = [
   'Guarda compartilhada com a família (até 4 pessoas por pet)',
   'Ler o cartão de vacina por foto',
   'Carteirinha em PDF e anexos de exames',
+  'Escolher as seções do relatório veterinário',
   'Histórico completo de passeios e despesas',
   'Todos os temas do cartão do pet',
   'Todas as bordas da foto do pet',

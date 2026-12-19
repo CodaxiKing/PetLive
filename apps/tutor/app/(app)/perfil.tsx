@@ -3,6 +3,7 @@ import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'rea
 import { useFocusEffect, useRouter } from 'expo-router';
 import { CrownSimple } from 'phosphor-react-native/src/icons/CrownSimple';
 import { useAuth } from '../../src/auth/AuthProvider';
+import { abrirAvaliacaoNaLoja, podeAvaliarNaLoja } from '../../src/avaliacao/avaliacao';
 import { Surgir, Tocavel } from '../../src/components/Animacoes';
 import { Icone, type NomeIcone } from '../../src/components/Icone';
 import { limparCacheOffline } from '../../src/lib/cacheOffline';
@@ -121,6 +122,15 @@ export default function Perfil() {
     { valor: salvos ?? '–', rotulo: 'lugares salvos' },
   ];
 
+  function avaliar() {
+    abrirAvaliacaoNaLoja().then(
+      (abriu) => {
+        if (!abriu) Alert.alert('Ainda não dá para avaliar', 'A página do PetLive na loja ainda não está disponível. Obrigado pela vontade de ajudar!');
+      },
+      () => Alert.alert('Não deu para abrir a loja', 'Tente de novo em instantes.'),
+    );
+  }
+
   const linhas: { rotulo: string; icone: NomeIcone; acao: () => void }[] = [
     { rotulo: 'Editar perfil', icone: 'pessoas', acao: () => router.push('/meus-dados') },
     { rotulo: 'Minha assinatura', icone: 'documento', acao: () => router.push('/premium/assinatura') },
@@ -131,6 +141,7 @@ export default function Perfil() {
     ...(tem.eventos ? [{ rotulo: 'Meus eventos', icone: 'local' as const, acao: () => router.push('/eventos/meus') }] : []),
     ...(tem.parceiros ? [{ rotulo: 'Plano e seguro pet', icone: 'escudo' as const, acao: () => router.push('/parceiros/seguro') }] : []),
     { rotulo: 'Privacidade e dados', icone: 'escudo', acao: () => router.push('/privacidade') },
+    ...(podeAvaliarNaLoja ? [{ rotulo: 'Avaliar o PetLive', icone: 'coracao' as const, acao: avaliar }] : []),
   ];
 
   const textoPlano = plano.carregando

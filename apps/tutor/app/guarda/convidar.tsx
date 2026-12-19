@@ -7,7 +7,9 @@ import { BotaoPrimario } from '../../src/components/BotaoPrimario';
 import { Campo } from '../../src/components/Campo';
 import { HeroiOnda } from '../../src/components/HeroiOnda';
 import { Icone } from '../../src/components/Icone';
+import { EscolherPermissao } from '../../src/guarda/EscolherPermissao';
 import { convidar, linkConvite, nomesPets } from '../../src/guarda/guarda';
+import { PERMISSAO_INICIAL, type PermissaoGuarda } from '../../src/guarda/permissoes';
 import { mensagemDeErro } from '../../src/lib/cacheOffline';
 import { AvatarPet } from '../../src/pets/AvatarPet';
 import { usePets } from '../../src/pets/PetsProvider';
@@ -23,6 +25,7 @@ export default function ConvidarGuarda() {
   const meus = pets.filter((p) => p.tutor_id === user?.id);
   const [email, setEmail] = useState('');
   const [escolhidos, setEscolhidos] = useState<string[]>(() => meus.map((p) => p.id));
+  const [permissao, setPermissao] = useState<PermissaoGuarda>(PERMISSAO_INICIAL);
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
 
@@ -40,7 +43,7 @@ export default function ConvidarGuarda() {
     }
     setEnviando(true);
     try {
-      const convite = await convidar(escolhidos, email);
+      const convite = await convidar(escolhidos, email, permissao);
       const nomes = nomesPets(meus.filter((p) => escolhidos.includes(p.id)));
       const link = linkConvite(convite.token);
       const mensagem = `Quero dividir os cuidados de ${nomes} com você no PetLive. Aceite o convite: ${link}`;
@@ -102,19 +105,15 @@ export default function ConvidarGuarda() {
           );
         })}
 
-        <View style={estilos.regras}>
-          <View style={[estilos.regra, estilos.regraPode]}>
-            <Text style={[estilos.regraTitulo, estilos.textoOk]}>Pode</Text>
-            <Text style={[estilos.regraTexto, estilos.textoOk]}>Ver e atualizar vacinas, remédios e doses, peso, consultas e lembretes</Text>
-          </View>
-          <View style={[estilos.regra, estilos.regraNao]}>
-            <Text style={estilos.regraTitulo}>Não pode</Text>
-            <Text style={estilos.regraTexto}>Apagar o pet, convidar pessoas, ver seu contato e pagamentos</Text>
-          </View>
+        <Text style={estilos.secao}>O que a pessoa pode fazer?</Text>
+        <EscolherPermissao valor={permissao} onEscolher={setPermissao} />
+        <View style={estilos.regra}>
+          <Text style={estilos.regraTitulo}>Em qualquer caso, não pode</Text>
+          <Text style={estilos.regraTexto}>Apagar o pet, convidar pessoas, ver seu contato e pagamentos</Text>
         </View>
 
         {erro ? <Text style={estilos.erro} accessibilityRole="alert">{erro}</Text> : null}
-        <Text style={estilos.nota}>A pessoa recebe o convite no app. O acesso só começa quando ela aceitar. O convite vale 7 dias.</Text>
+        <Text style={estilos.nota}>A pessoa recebe o convite no app. O acesso só começa quando ela aceitar. O convite vale 7 dias. Você pode mudar a permissão depois.</Text>
       </ScrollView>
       <View style={estilos.rodape}>
         <BotaoPrimario titulo="Enviar convite" carregando={enviando} desabilitado={meus.length === 0} onPress={enviar} />
@@ -138,13 +137,9 @@ const estilos = StyleSheet.create({
   petSub: { fontFamily: fontFamily.regular, fontSize: 12, color: colors.textMuted },
   check: { width: 28, height: 28, borderRadius: 14, borderWidth: 2, borderColor: colors.borderStrong, alignItems: 'center', justifyContent: 'center' },
   checkMarcado: { backgroundColor: colors.black, borderColor: colors.black },
-  regras: { flexDirection: 'row', gap: 8 },
-  regra: { flex: 1, borderRadius: 22, padding: 12, gap: 2 },
-  regraPode: { backgroundColor: colors.successSurface },
-  regraNao: { backgroundColor: colors.surface },
+  regra: { borderRadius: 22, padding: 12, gap: 2, backgroundColor: colors.surface },
   regraTitulo: { fontFamily: fontFamily.bold, fontSize: 13, color: colors.black },
   regraTexto: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 17, color: colors.textMuted },
-  textoOk: { color: colors.successText },
   erro: { fontFamily: fontFamily.medium, fontSize: 13, color: colors.danger },
   nota: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 17, color: colors.textMuted, paddingHorizontal: 4 },
   rodape: { paddingHorizontal: 24, paddingTop: 12, paddingBottom: 28 },

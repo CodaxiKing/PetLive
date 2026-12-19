@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react'
 import { ActivityIndicator, Alert, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import * as DocumentPicker from 'expo-document-picker'
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { BotaoPrimario } from '../../../src/components/BotaoPrimario'
 import { Campo } from '../../../src/components/Campo'
@@ -9,7 +10,10 @@ import { usePets } from '../../../src/pets/PetsProvider'
 import { useAuth } from '../../../src/auth/AuthProvider'
 import { supabase } from '../../../src/lib/supabase'
 import {
+  EXEMPLOS_DOCUMENTO,
+  ROTULOS_DOCUMENTO,
   apagarDocumentoSaude,
+  ehPdf,
   carregarDocumentosSaude,
   enviarDocumentoSaude,
   salvarDocumentoSaude,
@@ -23,10 +27,7 @@ import { fontFamily } from '../../../src/theme/typography'
 import { FotografarCartao } from '../../../src/saude/FotografarCartao'
 import { textoDeErro } from '../../../src/lib/erros'
 
-const ROTULOS: Record<TipoDocumentoSaude, string> = {
-  cartao_vacina: 'Cartão de vacina',
-  exame: 'Exame',
-}
+const ROTULOS = ROTULOS_DOCUMENTO
 
 export default function DocumentosSaude() {
   const { id } = useLocalSearchParams<{ id: string }>()
@@ -53,20 +54,32 @@ export default function DocumentosSaude() {
 
   useFocusEffect(recarregar)
 
-  const adicionar = async (origem: 'galeria' | 'camera') => {
+  const escolherPdf = async (): Promise<{ uri: string; mimeType?: string; nome?: string } | null> => {
+    const r = await DocumentPicker.getDocumentAsync({ type: 'application/pdf', copyToCacheDirectory: true, multiple: false })
+    const arquivo = r.canceled ? null : r.assets?.[0]
+    return arquivo ? { uri: arquivo.uri, mimeType: arquivo.mimeType ?? 'application/pdf', nome: arquivo.name } : null
+  }
+
+  const adicionar = async (origem: 'galeria' | 'camera' | 'pdf') => {
     if (!id || !user?.id) return
     const iso = dataParaIso(data)
     if (!iso) {
       Alert.alert('Confira a data', 'Informe uma data válida no formato DD/MM/AAAA.')
       return
     }
-    const imagem = await escolherFoto(origem, false)
+    let imagem: { uri: string; mimeType?: string; nome?: string } | null = null
+    try {
+      imagem = origem === 'pdf' ? await escolherPdf() : await escolherFoto(origem, false)
+    } catch {
+      Alert.alert('Não foi possível abrir', 'Tente escolher o arquivo de novo.')
+      return
+    }
     if (!imagem) return
     const nome = titulo.trim() || ROTULOS[tipo]
     setEnviando(true)
     let caminho: string | null = null
     try {
-      caminho = await enviarDocumentoSaude(user.id, id, imagem.uri, imagem.mimeType)
+      caminho = await enviarDocumentoSaude(user.id, id, imagem.uri, imagem.mimeType, imagem.nome)
       await salvarDocumentoSaude({
         pet_id: id,
         tutor_id: user.id,
@@ -86,10 +99,11 @@ export default function DocumentosSaude() {
     }
   }
 
-  const perguntarImagem = () => Alert.alert('Adicionar imagem', 'Escolha de onde vem a imagem.', [
-    { text: 'Cancelar', style: 'cancel' },
+  const perguntarImagem = () => Alert.alert('Adicionar documento', 'Escolha de onde vem o arquivo.', [
+    { text: 'Arquivo PDF', onPress: () => { void adicionar('pdf') } },
     { text: 'Galeria', onPress: () => { void adicionar('galeria') } },
     { text: 'Câmera', onPress: () => { void adicionar('camera') } },
+    { text: 'Cancelar', style: 'cancel' },
   ])
 
   const abrir = async (doc: DocumentoSaude) => {
@@ -117,7 +131,7 @@ export default function DocumentosSaude() {
     <View style={estilos.tela}>
       <HeroiOnda titulo="Documentos de saúde" subtitulo={pet?.nome ?? 'Pet'} altura={210} />
       <ScrollView contentContainerStyle={estilos.conteudo} keyboardShouldPersistTaps="handled">
-        <Text style={estilos.ajuda}>Guarde fotos do cartão de vacina e de exames. Os arquivos ficam privados e só você pode acessá-los.</Text>
+        <Text style={estilos.ajuda}>Guarde fotos ou PDFs do cartão de vacina, de exames, receitas, laudos e certificados. Os arquivos ficam privados e só você pode acessá-los.</Text>
         <Text style={estilos.rotulo}>Tipo de documento</Text>
         <View style={estilos.tipos}>
           {(Object.keys(ROTULOS) as TipoDocumentoSaude[]).map((opcao) => (
@@ -126,9 +140,9 @@ export default function DocumentosSaude() {
             </Pressable>
           ))}
         </View>
-        <Campo rotulo="Nome (opcional)" placeholder={tipo === 'exame' ? 'Ex.: Hemograma' : 'Ex.: Carteira atualizada'} value={titulo} onChangeText={setTitulo} />
+        <Campo rotulo="Nome (opcional)" placeholder={EXEMPLOS_DOCUMENTO[tipo]} value={titulo} onChangeText={setTitulo} />
         <Campo rotulo="Data do documento" mascara="data" placeholder="dd/mm/aaaa" value={data} onChangeText={setData} />
-        <BotaoPrimario titulo="Adicionar foto" icone={<Text style={estilos.mais}>＋</Text>} onPress={perguntarImagem} carregando={enviando} />
+        <BotaoPrimario titulo="Adicionar foto ou PDF" icone={<Text style={estilos.mais}>＋</Text>} onPress={perguntarImagem} carregando={enviando} />
         {tipo === 'cartao_vacina' && user && pet?.tutor_id === user.id ? <FotografarCartao key={`${user.id}:${id}`} tutorId={user.id} petId={id} titulo={titulo} data={data} onSalvo={() => { setTitulo(''); setData(hojeComoCampo()); recarregar(); }} /> : null}
 
         <Text style={estilos.secao}>Salvos</Text>
@@ -137,7 +151,7 @@ export default function DocumentosSaude() {
         ) : documentos.map((doc) => (
           <View key={doc.id} style={estilos.documento}>
             <Pressable accessibilityRole="button" onPress={() => { void abrir(doc) }} style={estilos.detalhe}>
-              <Text style={estilos.categoria}>{ROTULOS[doc.tipo]}</Text>
+              <Text style={estilos.categoria}>{ROTULOS[doc.tipo] ?? 'Documento'}{ehPdf(doc.arquivo_path) ? ' · PDF' : ''}</Text>
               <Text style={estilos.titulo}>{doc.titulo}</Text>
               <Text style={estilos.data}>{dataParaExibicao(doc.realizado_em)} · Toque para abrir</Text>
             </Pressable>
@@ -159,7 +173,7 @@ const estilos = StyleSheet.create({
   conteudo: { padding: 24, paddingBottom: 120, gap: 12 },
   ajuda: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 21, color: colors.textMuted },
   rotulo: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.black, marginTop: 4 },
-  tipos: { flexDirection: 'row', gap: 8 },
+  tipos: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   tipo: { borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.white, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 9 },
   tipoAtivo: { borderColor: colors.black, backgroundColor: colors.black },
   tipoTexto: { fontFamily: fontFamily.semiBold, fontSize: 13, color: colors.black },
