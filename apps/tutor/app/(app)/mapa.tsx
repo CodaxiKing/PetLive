@@ -372,7 +372,7 @@ export default function Mapa() {
       <View style={aba === 'eventos' ? [estilos.mapaEventos, { height: inicioEventos }] : StyleSheet.absoluteFill}>
         <MapaLugares ref={mapaRef} centro={centro} zoom={13}
           pins={aba === 'lugares' ? pinsLugares : eventos.flatMap((e) => e.lat === null || e.lng === null ? [] : [{ id: e.id, lat: e.lat, lng: e.lng, categoria: 'parque' as const, evento: true }])}
-          selecionado={aba === 'lugares' ? lugar?.id : null} mostrarUsuario={permissao === 'concedida'} posicaoCredito={[estilos.creditoMapa, { top: alturaTopo + 8 }]}
+          selecionado={aba === 'lugares' ? lugar?.id : null} mostrarUsuario={permissao === 'concedida'} posicaoCredito={[estilos.creditoMapa, { top: alturaTopo + 2 }]}
           creditoOsm={aba === 'lugares' && lugares.some((l) => l.fonte === 'osm' || l.fonte === 'overture')}
           onPin={(id) => {
             if (aba === 'eventos') { router.push({ pathname: '/eventos/[id]', params: { id } }); return; }
@@ -875,7 +875,7 @@ const estilos = StyleSheet.create({
     gap: 6,
   },
   creditoMapa: {
-    right: spacing.xxl,
+    right: 10,
     top: 168,
   },
   linhaBusca: {

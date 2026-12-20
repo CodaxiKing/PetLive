@@ -142,7 +142,8 @@ export function MapaLugares({
     posicaoUsuario: () => usuario,
   }));
 
-  // ODbL: o crédito do OpenStreetMap precisa ficar visível no mapa.
+  // ODbL: o crédito do OpenStreetMap precisa ficar visível no mapa, mas pode
+  // ser discreto: texto pequeno, sem caixa, no canto oposto ao logo do Google.
   const credito = (
     <Pressable
       accessibilityRole="link"
@@ -152,7 +153,7 @@ export function MapaLugares({
       style={[estilos.credito, posicaoCredito ?? estilos.creditoPadrao]}
     >
       <Text style={estilos.creditoTexto} allowFontScaling={false}>
-        {Google ? 'Alguns lugares: © OpenStreetMap' : '© OpenStreetMap'}
+        © OpenStreetMap
       </Text>
     </Pressable>
   );
@@ -249,11 +250,15 @@ function PinGoogle({ pin, selecionado, destaque, animar, redesenhar, onPin }: { 
 const estilos = StyleSheet.create({
   credito: {
     position: 'absolute',
-    backgroundColor: 'rgba(255,255,255,0.85)',
-    borderRadius: 6,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
+    paddingHorizontal: 2,
   },
-  creditoPadrao: { left: 8, bottom: 8 },
-  creditoTexto: { fontSize: 10, color: '#333333' },
+  creditoPadrao: { right: 6, bottom: 4 },
+  creditoTexto: {
+    fontSize: 9,
+    color: 'rgba(14,23,38,0.55)',
+    // Leve contorno claro para ler sobre ruas e parques sem precisar de caixa.
+    textShadowColor: 'rgba(255,255,255,0.9)',
+    textShadowOffset: { width: 0, height: 0 },
+    textShadowRadius: 2,
+  },
 });
