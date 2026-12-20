@@ -34,6 +34,7 @@ import {
   buscarPetFriendly,
   CENTRO_PADRAO,
   formatarDistancia,
+  categoriasDoLugar,
   resumoStatus,
   type CategoriaLugar,
   type Lugar,
@@ -230,7 +231,7 @@ export default function Mapa() {
     consulta
       .then((lista) => {
         if (!vivo) return;
-        setLugares(lista);
+        setLugares(reunirLugares([lista]));
         setSelecionado(null);
         setSemRede(null);
         setErroLugares(null);
@@ -364,6 +365,8 @@ export default function Mapa() {
   }
 
   const lugar = aba === 'lugares' ? (selecionado ?? (segurarFoco ? (lojaNoMapa ?? lugarDaLoja) : null)) : null;
+  // "Petshop · Banho e tosa": todos os ramos do mesmo comércio.
+  const ramos = lugar ? categoriasDoLugar(lugar).map((c) => rotulosCategoria[c]).join(' · ') : '';
   // Algum cartão de estado (sem internet, sem localização, sem resultados) na tela.
   const comEstado = aba === 'lugares' && !lugar && (Boolean(erroLugares) || Boolean(semRede) || (!posicao && !regiao && !localizando && categoria !== 'salvos') || (!carregando && lugares.length === 0));
 
@@ -695,7 +698,7 @@ export default function Mapa() {
                 </Text>
                 <Text style={estilos.fichaLinha} numberOfLines={1}>
                   {[
-                    rotulosCategoria[lugar.categoria],
+                    ramos,
                     formatarDistancia(lugar.distancia_km),
                     lugar.nota ? `${lugar.nota.toFixed(1).replace('.', ',')} ★` : null,
                   ]
@@ -714,7 +717,7 @@ export default function Mapa() {
               ) : null}
               <View style={[estilos.selinha, { backgroundColor: colors.premiumSurface }]}>
                 <Text style={[estilos.selinhaTexto, { color: colors.premiumText }]}>
-                  {rotulosCategoria[lugar.categoria]}
+                  {ramos}
                 </Text>
               </View>
             </View>

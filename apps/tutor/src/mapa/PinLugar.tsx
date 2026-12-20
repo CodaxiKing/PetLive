@@ -1,11 +1,14 @@
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { colors } from '../theme/colors';
+import { GlifoLugar } from './GlifoLugar';
 import { IlustracaoLugar } from './IlustracaoLugar';
-import type { CategoriaLugar } from './lugares';
+import { COR_CATEGORIA, type CategoriaLugar } from './lugares';
 import { CoroaDestaque } from './CoroaDestaque';
 
 type Props = {
   categoria: CategoriaLugar;
+  /** Outros ramos do mesmo comércio (ex.: petshop que também faz banho e tosa). */
+  outras?: CategoriaLugar[];
   /** Pin maior com anel azul quando é o lugar selecionado (protótipo Mapa). */
   selecionado?: boolean;
   destaquePago?: boolean;
@@ -15,9 +18,13 @@ type Props = {
 /**
  * Pin do mapa (protótipo Mapa): círculo branco com sombra, a ilustração do
  * lugar dentro e a pontinha embaixo, que marca o ponto (âncora "bottom").
+ * Comércio com mais de um ramo ganha um selinho com o ícone do outro ramo
+ * (ou "+2", "+3"...), em vez de um pin para cada ramo no mesmo lugar.
  */
-export function PinLugar({ categoria, selecionado = false, destaquePago = false, animarCoroa = false }: Props) {
+export function PinLugar({ categoria, outras, selecionado = false, destaquePago = false, animarCoroa = false }: Props) {
   const tamanho = selecionado ? 64 : 49;
+  const extras = (outras ?? []).filter((c) => c !== categoria);
+  const selo = selecionado ? 24 : 20;
   const borda = selecionado ? 5 : 3.5;
   const miolo = tamanho - borda * 2;
   return (
@@ -38,6 +45,22 @@ export function PinLugar({ categoria, selecionado = false, destaquePago = false,
         <View style={{ width: miolo, height: miolo, borderRadius: miolo / 2, overflow: 'hidden' }}>
           <IlustracaoLugar categoria={categoria} tamanho={miolo} />
         </View>
+        {extras.length > 0 ? (
+          <View
+            style={[
+              estilos.selo,
+              { width: selo, height: selo, borderRadius: selo / 2, backgroundColor: extras.length === 1 ? COR_CATEGORIA[extras[0]] : colors.black },
+            ]}
+          >
+            {extras.length === 1 ? (
+              <GlifoLugar categoria={extras[0]} tamanho={selo * 0.62} />
+            ) : (
+              <Text style={[estilos.seloTexto, { fontSize: selo * 0.45 }]} allowFontScaling={false}>
+                +{extras.length}
+              </Text>
+            )}
+          </View>
+        ) : null}
       </View>
       <View style={[estilos.ponta, { borderTopColor: selecionado ? colors.primary : colors.white }]} />
     </View>
@@ -53,6 +76,16 @@ const estilos = StyleSheet.create({
     shadowRadius: 4,
     elevation: 5,
   },
+  selo: {
+    position: 'absolute',
+    right: 0,
+    bottom: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 2,
+    borderColor: colors.white,
+  },
+  seloTexto: { color: colors.white, fontWeight: '700' },
   ponta: {
     marginTop: -2,
     width: 0,

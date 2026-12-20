@@ -49,7 +49,20 @@ export function reunirLugares(listas: Lugar[][]): Lugar[] {
   const resultado: Lugar[] = [];
   const ids = new Set<string>();
   for (const lugar of listas.flat()) {
-    if (ids.has(lugar.id) || resultado.some((outro) => outro.categoria === lugar.categoria && distanciaKm(outro, lugar) < 0.05 && mesmoNegocio(outro.nome, lugar.nome))) continue;
+    if (ids.has(lugar.id)) continue;
+    // O mesmo comércio no mesmo ponto: de outra fonte (some) ou de outro ramo
+    // (entra como ramo extra do primeiro, para o mapa mostrar um pin só).
+    const indice = resultado.findIndex((outro) => distanciaKm(outro, lugar) < 0.05 && mesmoNegocio(outro.nome, lugar.nome));
+    if (indice >= 0) {
+      const outro = resultado[indice];
+      const ramos = [...(outro.outras_categorias ?? [])];
+      for (const ramo of [lugar.categoria, ...(lugar.outras_categorias ?? [])]) {
+        if (ramo !== outro.categoria && !ramos.includes(ramo)) ramos.push(ramo);
+      }
+      if (ramos.length !== (outro.outras_categorias?.length ?? 0)) resultado[indice] = { ...outro, outras_categorias: ramos };
+      ids.add(lugar.id);
+      continue;
+    }
     ids.add(lugar.id);
     resultado.push(lugar);
   }

@@ -67,7 +67,17 @@ export type Lugar = {
   area_caes?: boolean;
   /** Lugar do PetLive já ligado ao lugar dele no Google (place_id). */
   google_place_id?: string | null;
+  /**
+   * O mesmo comércio com outros ramos (petshop que também faz banho e tosa):
+   * vira um pin só, com o ícone combinado, em vez de um pin por ramo.
+   */
+  outras_categorias?: CategoriaLugar[];
 };
+
+/** Todos os ramos do lugar, o principal primeiro. */
+export function categoriasDoLugar(lugar: Pick<Lugar, 'categoria' | 'outras_categorias'>): CategoriaLugar[] {
+  return [lugar.categoria, ...(lugar.outras_categorias ?? []).filter((c) => c !== lugar.categoria)];
+}
 
 export { ROTULO_CATEGORIA } from './categorias';
 

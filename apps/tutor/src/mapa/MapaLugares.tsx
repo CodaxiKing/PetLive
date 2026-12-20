@@ -27,7 +27,7 @@ const Google = MAPA_GOOGLE
     (require('react-native-maps') as typeof import('react-native-maps'))
   : null;
 
-export type PinMapa = { id: string; lat: number; lng: number; categoria: CategoriaLugar; evento?: boolean };
+export type PinMapa = { id: string; lat: number; lng: number; categoria: CategoriaLugar; outras_categorias?: CategoriaLugar[]; evento?: boolean };
 
 export type ControleMapa = {
   /** Move a câmera até o ponto, com animação. */
@@ -214,7 +214,7 @@ export function MapaLugares({
         <Camera ref={camera} initialViewState={{ center: [centro.lng, centro.lat], zoom }} />
         {pins.map((pin) => (
           <Marker key={pin.id} id={pin.id} lngLat={[pin.lng, pin.lat]} anchor="bottom" onPress={() => onPin?.(pin.id)}>
-            {pin.evento ? <PinEvento /> : <PinLugar categoria={pin.categoria} selecionado={pin.id === selecionado} destaquePago={destaqueVigente(destaques, pin.id)} animarCoroa={animarCoroa} />}
+            {pin.evento ? <PinEvento /> : <PinLugar categoria={pin.categoria} outras={pin.outras_categorias} selecionado={pin.id === selecionado} destaquePago={destaqueVigente(destaques, pin.id)} animarCoroa={animarCoroa} />}
           </Marker>
         ))}
         {/* O MapLibre empilha na ordem em que os marcadores entram: a chave
@@ -243,7 +243,7 @@ function PinGoogle({ pin, selecionado, destaque, animar, redesenhar, onPin }: { 
   const Marcador = Google.Marker;
   return <Marcador ref={marcador} identifier={pin.id} coordinate={{ latitude: pin.lat, longitude: pin.lng }} anchor={{ x: 0.5, y: 1 }}
     onPress={() => onPin?.(pin.id)} tracksViewChanges={redesenhar || selecionado || (Platform.OS === 'ios' && destaque && animar)} zIndex={selecionado ? 4 : destaque ? 3 : 1}>
-    {pin.evento ? <PinEvento /> : <PinLugar categoria={pin.categoria} selecionado={selecionado} destaquePago={destaque} animarCoroa={animar} />}
+    {pin.evento ? <PinEvento /> : <PinLugar categoria={pin.categoria} outras={pin.outras_categorias} selecionado={selecionado} destaquePago={destaque} animarCoroa={animar} />}
   </Marcador>;
 }
 
