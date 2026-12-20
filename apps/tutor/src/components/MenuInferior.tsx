@@ -8,12 +8,11 @@ import { House } from 'phosphor-react-native/src/icons/House';
 import { MapTrifold } from 'phosphor-react-native/src/icons/MapTrifold';
 import { PawPrint } from 'phosphor-react-native/src/icons/PawPrint';
 import { Storefront } from 'phosphor-react-native/src/icons/Storefront';
-import { User } from 'phosphor-react-native/src/icons/User';
 import { colors } from '../theme/colors';
 import { fontFamily } from '../theme/typography';
 import { useMovimentoReduzido } from './Animacoes';
 
-type Ícone = 'inicio' | 'pets' | 'mapa' | 'lojas' | 'perfil' | 'avisos';
+type Ícone = 'inicio' | 'pets' | 'mapa' | 'lojas' | 'avisos';
 
 /** Ícones das abas (Phosphor), como na versão 2 do protótipo. */
 const ÍCONES: Record<Ícone, ComponentType<IconProps>> = {
@@ -21,7 +20,6 @@ const ÍCONES: Record<Ícone, ComponentType<IconProps>> = {
   pets: PawPrint,
   mapa: MapTrifold,
   lojas: Storefront,
-  perfil: User,
   avisos: Bell,
 };
 
@@ -30,7 +28,6 @@ const RÓTULOS: Record<string, string> = {
   pets: 'Pets',
   mapa: 'Mapa',
   lojas: 'Lojas',
-  perfil: 'Perfil',
   avisos: 'Avisos',
 };
 
@@ -135,7 +132,7 @@ export function MenuInferior({ state, descriptors, emitter, navigateToTab, inset
               style={[estilos.item, tamanho, focada && largura === 0 && estilos.itemAtivo]}
             >
               {(() => {
-                const Desenho = ÍCONES[rota.name as Ícone] ?? User;
+                const Desenho = ÍCONES[rota.name as Ícone] ?? House;
                 return <Desenho size={24} color={focada ? colors.black : '#9AA3B2'} weight={focada ? 'bold' : 'regular'} />;
               })()}
             </Pressable>

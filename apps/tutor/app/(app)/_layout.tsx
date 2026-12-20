@@ -8,7 +8,7 @@ import { MenuInferior } from '../../src/components/MenuInferior';
 import { colors } from '../../src/theme/colors';
 
 /**
- * Áreas logadas: Início, Pets, Mapa, Lojas e Perfil, com o menu inferior
+ * Áreas logadas: Início, Pets, Mapa e Lojas (o Perfil abre pela foto no Início), com o menu inferior
  * flutuante preto. A tela do grupo esconde o cabeçalho padrão.
  */
 /** Tutores já conferidos nesta execução do app (evita repetir a consulta). */
@@ -71,7 +71,6 @@ export default function AppLayout() {
       <Tabs.Screen name="pets" options={{ title: 'Pets' }} />
       <Tabs.Screen name="mapa" options={{ title: 'Mapa' }} />
       <Tabs.Screen name="lojas" options={{ title: 'Lojas' }} />
-      <Tabs.Screen name="perfil" options={{ title: 'Perfil' }} />
     </Tabs>
   );
 }

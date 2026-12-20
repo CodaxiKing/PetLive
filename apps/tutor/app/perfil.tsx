@@ -1,28 +1,29 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
+import { ArrowLeft } from 'phosphor-react-native/src/icons/ArrowLeft';
 import { CrownSimple } from 'phosphor-react-native/src/icons/CrownSimple';
-import { useAuth } from '../../src/auth/AuthProvider';
-import { abrirAvaliacaoNaLoja, podeAvaliarNaLoja } from '../../src/avaliacao/avaliacao';
-import { Surgir, Tocavel } from '../../src/components/Animacoes';
-import { Icone, type NomeIcone } from '../../src/components/Icone';
-import { limparCacheOffline } from '../../src/lib/cacheOffline';
-import { mascaraTelefone } from '../../src/lib/mascaras';
-import { useRecurso } from '../../src/lib/configApp';
-import { useEstadoPlano } from '../../src/lib/plano';
-import { supabase } from '../../src/lib/supabase';
-import { useLembretes } from '../../src/lembretes/LembretesProvider';
-import { minhasSolicitacoes } from '../../src/loja/loja';
-import { meusEventos } from '../../src/mapa/eventos';
-import { carregarParceiros } from '../../src/parceiros/parceiros';
-import { pushDisponivel, registroPush } from '../../src/notificacoes/push';
-import { useCidade } from '../../src/mapa/useCidade';
-import { usePets } from '../../src/pets/PetsProvider';
-import { urlFotoPerfil } from '../../src/perfil/foto';
-import { colors } from '../../src/theme/colors';
-import { shadow } from '../../src/theme/tokens';
-import { fontFamily } from '../../src/theme/typography';
-import { textoDeErro } from '../../src/lib/erros';
+import { useAuth } from '../src/auth/AuthProvider';
+import { abrirAvaliacaoNaLoja, podeAvaliarNaLoja } from '../src/avaliacao/avaliacao';
+import { Surgir, Tocavel } from '../src/components/Animacoes';
+import { Icone, type NomeIcone } from '../src/components/Icone';
+import { limparCacheOffline } from '../src/lib/cacheOffline';
+import { mascaraTelefone } from '../src/lib/mascaras';
+import { useRecurso } from '../src/lib/configApp';
+import { useEstadoPlano } from '../src/lib/plano';
+import { supabase } from '../src/lib/supabase';
+import { useLembretes } from '../src/lembretes/LembretesProvider';
+import { minhasSolicitacoes } from '../src/loja/loja';
+import { meusEventos } from '../src/mapa/eventos';
+import { carregarParceiros } from '../src/parceiros/parceiros';
+import { pushDisponivel, registroPush } from '../src/notificacoes/push';
+import { useCidade } from '../src/mapa/useCidade';
+import { usePets } from '../src/pets/PetsProvider';
+import { urlFotoPerfil } from '../src/perfil/foto';
+import { colors } from '../src/theme/colors';
+import { shadow } from '../src/theme/tokens';
+import { fontFamily } from '../src/theme/typography';
+import { textoDeErro } from '../src/lib/erros';
 
 function fimDeHoje(): number {
   const fim = new Date();
@@ -155,6 +156,15 @@ export default function Perfil() {
   return (
     <View style={estilos.tela}>
       <ScrollView contentContainerStyle={estilos.conteudo} showsVerticalScrollIndicator={false}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Voltar"
+          onPress={() => (router.canGoBack() ? router.back() : router.navigate('/inicio'))}
+          hitSlop={8}
+          style={estilos.voltar}
+        >
+          <ArrowLeft size={22} color={colors.black} />
+        </Pressable>
         <View style={estilos.identidade}>
           <Tocavel accessibilityRole="button" accessibilityLabel="Editar perfil" onPress={() => router.push('/meus-dados')} style={estilos.avatar}>
             {fotoUrl ? <Image source={{ uri: fotoUrl }} style={estilos.avatarFoto} /> : <Text style={estilos.avatarLetra}>{inicial}</Text>}
@@ -254,9 +264,20 @@ export default function Perfil() {
 
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
-  conteudo: { paddingBottom: 120 },
+  conteudo: { paddingBottom: 48 },
+  voltar: {
+    marginTop: 52,
+    marginLeft: 16,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: colors.white,
+    alignItems: 'center',
+    justifyContent: 'center',
+    ...shadow.card,
+  },
   flex1: { flex: 1, minWidth: 0 },
-  identidade: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 24, paddingTop: 64, paddingBottom: 18 },
+  identidade: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 24, paddingTop: 12, paddingBottom: 18 },
   avatar: {
     width: 64,
     height: 64,

@@ -108,6 +108,7 @@ function RaizProtegida() {
                 <Stack.Screen name="pet/[id]/achado" />
                 <Stack.Screen name="pet-perdido/index" />
                 <Stack.Screen name="parceiros/seguro" />
+                <Stack.Screen name="perfil" />
                 <Stack.Screen name="achei/index" />
                 <Stack.Screen name="comunidade/index" />
                 <Stack.Screen name="loja/[id]" />

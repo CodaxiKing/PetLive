@@ -23,7 +23,7 @@ const ARQUIVOS_PREMIUM = [
   join(RAIZ_APP, 'premium.tsx'),
   join(RAIZ_APP, 'premium', 'assinatura.tsx'),
   join(RAIZ_APP, 'premium', 'cancelar.tsx'),
-  join(RAIZ_APP, '(app)', 'perfil.tsx'),
+  join(RAIZ_APP, 'perfil.tsx'),
   join(RAIZ_APP, 'despesas', 'index.tsx'),
   join(RAIZ_APP, 'pet', '[id]', 'qualidade-de-vida.tsx'),
   join(RAIZ_APP, 'pet', '[id]', 'viagem.tsx'),
@@ -64,7 +64,7 @@ describe('Validação P-CJgTU — Premium sem pagamento externo às lojas', () =
   });
 
   it('o Premium é comprado e restaurado só pela loja de apps, nunca por Pix', () => {
-    const conteudo = lerConteudo(join(RAIZ_APP, '(app)', 'perfil.tsx'));
+    const conteudo = lerConteudo(join(RAIZ_APP, 'perfil.tsx'));
     const premium = lerConteudo(join(RAIZ_APP, 'premium.tsx'));
 
     expect(conteudo).toContain("router.push('/premium')");

@@ -18,6 +18,7 @@ import { AVISO_SEM_SALVAR } from '../../src/lib/cacheOffline';
 import { useLembretes } from '../../src/lembretes/LembretesProvider';
 import type { Lembrete, TipoLembrete } from '../../src/lembretes/types';
 import { AvatarPet } from '../../src/pets/AvatarPet';
+import { BotaoPerfil } from '../../src/perfil/BotaoPerfil';
 import { molduraDaBorda } from '../../src/pets/bordas';
 import { coresDoPet } from '../../src/pets/coresPet';
 import {
@@ -261,6 +262,7 @@ export default function Inicio() {
           <IconeSino size={22} />
           {naoLidos > 0 ? <View style={estilos.pontoSino} /> : null}
         </Tocavel>
+        <BotaoPerfil nome={nomeTutor} />
       </View>
 
       <ScrollView
