@@ -5,7 +5,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ArrowLeft } from 'phosphor-react-native/src/icons/ArrowLeft';
 import { BotaoRedondo } from '../../../src/components/Layout';
 import { BotaoPrimario } from '../../../src/components/BotaoPrimario';
-import { conviteCartao, dadosCartaoPet, dimensoesCapturaCartao, FORMATOS_CARTAO, TEMAS_CARTAO, temaCartaoPermitido, type FormatoCartao, type TemaCartao } from '../../../src/pets/cartaoPet';
+import { conviteCartao, dadosCartaoPet, dimensoesCapturaCartao, FORMATOS_CARTAO, TEMAS_CARTAO, temaCartaoPermitido, type FormatoCartao, type TemaCartao } from '../../../src/pets/cartaoPet';
+import { SITE } from '../../../src/lib/site';
 import { desenhoDaBorda } from '../../../src/pets/bordas';
 import { CodigoQR } from '../../../src/components/CodigoQR';
 import { useEstadoPlano } from '../../../src/lib/plano';
@@ -26,7 +27,7 @@ export default function CartaoPet() {
   const [temaEscolhido, setTema] = useState<TemaCartao>('azul');
   const [formato, setFormato] = useState<FormatoCartao>('post');
   const tema = temaCartaoPermitido(temaEscolhido, premium);
-  const convite = conviteCartao(process.env.EXPO_PUBLIC_SITE_URL);
+  const convite = conviteCartao(SITE);
   const largura = Math.max(1, Math.min(larguraTela - spacing.xl * 2, 420));
   const escala = largura / 360;
   const vertical = formato === 'stories';
