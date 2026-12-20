@@ -57,7 +57,7 @@ const ATALHOS: { nome: string; fundo: string; icone: NomeIcone; cor?: string; de
   { nome: 'Carteirinha', fundo: colors.healthSurface, icone: 'carteirinha', cor: colors.healthText, destino: { pet: 'carteirinha' } },
   { nome: 'Conquistas', fundo: colors.premiumSurface, icone: 'escudo', cor: colors.premiumText, destino: { pet: 'conquistas' } },
   { nome: 'Calcular', fundo: colors.healthSurface, icone: 'calculadora', cor: colors.healthText, destino: '/ferramentas/calculadoras' },
-  { nome: 'Lugares', fundo: colors.primarySurface, icone: 'local', cor: colors.primaryDeep, destino: '/mapa' },
+  { nome: 'Academy', fundo: colors.primarySurface, icone: 'livro', cor: colors.primaryDeep, destino: '/academy' },
   { nome: 'Ver todos', fundo: colors.white, icone: 'grade', destino: '/atalhos' },
 ];
 

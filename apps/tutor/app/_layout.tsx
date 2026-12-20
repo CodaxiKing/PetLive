@@ -155,6 +155,13 @@ function RaizProtegida() {
                 <Stack.Screen name="pet/[id]/alimentacao/refeicao" />
                 <Stack.Screen name="pet/[id]/alimentacao/restricoes" />
                 <Stack.Screen name="pet/[id]/alimentacao/transicao" />
+                <Stack.Screen name="pet/[id]/alimentacao/dieta" />
+                <Stack.Screen name="pet/[id]/jornadas/index" />
+                <Stack.Screen name="pet/[id]/jornadas/[jornada]" />
+                <Stack.Screen name="pet/[id]/escore" />
+                <Stack.Screen name="pet/[id]/atividades" />
+                <Stack.Screen name="pet/[id]/comportamento" />
+                <Stack.Screen name="alimentacao/consultor" />
                 <Stack.Screen name="pet/[id]/corpo/index" />
                 <Stack.Screen name="pet/[id]/corpo/nova" />
                 <Stack.Screen name="pet/[id]/corpo/[marcacao]/index" />
@@ -197,7 +204,10 @@ function RaizProtegida() {
                 <Stack.Screen name="sos/index" options={{ animation: 'fade_from_bottom' }} />
                 <Stack.Screen name="sos/primeiros-socorros" />
                 <Stack.Screen name="sos/intoxicacao" />
+                <Stack.Screen name="sos/triagem" />
                 <Stack.Screen name="ferramentas/calculadoras" />
+                <Stack.Screen name="academy/index" />
+                <Stack.Screen name="academy/[id]" />
               </Stack.Protected>
               <Stack.Protected guard={!session}>
                 <Stack.Screen name="(auth)" options={{ animation: 'fade' }} />

@@ -20,7 +20,7 @@ import { fontFamily } from '../src/theme/typography';
 
 const RECURSOS = [
   'Vários pets na mesma conta',
-  'Guarda compartilhada com a família (até 4 pessoas por pet)',
+  'Guarda compartilhada com a família (até 4 pessoas por pet), com jornadas, dieta e diários em comum',
   'Ler o cartão de vacina por foto',
   'Carteirinha em PDF e anexos de exames',
   'Escolher as seções do relatório veterinário',
@@ -158,7 +158,7 @@ export default function Premium() {
     </View>
     <View style={s.cartao}>
       <Text style={s.subtitulo}>Continua grátis, sempre</Text>
-      <Text style={s.texto}>Vacinas, remédios, lembretes, SOS, primeiros socorros, mapa e o QR básico da coleira. O que protege o pet nunca fica atrás de assinatura.</Text>
+      <Text style={s.texto}>Vacinas, remédios, lembretes, SOS com triagem de urgência, primeiros socorros, “Posso dar isso?”, mapa, lojas e o QR da coleira com aviso de leitura. Também a Academy, as jornadas, a dieta do veterinário, o diário de saúde e de comportamento, atividades e condição corporal. O que protege o pet nunca fica atrás de assinatura.</Text>
     </View>
 
     {!premium && !plano.carregando ? (disponivel && loja ? <>

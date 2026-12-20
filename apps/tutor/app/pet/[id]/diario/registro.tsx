@@ -38,6 +38,7 @@ import {
   dadosDoRegistro,
   diaMes,
   diarioVazio,
+  DESENCADEADORES,
   horasParaNumero,
   isoLocal,
   limparSintomas,
@@ -128,6 +129,8 @@ export default function TelaRegistroDiario() {
   const [salvando, setSalvando] = useState(false)
   const [sonoHoras, setSonoHoras] = useState('')
   const [fezesVezes, setFezesVezes] = useState('')
+  const [temperatura, setTemperatura] = useState('')
+  const [umidade, setUmidade] = useState('')
   const [novoSintoma, setNovoSintoma] = useState('')
   // Foto: a nova (ainda só no aparelho) ou o endereço assinado da que já está salva.
   const [fotoNova, setFotoNova] = useState<AtivoFoto | null>(null)
@@ -144,6 +147,8 @@ export default function TelaRegistroDiario() {
           setDados(dadosDoRegistro(registro))
           setSonoHoras(registro.sono_horas == null ? '' : String(registro.sono_horas).replace('.', ','))
           setFezesVezes(registro.fezes_vezes == null ? '' : String(registro.fezes_vezes))
+          setTemperatura(registro.temperatura == null ? '' : String(registro.temperatura).replace('.', ','))
+          setUmidade(registro.umidade == null ? '' : String(registro.umidade))
           if (registro.foto_path) urlFotoDiario(registro.foto_path).then((url) => vivo && setFotoUrl(url), () => undefined)
         }
         setCarregando(false)
@@ -203,7 +208,11 @@ export default function TelaRegistroDiario() {
     if (horas === undefined) return Alert.alert('Horas de sono', 'Digite um número de 0 a 24, como 8 ou 7,5.')
     const vezes = vezesParaNumero(fezesVezes)
     if (vezes === undefined) return Alert.alert('Quantas vezes', 'Digite um número inteiro de 0 a 20.')
-    const pronto: DadosDiario = { ...dados, sono_horas: horas, fezes_vezes: vezes }
+    const temp = temperatura.trim() ? Number(temperatura.trim().replace(',', '.')) : null
+    if (temp !== null && !(Number.isFinite(temp) && temp >= -20 && temp <= 55)) return Alert.alert('Temperatura', 'Digite a temperatura em °C, de -20 a 55.')
+    const umid = umidade.trim() ? Number(umidade.trim()) : null
+    if (umid !== null && !(Number.isInteger(umid) && umid >= 0 && umid <= 100)) return Alert.alert('Umidade', 'Digite a umidade em %, de 0 a 100.')
+    const pronto: DadosDiario = { ...dados, sono_horas: horas, fezes_vezes: vezes, temperatura: temp == null ? null : Math.round(temp * 10) / 10, umidade: umid }
     if (diarioVazio(pronto) && !fotoNova) return Alert.alert('Nada para salvar', 'Marque pelo menos um item do dia.')
 
     setSalvando(true)
@@ -329,6 +338,27 @@ export default function TelaRegistroDiario() {
               <Tocavel accessibilityRole="button" accessibilityLabel="Adicionar sintoma" onPress={adicionarSintoma} style={estilos.adicionar}>
                 <Icone nome="cruz" size={18} cor={colors.white} espessura={2.4} />
               </Tocavel>
+            </View>
+          </View>
+
+          <View style={estilos.card}>
+            <View style={estilos.cardTopo}>
+              <Text style={estilos.cardRotulo}>Ambiente</Text>
+              <Text style={estilos.cardAjuda}>Ajuda a achar o que piora crises</Text>
+            </View>
+            <View style={estilos.linhaSintoma}>
+              <TextInput value={temperatura} onChangeText={setTemperatura} placeholder="Temperatura °C" placeholderTextColor={colors.textMuted} accessibilityLabel="Temperatura em graus" keyboardType="numbers-and-punctuation" maxLength={5} style={[estilos.campo, estilos.flex]} />
+              <TextInput value={umidade} onChangeText={setUmidade} placeholder="Umidade %" placeholderTextColor={colors.textMuted} accessibilityLabel="Umidade em porcentagem" keyboardType="number-pad" maxLength={3} style={[estilos.campo, estilos.flex]} />
+            </View>
+            <View style={estilos.pilulas}>
+              {DESENCADEADORES.map((d) => (
+                <Pilula
+                  key={d.valor}
+                  rotulo={d.rotulo}
+                  marcada={dados.desencadeadores.includes(d.valor)}
+                  onPress={() => mudar({ desencadeadores: dados.desencadeadores.includes(d.valor) ? dados.desencadeadores.filter((x) => x !== d.valor) : [...dados.desencadeadores, d.valor] })}
+                />
+              ))}
             </View>
           </View>
 

@@ -20,10 +20,12 @@ import {
   CATEGORIAS_SUPLEMENTO,
   SUPLEMENTO_FORM_VAZIO,
   UNIDADES_ESTOQUE,
+  formComProduto,
   montarSuplemento,
   type SuplementoForm,
 } from '../../../../src/remedios/suplementos'
-import { criarSuplemento, enviarFotoEmbalagem, removerFotoEmbalagem } from '../../../../src/remedios/suplementosDados'
+import { LerCodigoBarras } from '../../../../src/remedios/LerCodigoBarras'
+import { criarSuplemento, enviarFotoEmbalagem, produtoPorCodigo, removerFotoEmbalagem } from '../../../../src/remedios/suplementosDados'
 import { parseHorarios } from '../../../../src/remedios/types'
 import { colors } from '../../../../src/theme/colors'
 import { fontFamily } from '../../../../src/theme/typography'
@@ -65,6 +67,20 @@ export default function NovoSuplemento() {
   const [foto, setFoto] = useState<AtivoFoto | null>(null)
   const [novoHorario, setNovoHorario] = useState<string | null>(null)
   const [salvando, setSalvando] = useState(false)
+  const [lendo, setLendo] = useState(false)
+
+  async function aoLerCodigo(codigo: string) {
+    setLendo(false)
+    let produto = null
+    try {
+      produto = await produtoPorCodigo(codigo)
+    } catch {
+      // Sem conexão: guarda só o código; o tutor preenche o resto.
+    }
+    setForm((f) => formComProduto(f, codigo, produto))
+    if (produto) Alert.alert('Produto encontrado', `Preenchemos com ${produto.nome}. Confira a dose indicada pelo veterinário.`)
+    else Alert.alert('Código guardado', 'É a primeira vez deste produto na sua conta. Preencha os dados; da próxima vez o PetLive já reconhece.')
+  }
   const mudar = (parte: Partial<SuplementoForm>) => setForm((f) => ({ ...f, ...parte }))
 
   function adicionarHorario() {
@@ -113,6 +129,11 @@ export default function NovoSuplemento() {
         <HeroiOnda titulo="Novo suplemento" subtitulo={pet ? `Para ${pet.sexo === 'femea' ? 'a' : 'o'} ${pet.nome}` : undefined} />
 
         <View style={estilos.corpo}>
+          <Pressable accessibilityRole="button" onPress={() => setLendo(true)} style={estilos.codigo}>
+            <Icone nome="camera" size={20} cor={colors.black} />
+            <Text style={estilos.codigoTexto}>{form.codigoBarras ? `Código ${form.codigoBarras}` : 'Ler código de barras da embalagem'}</Text>
+          </Pressable>
+          <LerCodigoBarras visivel={lendo} onFechar={() => setLendo(false)} onLido={aoLerCodigo} />
           <Campo rotulo="Nome do suplemento" variante="roxo" placeholder="Ex.: Ômega 3" value={form.nome} onChangeText={(nome) => mudar({ nome })} maxLength={80} />
 
           <Text style={estilos.secao}>Categoria</Text>
@@ -246,6 +267,8 @@ export default function NovoSuplemento() {
 }
 
 const estilos = StyleSheet.create({
+  codigo: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 52, paddingHorizontal: 18, borderRadius: 26, backgroundColor: colors.surface },
+  codigoTexto: { flex: 1, fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.black },
   tela: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1, minWidth: 0 },
   conteudo: { paddingBottom: 130 },

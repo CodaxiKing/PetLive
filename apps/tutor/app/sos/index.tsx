@@ -14,6 +14,7 @@ import {
 import { router, useFocusEffect } from 'expo-router';
 import { ArrowLeft } from 'phosphor-react-native/src/icons/ArrowLeft';
 import { Camera } from 'phosphor-react-native/src/icons/Camera';
+import { ListChecks } from 'phosphor-react-native/src/icons/ListChecks';
 import { Car } from 'phosphor-react-native/src/icons/Car';
 import { CaretRight } from 'phosphor-react-native/src/icons/CaretRight';
 import { FirstAidKit } from 'phosphor-react-native/src/icons/FirstAidKit';
@@ -258,7 +259,15 @@ export default function Sos() {
 
         <Text style={estilos.secao}>Enquanto isso</Text>
         <View style={estilos.lista}>
-          <Pressable accessibilityRole="button" onPress={() => router.push('/sos/primeiros-socorros')} style={({ pressed }) => [estilos.linha, pressed && { opacity: 0.6 }]}>
+          <Pressable accessibilityRole="button" onPress={() => router.push('/sos/triagem')} style={({ pressed }) => [estilos.linha, pressed && { opacity: 0.6 }]}>
+            <View style={[estilos.linhaIcone, { backgroundColor: colors.dangerSurface }]}><ListChecks size={20} color={colors.danger} /></View>
+            <View style={estilos.flex}>
+              <Text style={estilos.linhaTitulo}>Ele precisa de clínica?</Text>
+              <Text style={estilos.linhaSub}>Marque os sinais e veja a urgência</Text>
+            </View>
+            <CaretRight size={18} color={colors.textMuted} />
+          </Pressable>
+          <Pressable accessibilityRole="button" onPress={() => router.push('/sos/primeiros-socorros')} style={({ pressed }) => [estilos.linha, estilos.divisoria, pressed && { opacity: 0.6 }]}>
             <View style={[estilos.linhaIcone, { backgroundColor: colors.warningSurface }]}><FirstAidKit size={20} color={colors.warningText} /></View>
             <View style={estilos.flex}>
               <Text style={estilos.linhaTitulo}>Primeiros socorros</Text>

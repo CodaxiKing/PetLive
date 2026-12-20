@@ -1,7 +1,7 @@
 import { supabase } from '../lib/supabase'
 import { carregarDosesHoje, emTratamentoHoje, garantirDosesHoje, type DoseHoje } from './doses'
 import type { ObservacaoSuplemento, TipoObservacao } from './suplementoObs'
-import type { RegistroSuplemento } from './suplementos'
+import type { ProdutoConhecido, RegistroSuplemento } from './suplementos'
 import { normalizarHorarios, type Remedio } from './types'
 
 type Linha = Omit<Remedio, 'horarios'> & { horarios: (string | number)[] | null }
@@ -37,6 +37,20 @@ export async function carregarSuplementos(petId: string): Promise<DadosSuplement
   await garantirDosesHoje(emUso).catch(() => undefined)
   const doses = await carregarDosesHoje(emUso.map((s) => s.id))
   return { lista, doses }
+}
+
+/** Último produto da conta com este código de barras (a RLS limita aos pets visíveis). */
+export async function produtoPorCodigo(codigo: string): Promise<ProdutoConhecido | null> {
+  const { data, error } = await supabase
+    .from('medications')
+    .select('nome, categoria, estoque_unidade, embalagem_qtd, qtd_por_dose')
+    .eq('codigo_barras', codigo)
+    .order('criado_em', { ascending: false })
+    .limit(1)
+    .maybeSingle()
+  if (error) throw new Error(error.message)
+  if (!data) return null
+  return { ...data, embalagem_qtd: numero(data.embalagem_qtd), qtd_por_dose: numero(data.qtd_por_dose) } as ProdutoConhecido
 }
 
 export async function criarSuplemento(registro: RegistroSuplemento): Promise<void> {

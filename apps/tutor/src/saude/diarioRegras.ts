@@ -137,6 +137,23 @@ export const LIMITE_SINTOMAS = 12
 export const LIMITE_SINTOMA = 40
 export const LIMITE_OBSERVACAO = 500
 
+/** Controle ambiental: o que pode ter desencadeado crises (alergia, respiração, comportamento). */
+export const DESENCADEADORES = [
+  { valor: 'calor', rotulo: 'Calor' },
+  { valor: 'frio', rotulo: 'Frio' },
+  { valor: 'tempo_seco', rotulo: 'Tempo seco' },
+  { valor: 'chuva', rotulo: 'Chuva ou umidade' },
+  { valor: 'poeira', rotulo: 'Poeira' },
+  { valor: 'polen_grama', rotulo: 'Pólen ou grama' },
+  { valor: 'produto_limpeza', rotulo: 'Produto de limpeza' },
+  { valor: 'perfume_fumaca', rotulo: 'Perfume ou fumaça' },
+  { valor: 'fogos_trovao', rotulo: 'Fogos ou trovão' },
+  { valor: 'visitas', rotulo: 'Visitas ou festa' },
+  { valor: 'mudanca_rotina', rotulo: 'Mudança na rotina' },
+  { valor: 'viagem', rotulo: 'Viagem ou passeio longo' },
+] as const
+export const LIMITE_DESENCADEADORES = 12
+
 /** O que o tutor preenche em um dia. Tudo opcional. */
 export type DadosDiario = {
   humor: string | null
@@ -153,6 +170,10 @@ export type DadosDiario = {
   sintomas: string[]
   observacao: string | null
   foto_path: string | null
+  /** Ambiente do dia: temperatura (°C), umidade (%) e possíveis desencadeadores. */
+  temperatura: number | null
+  umidade: number | null
+  desencadeadores: string[]
 }
 
 /** Linha da tabela public.diario_saude. */
@@ -180,6 +201,9 @@ export const DIARIO_VAZIO: DadosDiario = {
   sintomas: [],
   observacao: null,
   foto_path: null,
+  temperatura: null,
+  umidade: null,
+  desencadeadores: [],
 }
 
 /** Só os campos que o tutor preenche, sem as colunas de controle da linha. */
@@ -199,6 +223,9 @@ export function dadosDoRegistro(r: RegistroDiario): DadosDiario {
     sintomas: [...r.sintomas],
     observacao: r.observacao,
     foto_path: r.foto_path,
+    temperatura: r.temperatura ?? null,
+    umidade: r.umidade ?? null,
+    desencadeadores: [...(r.desencadeadores ?? [])],
   }
 }
 
@@ -271,7 +298,10 @@ export function diarioVazio(d: DadosDiario): boolean {
     d.fezes_vezes == null &&
     d.sintomas.length === 0 &&
     !d.observacao?.trim() &&
-    !d.foto_path
+    !d.foto_path &&
+    d.temperatura == null &&
+    d.umidade == null &&
+    d.desencadeadores.length === 0
   )
 }
 
@@ -288,12 +318,20 @@ export function validarDiario(d: DadosDiario): string | null {
   if (d.sintomas.length > LIMITE_SINTOMAS) return `Registre até ${LIMITE_SINTOMAS} sintomas por dia.`
   if (d.sintomas.some((s) => !s.trim() || s.length > LIMITE_SINTOMA)) return `Cada sintoma pode ter até ${LIMITE_SINTOMA} caracteres.`
   if ((d.observacao?.length ?? 0) > LIMITE_OBSERVACAO) return `A anotação pode ter até ${LIMITE_OBSERVACAO} caracteres.`
+  if (d.temperatura != null && !(d.temperatura >= -20 && d.temperatura <= 55)) return 'A temperatura vai de -20 a 55 °C.'
+  if (d.umidade != null && (!Number.isInteger(d.umidade) || d.umidade < 0 || d.umidade > 100)) return 'A umidade vai de 0 a 100%.'
+  if (d.desencadeadores.length > LIMITE_DESENCADEADORES) return `Marque até ${LIMITE_DESENCADEADORES} desencadeadores.`
   return null
 }
 
 /** Deixa o registro pronto para gravar: textos aparados e vazios como null. */
 export function normalizarDiario(d: DadosDiario): DadosDiario {
-  return { ...d, sintomas: limparSintomas(d.sintomas), observacao: d.observacao?.trim() || null }
+  return {
+    ...d,
+    sintomas: limparSintomas(d.sintomas),
+    observacao: d.observacao?.trim() || null,
+    desencadeadores: [...new Set(d.desencadeadores.map((x) => x.trim()).filter((x) => x && x.length <= 40))].slice(0, LIMITE_DESENCADEADORES),
+  }
 }
 
 /** Tom da nota de coceira: até 3 leve, de 4 a 6 moderada, 7 ou mais forte. */

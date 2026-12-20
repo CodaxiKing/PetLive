@@ -1,6 +1,6 @@
 import { useEffect, useState, type ComponentType } from 'react';
 import { LayoutAnimation, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { Bug } from 'phosphor-react-native/src/icons/Bug';
 import { Car } from 'phosphor-react-native/src/icons/Car';
 import { Drop } from 'phosphor-react-native/src/icons/Drop';
@@ -47,7 +47,9 @@ export default function PrimeirosSocorros() {
   useEffect(() => {
     registrarEvento('guia_aberto', { guia: 'primeiros_socorros', offline: estaOffline() });
   }, []);
-  const [aberta, setAberta] = useState<string | null>(null);
+  // Vindo da triagem: já abre a situação ligada ao sinal.
+  const { situacao } = useLocalSearchParams<{ situacao?: string }>();
+  const [aberta, setAberta] = useState<string | null>(situacao && pacote.primeirosSocorros.some((s) => s.id === situacao) ? situacao : null);
 
   function alternar(id: string) {
     LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);

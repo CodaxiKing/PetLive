@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type ComponentType } from 'react';
 import { LayoutAnimation, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { Avocado } from 'phosphor-react-native/src/icons/Avocado';
 import { Bone } from 'phosphor-react-native/src/icons/Bone';
 import { Bug } from 'phosphor-react-native/src/icons/Bug';
@@ -67,13 +67,16 @@ function paraQuem(item: ItemToxico): string | null {
  */
 export default function Intoxicacao() {
   const pacote = usePacoteEmergencia();
+  // Vindo do consultor de alimentos: já abre o item buscado.
+  const { item: itemInicial } = useLocalSearchParams<{ item?: string }>();
 
   // Acessos ao guia offline (métrica da Fase 1); "offline" é a última leitura sem rede.
   useEffect(() => {
     registrarEvento('guia_aberto', { guia: 'intoxicacao', offline: estaOffline() });
   }, []);
-  const [busca, setBusca] = useState('');
-  const [aberto, setAberto] = useState<string | null>(null);
+  const nomeInicial = itemInicial ? pacote.toxicos.find((t) => t.id === itemInicial)?.nome : undefined;
+  const [busca, setBusca] = useState(nomeInicial ?? '');
+  const [aberto, setAberto] = useState<string | null>(nomeInicial ? (itemInicial ?? null) : null);
 
   const itens = useMemo(() => buscarToxicos(pacote.toxicos, busca), [pacote, busca]);
 

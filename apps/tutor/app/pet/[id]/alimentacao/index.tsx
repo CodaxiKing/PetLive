@@ -24,6 +24,8 @@ import {
 } from '../../../../src/alimentacao/regras'
 import { consumoDiarioG, formatarPeso, previsaoRacao, situacaoDaTransicao, textoFase, textoPrevisaoRacao } from '../../../../src/alimentacao/estoque'
 import { carregarCuidadores, nomeAutor, type Cuidadores } from '../../../../src/guarda/guarda'
+import { dietaAtual } from '../../../../src/alimentacao/dietas'
+import { TEXTO_SITUACAO, kcalDoDia, revisaoVencida, rotuloAbordagem, situacaoMeta, type Dieta } from '../../../../src/alimentacao/meta'
 import { useAuth } from '../../../../src/auth/AuthProvider'
 import { mensagemDeErro } from '../../../../src/lib/cacheOffline'
 import { textoDeErro } from '../../../../src/lib/erros'
@@ -61,6 +63,7 @@ export default function TelaAlimentacao() {
   const [dados, setDados] = useState<DadosAlimentacao | null>(null)
   const [erro, setErro] = useState<string | null>(null)
   const [cuidadores, setCuidadores] = useState<Cuidadores | null>(null)
+  const [dieta, setDieta] = useState<Dieta | null>(null)
   const [servindo, setServindo] = useState<string | null>(null)
   const [petisco, setPetisco] = useState<{ nome: string; quantidade: string } | null>(null)
   const [salvandoPetisco, setSalvandoPetisco] = useState(false)
@@ -79,6 +82,8 @@ export default function TelaAlimentacao() {
     useCallback(() => {
       carregar()
       if (id) carregarCuidadores(id).then(setCuidadores, () => undefined)
+      // A dieta é um extra da tela: se falhar, a alimentação continua aparecendo.
+      if (id) dietaAtual(id).then(setDieta, () => setDieta(null))
     }, [carregar, id]),
   )
 
@@ -88,13 +93,15 @@ export default function TelaAlimentacao() {
   const refeicoes = dados ? refeicoesDoDia(dados.plano, dados.alimentos, dados.servidas, hoje, horaAgora()) : []
   const petiscos = dados ? petiscosDoDia(dados.servidas, hoje) : []
   const total = dados ? totalDoPlano(dados.plano) : ''
+  const calorias = dados ? kcalDoDia(dados.servidas.filter((s) => s.dia === hoje), dados.alimentos) : null
+  const meta = dieta?.kcal_dia && calorias ? situacaoMeta(calorias.kcal, dieta.kcal_dia) : null
   // Só mostra quem serviu quando o pet tem mais de uma pessoa cuidando.
   const porQuem = (s: RefeicaoServida) => {
     if (!cuidadores || cuidadores.pessoas.length === 0 || !s.criado_por) return null
     const nome = nomeAutor(s.criado_por, session?.user.id, cuidadores)
     return nome === 'Você' ? 'você' : nome
   }
-  const ir = (pathname: '/pet/[id]/alimentacao/alimento' | '/pet/[id]/alimentacao/refeicao' | '/pet/[id]/alimentacao/restricoes' | '/pet/[id]/alimentacao/transicao', extra: Record<string, string> = {}) =>
+  const ir = (pathname: '/pet/[id]/alimentacao/alimento' | '/pet/[id]/alimentacao/refeicao' | '/pet/[id]/alimentacao/restricoes' | '/pet/[id]/alimentacao/transicao' | '/pet/[id]/alimentacao/dieta', extra: Record<string, string> = {}) =>
     router.push({ pathname, params: { id: pet.id, ...extra } })
 
   async function servir(r: RefeicaoDoDia) {
@@ -186,6 +193,45 @@ export default function TelaAlimentacao() {
                 <Text style={estilos.restricoesTexto}>{dados.restricoes.length ? textoRestricoes(dados.restricoes) : 'Nenhuma cadastrada. Toque para adicionar alergias e alimentos proibidos pelo veterinário.'}</Text>
               </View>
               <Icone nome="seta" size={16} cor={colors.black} />
+            </Tocavel>
+
+            <Tocavel
+              accessibilityRole="button"
+              accessibilityLabel={dieta ? `Dieta do veterinário: ${dieta.dieta_terapeutica ?? rotuloAbordagem(dieta.abordagem)}` : 'Cadastrar a dieta do veterinário'}
+              onPress={() => ir('/pet/[id]/alimentacao/dieta')}
+              style={estilos.bloco}
+            >
+              <View style={estilos.blocoTopo}>
+                <View style={estilos.flex}>
+                  <Text style={estilos.secao}>{dieta ? (dieta.dieta_terapeutica ? `Dieta ${dieta.dieta_terapeutica.toLocaleLowerCase('pt-BR')}` : rotuloAbordagem(dieta.abordagem)) : 'Dieta do veterinário'}</Text>
+                  <Text style={estilos.sub}>
+                    {dieta
+                      ? [dieta.kcal_dia ? `Meta de ${dieta.kcal_dia} kcal por dia` : null, `por ${dieta.profissional}`].filter(Boolean).join(' · ')
+                      : 'Meta de calorias, dieta terapêutica ou plano de alimentação natural passado pelo profissional'}
+                  </Text>
+                  {meta && calorias ? (
+                    <>
+                      <View style={estilos.barra} accessibilityLabel={`Hoje: ${calorias.kcal} de ${dieta!.kcal_dia} kcal`}>
+                        <View style={[estilos.barraCheia, { width: `${Math.min(100, meta.porcentagem)}%` }, meta.situacao === 'acima' && estilos.barraAcima]} />
+                      </View>
+                      <Text style={meta.situacao === 'acima' ? estilos.atrasada : estilos.sub}>
+                        Hoje: {calorias.kcal} de {dieta!.kcal_dia} kcal · {TEXTO_SITUACAO[meta.situacao]}
+                        {calorias.semDado ? ` · ${calorias.semDado} ${calorias.semDado === 1 ? 'item' : 'itens'} sem calorias cadastradas` : ''}
+                      </Text>
+                    </>
+                  ) : null}
+                  {dieta && revisaoVencida(dieta, hoje) ? <Text style={estilos.atrasada}>Hora de revisar a dieta com o profissional</Text> : null}
+                </View>
+                <Icone nome="seta" size={16} cor={colors.textMuted} />
+              </View>
+            </Tocavel>
+
+            <Tocavel accessibilityRole="button" accessibilityLabel="Posso dar isso? Consultar se um alimento é seguro" onPress={() => router.push({ pathname: '/alimentacao/consultor', params: { pet: pet.id } })} style={[estilos.bloco, estilos.blocoTopo]}>
+              <View style={estilos.flex}>
+                <Text style={estilos.secao}>Posso dar isso?</Text>
+                <Text style={estilos.sub}>Busque um alimento e veja se é seguro, pede moderação ou é tóxico</Text>
+              </View>
+              <Icone nome="seta" size={16} cor={colors.textMuted} />
             </Tocavel>
 
             <View style={estilos.bloco}>
@@ -351,6 +397,9 @@ const estilos = StyleSheet.create({
   restricoesTexto: { fontFamily: fontFamily.medium, fontSize: 14, lineHeight: 20, color: colors.text, marginTop: 2 },
   bloco: { backgroundColor: colors.surface, borderRadius: 24, paddingVertical: 14, paddingHorizontal: 18, gap: 8 },
   blocoTopo: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  barra: { height: 8, borderRadius: 4, backgroundColor: colors.border, overflow: 'hidden', marginTop: 8, marginBottom: 4 },
+  barraCheia: { height: 8, borderRadius: 4, backgroundColor: colors.primaryDeep },
+  barraAcima: { backgroundColor: colors.warningText },
   secao: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.black },
   sub: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted },
   acao: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.primaryDeep },

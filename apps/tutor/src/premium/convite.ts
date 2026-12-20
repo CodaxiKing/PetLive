@@ -10,7 +10,7 @@ import { registrarEvento } from '../lib/eventos';
 const CONVITES = {
   pet: { titulo: 'Mais de um pet', texto: 'O plano grátis cuida de um pet. Com o Premium você cadastra todos na mesma conta.' },
   pet_leitura: { titulo: 'Voltar a editar este pet', texto: 'Com o Premium todos os seus pets voltam a aceitar registros e edições. Nenhum dado foi apagado.' },
-  guarda: { titulo: 'Guarda compartilhada', texto: 'Divida os cuidados com a família: até 4 pessoas por pet veem e marcam vacinas, remédios e lembretes.' },
+  guarda: { titulo: 'Guarda compartilhada', texto: 'Divida os cuidados com a família: até 4 pessoas por pet veem e marcam vacinas, remédios, lembretes, jornadas e diários.' },
   cartao_foto: { titulo: 'Ler o cartão de vacina por foto', texto: 'Fotografe o cartão e o PetLive preenche as vacinas para você revisar, sem digitar uma por uma.' },
   carteirinha_pdf: { titulo: 'Carteirinha em PDF', texto: 'Salve ou envie a carteirinha completa em PDF para o veterinário. O link de compartilhar continua grátis.' },
   viagem_pdf: { titulo: 'Checklist de viagem em PDF', texto: 'Leve a lista da viagem em PDF. A lista e o salvar continuam no plano grátis.' },

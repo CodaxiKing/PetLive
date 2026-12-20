@@ -3,7 +3,7 @@ import type { Lembrete } from '../lembretes/types'
 import type { Adaptacao, Transicao } from './estoque'
 import { normalizarHorario, type Alimento, type AlimentoPronto, type RefeicaoPlano, type RefeicaoPronta, type RefeicaoServida, type Restricao } from './regras'
 
-const COLUNAS_ALIMENTO = 'id, pet_id, nome, marca, tipo, composicao, embalagem_g, estoque_g, ativo'
+const COLUNAS_ALIMENTO = 'id, pet_id, nome, marca, tipo, composicao, embalagem_g, estoque_g, kcal_por_100g, kcal_por_unidade, ativo'
 const COLUNAS_TRANSICAO = 'id, pet_id, de_alimento_id, para_alimento_id, de_nome, para_nome, inicio, dias, status, encerrada_em, adaptacao, observacao, reminder_ids'
 const COLUNAS_PLANO = 'id, pet_id, alimento_id, horario, quantidade, unidade, observacao, ativo'
 const COLUNAS_SERVIDA = 'id, pet_id, plano_id, alimento_id, alimento_nome, tipo, dia, servida_em, quantidade, unidade, comeu, observacao, criado_por'
@@ -29,7 +29,12 @@ export async function carregarAlimentacao(petId: string, dia: string): Promise<D
   const erro = alimentos.error ?? plano.error ?? servidas.error ?? restricoes.error ?? transicao.error
   if (erro) throw new Error(erro.message)
   return {
-    alimentos: (alimentos.data ?? []) as Alimento[],
+    // numeric chega como texto pelo PostgREST.
+    alimentos: ((alimentos.data ?? []) as Alimento[]).map((a) => ({
+      ...a,
+      kcal_por_100g: a.kcal_por_100g == null ? null : Number(a.kcal_por_100g),
+      kcal_por_unidade: a.kcal_por_unidade == null ? null : Number(a.kcal_por_unidade),
+    })),
     plano: ((plano.data ?? []) as LinhaPlano[]).map(lerPlano),
     servidas: ((servidas.data ?? []) as LinhaServida[]).map(lerServida),
     restricoes: (restricoes.data ?? []) as Restricao[],

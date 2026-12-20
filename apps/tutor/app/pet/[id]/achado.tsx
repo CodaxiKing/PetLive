@@ -33,6 +33,7 @@ export default function PetAchado() {
   const pet = pets.find((p) => p.id === id);
   const [locais, setLocais] = useState<Local[] | null>(null);
   const [erro, setErro] = useState<string | null>(null);
+  const [leituras, setLeituras] = useState<string[]>([]);
 
   useFocusEffect(
     useCallback(() => {
@@ -43,6 +44,10 @@ export default function PetAchado() {
         if (error) setErro(mensagemDeErro(error.message));
         else setLocais((data ?? []) as Local[]);
       });
+      // Leituras do QR (sem localização): só um complemento, então um erro aqui não bloqueia a tela.
+      Promise.resolve(supabase.from('qr_leituras').select('criado_em').eq('pet_id', id).order('criado_em', { ascending: false }).limit(10)).then(({ data, error }) => {
+        if (!error) setLeituras((data ?? []).map((l: { criado_em: string }) => l.criado_em));
+      });
     }, [id]),
   );
 
@@ -50,7 +55,7 @@ export default function PetAchado() {
 
   return (
     <View style={estilos.tela}>
-      <HeroiOnda subtitulo="QR da coleira" titulo={`Acharam o ${pet?.nome ?? 'pet'}`} altura={196} />
+      <HeroiOnda subtitulo="QR da coleira" titulo={locais && locais.length === 0 ? `QR do ${pet?.nome ?? 'pet'}` : `Acharam o ${pet?.nome ?? 'pet'}`} altura={196} />
       <ScrollView contentContainerStyle={estilos.conteudo} showsVerticalScrollIndicator={false}>
         {erro ? <Text style={estilos.erro} accessibilityRole="alert">{erro}</Text> : null}
         {!locais && !erro ? <ActivityIndicator color={colors.primaryDeep} style={estilos.carregando} /> : null}
@@ -66,6 +71,14 @@ export default function PetAchado() {
               <Icone nome="rota" size={18} cor={colors.white} espessura={2} />
               <Text style={estilos.botaoTexto}>Abrir no mapa</Text>
             </Tocavel>
+          </View>
+        ) : null}
+        {leituras.length ? (
+          <View style={estilos.leituras}>
+            <Text style={estilos.linhaTitulo}>
+              QR lido {leituras.length === 1 ? '1 vez' : `${leituras.length}${leituras.length === 10 ? '+' : ''} vezes`} nos últimos 30 dias
+            </Text>
+            <Text style={estilos.sub}>Última leitura: {quando(leituras[0])}. A leitura avisa você, mas não mostra onde a pessoa está: a posição só chega se ela tocar em enviar.</Text>
           </View>
         ) : null}
         {anteriores.length ? <Text style={estilos.secao}>Envios anteriores</Text> : null}
@@ -100,6 +113,7 @@ const estilos = StyleSheet.create({
   botao: { marginTop: 6, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 52, borderRadius: 26, backgroundColor: colors.black },
   botaoTexto: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.white },
   secao: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black, marginTop: 6 },
+  leituras: { backgroundColor: colors.surface, borderRadius: 20, padding: 14, gap: 4 },
   linha: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 20, padding: 14 },
   linhaTitulo: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.black },
   nota: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 17, color: colors.textMuted, paddingHorizontal: 4 },

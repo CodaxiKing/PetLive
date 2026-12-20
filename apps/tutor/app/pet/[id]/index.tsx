@@ -166,7 +166,7 @@ export default function PetDetalhe() {
   const vacinasEmDia = vacinas.filter((v) => (diasAte(v.proxima_dose) ?? 0) >= 0).length
   const remediosAtivos = remedios.filter((r) => r.tipo !== 'suplemento' && emTratamentoHoje(r)).length
 
-  function ir(pathname: '/pet/[id]/carteirinha' | '/pet/[id]/editar' | '/pet/[id]/medicamentos' | '/pet/[id]/peso' | '/pet/[id]/consultas' | '/pet/[id]/vacina/nova' | '/pet/[id]/consultas/nova' | '/pet/[id]/linha-do-tempo' | '/pet/[id]/partida' | '/pet/[id]/senior' | '/pet/[id]/viagem' | '/pet/[id]/selos' | '/pet/[id]/conquistas' | '/pet/[id]/retrospectiva' | '/pet/[id]/atualizacoes' | '/pet/[id]/diario' | '/pet/[id]/diario/registro' | '/pet/[id]/suplementos' | '/pet/[id]/saude' | '/pet/[id]/relatorio' | '/pet/[id]/corpo' | '/pet/[id]/alimentacao' | '/pet/[id]/validades') {
+  function ir(pathname: '/pet/[id]/carteirinha' | '/pet/[id]/editar' | '/pet/[id]/medicamentos' | '/pet/[id]/peso' | '/pet/[id]/consultas' | '/pet/[id]/vacina/nova' | '/pet/[id]/consultas/nova' | '/pet/[id]/linha-do-tempo' | '/pet/[id]/partida' | '/pet/[id]/senior' | '/pet/[id]/viagem' | '/pet/[id]/selos' | '/pet/[id]/conquistas' | '/pet/[id]/retrospectiva' | '/pet/[id]/atualizacoes' | '/pet/[id]/diario' | '/pet/[id]/diario/registro' | '/pet/[id]/suplementos' | '/pet/[id]/saude' | '/pet/[id]/relatorio' | '/pet/[id]/corpo' | '/pet/[id]/alimentacao' | '/pet/[id]/validades' | '/pet/[id]/jornadas' | '/pet/[id]/escore' | '/pet/[id]/atividades' | '/pet/[id]/comportamento') {
     setMenuAberto(false)
     router.push({ pathname, params: { id: petAtual.id } })
   }
@@ -513,6 +513,18 @@ export default function PetDetalhe() {
             </Pressable>
             <Pressable accessibilityRole="button" onPress={() => ir('/pet/[id]/alimentacao')} style={estilos.opcao}>
               <Text style={estilos.opcaoTexto}>Alimentação</Text>
+            </Pressable>
+            <Pressable accessibilityRole="button" onPress={() => ir('/pet/[id]/jornadas')} style={estilos.opcao}>
+              <Text style={estilos.opcaoTexto}>Jornadas</Text>
+            </Pressable>
+            <Pressable accessibilityRole="button" onPress={() => ir('/pet/[id]/atividades')} style={estilos.opcao}>
+              <Text style={estilos.opcaoTexto}>Atividades e brincadeiras</Text>
+            </Pressable>
+            <Pressable accessibilityRole="button" onPress={() => ir('/pet/[id]/escore')} style={estilos.opcao}>
+              <Text style={estilos.opcaoTexto}>Condição corporal</Text>
+            </Pressable>
+            <Pressable accessibilityRole="button" onPress={() => ir('/pet/[id]/comportamento')} style={estilos.opcao}>
+              <Text style={estilos.opcaoTexto}>Comportamento</Text>
             </Pressable>
             <Pressable accessibilityRole="button" onPress={() => ir('/pet/[id]/validades')} style={estilos.opcao}>
               <Text style={estilos.opcaoTexto}>Validades</Text>

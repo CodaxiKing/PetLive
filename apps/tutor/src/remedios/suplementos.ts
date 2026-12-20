@@ -144,6 +144,8 @@ export type SuplementoForm = {
   estoque: string
   porDose: string
   preco: string
+  /** Código de barras lido da embalagem (opcional). */
+  codigoBarras?: string | null
 }
 
 export const SUPLEMENTO_FORM_VAZIO: SuplementoForm = {
@@ -179,6 +181,7 @@ export type RegistroSuplemento = {
   qtd_por_dose: number | null
   custo_centavos: number | null
   foto_path: string | null
+  codigo_barras?: string | null
 }
 
 /**
@@ -234,7 +237,42 @@ export function montarSuplemento(form: SuplementoForm, petId: string, hoje: stri
       fim: form.duracaoDias ? somarDias(hoje, form.duracaoDias - 1) : null,
       ...estoque,
       foto_path: fotoPath,
+      ...(form.codigoBarras ? { codigo_barras: form.codigoBarras } : {}),
     },
+  }
+}
+
+/** Código lido pela câmera, limpo; null quando não parece um código de produto. */
+export function limparCodigoBarras(valor: unknown): string | null {
+  if (typeof valor !== 'string') return null
+  const limpo = valor.trim()
+  return /^[0-9A-Za-z.\-]{4,40}$/.test(limpo) ? limpo : null
+}
+
+export type ProdutoConhecido = {
+  nome: string
+  categoria: string | null
+  estoque_unidade: string | null
+  embalagem_qtd: number | null
+  qtd_por_dose: number | null
+}
+
+/**
+ * Preenche o cadastro com um produto que a conta já usou. Nunca preenche a
+ * dose nem quem indicou: isso vem do veterinário, para este pet.
+ */
+export function formComProduto(form: SuplementoForm, codigo: string, produto: ProdutoConhecido | null): SuplementoForm {
+  if (!produto) return { ...form, codigoBarras: codigo }
+  const categoria = CATEGORIAS_SUPLEMENTO.find((c) => c.valor === produto.categoria)?.valor ?? form.categoria
+  const decimal = (n: number | null) => (n == null ? '' : String(n).replace('.', ','))
+  return {
+    ...form,
+    codigoBarras: codigo,
+    nome: produto.nome.slice(0, 80),
+    categoria,
+    ...(produto.embalagem_qtd != null
+      ? { controlarEstoque: true, unidade: produto.estoque_unidade || form.unidade, embalagem: decimal(produto.embalagem_qtd), porDose: decimal(produto.qtd_por_dose) || form.porDose }
+      : {}),
   }
 }
 
