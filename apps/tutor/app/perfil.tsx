@@ -4,6 +4,7 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { ArrowLeft } from 'phosphor-react-native/src/icons/ArrowLeft';
 import { CrownSimple } from 'phosphor-react-native/src/icons/CrownSimple';
 import { useAuth } from '../src/auth/AuthProvider';
+import { sairDoGoogle } from '../src/auth/google';
 import { abrirAvaliacaoNaLoja, podeAvaliarNaLoja } from '../src/avaliacao/avaliacao';
 import { Surgir, Tocavel } from '../src/components/Animacoes';
 import { Icone, type NomeIcone } from '../src/components/Icone';
@@ -107,6 +108,7 @@ export default function Perfil() {
         Alert.alert('Não foi possível sair', textoDeErro(error));
         return;
       }
+      await sairDoGoogle();
       // Sem sessão o layout raiz volta para as boas-vindas.
       router.replace('/welcome');
     } catch {

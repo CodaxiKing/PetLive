@@ -11,6 +11,10 @@ module.exports = ({ config }) => ({
   },
   plugins: [
     ...(config.plugins ?? []),
+    // @react-native-google-signin/google-signin (login nativo do Google no
+    // Android, src/auth/google.ts) não entra aqui: sem Firebase, o Android não
+    // precisa de config plugin, e o plugin exige iosUrlScheme, que o iPhone não
+    // usa (lá o login do Google segue pelo navegador).
     ['expo-location', { isAndroidBackgroundLocationEnabled: true, isAndroidForegroundServiceEnabled: true, isIosBackgroundLocationEnabled: true,
       locationAlwaysAndWhenInUsePermission: 'Durante um passeio iniciado por você, o PetLive grava o trajeto mesmo com a tela apagada. Pause ou finalize para encerrar a localização.' }],
     ['expo-notifications', { defaultChannel: 'lembretes', enableRemoteNotifications: process.env.PETLIVE_IOS_PUSH === 'true' }],
