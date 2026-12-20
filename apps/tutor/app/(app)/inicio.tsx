@@ -253,6 +253,7 @@ export default function Inicio() {
             {nomeTutor ? `${ola}, ${nomeTutor}` : ola}
           </Text>
         </View>
+        <BotaoPerfil />
         <Tocavel
           accessibilityRole="button"
           accessibilityLabel={naoLidos > 0 ? `Avisos, ${naoLidos} ${naoLidos === 1 ? 'novo' : 'novos'}` : 'Avisos'}
@@ -262,7 +263,6 @@ export default function Inicio() {
           <IconeSino size={22} />
           {naoLidos > 0 ? <View style={estilos.pontoSino} /> : null}
         </Tocavel>
-        <BotaoPerfil nome={nomeTutor} />
       </View>
 
       <ScrollView
