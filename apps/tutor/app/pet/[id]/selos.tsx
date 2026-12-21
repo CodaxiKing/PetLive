@@ -96,5 +96,5 @@ const estilos = StyleSheet.create({
   comece: { backgroundColor: colors.black, borderRadius: 24, padding: 18, gap: 4 },
   comeceTitulo: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.white },
   comeceTexto: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: 'rgba(255,255,255,0.8)' },
-  nota: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: '#566070', backgroundColor: colors.surface, borderRadius: 24, overflow: 'hidden', padding: 18 },
+  nota: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: '#566070', backgroundColor: colors.surface, borderRadius: 22, overflow: 'hidden', padding: 18 },
 })

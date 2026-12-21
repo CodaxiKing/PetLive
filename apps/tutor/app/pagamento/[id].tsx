@@ -7,7 +7,6 @@ import { HeroiOnda } from '../../src/components/HeroiOnda'
 import { reais } from '../../src/despesas/despesas'
 import { pagamentoDetalhe, type Pagamento } from '../../src/pagamentos/pagamentos'
 import { colors } from '../../src/theme/colors'
-import { shadow } from '../../src/theme/tokens'
 import { fontFamily } from '../../src/theme/typography'
 
 const STATUS: Record<Pagamento['status'], string> = {
@@ -105,7 +104,7 @@ const s = StyleSheet.create({
   topo: { alignItems: 'center', gap: 8, paddingVertical: 8 },
   selo: { width: 72, height: 72, borderRadius: 36, backgroundColor: '#DDF5EC', alignItems: 'center', justifyContent: 'center' },
   valor: { fontFamily: fontFamily.bold, fontSize: 34, letterSpacing: -1, color: colors.text },
-  lista: { backgroundColor: colors.surface, borderRadius: 26, ...shadow.card },
+  lista: { backgroundColor: colors.surface, borderRadius: 22 },
   linha: { flexDirection: 'row', justifyContent: 'space-between', gap: 16, paddingHorizontal: 18, paddingVertical: 14 },
   divisor: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
   rotulo: { fontFamily: fontFamily.regular, fontSize: 14, color: colors.textMuted },

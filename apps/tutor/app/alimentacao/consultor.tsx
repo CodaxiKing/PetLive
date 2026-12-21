@@ -120,7 +120,7 @@ export default function TelaConsultor() {
 
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
-  conteudo: { paddingHorizontal: 24, paddingBottom: 40, gap: 12 },
+  conteudo: { paddingHorizontal: 20, paddingBottom: 40, gap: 12 },
   busca: { flexDirection: 'row', alignItems: 'center', gap: 10, height: 52, borderRadius: 26, paddingHorizontal: 18, backgroundColor: colors.surface },
   buscaCampo: { flex: 1, fontFamily: fontFamily.medium, fontSize: 15, color: colors.black },
   pills: { flexDirection: 'row', gap: 8 },
@@ -128,7 +128,7 @@ const estilos = StyleSheet.create({
   pillAtiva: { backgroundColor: colors.black, borderColor: colors.black },
   pillTexto: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.black },
   pillTextoAtivo: { color: colors.white },
-  lista: { backgroundColor: colors.surface, borderRadius: 24, paddingHorizontal: 18, paddingVertical: 6 },
+  lista: { backgroundColor: colors.surface, borderRadius: 22, paddingHorizontal: 18, paddingVertical: 6 },
   item: { paddingVertical: 12, gap: 4 },
   divisoria: { borderTopWidth: 1, borderTopColor: colors.border },
   itemTopo: { flexDirection: 'row', alignItems: 'center', gap: 10 },
@@ -137,7 +137,7 @@ const estilos = StyleSheet.create({
   seloTexto: { fontFamily: fontFamily.bold, fontSize: 12 },
   nota: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 19, color: colors.text },
   acao: { fontFamily: fontFamily.bold, fontSize: 13, color: colors.danger, marginTop: 2 },
-  vazio: { backgroundColor: colors.surface, borderRadius: 24, padding: 18 },
+  vazio: { backgroundColor: colors.surface, borderRadius: 22, padding: 18 },
   vazioTexto: { fontFamily: fontFamily.medium, fontSize: 14, lineHeight: 20, color: colors.text },
   sos: { backgroundColor: colors.dangerSurface, borderRadius: 24, padding: 18, gap: 8 },
   sosTitulo: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.black },

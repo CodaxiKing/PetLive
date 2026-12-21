@@ -83,14 +83,14 @@ export default function AvaliarPedido() {
 
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
-  conteudo: { paddingHorizontal: 24, paddingBottom: 24, gap: 12 },
-  secao: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black, marginTop: 4 },
+  conteudo: { paddingHorizontal: 20, paddingBottom: 24, gap: 12 },
+  secao: { fontFamily: fontFamily.bold, fontSize: 13, letterSpacing: 0.3, textTransform: 'uppercase', color: colors.textMuted, marginTop: 6, marginLeft: 4 },
   estrelas: { flexDirection: 'row', gap: 10, justifyContent: 'center' },
   estrela: { fontSize: 42, color: colors.border },
   estrelaCheia: { color: '#E5A823' },
   notaTexto: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.textMuted, textAlign: 'center' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  chip: { height: 38, paddingHorizontal: 14, borderRadius: 19, borderWidth: 1.5, borderColor: colors.border, justifyContent: 'center' },
+  chip: { height: 38, paddingHorizontal: 14, borderRadius: 19, backgroundColor: colors.surface, justifyContent: 'center' },
   chipAtivo: { backgroundColor: colors.black, borderColor: colors.black },
   chipTexto: { fontFamily: fontFamily.semiBold, fontSize: 13, color: colors.black },
   textoClaro: { color: colors.white },
@@ -101,5 +101,5 @@ const estilos = StyleSheet.create({
   fotoTexto: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.black },
   nota: { fontFamily: fontFamily.regular, fontSize: 12, color: colors.textMuted },
   erro: { fontFamily: fontFamily.medium, fontSize: 13, color: colors.danger },
-  rodape: { paddingHorizontal: 24, paddingTop: 12, paddingBottom: 28 },
+  rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28 },
 })

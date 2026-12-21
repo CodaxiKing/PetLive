@@ -84,7 +84,7 @@ export default function ArtigoAcademy() {
 
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
-  conteudo: { paddingHorizontal: 24, paddingBottom: 48, gap: 12 },
+  conteudo: { paddingHorizontal: 20, paddingBottom: 48, gap: 12 },
   flex: { flex: 1 },
   botoes: { flexDirection: 'row', gap: 8 },
   botao: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 40, borderRadius: 999, borderWidth: 1.5, borderColor: colors.border, paddingHorizontal: 14, backgroundColor: colors.white },

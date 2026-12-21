@@ -1,16 +1,14 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { ActivityIndicator, Alert, Image, ScrollView, StyleSheet, Switch, Text, View } from 'react-native'
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
-import { ArrowLeft } from 'phosphor-react-native/src/icons/ArrowLeft'
 import { useAuth } from '../../../src/auth/AuthProvider'
-import { Surgir, Tocavel } from '../../../src/components/Animacoes'
+import { Surgir } from '../../../src/components/Animacoes'
+import { alturaRodape, Apoio, Aviso, Etiqueta, Linha, Lista, RodapeFixo, SecaoRotulo, TextoFim } from '../../../src/components/Design'
+import { HeroiOnda } from '../../../src/components/HeroiOnda'
 import { BotaoPrimario } from '../../../src/components/BotaoPrimario'
 import { convidarPremium } from '../../../src/premium/convite'
 import { molduraDaBorda } from '../../../src/pets/bordas'
-import { BotaoRedondo } from '../../../src/components/Layout'
-import { Icone, type NomeIcone } from '../../../src/components/Icone'
 import { supabase } from '../../../src/lib/supabase'
-import { voltarOuInicio } from '../../../src/lib/voltar'
 import { usePlano } from '../../../src/lib/plano'
 import { abrirPdf, compartilharPdf } from '../../../src/lib/pdf'
 import { formatarMicrochip } from '../../../src/pets/microchip'
@@ -29,8 +27,9 @@ import { linhasAlergias, textoAlergias, type PerfilAlergias } from '../../../src
 import { carregarPerfilAlergias } from '../../../src/saude/alergiasDados'
 import { diasAte, type Vacina } from '../../../src/saude/types'
 import { colors } from '../../../src/theme/colors'
-import { shadow } from '../../../src/theme/tokens'
 import { fontFamily } from '../../../src/theme/typography'
+
+const LOGO = require('../../../assets/logo-petlive.png')
 
 /** "12/09/25", como na tabela do protótipo. */
 function dataCurta(iso: string | null): string {
@@ -40,8 +39,9 @@ function dataCurta(iso: string | null): string {
 }
 
 /**
- * Carteirinha de saúde (protótipo Carteirinha): o pet, vacinas, remédios em
- * uso e cuidados, num lugar só para mostrar ou enviar. Só aparecem os dados
+ * Carteirinha (redesenho, canvas "Carteirinha"): o cartão azul com o pet e
+ * os dados de identificação, os avisos de vacina e alergia, as listas de
+ * vacinas e remédios, e PDF, QR e cartão do pet. Num lugar só para mostrar ou enviar. Só aparecem os dados
  * que o tutor registrou; o envio usa o menu de compartilhar do sistema.
  */
 export default function TelaCarteirinha() {
@@ -141,63 +141,56 @@ export default function TelaCarteirinha() {
   }
 
   const alergias = perfil ? linhasAlergias(perfil) : []
+  const alergiasLivres = (pet.alergias ?? '').split(/[,;\n]/).map((a) => a.trim()).filter(Boolean)
+  const todasAlergias = [...alergias, ...alergiasLivres]
   const proxima = proximaVacina(vacinas)
   const especie = pet.especie === 'gato' ? 'Gato' : 'Cão'
-  const dados = [
-    { rotulo: 'Idade', valor: idadeEmAnos(pet.nascimento) ?? '—', fundo: '#FFF0C9', cor: '#8A6414' },
-    { rotulo: 'Sexo', valor: pet.sexo ? (pet.sexo === 'femea' ? 'Fêmea' : 'Macho') : '—', fundo: colors.premiumSurface, cor: colors.premiumText },
-    {
-      rotulo: 'Peso',
-      valor: pet.peso_atual ? `${String(pet.peso_atual).replace('.', ',')} kg` : '—',
-      fundo: colors.successSurface,
-      cor: '#1F6B45',
-    },
-  ]
+  const sexo = pet.sexo ? (pet.sexo === 'femea' ? 'fêmea' : 'macho') : null
+  const vencidas = vacinas.filter((v) => (diasAte(v.proxima_dose) ?? 0) < 0).length
+  const selo = carregando || vacinas.length === 0 ? null : vencidas ? { texto: vencidas === 1 ? '1 vacina vencida' : `${vencidas} vacinas vencidas`, perigo: true } : { texto: 'Vacinas em dia', perigo: false }
+  const campo = (rotulo: string, valor: string) => (
+    <View style={estilos.campo}>
+      <Text style={estilos.campoRotulo}>{rotulo}</Text>
+      <Text style={estilos.campoValor} numberOfLines={1} selectable>{valor}</Text>
+    </View>
+  )
 
   return (
     <View style={estilos.tela}>
-      <View style={estilos.topo}>
-        <BotaoRedondo acessibilidade="Voltar" onPress={voltarOuInicio}>
-          <ArrowLeft size={22} color={colors.black} />
-        </BotaoRedondo>
-        <Text style={estilos.titulo} accessibilityRole="header">Carteirinha</Text>
-        <Tocavel
-          accessibilityRole="button"
-          accessibilityLabel={`Compartilhar a carteirinha de ${pet.nome}`}
-          onPress={() => router.push(`/pet/${pet.id}/compartilhar`)}
-          style={estilos.compartilharTopoBotao}
-        >
-          <Icone nome="compartilhar" size={20} cor={colors.white} />
-        </Tocavel>
-      </View>
+      <HeroiOnda subtitulo="Documentos" titulo="Carteirinha" />
 
-      <ScrollView style={estilos.flex} contentContainerStyle={estilos.conteudo} showsVerticalScrollIndicator={false}>
-        <Surgir indice={0} style={estilos.identidade}>
-          <View style={estilos.identidadeTopo}>
+      <ScrollView style={estilos.flex} contentContainerStyle={[estilos.conteudo, { paddingBottom: alturaRodape() + 12 }]} showsVerticalScrollIndicator={false}>
+        {/* O cartão: o que se mostra na portaria da clínica ou do hotel. */}
+        <Surgir indice={0} style={estilos.cartao}>
+          <View style={estilos.cartaoTopo}>
+            <View style={estilos.marca}>
+              <Image source={LOGO} style={estilos.logo} accessibilityIgnoresInvertColors />
+              <Text style={estilos.marcaTexto}>PetLive</Text>
+            </View>
+            {selo ? (
+              <Text style={[estilos.selo, selo.perigo && estilos.seloPerigo]}>{selo.texto}</Text>
+            ) : null}
+          </View>
+          <View style={estilos.identidade}>
             <View style={estilos.avatar}>
               {pet.foto_url ? (
                 <Image source={{ uri: pet.foto_url }} style={[estilos.avatarFoto, molduraDaBorda(pet.borda)]} accessibilityLabel={`Foto de ${pet.nome}`} />
               ) : (
-                <AvatarPet especie={pet.especie} foto={null} size={72} borda={pet.borda} />
+                <AvatarPet especie={pet.especie} foto={null} size={64} borda={pet.borda} />
               )}
             </View>
             <View style={estilos.flex}>
-              <Text style={estilos.nome} numberOfLines={1}>
-                {pet.nome}
-              </Text>
-              <Text style={estilos.raca}>{[especie, pet.raca].filter(Boolean).join(' · ')}</Text>
-              {tutor ? <Text style={estilos.tutor}>Tutor: {tutor}</Text> : null}
+              <Text style={estilos.nome} numberOfLines={1} accessibilityRole="header">{pet.nome}</Text>
+              <Text style={estilos.raca} numberOfLines={1}>{[especie, pet.raca, sexo].filter(Boolean).join(' · ')}</Text>
             </View>
           </View>
-          <View style={estilos.dados}>
-            {dados.map((d) => (
-              <View key={d.rotulo} style={estilos.dado}>
-                <Text style={estilos.dadoRotulo}>{d.rotulo}</Text>
-                <Text style={estilos.dadoValor} numberOfLines={1}>
-                  {d.valor}
-                </Text>
-              </View>
-            ))}
+          <View style={estilos.campos}>
+            {campo('Idade', idadeEmAnos(pet.nascimento) ?? '—')}
+            {campo('Peso', pet.peso_atual ? `${String(pet.peso_atual).replace('.', ',')} kg` : '—')}
+            {campo('Microchip', pet.microchip ? formatarMicrochip(pet.microchip) : '—')}
+            {campo('Tutor', tutor ?? '—')}
+            {campo('Castrado', pet.castrado === null ? '—' : pet.castrado ? 'Sim' : 'Não')}
+            {campo('Veterinário', pet.veterinario || '—')}
           </View>
         </Surgir>
 
@@ -205,177 +198,107 @@ export default function TelaCarteirinha() {
           <ActivityIndicator color={colors.primaryDeep} style={estilos.carregando} />
         ) : (
           <>
-            <Bloco icone="vacina" titulo="Vacinas" fundo={colors.healthSurface} cor={colors.healthText} indice={1}>
-              {vacinas.length === 0 ? (
-                <Text style={estilos.vazio}>Nenhuma vacina registrada.</Text>
-              ) : (
-                <>
-                  {vacinas.map((v, i) => {
-                    const dias = diasAte(v.proxima_dose)
-                    const vencida = dias !== null && dias < 0
-                    const perto = dias !== null && dias >= 0 && dias <= 30
-                    const selo = dias === null ? null : vencida ? 'Vencida' : perto ? (dias === 0 ? 'Hoje' : `${dias} ${dias === 1 ? 'dia' : 'dias'}`) : 'Em dia'
+            {proxima && proxima.dias <= 7 ? (
+              <Aviso
+                titulo={proxima.dias < 0 ? textoProximaVacina(proxima) : `${proxima.vacina.nome} vence ${proxima.dias === 0 ? 'hoje' : `em ${proxima.dias} ${proxima.dias === 1 ? 'dia' : 'dias'}`}`}
+                tom={proxima.dias < 0 ? 'perigo' : 'atencao'}
+              />
+            ) : null}
+
+            {todasAlergias.length > 0 || erroAlergias ? (
+              <Aviso
+                titulo="Alergias e condições"
+                sub={erroAlergias ? 'Não deu para carregar as alergias cadastradas. Esta lista pode estar incompleta.' : todasAlergias.join(' · ')}
+                tom="perigo"
+              />
+            ) : null}
+
+            <View style={estilos.grupo}>
+              <SecaoRotulo texto="VACINAS" />
+              <Lista>
+                {vacinas.length === 0 ? <Linha titulo="Nenhuma vacina registrada" /> : null}
+                {vacinas.map((v) => {
+                  const dias = diasAte(v.proxima_dose)
+                  const vencida = dias !== null && dias < 0
+                  const perto = dias !== null && dias >= 0 && dias <= 30
+                  return (
+                    <Linha
+                      key={v.id}
+                      titulo={v.nome}
+                      sub={v.proxima_dose ? `Próxima ${dataCurta(v.proxima_dose)}` : `Aplicada ${dataCurta(v.aplicada_em)}`}
+                      direita={
+                        dias === null ? null : (
+                          <Etiqueta
+                            texto={vencida ? 'Vencida' : perto ? (dias === 0 ? 'Hoje' : `${dias} ${dias === 1 ? 'dia' : 'dias'}`) : 'Em dia'}
+                            tom={vencida ? 'perigo' : perto ? 'atencao' : 'ok'}
+                          />
+                        )
+                      }
+                    />
+                  )
+                })}
+              </Lista>
+            </View>
+
+            {remedios.length > 0 ? (
+              <View style={estilos.grupo}>
+                <SecaoRotulo texto="REMÉDIOS EM USO" />
+                <Lista>
+                  {remedios.map((r) => {
+                    const { dia, total } = progressoDias(r)
                     return (
-                      <View key={v.id} style={[estilos.linhaVacina, i > 0 && estilos.linhaDivisoria]}>
-                        <View style={[estilos.vacinaIcone, { backgroundColor: colors.healthSurface }]}>
-                          <Icone nome="vacina" size={18} cor={colors.healthText} />
-                        </View>
-                        <View style={estilos.flex}>
-                          <Text style={estilos.vacinaNome} numberOfLines={1}>{v.nome}</Text>
-                          <Text style={estilos.vacinaSub}>
-                            {v.proxima_dose ? `Próxima ${dataCurta(v.proxima_dose)}` : `Aplicada ${dataCurta(v.aplicada_em)}`}
-                          </Text>
-                        </View>
-                        {selo ? (
-                          <Text style={[estilos.selo, vencida ? estilos.seloVencida : perto ? estilos.seloPerto : estilos.seloEmDia]}>{selo}</Text>
-                        ) : null}
-                      </View>
+                      <Linha
+                        key={r.id}
+                        titulo={r.nome}
+                        sub={[r.dose, r.frequencia].filter(Boolean).join(' · ') || null}
+                        direita={<TextoFim texto={total ? `Dia ${dia} de ${total}` : `Dia ${dia}`} />}
+                      />
                     )
                   })}
-                  {proxima && proxima.dias <= 7 ? (
-                    <Text style={estilos.aviso}>
-                      {proxima.dias < 0 ? textoProximaVacina(proxima) : `${proxima.vacina.nome} vence ${proxima.dias === 0 ? 'hoje' : `em ${proxima.dias} ${proxima.dias === 1 ? 'dia' : 'dias'}`}`}
-                    </Text>
-                  ) : null}
-                </>
-              )}
-            </Bloco>
-
-            <Bloco icone="capsula" titulo="Remédios em uso" fundo={colors.healthSurface} cor={colors.healthText} indice={2}>
-              {remedios.length === 0 ? (
-                <Text style={estilos.vazio}>Nenhum remédio em uso agora.</Text>
-              ) : (
-                remedios.map((r) => {
-                  const { dia, total } = progressoDias(r)
-                  return (
-                    <View key={r.id} style={estilos.remedio}>
-                      <View style={estilos.flex}>
-                        <Text style={estilos.remedioNome} numberOfLines={1}>
-                          {r.nome}
-                        </Text>
-                        <Text style={estilos.remedioSub} numberOfLines={1}>
-                          {[r.dose, r.frequencia].filter(Boolean).join(' · ')}
-                        </Text>
-                      </View>
-                      <Text style={estilos.remedioDia}>{total ? `Dia ${dia} de ${total}` : `Dia ${dia}`}</Text>
-                    </View>
-                  )
-                })
-              )}
-            </Bloco>
-
-            <Bloco icone="coracao" titulo="Saúde e cuidados" fundo={colors.premiumSurface} cor={colors.premiumText} indice={3}>
-              <View style={estilos.cuidados}>
-                <View style={estilos.cuidado}>
-                  <Text style={estilos.cuidadoRotulo}>Castrado</Text>
-                  <Text style={estilos.cuidadoValor}>
-                    {pet.castrado === null ? 'Não informado' : pet.castrado ? 'Sim' : 'Não'}
-                  </Text>
-                </View>
-                <View style={estilos.cuidado}>
-                  <Text style={estilos.cuidadoRotulo}>Raça</Text>
-                  <Text style={estilos.cuidadoValor} numberOfLines={1}>
-                    {pet.raca ?? 'Não informada'}
-                  </Text>
-                </View>
-                {pet.microchip ? (
-                  <View style={estilos.cuidado}>
-                    <Text style={estilos.cuidadoRotulo}>Microchip</Text>
-                    <Text style={estilos.cuidadoValor} selectable>
-                      {formatarMicrochip(pet.microchip)}
-                    </Text>
-                  </View>
-                ) : null}
+                </Lista>
               </View>
-            </Bloco>
+            ) : null}
 
-            {alergias.length > 0 || pet.alergias || erroAlergias ? (
-              <Bloco icone="alerta" titulo="Alergias e condições" fundo={colors.healthSurface} cor={colors.healthText} indice={4}>
-                <View style={estilos.alergias}>
-                  {erroAlergias ? <Text accessibilityRole="alert" style={estilos.textoLivre}>Não deu para carregar as alergias cadastradas. Esta lista pode estar incompleta.</Text> : null}
-                  {alergias.map((a) => (
-                    <Text key={`perfil-${a}`} style={[estilos.selo, estilos.seloVencida]}>{a}</Text>
-                  ))}
-                  {(pet.alergias ?? '').split(/[,;\n]/).map((a) => a.trim()).filter(Boolean).map((a) => (
-                    <Text key={a} style={[estilos.selo, estilos.seloVencida]}>{a}</Text>
-                  ))}
-                </View>
-              </Bloco>
-            ) : null}
-            {pet.veterinario ? (
-              <Bloco icone="telefone" titulo="Veterinário" fundo={colors.primarySurface} cor={colors.primaryDeep} indice={5}>
-                <Text style={estilos.textoLivre}>{pet.veterinario}</Text>
-              </Bloco>
-            ) : null}
             {pet.observacoes ? (
-              <Bloco icone="livro" titulo="Observações" fundo={colors.premiumSurface} cor={colors.premiumText} indice={6}>
-                <Text style={estilos.textoLivre}>{pet.observacoes}</Text>
-              </Bloco>
+              <Lista>
+                <Linha titulo="Observações" sub={pet.observacoes} icone="livro" tom="neutro" />
+              </Lista>
             ) : null}
           </>
         )}
 
-        <Text style={estilos.nota}>Dados informados pelo tutor. Ao compartilhar, você escolhe o que vai no link e por quanto tempo ele vale.</Text>
-        <Tocavel accessibilityRole="button" onPress={() => router.push({ pathname: '/pet/[id]/qr', params: { id: pet.id } })} style={estilos.botaoPdf}>
-          <Text style={estilos.textoPdf}>QR da coleira</Text>
-        </Tocavel>
-        {erroDados ? <Text accessibilityRole="alert" style={estilos.aviso}>Não foi possível carregar todos os dados. Volte e abra a carteirinha novamente antes de gerar o PDF.</Text> : null}
-        <Tocavel accessibilityRole="button" onPress={() => setOpcoesPdf(!opcoesPdf)} style={estilos.botaoPdf}>
-          <Text style={estilos.textoPdf}>Salvar carteirinha em PDF{plano === 'premium' ? '' : ' · Premium'}</Text>
-        </Tocavel>
+        {erroDados ? <Aviso titulo="Não carregou tudo" sub="Volte e abra a carteirinha de novo antes de gerar o PDF." tom="atencao" /> : null}
+
+        <Lista>
+          <Linha
+            titulo="Salvar em PDF"
+            sub="Para imprimir ou mandar para a clínica"
+            icone="documento"
+            tom="roxo"
+            direita={plano === 'premium' ? undefined : <Etiqueta texto="PRO" tom="roxo" />}
+            onPress={() => setOpcoesPdf(!opcoesPdf)}
+          />
+          <Linha titulo="QR da coleira" sub="Quem achar o pet fala com você" icone="mira" tom="roxo" onPress={() => router.push({ pathname: '/pet/[id]/qr', params: { id: pet.id } })} />
+          <Linha titulo="Cartão do pet" sub="Imagem para compartilhar" icone="camera" tom="roxo" onPress={() => router.push({ pathname: '/pet/[id]/cartao', params: { id: pet.id } })} />
+        </Lista>
+
         {opcoesPdf ? <View style={estilos.bloco}>
           <Text style={estilos.blocoTitulo}>O que incluir no PDF</Text>
           <Text style={estilos.nota}>Nome e dados básicos do pet sempre aparecem. Escolha os demais campos e confira a prévia antes de enviar.</Text>
-          {(Object.keys(camposPdf) as (keyof typeof camposPdf)[]).map((campo) => <View key={campo} style={estilos.remedio}>
-            <Text style={[estilos.textoLivre, estilos.flex]}>{camposPdf[campo]}</Text>
-            <Switch accessibilityLabel={camposPdf[campo]} value={campos[campo]} disabled={gerando} onValueChange={(valor) => setCampos((atual) => ({ ...atual, [campo]: valor }))} />
+          {(Object.keys(camposPdf) as (keyof typeof camposPdf)[]).map((c) => <View key={c} style={estilos.opcao}>
+            <Text style={[estilos.textoLivre, estilos.flex]}>{camposPdf[c]}</Text>
+            <Switch accessibilityLabel={camposPdf[c]} value={campos[c]} disabled={gerando} onValueChange={(valor) => setCampos((atual) => ({ ...atual, [c]: valor }))} />
           </View>)}
           <BotaoPrimario titulo={gerando ? 'Preparando PDF…' : 'Prévia / imprimir'} desabilitado={gerando || carregando || erroDados} onPress={() => { void gerarPdf() }} />
           <BotaoPrimario titulo="Gerar e enviar PDF" desabilitado={gerando || carregando || erroDados} onPress={() => { void gerarPdf(true) }} />
           <Text style={estilos.nota}>O arquivo enviado não expira. Quem receber poderá guardar uma cópia.</Text>
         </View> : null}
-        <Tocavel accessibilityRole="button" onPress={() => router.push({ pathname: '/pet/[id]/cartao', params: { id: pet.id } })} style={estilos.botaoPdf}>
-          <Text style={estilos.textoPdf}>Gerar imagem do cartão do pet</Text>
-        </Tocavel>
+
+        <Apoio texto="Dados informados pelo tutor. Ao compartilhar, você escolhe o que vai no link e por quanto tempo ele vale." />
       </ScrollView>
 
-      <View style={estilos.rodape}>
-        <BotaoPrimario
-          titulo="Compartilhar carteirinha"
-          icone={<Icone nome="compartilhar" size={22} espessura={2} />}
-          onPress={() => router.push(`/pet/${pet.id}/compartilhar`)}
-        />
-      </View>
+      <RodapeFixo titulo="Compartilhar carteirinha" onPress={() => router.push(`/pet/${pet.id}/compartilhar`)} />
     </View>
-  )
-}
-
-function Bloco({
-  icone,
-  titulo,
-  fundo,
-  cor,
-  indice,
-  children,
-}: {
-  icone: NomeIcone
-  titulo: string
-  /** Fundo do ícone, na cor de significado (rosa saúde, lilás rotina, azul lugares). */
-  fundo: string
-  cor?: string
-  indice: number
-  children: ReactNode
-}) {
-  return (
-    <Surgir indice={indice} style={estilos.bloco}>
-      <View style={estilos.blocoTopo}>
-        <View style={[estilos.blocoIcone, { backgroundColor: fundo }]}>
-          <Icone nome={icone} size={18} cor={cor} />
-        </View>
-        <Text style={estilos.blocoTitulo}>{titulo}</Text>
-      </View>
-      {children}
-    </Surgir>
   )
 }
 
@@ -383,87 +306,29 @@ const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   centro: { alignItems: 'center', justifyContent: 'center' },
   flex: { flex: 1, minWidth: 0 },
-  topo: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 20, paddingTop: 56, paddingBottom: 16 },
-  titulo: { flex: 1, fontFamily: fontFamily.bold, fontSize: 28, letterSpacing: -0.9, color: colors.black },
-  compartilharTopoBotao: {
-    width: 46,
-    height: 46,
-    borderRadius: 23,
-    backgroundColor: colors.black,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  conteudo: { paddingHorizontal: 20, paddingBottom: 24, gap: 12 },
+  conteudo: { paddingHorizontal: 20, paddingTop: 4, gap: 14 },
   carregando: { marginTop: 24 },
-  identidade: { backgroundColor: colors.white, borderRadius: 24, overflow: 'hidden', ...shadow.card },
-  identidadeTopo: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 14,
-    paddingVertical: 14,
-    paddingHorizontal: 16,
-    overflow: 'hidden',
-  },
-  avatar: { width: 72, height: 72, borderRadius: 22, backgroundColor: colors.primarySurface, alignItems: 'center', justifyContent: 'center' },
-  avatarFoto: { width: 72, height: 72, borderRadius: 22 },
-  nome: { fontFamily: fontFamily.bold, fontSize: 24, lineHeight: 30, letterSpacing: -0.6, color: colors.black },
-  raca: { fontFamily: fontFamily.regular, fontSize: 14, color: colors.textMuted, marginTop: 1 },
-  tutor: { fontFamily: fontFamily.semiBold, fontSize: 13, color: colors.textMuted, marginTop: 1 },
-  dados: { flexDirection: 'row', gap: 8, paddingTop: 12, paddingHorizontal: 14, paddingBottom: 14 },
-  dado: { flex: 1, minWidth: 0, borderRadius: 18, paddingVertical: 10, paddingHorizontal: 12, backgroundColor: colors.background },
-  dadoRotulo: { fontFamily: fontFamily.medium, fontSize: 12, color: colors.textMuted },
-  dadoValor: { fontFamily: fontFamily.bold, fontSize: 18, color: colors.black, marginTop: 1 },
-  bloco: { borderRadius: 24, paddingVertical: 14, paddingHorizontal: 16, gap: 8, backgroundColor: colors.surface, ...shadow.card },
-  blocoTopo: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  blocoIcone: {
-    width: 38,
-    height: 38,
-    borderRadius: 13,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  blocoTitulo: { flex: 1, fontFamily: fontFamily.bold, fontSize: 16, color: colors.black },
-  vazio: { fontFamily: fontFamily.regular, fontSize: 13, color: colors.textMuted },
-  linhaVacina: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 },
-  linhaDivisoria: { borderTopWidth: 1, borderTopColor: colors.border },
-  vacinaIcone: { width: 38, height: 38, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
-  vacinaNome: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },
-  vacinaSub: { fontFamily: fontFamily.regular, fontSize: 13, color: colors.textMuted },
-  selo: { fontFamily: fontFamily.bold, fontSize: 12, borderRadius: 999, overflow: 'hidden', paddingHorizontal: 10, paddingVertical: 5 },
-  seloEmDia: { color: colors.successText, backgroundColor: colors.successSurface },
-  seloPerto: { color: colors.warningText, backgroundColor: colors.warningSurface },
-  seloVencida: { color: colors.healthText, backgroundColor: colors.healthSurface },
-  alergias: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  aviso: {
-    backgroundColor: '#FFE3E3',
-    color: '#9B2C2C',
-    fontFamily: fontFamily.bold,
-    fontSize: 12,
-    borderRadius: 14,
-    overflow: 'hidden',
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-  },
-  remedio: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  remedioNome: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.black },
-  remedioSub: { fontFamily: fontFamily.regular, fontSize: 12, color: colors.textMuted },
-  remedioDia: {
-    fontFamily: fontFamily.bold,
-    fontSize: 12,
-    color: colors.black,
-    backgroundColor: colors.background,
-    borderRadius: 999,
-    overflow: 'hidden',
-    paddingVertical: 5,
-    paddingHorizontal: 12,
-  },
-  cuidados: { flexDirection: 'row', gap: 8 },
-  cuidado: { flex: 1, minWidth: 0, backgroundColor: colors.background, borderRadius: 16, paddingVertical: 8, paddingHorizontal: 12 },
-  cuidadoRotulo: { fontFamily: fontFamily.medium, fontSize: 12, color: colors.textMuted },
-  cuidadoValor: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.black },
+  grupo: { gap: 8 },
+  // Cartão no azul da marca: o único bloco colorido da tela.
+  cartao: { backgroundColor: colors.primary, borderRadius: 24, padding: 18, gap: 14 },
+  cartaoTopo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
+  marca: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  logo: { width: 26, height: 26, borderRadius: 7 },
+  marcaTexto: { fontFamily: fontFamily.extraBold, fontSize: 15, color: colors.black },
+  selo: { fontFamily: fontFamily.bold, fontSize: 12, color: colors.successText, backgroundColor: colors.white, borderRadius: 999, overflow: 'hidden', paddingHorizontal: 10, paddingVertical: 5 },
+  seloPerigo: { color: colors.emergency },
+  identidade: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  avatar: { width: 64, height: 64, borderRadius: 20, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
+  avatarFoto: { width: 64, height: 64, borderRadius: 20 },
+  nome: { fontFamily: fontFamily.extraBold, fontSize: 26, lineHeight: 31, letterSpacing: -0.6, color: colors.black },
+  raca: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.primaryDark },
+  campos: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 10, backgroundColor: 'rgba(255,255,255,0.55)', borderRadius: 16, padding: 12 },
+  campo: { width: '50%', paddingRight: 8 },
+  campoRotulo: { fontFamily: fontFamily.semiBold, fontSize: 11, color: colors.primaryDark },
+  campoValor: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.black },
+  bloco: { borderRadius: 22, padding: 16, gap: 10, backgroundColor: colors.surface },
+  blocoTitulo: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.black },
+  opcao: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   textoLivre: { fontFamily: fontFamily.medium, fontSize: 14, lineHeight: 20, color: colors.black },
-  nota: { fontFamily: fontFamily.regular, fontSize: 11, lineHeight: 16, color: '#566070', textAlign: 'center' },
-  botaoPdf: { minHeight: 50, borderRadius: 25, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', marginBottom: 4, ...shadow.card },
-  textoPdf: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.black },
-  rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28 },
+  nota: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 17, color: colors.textMuted },
 })

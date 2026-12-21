@@ -5,7 +5,6 @@ import { HeroiOnda } from '../src/components/HeroiOnda';
 import { Icone, type NomeIcone } from '../src/components/Icone';
 import { usePets } from '../src/pets/PetsProvider';
 import { colors } from '../src/theme/colors';
-import { shadow } from '../src/theme/tokens';
 import { fontFamily } from '../src/theme/typography';
 
 type Grupo = 'Saúde' | 'Dia a dia' | 'Passeios e lugares';
@@ -207,7 +206,7 @@ const estilos = StyleSheet.create({
   celula: { width: '48.4%' },
   celulaLarga: { width: '100%' },
   flex: { flex: 1 },
-  cartao: { borderRadius: 24, padding: 16, gap: 12, minHeight: 124, backgroundColor: colors.surface, ...shadow.card },
+  cartao: { borderRadius: 22, padding: 16, gap: 12, minHeight: 124, backgroundColor: colors.surface },
   cartaoSos: { backgroundColor: colors.emergency, flexDirection: 'row', alignItems: 'center', minHeight: 0 },
   icone: {
     width: 42,

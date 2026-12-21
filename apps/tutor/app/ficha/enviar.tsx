@@ -16,7 +16,6 @@ import { FolhaQR } from '../../src/pets/FolhaQR'
 import { gerarLink, urlFicha, type OrigemLink } from '../../src/pets/linkCarteirinha'
 import { usePets } from '../../src/pets/PetsProvider'
 import { colors } from '../../src/theme/colors'
-import { shadow } from '../../src/theme/tokens'
 import { fontFamily } from '../../src/theme/typography'
 import { textoDeErro } from '../../src/lib/erros'
 
@@ -169,7 +168,7 @@ const estilos = StyleSheet.create({
   conteudo: { paddingHorizontal: 20, paddingBottom: 24, gap: 12 },
   vazio: { padding: 24, gap: 16 },
   vazioTexto: { fontFamily: fontFamily.regular, fontSize: 15, color: colors.textMuted },
-  cartao: { flexDirection: 'row', alignItems: 'center', gap: 14, borderRadius: 26, padding: 14, backgroundColor: colors.surface, ...shadow.card },
+  cartao: { flexDirection: 'row', alignItems: 'center', gap: 14, borderRadius: 22, padding: 14, backgroundColor: colors.surface },
   cartaoIcone: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   avatar: { width: 44, height: 44, borderRadius: 14, overflow: 'hidden', backgroundColor: colors.background },
   cartaoRotulo: { fontFamily: fontFamily.regular, fontSize: 14, color: colors.textMuted },
@@ -181,7 +180,7 @@ const estilos = StyleSheet.create({
   petChipAtivo: { backgroundColor: colors.black },
   petChipTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.black },
   petChipTextoAtivo: { color: colors.white },
-  secao: { fontFamily: fontFamily.bold, fontSize: 17, color: colors.black, marginTop: 8, paddingHorizontal: 2 },
+  secao: { fontFamily: fontFamily.bold, fontSize: 13, letterSpacing: 0.3, textTransform: 'uppercase', color: colors.textMuted, marginTop: 6, marginLeft: 4 },
   balao: {
     fontFamily: fontFamily.regular,
     fontSize: 15,
@@ -219,6 +218,6 @@ const estilos = StyleSheet.create({
   },
   rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28, gap: 10 },
   linha: { flexDirection: 'row', gap: 10 },
-  secundario: { height: 50, borderRadius: 25, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', ...shadow.card },
+  secundario: { height: 50, borderRadius: 25, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
   secundarioTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.black },
 })

@@ -109,7 +109,7 @@ export default function NovaSenha() {
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   pata: { position: 'absolute', right: 30, top: 54 },
-  conteudo: { paddingHorizontal: 24, paddingBottom: 32, gap: 14 },
+  conteudo: { paddingHorizontal: 20, paddingBottom: 32, gap: 14 },
   carregando: { marginTop: 32 },
   texto: { fontFamily: fontFamily.regular, fontSize: 15, lineHeight: 22, color: colors.textMuted },
   erro: { fontFamily: fontFamily.medium, fontSize: 13, color: colors.danger },

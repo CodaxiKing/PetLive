@@ -1,15 +1,15 @@
 import { useCallback, useRef, useState } from 'react';
-import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View, type ViewInstance } from 'react-native';
-import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { ActivityIndicator, Platform, ScrollView, StyleSheet, Text, View, type ViewInstance } from 'react-native';
+import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ArrowLeft } from 'phosphor-react-native/src/icons/ArrowLeft';
-import { BotaoRedondo } from '../../../src/components/Layout';
+import { Apoio, Aviso, Linha, Lista, SecaoRotulo } from '../../../src/components/Design';
+import { HeroiOnda } from '../../../src/components/HeroiOnda';
+import { Interruptor } from '../../../src/components/Interruptor';
 import { BotaoPrimario } from '../../../src/components/BotaoPrimario';
 import { EtiquetaColeira } from '../../../src/pets/EtiquetaColeira';
 import { usePets } from '../../../src/pets/PetsProvider';
 import { carregarQr, salvarQr, urlQr, type QrPet } from '../../../src/pets/qrColeira';
 import { colors } from '../../../src/theme/colors';
-import { fontFamily } from '../../../src/theme/typography';
 
 const escolhas = { show_photo: 'Foto do pet', show_phone: 'Seu telefone', show_allergies: 'Alergias e condições', show_microchip: 'Número do microchip', active: 'QR ativo' } as const;
 const iniciais = { show_photo: false, show_phone: false, show_allergies: false, show_microchip: false, active: true };
@@ -68,38 +68,46 @@ function EditorQr({ pet, nome }: { pet: string; nome: string }) {
       if (versao === ciclo.current) setErro(e instanceof Error && !/native module|RNViewShot|ExpoSharing/i.test(e.message) ? e.message : 'Não foi possível salvar a etiqueta. Atualize o app e tente novamente.');
     } finally { trava.current = false; setOcupado(false); }
   }
-  return <ScrollView style={s.tela} contentContainerStyle={{ padding: 20, paddingTop: insets.top + 16, paddingBottom: insets.bottom + 24, gap: 18 }}>
-    <View style={s.linhaTopo}>
-      <BotaoRedondo acessibilidade="Voltar" onPress={() => router.back()}><ArrowLeft size={22} color={colors.black} /></BotaoRedondo>
-      <Text accessibilityRole="header" style={s.tituloTopo}>QR da coleira</Text>
-    </View>
-    <Text style={s.texto}>Quem escanear verá o nome e a espécie de {nome}. Escolha os dados adicionais. As alterações valem também para etiquetas já impressas.</Text>
-    {carregando ? <ActivityIndicator /> : carregado ? <>
-      {(Object.keys(escolhas) as (keyof typeof escolhas)[]).map((k) => <View key={k} style={s.linha}>
-        <Text style={s.texto}>{escolhas[k]}</Text><Switch accessibilityLabel={escolhas[k]} value={campos[k]} disabled={ocupado} onValueChange={(v) => setCampos((c) => ({ ...c, [k]: v }))} />
-      </View>)}
-      <BotaoPrimario titulo={salvo ? 'Salvar permissões' : 'Gerar QR'} carregando={ocupado} onPress={() => { void executar(false); }} />
-      {salvo?.active ? <>
-        <View ref={etiqueta} collapsable={false} onLayout={() => setPronto(true)} style={s.etiqueta}>
-          <EtiquetaColeira nome={nome} url={urlQr(salvo.code)} />
+  const chaves = Object.keys(escolhas) as (keyof typeof escolhas)[];
+  return <View style={s.tela}>
+    <HeroiOnda subtitulo={nome} titulo="QR da coleira" />
+    <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 4, paddingBottom: insets.bottom + 24, gap: 14 }}>
+      {carregando ? <ActivityIndicator color={colors.primaryDeep} /> : carregado ? <>
+        {salvo?.active ? (
+          <View ref={etiqueta} collapsable={false} onLayout={() => setPronto(true)} style={s.etiqueta}>
+            <EtiquetaColeira nome={nome} url={urlQr(salvo.code)} />
+          </View>
+        ) : salvo ? <Aviso titulo="QR desativado" sub="A etiqueta não mostra dados até você ativar de novo." tom="neutro" /> : (
+          <Aviso titulo="Crie o QR da coleira" sub="Quem achar o pet escaneia e fala com você. Escolha abaixo o que aparece." tom="azul" />
+        )}
+
+        <View style={s.grupo}>
+          <SecaoRotulo texto="QUEM LER O QR VÊ" />
+          <Lista>
+            <Linha titulo="Nome e espécie" sub="Sempre aparecem" icone="pata" tom="roxo" />
+            {chaves.filter((k) => k !== 'active').map((k) => (
+              <Linha key={k} titulo={escolhas[k]} direita={<Interruptor rotulo={escolhas[k]} ligado={campos[k]} desabilitado={ocupado} onToggle={() => setCampos((c) => ({ ...c, [k]: !c[k] }))} />} />
+            ))}
+          </Lista>
+          <Lista>
+            <Linha titulo={escolhas.active} sub="Desligado, a etiqueta não mostra nada" direita={<Interruptor rotulo={escolhas.active} ligado={campos.active} desabilitado={ocupado} onToggle={() => setCampos((c) => ({ ...c, active: !c.active }))} />} />
+          </Lista>
         </View>
-        <Text style={s.texto}>Página pública: nome e espécie{salvo.show_photo ? ', foto' : ''}{salvo.show_phone ? ', telefone do tutor' : ''}{salvo.show_allergies ? ', alergias e condições' : ''}{salvo.show_microchip ? ', número do microchip (se cadastrado)' : ''}. O endereço permanece o mesmo ao salvar.</Text>
-        {alterado ? <Text style={s.texto}>Salve as permissões antes de baixar.</Text> : null}
-        <BotaoPrimario titulo="Baixar etiqueta PNG" desabilitado={alterado || !pronto || ocupado} onPress={() => { void executar(true); }} />
-      </> : salvo ? <Text style={s.texto}>QR desativado. A etiqueta não mostra dados até você ativar novamente.</Text> : null}
-    </> : null}
-    {erro ? <View><Text accessibilityRole="alert" style={s.erro}>{erro}</Text><Pressable accessibilityRole="button" onPress={() => setTentativa((n) => n + 1)}><Text style={s.link}>Recarregar QR</Text></Pressable></View> : null}
-    <Text style={s.texto}>Ao ativar foto, telefone, alergias ou microchip, você permite que qualquer pessoa com a etiqueta ou o link veja esses dados. Você pode desativar o QR a qualquer momento. Não incluímos endereço ou histórico de saúde.</Text>
-  </ScrollView>;
+
+        {salvo && !alterado ? null : <BotaoPrimario titulo={salvo ? 'Salvar permissões' : 'Gerar QR'} carregando={ocupado} onPress={() => { void executar(false); }} />}
+        {salvo?.active ? (
+          alterado ? <Apoio texto="Salve as permissões antes de baixar a etiqueta." /> : (
+            <BotaoPrimario titulo="Salvar imagem da etiqueta" desabilitado={!pronto || ocupado} onPress={() => { void executar(true); }} />
+          )
+        ) : null}
+      </> : null}
+      {erro ? <Aviso titulo={erro} tom="perigo" acao="Recarregar" onAcao={() => setTentativa((n) => n + 1)} /> : null}
+      <Apoio texto="As escolhas valem também para etiquetas já impressas, e o endereço do QR não muda. Ao ligar foto, telefone, alergias ou microchip, qualquer pessoa com a etiqueta ou o link vê esses dados. Endereço e histórico de saúde nunca aparecem." />
+    </ScrollView>
+  </View>;
 }
 const s = StyleSheet.create({
-  // Versão 2: voltar e título na mesma linha.
-  linhaTopo: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  tituloTopo: { flex: 1, fontFamily: fontFamily.bold, fontSize: 26, lineHeight: 31, letterSpacing: -0.8, color: colors.black },
-  tela: { flex: 1, backgroundColor: colors.background }, titulo: { fontFamily: fontFamily.bold, fontSize: 25, color: colors.black },
-  texto: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 21, color: colors.black },
-  link: { color: colors.primaryDeep, fontFamily: fontFamily.bold, paddingVertical: 10 },
-  linha: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  etiqueta: { backgroundColor: colors.white, width: '100%', maxWidth: 360, alignSelf: 'center', borderRadius: 28, overflow: 'hidden' },
-  erro: { color: '#A32035', fontSize: 14 },
+  tela: { flex: 1, backgroundColor: colors.background },
+  grupo: { gap: 8 },
+  etiqueta: { backgroundColor: colors.white, width: '100%', maxWidth: 360, alignSelf: 'center', borderRadius: 24, overflow: 'hidden' },
 });

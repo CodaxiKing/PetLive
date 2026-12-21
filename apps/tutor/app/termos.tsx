@@ -192,7 +192,7 @@ export default function Termos() {
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1 },
-  conteudo: { paddingHorizontal: 24, paddingBottom: spacing.lg, gap: spacing.sm },
+  conteudo: { paddingHorizontal: 20, paddingBottom: spacing.lg, gap: spacing.sm },
   item: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -230,7 +230,7 @@ const estilos = StyleSheet.create({
     textAlign: 'center',
     paddingHorizontal: 6,
   },
-  rodape: { paddingHorizontal: 24, paddingTop: 12, paddingBottom: 28 },
+  rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28 },
   fundoModal: { flex: 1, backgroundColor: colors.overlay, justifyContent: 'flex-end' },
   folha: {
     backgroundColor: colors.surface,

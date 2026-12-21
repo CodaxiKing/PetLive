@@ -6,7 +6,7 @@ import { ArrowLeft } from 'phosphor-react-native/src/icons/ArrowLeft';
 import { BotaoRedondo } from '../../src/components/Layout';
 import { cancelarEvento, dataHoraEvento, meusEventos, STATUS_EVENTO, TIPO_EVENTO, type EventoMeu } from '../../src/mapa/eventos';
 import { colors } from '../../src/theme/colors';
-import { radius, shadow, spacing } from '../../src/theme/tokens';
+import { radius, spacing } from '../../src/theme/tokens';
 import { fontFamily, typography } from '../../src/theme/typography';
 import { textoDeErro } from '../../src/lib/erros';
 
@@ -91,7 +91,7 @@ const estilos = StyleSheet.create({
   titulo: { ...typography.h1, fontFamily: fontFamily.bold, fontSize: 32, lineHeight: 38, letterSpacing: -1.1, color: colors.black },
   subtitulo: { ...typography.body, color: colors.textMuted, marginTop: spacing.xs },
   lista: { paddingHorizontal: spacing.xl, paddingBottom: 48, gap: spacing.md },
-  card: { backgroundColor: colors.surface, padding: spacing.lg, borderRadius: radius.xl, gap: spacing.sm, ...shadow.card },
+  card: { backgroundColor: colors.surface, padding: spacing.lg, borderRadius: radius.xl, gap: spacing.sm },
   linha: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.sm },
   tipo: { ...typography.captionMedium, color: colors.primaryDeep },
   status: { ...typography.captionMedium, color: colors.warningText },
@@ -103,7 +103,7 @@ const estilos = StyleSheet.create({
   cancelarTexto: { ...typography.captionMedium, color: colors.danger },
   editar: { alignSelf: 'flex-start', marginTop: spacing.xs },
   editarTexto: { ...typography.captionMedium, color: colors.primaryDeep },
-  vazio: { margin: spacing.xl, padding: spacing.xl, borderRadius: radius.xl, backgroundColor: colors.surface, gap: spacing.sm, ...shadow.card },
+  vazio: { margin: spacing.xl, padding: spacing.xl, borderRadius: radius.xl, backgroundColor: colors.surface, gap: spacing.sm },
   vazioTitulo: { ...typography.bodyMedium, fontFamily: fontFamily.bold, color: colors.black },
   vazioTexto: { ...typography.body, color: colors.textMuted },
 });

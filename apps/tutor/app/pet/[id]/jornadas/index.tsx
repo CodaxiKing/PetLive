@@ -152,12 +152,12 @@ export default function TelaJornadas() {
 
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
-  conteudo: { paddingHorizontal: 24, paddingBottom: 40, gap: 12 },
+  conteudo: { paddingHorizontal: 20, paddingBottom: 40, gap: 12 },
   flex: { flex: 1, minWidth: 0 },
   intro: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: colors.text },
   carregando: { marginTop: 24 },
   erro: { fontFamily: fontFamily.medium, fontSize: 14, color: colors.danger },
-  secao: { fontFamily: fontFamily.bold, fontSize: 17, color: colors.black, marginTop: 4 },
+  secao: { fontFamily: fontFamily.bold, fontSize: 13, letterSpacing: 0.3, textTransform: 'uppercase', color: colors.textMuted, marginTop: 6, marginLeft: 4 },
   cartao: { backgroundColor: colors.surface, borderRadius: 22, padding: 16, gap: 8 },
   cartaoAntigo: { opacity: 0.8 },
   linha: { flexDirection: 'row', alignItems: 'center', gap: 12 },

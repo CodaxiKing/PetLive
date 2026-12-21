@@ -23,7 +23,7 @@ import { pedirNovaSenha } from '../../src/auth/senha';
 import { telefoneValido } from '../../src/lib/mascaras';
 import { supabase, supabaseConfigurado } from '../../src/lib/supabase';
 import { colors } from '../../src/theme/colors';
-import { shadow, spacing } from '../../src/theme/tokens';
+import { spacing } from '../../src/theme/tokens';
 import { fontFamily, typography } from '../../src/theme/typography';
 import { textoDeErro } from '../../src/lib/erros';
 
@@ -462,7 +462,6 @@ const estilos = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 2,
-    ...shadow.card,
   },
   conteudo: {
     paddingHorizontal: 24,

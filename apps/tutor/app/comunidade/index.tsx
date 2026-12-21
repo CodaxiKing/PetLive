@@ -87,7 +87,7 @@ export default function Comunidade() {
 
   return (
     <View style={estilos.tela}>
-      <HeroiOnda subtitulo="Rede social" titulo="Comunidade" altura={180} />
+      <HeroiOnda subtitulo="Rede social" titulo="Comunidade" />
       {!feed ? (
         <View style={estilos.centro}>{erro ? <Text style={estilos.vazio}>{erro}</Text> : <ActivityIndicator color={colors.primaryDeep} />}</View>
       ) : (
@@ -116,7 +116,7 @@ export default function Comunidade() {
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   centro: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
-  lista: { paddingHorizontal: 24, paddingBottom: 32 },
+  lista: { paddingHorizontal: 20, paddingTop: 4, paddingBottom: 32 },
   cabecalho: { marginBottom: 12, gap: 8 },
   historias: { gap: 14, paddingVertical: 4 },
   historia: { alignItems: 'center', gap: 6, width: 64 },
@@ -126,7 +126,7 @@ const estilos = StyleSheet.create({
   historiaNome: { fontFamily: fontFamily.semiBold, fontSize: 12, color: colors.black, maxWidth: 64 },
   dica: { fontFamily: fontFamily.regular, fontSize: 12, color: colors.textMuted },
   separador: { height: 12 },
-  vazioCartao: { backgroundColor: colors.surface, borderRadius: 24, padding: 18, gap: 6 },
+  vazioCartao: { backgroundColor: colors.surface, borderRadius: 22, padding: 18, gap: 6 },
   vazioTitulo: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.black },
   vazio: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: colors.textMuted },
 });

@@ -7,6 +7,7 @@ import { Tocavel } from '../src/components/Animacoes'
 import { BotaoPrimario } from '../src/components/BotaoPrimario'
 import { Campo } from '../src/components/Campo'
 import { HeroiOnda } from '../src/components/HeroiOnda'
+import { Apoio, Linha, Lista, SecaoRotulo } from '../src/components/Design'
 import { Icone } from '../src/components/Icone'
 import { Interruptor } from '../src/components/Interruptor'
 import { mensagemDeErro } from '../src/lib/cacheOffline'
@@ -205,7 +206,7 @@ function FormularioPerfil({ tutorId }: { tutorId: string }) {
 
   return (
     <KeyboardAvoidingView style={estilos.tela} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <HeroiOnda subtitulo="Perfil" titulo="Editar perfil" altura={200} />
+      <HeroiOnda subtitulo="Perfil" titulo="Meus dados" />
       <ScrollView contentContainerStyle={estilos.conteudo} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <View style={estilos.fotoBloco}>
           <Tocavel accessibilityRole="button" accessibilityLabel="Trocar foto do perfil" onPress={trocarFoto} style={estilos.foto}>
@@ -216,8 +217,8 @@ function FormularioPerfil({ tutorId }: { tutorId: string }) {
           </Tocavel>
           <Text style={estilos.fotoTexto}>{foto ? 'Trocar foto' : 'Adicionar foto'}</Text>
         </View>
-        <Campo rotulo="Como você quer ser chamado" variante="roxo" autoCapitalize="words" value={dados.nome} onChangeText={(v) => mudar('nome', v)} maxLength={60} />
-        <Campo rotulo="Celular com DDD" variante="amarelo" mascara="telefone" placeholder="(21) 99999-9999" value={dados.telefone} onChangeText={(v) => mudar('telefone', v)} />
+        <Campo rotulo="Como você quer ser chamado" autoCapitalize="words" value={dados.nome} onChangeText={(v) => mudar('nome', v)} maxLength={60} />
+        <Campo rotulo="Celular com DDD" mascara="telefone" placeholder="(21) 99999-9999" value={dados.telefone} onChangeText={(v) => mudar('telefone', v)} />
         <View style={estilos.linha}>
           <View style={estilos.flex}>
             <Text style={estilos.linhaTitulo}>Este celular tem WhatsApp</Text>
@@ -225,38 +226,28 @@ function FormularioPerfil({ tutorId }: { tutorId: string }) {
           </View>
           <Interruptor ligado={dados.whatsapp} rotulo="Este celular tem WhatsApp" onToggle={() => mudar('whatsapp', !dados.whatsapp)} />
         </View>
-        <Campo rotulo="Cidade" variante="azul" autoCapitalize="words" placeholder="Rio de Janeiro" value={dados.cidade} onChangeText={(v) => mudar('cidade', v)} maxLength={60} />
+        <Campo rotulo="Cidade" autoCapitalize="words" placeholder="Rio de Janeiro" value={dados.cidade} onChangeText={(v) => mudar('cidade', v)} maxLength={60} />
         <Tocavel accessibilityRole="button" onPress={usarLocalizacao} disabled={localizando} style={estilos.localizacao}>
           {localizando ? <ActivityIndicator size="small" color={colors.primaryDeep} /> : <Icone nome="mira" size={16} cor={colors.primaryDeep} espessura={2.2} />}
           <Text style={estilos.localizacaoTexto}>Usar minha localização</Text>
         </Tocavel>
 
-        <Text style={estilos.secao}>Contato de emergência</Text>
+        <SecaoRotulo texto="CONTATO DE EMERGÊNCIA" />
         <Text style={estilos.ajuda}>Alguém para a clínica ou o cuidador procurar se não conseguirem falar com você.</Text>
-        <Campo rotulo="Nome" variante="verde" autoCapitalize="words" placeholder="Ex.: Ana (irmã)" value={dados.contato_emergencia_nome} onChangeText={(v) => mudar('contato_emergencia_nome', v)} maxLength={60} />
-        <Campo rotulo="Celular" variante="verde" mascara="telefone" placeholder="(21) 99999-9999" value={dados.contato_emergencia_telefone} onChangeText={(v) => mudar('contato_emergencia_telefone', v)} />
+        <Campo rotulo="Nome" autoCapitalize="words" placeholder="Ex.: Ana (irmã)" value={dados.contato_emergencia_nome} onChangeText={(v) => mudar('contato_emergencia_nome', v)} maxLength={60} />
+        <Campo rotulo="Celular" mascara="telefone" placeholder="(21) 99999-9999" value={dados.contato_emergencia_telefone} onChangeText={(v) => mudar('contato_emergencia_telefone', v)} />
 
-        <Text style={estilos.secao}>Conta</Text>
-        <Tocavel accessibilityRole="button" accessibilityLabel="Alterar e-mail de acesso" onPress={() => router.push('/alterar-email')} style={estilos.linha}>
-          <View style={estilos.flex}>
-            <Text style={estilos.linhaSub}>E-mail de acesso</Text>
-            <Text style={estilos.linhaTitulo} numberOfLines={1}>{user?.email ?? '—'}</Text>
-          </View>
-          <Icone nome="seta" size={18} cor="#566070" />
-        </Tocavel>
-        {temSenha(user) ? (
-          <Tocavel accessibilityRole="button" onPress={() => router.push('/alterar-senha')} style={estilos.linha}>
-            <View style={estilos.flex}>
-              <Text style={estilos.linhaTitulo}>Alterar senha</Text>
-              <Text style={estilos.linhaSub}>Pede a senha atual antes da nova</Text>
-            </View>
-            <Icone nome="seta" size={18} espessura={2} />
-          </Tocavel>
-        ) : (
-          <Text style={estilos.ajuda}>Você entra com Google ou Apple, então não há senha do PetLive para trocar.</Text>
-        )}
+        <SecaoRotulo texto="CONTA" />
+        <Lista>
+          <Linha titulo={user?.email ?? '—'} sub="E-mail de acesso" icone="documento" tom="azul" rotuloAcessivel="Alterar e-mail de acesso" onPress={() => router.push('/alterar-email')} />
+          {temSenha(user) ? (
+            <Linha titulo="Alterar senha" sub="Pede a senha atual antes da nova" icone="cadeado" tom="neutro" onPress={() => router.push('/alterar-senha')} />
+          ) : (
+            <Linha titulo="Sem senha do PetLive" sub="Você entra com Google ou Apple" icone="cadeado" tom="neutro" />
+          )}
+        </Lista>
 
-        <Text style={estilos.nota}>Seu e-mail não aparece para ninguém. O celular e o contato de emergência só aparecem nos links que você enviar e quando você liberar.</Text>
+        <Apoio texto="Seu e-mail não aparece para ninguém. O celular e o contato de emergência só aparecem nos links que você enviar e quando você liberar." />
       </ScrollView>
       <View style={estilos.rodape}>
         <BotaoPrimario titulo="Salvar" carregando={salvando} desabilitado={enviandoFoto} onPress={salvar} />
@@ -270,14 +261,12 @@ const estilos = StyleSheet.create({
   centro: { alignItems: 'center', justifyContent: 'center' },
   falhaCarga: { paddingHorizontal: 24, gap: 20, width: '100%' },
   flex: { flex: 1, minWidth: 0 },
-  conteudo: { paddingHorizontal: 24, paddingBottom: 24, gap: 12 },
-  linha: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 24, paddingVertical: 12, paddingHorizontal: 18 },
+  conteudo: { paddingHorizontal: 20, paddingTop: 4, paddingBottom: 24, gap: 12 },
+  linha: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 22, paddingVertical: 14, paddingHorizontal: 16 },
   linhaTitulo: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },
   linhaSub: { fontFamily: fontFamily.regular, fontSize: 12, color: '#566070' },
-  secao: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.black, marginTop: 8 },
-  ajuda: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: '#566070', marginTop: -6 },
-  nota: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 17, color: '#566070', marginTop: 4 },
-  rodape: { paddingHorizontal: 24, paddingTop: 12, paddingBottom: 28 },
+  ajuda: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted, marginTop: -4, marginLeft: 4 },
+  rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28 },
   fotoBloco: { alignItems: 'center', gap: 6, paddingTop: 8, marginBottom: 4 },
   foto: { width: 92, height: 92, borderRadius: 46, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
   fotoImagem: { width: 92, height: 92, borderRadius: 46 },

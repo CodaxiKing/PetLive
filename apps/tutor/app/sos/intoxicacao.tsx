@@ -24,7 +24,7 @@ import { HeroiOnda } from '../../src/components/HeroiOnda';
 import { buscarToxicos, textoRevisao, type ItemToxico } from '../../src/sos/conteudo';
 import { usePacoteEmergencia } from '../../src/sos/pacote';
 import { colors } from '../../src/theme/colors';
-import { shadow, spacing } from '../../src/theme/tokens';
+import { spacing } from '../../src/theme/tokens';
 import { typography } from '../../src/theme/typography';
 import { estaOffline } from '../../src/lib/cacheOffline';
 import { registrarEvento } from '../../src/lib/eventos';
@@ -186,7 +186,6 @@ const estilos = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
     paddingHorizontal: 18,
-    ...shadow.card,
   },
   buscaCampo: {
     flex: 1,
@@ -195,7 +194,7 @@ const estilos = StyleSheet.create({
     color: colors.black,
     paddingVertical: 0,
   },
-  lista: { backgroundColor: colors.surface, borderRadius: 26, ...shadow.card },
+  lista: { backgroundColor: colors.surface, borderRadius: 22 },
   item: { paddingVertical: 14, paddingHorizontal: 16, gap: 10 },
   divisor: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
   itemTopo: { flexDirection: 'row', alignItems: 'center', gap: 14 },

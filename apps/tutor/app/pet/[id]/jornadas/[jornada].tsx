@@ -153,7 +153,7 @@ export default function TelaJornada() {
 
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
-  conteudo: { paddingHorizontal: 24, paddingBottom: 40, gap: 12 },
+  conteudo: { paddingHorizontal: 20, paddingBottom: 40, gap: 12 },
   flex: { flex: 1, minWidth: 0 },
   carregando: { marginTop: 24 },
   erro: { fontFamily: fontFamily.medium, fontSize: 14, color: colors.danger },
@@ -161,7 +161,7 @@ const estilos = StyleSheet.create({
   resumoTexto: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.black },
   barra: { height: 8, borderRadius: 4, backgroundColor: colors.white, overflow: 'hidden' },
   barraCheia: { height: 8, borderRadius: 4, backgroundColor: colors.primaryDeep },
-  lista: { backgroundColor: colors.surface, borderRadius: 24, paddingHorizontal: 16, paddingVertical: 4 },
+  lista: { backgroundColor: colors.surface, borderRadius: 22, paddingHorizontal: 16, paddingVertical: 4 },
   etapa: { flexDirection: 'row', gap: 12, paddingVertical: 14 },
   divisoria: { borderTopWidth: 1, borderTopColor: colors.border },
   etapaTitulo: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },

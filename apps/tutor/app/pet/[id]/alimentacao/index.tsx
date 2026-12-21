@@ -1,11 +1,11 @@
 import { useCallback, useState } from 'react'
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
-import { Tocavel } from '../../../../src/components/Animacoes'
+import { Surgir } from '../../../../src/components/Animacoes'
+import { Apoio, Aviso, BotaoLinha, Destaque, Etiqueta, Linha, Lista, SecaoRotulo } from '../../../../src/components/Design'
 import { AvisoOffline } from '../../../../src/components/AvisoOffline'
 import { BotaoPrimario } from '../../../../src/components/BotaoPrimario'
 import { HeroiOnda } from '../../../../src/components/HeroiOnda'
-import { Icone } from '../../../../src/components/Icone'
 import { apagarServida, carregarAlimentacao, definirComeu, registrarPetisco, servirRefeicao, type DadosAlimentacao } from '../../../../src/alimentacao/dados'
 import {
   AVISO_ALIMENTACAO,
@@ -182,187 +182,134 @@ export default function TelaAlimentacao() {
 
         {dados ? (
           <>
-            <Tocavel
-              accessibilityRole="button"
-              accessibilityLabel={dados.restricoes.length ? `Não pode comer: ${textoRestricoes(dados.restricoes)}` : 'Restrições alimentares: nenhuma cadastrada'}
-              onPress={() => ir('/pet/[id]/alimentacao/restricoes')}
-              style={[estilos.restricoes, dados.restricoes.length === 0 && estilos.restricoesVazio]}
-            >
-              <View style={estilos.flex}>
-                <Text style={estilos.restricoesTitulo}>{dados.restricoes.length ? 'Não pode comer' : 'Restrições alimentares'}</Text>
-                <Text style={estilos.restricoesTexto}>{dados.restricoes.length ? textoRestricoes(dados.restricoes) : 'Nenhuma cadastrada. Toque para adicionar alergias e alimentos proibidos pelo veterinário.'}</Text>
-              </View>
-              <Icone nome="seta" size={16} cor={colors.black} />
-            </Tocavel>
+            {dieta ? (
+              <Surgir>
+                <Destaque
+                  rotulo={dieta.dieta_terapeutica ? `DIETA ${dieta.dieta_terapeutica.toLocaleUpperCase('pt-BR')}` : rotuloAbordagem(dieta.abordagem).toLocaleUpperCase('pt-BR')}
+                  valor={dieta.kcal_dia ? `${calorias?.kcal ?? 0} de ${dieta.kcal_dia} kcal` : `por ${dieta.profissional}`}
+                  barra={dieta.kcal_dia ? Math.min(100, meta?.porcentagem ?? 0) : undefined}
+                  etiqueta={
+                    revisaoVencida(dieta, hoje)
+                      ? { texto: 'Revisar', tom: 'atencao' }
+                      : meta
+                        ? { texto: TEXTO_SITUACAO[meta.situacao], tom: meta.situacao === 'acima' ? 'atencao' : meta.situacao === 'na_meta' ? 'ok' : 'neutro' }
+                        : undefined
+                  }
+                  sub={[
+                    dieta.kcal_dia ? `Meta de ${dieta.profissional}` : null,
+                    calorias?.semDado ? `${calorias.semDado} ${calorias.semDado === 1 ? 'item' : 'itens'} sem calorias cadastradas` : null,
+                    revisaoVencida(dieta, hoje) ? 'Hora de revisar a dieta com o profissional' : null,
+                  ].filter(Boolean).join(' · ') || null}
+                  onPress={() => ir('/pet/[id]/alimentacao/dieta')}
+                />
+              </Surgir>
+            ) : null}
 
-            <Tocavel
-              accessibilityRole="button"
-              accessibilityLabel={dieta ? `Dieta do veterinário: ${dieta.dieta_terapeutica ?? rotuloAbordagem(dieta.abordagem)}` : 'Cadastrar a dieta do veterinário'}
-              onPress={() => ir('/pet/[id]/alimentacao/dieta')}
-              style={estilos.bloco}
-            >
-              <View style={estilos.blocoTopo}>
-                <View style={estilos.flex}>
-                  <Text style={estilos.secao}>{dieta ? (dieta.dieta_terapeutica ? `Dieta ${dieta.dieta_terapeutica.toLocaleLowerCase('pt-BR')}` : rotuloAbordagem(dieta.abordagem)) : 'Dieta do veterinário'}</Text>
-                  <Text style={estilos.sub}>
-                    {dieta
-                      ? [dieta.kcal_dia ? `Meta de ${dieta.kcal_dia} kcal por dia` : null, `por ${dieta.profissional}`].filter(Boolean).join(' · ')
-                      : 'Meta de calorias, dieta terapêutica ou plano de alimentação natural passado pelo profissional'}
-                  </Text>
-                  {meta && calorias ? (
-                    <>
-                      <View style={estilos.barra} accessibilityLabel={`Hoje: ${calorias.kcal} de ${dieta!.kcal_dia} kcal`}>
-                        <View style={[estilos.barraCheia, { width: `${Math.min(100, meta.porcentagem)}%` }, meta.situacao === 'acima' && estilos.barraAcima]} />
-                      </View>
-                      <Text style={meta.situacao === 'acima' ? estilos.atrasada : estilos.sub}>
-                        Hoje: {calorias.kcal} de {dieta!.kcal_dia} kcal · {TEXTO_SITUACAO[meta.situacao]}
-                        {calorias.semDado ? ` · ${calorias.semDado} ${calorias.semDado === 1 ? 'item' : 'itens'} sem calorias cadastradas` : ''}
-                      </Text>
-                    </>
-                  ) : null}
-                  {dieta && revisaoVencida(dieta, hoje) ? <Text style={estilos.atrasada}>Hora de revisar a dieta com o profissional</Text> : null}
-                </View>
-                <Icone nome="seta" size={16} cor={colors.textMuted} />
-              </View>
-            </Tocavel>
+            {dados.restricoes.length ? (
+              <Aviso titulo="Não pode comer" sub={textoRestricoes(dados.restricoes)} tom="atencao" acao="Ver" onAcao={() => ir('/pet/[id]/alimentacao/restricoes')} />
+            ) : null}
 
-            <Tocavel accessibilityRole="button" accessibilityLabel="Posso dar isso? Consultar se um alimento é seguro" onPress={() => router.push({ pathname: '/alimentacao/consultor', params: { pet: pet.id } })} style={[estilos.bloco, estilos.blocoTopo]}>
-              <View style={estilos.flex}>
-                <Text style={estilos.secao}>Posso dar isso?</Text>
-                <Text style={estilos.sub}>Busque um alimento e veja se é seguro, pede moderação ou é tóxico</Text>
-              </View>
-              <Icone nome="seta" size={16} cor={colors.textMuted} />
-            </Tocavel>
-
-            <View style={estilos.bloco}>
-              <View style={estilos.blocoTopo}>
-                <View style={estilos.flex}>
-                  <Text style={estilos.secao}>Refeições de hoje</Text>
-                  <Text style={estilos.sub}>
-                    {resumoDoDia(refeicoes)}
-                    {total ? ` · plano de ${total} por dia` : ''}
-                  </Text>
-                </View>
+            <Surgir indice={1} style={estilos.grupo}>
+              <SecaoRotulo texto={`REFEIÇÕES DE HOJE · ${resumoDoDia(refeicoes).toLocaleUpperCase('pt-BR')}`} />
+              <Lista>
+                {refeicoes.map((r) => {
+                  const autor = r.servida ? porQuem(r.servida) : null
+                  const titulo = `${r.plano.horario} · ${r.alimento?.nome ?? 'Alimento'}`
+                  const comeu = r.servida ? rotuloComeu(r.servida.comeu) : null
+                  return (
+                    <Linha
+                      key={r.plano.id}
+                      marcado={Boolean(r.servida)}
+                      titulo={titulo}
+                      sub={
+                        r.servida
+                          ? [`Servida às ${horaDe(r.servida.servida_em)}${autor ? ` por ${autor}` : ''}`, comeu?.toLocaleLowerCase('pt-BR')].filter(Boolean).join(' · ')
+                          : [formatarQuantidade(r.plano.quantidade, r.plano.unidade), r.plano.observacao, r.atrasada ? 'ainda não marcada' : null].filter(Boolean).join(' · ')
+                      }
+                      direita={
+                        r.servida || somenteLeitura ? null : (
+                          <BotaoLinha texto={servindo === r.plano.id ? '…' : 'Servi'} desabilitado={servindo != null} onPress={() => servir(r)} />
+                        )
+                      }
+                      rotuloAcessivel={r.servida ? `Refeição das ${r.plano.horario} servida. Abrir opções` : `Editar a refeição das ${r.plano.horario}`}
+                      onPress={somenteLeitura ? undefined : r.servida ? () => opcoesDaServida(r.servida!, titulo) : () => ir('/pet/[id]/alimentacao/refeicao', { refeicao: r.plano.id })}
+                    />
+                  )
+                })}
+                {refeicoes.length === 0 ? (
+                  <Linha
+                    titulo={dados.alimentos.length === 0 ? 'Cadastre a ração primeiro' : 'Nenhuma refeição no plano'}
+                    sub={dados.alimentos.length === 0 ? 'Com ela o app monta o plano de refeições.' : 'Adicione os horários e as quantidades do veterinário ou da embalagem.'}
+                  />
+                ) : null}
                 {somenteLeitura || dados.alimentos.length === 0 ? null : (
-                  <Pressable accessibilityRole="button" accessibilityLabel="Adicionar refeição ao plano" hitSlop={10} onPress={() => ir('/pet/[id]/alimentacao/refeicao')}>
-                    <Text style={estilos.acao}>Adicionar</Text>
-                  </Pressable>
+                  <Linha titulo="Adicionar refeição" sub={total ? `Plano de ${total} por dia` : null} icone="relogio" tom="dia" onPress={() => ir('/pet/[id]/alimentacao/refeicao')} />
                 )}
-              </View>
-              {refeicoes.length === 0 ? (
-                <Text style={estilos.sub}>
-                  {dados.alimentos.length === 0 ? 'Cadastre a ração ou o alimento do pet para montar o plano de refeições.' : 'Adicione os horários e as quantidades orientadas pelo veterinário ou pela embalagem.'}
-                </Text>
-              ) : null}
-              {refeicoes.map((r, i) => {
-                const autor = r.servida ? porQuem(r.servida) : null
-                const titulo = `${r.plano.horario} · ${r.alimento?.nome ?? 'Alimento'}`
-                return (
-                  <View key={r.plano.id} style={[estilos.refeicao, i > 0 && estilos.divisoria]}>
-                    <Pressable accessibilityRole="button" accessibilityLabel={`Editar a refeição das ${r.plano.horario}`} disabled={somenteLeitura} onPress={() => ir('/pet/[id]/alimentacao/refeicao', { refeicao: r.plano.id })} style={estilos.flex}>
-                      <Text style={estilos.refeicaoTitulo} numberOfLines={1}>{titulo}</Text>
-                      <Text style={estilos.sub} numberOfLines={2}>
-                        {formatarQuantidade(r.plano.quantidade, r.plano.unidade)}
-                        {r.plano.observacao ? ` · ${r.plano.observacao}` : ''}
-                      </Text>
-                      {r.servida ? (
-                        <Text style={estilos.feito}>
-                          Servida às {horaDe(r.servida.servida_em)}
-                          {autor ? ` por ${autor}` : ''}
-                          {rotuloComeu(r.servida.comeu) ? ` · ${rotuloComeu(r.servida.comeu)!.toLocaleLowerCase('pt-BR')}` : ''}
-                        </Text>
-                      ) : r.atrasada ? (
-                        <Text style={estilos.atrasada}>Ainda não foi marcada</Text>
-                      ) : null}
-                    </Pressable>
-                    {r.servida ? (
-                      <Pressable accessibilityRole="button" accessibilityLabel={`Refeição das ${r.plano.horario} servida. Abrir opções`} hitSlop={8} onPress={() => opcoesDaServida(r.servida!, titulo)} style={[estilos.botao, estilos.botaoFeito]}>
-                        <Icone nome="check" size={16} cor={colors.white} espessura={2.4} />
-                      </Pressable>
-                    ) : (
-                      <Pressable
-                        accessibilityRole="button"
-                        accessibilityLabel={`Marcar a refeição das ${r.plano.horario} como servida`}
-                        disabled={somenteLeitura || servindo != null}
-                        onPress={() => servir(r)}
-                        style={({ pressed }) => [estilos.botao, pressed && { opacity: 0.7 }]}
-                      >
-                        {servindo === r.plano.id ? <ActivityIndicator size="small" color={colors.black} /> : <Text style={estilos.botaoTexto}>Servi</Text>}
-                      </Pressable>
-                    )}
-                  </View>
-                )
-              })}
+              </Lista>
+            </Surgir>
+
+            <Surgir indice={2} style={estilos.grupo}>
+              <SecaoRotulo texto="PETISCOS DE HOJE" />
+              <Lista>
+                {petiscos.map((s) => (
+                  <Pressable key={s.id} accessibilityRole="button" accessibilityHint={somenteLeitura ? undefined : 'Segure para apagar'} onLongPress={() => apagarPetisco(s)}>
+                    <Linha titulo={s.alimento_nome} sub={[horaDe(s.servida_em), formatarQuantidade(s.quantidade, s.unidade), porQuem(s)].filter(Boolean).join(' · ')} />
+                  </Pressable>
+                ))}
+                {somenteLeitura ? (
+                  petiscos.length === 0 ? <Linha titulo="Nenhum petisco hoje" /> : null
+                ) : (
+                  <Linha titulo="Dei um petisco" sub={petiscos.length === 0 ? 'Nenhum registrado hoje' : null} icone="pata" tom="dia" onPress={() => setPetisco({ nome: '', quantidade: '' })} />
+                )}
+              </Lista>
+            </Surgir>
+
+            <Lista>
+              <Linha
+                titulo="Posso dar isso?"
+                sub="Busque um alimento: seguro, com moderação ou tóxico"
+                icone="busca"
+                tom="azul"
+                rotuloAcessivel="Posso dar isso? Consultar se um alimento é seguro"
+                onPress={() => router.push({ pathname: '/alimentacao/consultor', params: { pet: pet.id } })}
+              />
+              {dieta ? null : (
+                <Linha titulo="Dieta do veterinário" sub="Meta de calorias ou dieta terapêutica do profissional" icone="documento" tom="azul" onPress={() => ir('/pet/[id]/alimentacao/dieta')} />
+              )}
+              {dados.restricoes.length ? null : (
+                <Linha titulo="Restrições alimentares" sub="Alergias e o que o veterinário proibiu" icone="alerta" tom="atencao" onPress={() => ir('/pet/[id]/alimentacao/restricoes')} />
+              )}
+            </Lista>
+
+            <View style={estilos.grupo}>
+              <SecaoRotulo texto="RAÇÃO E ALIMENTOS" />
+              <Lista>
+                {dados.alimentos.map((a) => {
+                  const previsao = previsaoRacao(a.estoque_g, consumoDiarioG(dados.plano, a.id), hoje)
+                  const detalhe = [rotuloTipoAlimento(a.tipo), a.marca, a.embalagem_g ? `embalagem de ${String(a.embalagem_g / 1000).replace('.', ',')} kg` : null].filter(Boolean).join(' · ')
+                  const estoque = a.estoque_g != null ? `Em casa: ${formatarPeso(a.estoque_g)}${previsao ? ` · ${textoPrevisaoRacao(previsao)}` : ''}` : null
+                  return (
+                    <Linha
+                      key={a.id}
+                      titulo={a.nome}
+                      sub={[detalhe, estoque].filter(Boolean).join('\n') || null}
+                      icone="tigela"
+                      tom="dia"
+                      direita={previsao?.baixo ? <Etiqueta texto="Comprar" tom="atencao" /> : undefined}
+                      onPress={somenteLeitura ? undefined : () => ir('/pet/[id]/alimentacao/alimento', { alimento: a.id })}
+                    />
+                  )
+                })}
+                {dados.alimentos.length >= 2 || dados.transicao ? (
+                  <Linha titulo="Troca de ração" sub={textoTroca(dados.transicao, hoje)} icone="relogio" tom="dia" onPress={() => ir('/pet/[id]/alimentacao/transicao')} />
+                ) : null}
+                {somenteLeitura ? (dados.alimentos.length === 0 ? <Linha titulo="Nenhum alimento cadastrado" /> : null) : (
+                  <Linha titulo="Cadastrar ração ou alimento" icone="tigela" tom="neutro" onPress={() => ir('/pet/[id]/alimentacao/alimento')} />
+                )}
+              </Lista>
             </View>
 
-            <View style={estilos.bloco}>
-              <View style={estilos.blocoTopo}>
-                <View style={estilos.flex}>
-                  <Text style={estilos.secao}>Petiscos de hoje</Text>
-                  <Text style={estilos.sub}>{petiscos.length === 0 ? 'Nenhum registrado' : `${petiscos.length} ${petiscos.length === 1 ? 'registro' : 'registros'}`}</Text>
-                </View>
-                {somenteLeitura ? null : (
-                  <Pressable accessibilityRole="button" accessibilityLabel="Registrar um petisco" hitSlop={10} onPress={() => setPetisco({ nome: '', quantidade: '' })}>
-                    <Text style={estilos.acao}>Dei um petisco</Text>
-                  </Pressable>
-                )}
-              </View>
-              {petiscos.map((s, i) => {
-                const autor = porQuem(s)
-                return (
-                  <Pressable key={s.id} accessibilityRole="button" accessibilityHint={somenteLeitura ? undefined : 'Segure para apagar'} onLongPress={() => apagarPetisco(s)} style={[estilos.petisco, i > 0 && estilos.divisoria]}>
-                    <Text style={estilos.refeicaoTitulo} numberOfLines={1}>{s.alimento_nome}</Text>
-                    <Text style={estilos.sub}>
-                      {[horaDe(s.servida_em), formatarQuantidade(s.quantidade, s.unidade), autor].filter(Boolean).join(' · ')}
-                    </Text>
-                  </Pressable>
-                )
-              })}
-            </View>
-
-            <View style={estilos.bloco}>
-              <View style={estilos.blocoTopo}>
-                <Text style={[estilos.secao, estilos.flex]}>Ração e alimentos</Text>
-                {somenteLeitura ? null : (
-                  <Pressable accessibilityRole="button" accessibilityLabel="Cadastrar ração ou alimento" hitSlop={10} onPress={() => ir('/pet/[id]/alimentacao/alimento')}>
-                    <Text style={estilos.acao}>Cadastrar</Text>
-                  </Pressable>
-                )}
-              </View>
-              {dados.alimentos.length === 0 ? <Text style={estilos.sub}>Nenhum alimento cadastrado.</Text> : null}
-              {dados.alimentos.map((a, i) => {
-                const previsao = previsaoRacao(a.estoque_g, consumoDiarioG(dados.plano, a.id), hoje)
-                return (
-                <Tocavel key={a.id} accessibilityRole="button" disabled={somenteLeitura} onPress={() => ir('/pet/[id]/alimentacao/alimento', { alimento: a.id })} style={[estilos.alimento, i > 0 && estilos.divisoria]}>
-                  <View style={estilos.flex}>
-                    <Text style={estilos.refeicaoTitulo} numberOfLines={1}>{a.nome}</Text>
-                    <Text style={estilos.sub} numberOfLines={1}>
-                      {[rotuloTipoAlimento(a.tipo), a.marca, a.embalagem_g ? `embalagem de ${String(a.embalagem_g / 1000).replace('.', ',')} kg` : null].filter(Boolean).join(' · ')}
-                    </Text>
-                    {a.estoque_g != null ? (
-                      <Text style={previsao?.baixo ? estilos.atrasada : estilos.sub} numberOfLines={2}>
-                        {`Em casa: ${formatarPeso(a.estoque_g)}`}
-                        {previsao ? ` · ${textoPrevisaoRacao(previsao)}` : ''}
-                        {previsao?.baixo ? ' · hora de comprar' : ''}
-                      </Text>
-                    ) : null}
-                  </View>
-                  <Icone nome="seta" size={16} cor={colors.textMuted} />
-                </Tocavel>
-                )
-              })}
-              {dados.alimentos.length >= 2 || dados.transicao ? (
-                <Pressable accessibilityRole="button" onPress={() => ir('/pet/[id]/alimentacao/transicao')} style={[estilos.alimento, estilos.divisoria]}>
-                  <View style={estilos.flex}>
-                    <Text style={estilos.refeicaoTitulo}>Troca de ração</Text>
-                    <Text style={estilos.sub}>{textoTroca(dados.transicao, hoje)}</Text>
-                  </View>
-                  <Icone nome="seta" size={16} cor={colors.textMuted} />
-                </Pressable>
-              ) : null}
-            </View>
-
-            <Text style={estilos.aviso}>{AVISO_ALIMENTACAO}</Text>
+            <Apoio texto={AVISO_ALIMENTACAO} />
           </>
         ) : null}
       </ScrollView>
@@ -388,32 +335,11 @@ export default function TelaAlimentacao() {
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1, minWidth: 0 },
-  conteudo: { paddingHorizontal: 24, paddingBottom: 32, gap: 12 },
+  conteudo: { paddingHorizontal: 20, paddingTop: 4, paddingBottom: 32, gap: 14 },
   centro: { paddingVertical: 48, alignItems: 'center' },
+  grupo: { gap: 8 },
   erro: { fontFamily: fontFamily.medium, fontSize: 14, color: colors.danger, textAlign: 'center', paddingVertical: 40 },
-  restricoes: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.warningSurface, borderRadius: 24, padding: 16 },
-  restricoesVazio: { backgroundColor: colors.surface },
-  restricoesTitulo: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },
-  restricoesTexto: { fontFamily: fontFamily.medium, fontSize: 14, lineHeight: 20, color: colors.text, marginTop: 2 },
-  bloco: { backgroundColor: colors.surface, borderRadius: 24, paddingVertical: 14, paddingHorizontal: 18, gap: 8 },
-  blocoTopo: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  barra: { height: 8, borderRadius: 4, backgroundColor: colors.border, overflow: 'hidden', marginTop: 8, marginBottom: 4 },
-  barraCheia: { height: 8, borderRadius: 4, backgroundColor: colors.primaryDeep },
-  barraAcima: { backgroundColor: colors.warningText },
-  secao: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.black },
-  sub: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted },
-  acao: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.primaryDeep },
-  refeicao: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 },
-  divisoria: { borderTopWidth: 1, borderTopColor: colors.border },
-  refeicaoTitulo: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },
-  feito: { fontFamily: fontFamily.semiBold, fontSize: 13, color: colors.successText, marginTop: 2 },
   atrasada: { fontFamily: fontFamily.semiBold, fontSize: 13, color: colors.warningText, marginTop: 2 },
-  botao: { minWidth: 72, height: 44, paddingHorizontal: 16, borderRadius: 22, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
-  botaoFeito: { backgroundColor: colors.black },
-  botaoTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.black },
-  petisco: { paddingVertical: 10 },
-  alimento: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, minHeight: 48 },
-  aviso: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 18, color: colors.textMuted, marginTop: 4 },
   fundoModal: { flex: 1, backgroundColor: colors.overlay, justifyContent: 'flex-end' },
   folha: { backgroundColor: colors.surface, borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 20, paddingBottom: 36, gap: 12 },
   folhaTitulo: { fontFamily: fontFamily.bold, fontSize: 18, color: colors.black },

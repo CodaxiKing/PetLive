@@ -4,7 +4,8 @@ import { router, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../../src/auth/AuthProvider';
 import { BotaoPrimario } from '../../src/components/BotaoPrimario';
-import { CabecalhoTela } from '../../src/components/CabecalhoTela';
+import { Numeros, SecaoRotulo } from '../../src/components/Design';
+import { HeroiOnda } from '../../src/components/HeroiOnda';
 import { useEstadoPlano } from '../../src/lib/plano';
 import { filtrarHistorico, formatarTempoPasseio, passeiosVisiveis, progressoMeta, totaisPasseios, type PeriodoHistorico } from '../../src/passeios/historico';
 import { repositorioMetaPasseiosLocal } from '../../src/passeios/local';
@@ -91,20 +92,22 @@ function Historico({ tutorId }: { tutorId: string }) {
     style={s.tela} contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: insets.bottom + spacing.xl, gap: spacing.md }}
     keyboardShouldPersistTaps="handled" data={carregando ? [] : lista} keyExtractor={(p) => p.id}
     ListHeaderComponent={<View style={s.cabecalho}>
-      <View style={s.cabecalhoLargo}><CabecalhoTela titulo="Histórico de passeios" /></View>
+      <View style={s.cabecalhoLargo}><HeroiOnda titulo="Histórico" subtitulo="Passeios" /></View>
       <Text style={s.texto}>Passeios concluídos salvos ou recuperados neste aparelho. Para atualizar com a nuvem, use Sincronizar na tela Passeios. A semana começa na segunda-feira; as datas seguem o horário do aparelho.</Text>
       <Text style={s.texto}>{plano.carregando ? 'Consultando seu plano…' : premium ? 'Histórico completo disponível nesta conta Premium.' : 'Plano grátis: últimos 30 dias, incluindo hoje. Os passeios antigos continuam salvos; a lista e os totais respeitam esse limite.'}</Text>
       {plano.erro ? <Pressable accessibilityRole="button" onPress={plano.recarregar} style={s.acao}><Text style={s.link}>Não foi possível consultar o plano. Tentar novamente</Text></Pressable> : null}
       {estado.erro ? <Text accessibilityRole="alert" style={s.erro}>{estado.erro}</Text> : null}
       {estado.erro && estado.carregando ? <BotaoPrimario titulo="Tentar carregar histórico novamente" onPress={() => { void gravador.carregar(); }} /> : null}
       {carregando ? <ActivityIndicator accessibilityLabel="Carregando histórico" /> : <>
-        <Text accessibilityRole="header" style={s.titulo}>Filtrar por pet</Text>
+        <SecaoRotulo texto="FILTRAR POR PET" />
         <View style={s.opcoes}>
           <Pressable accessibilityRole="radio" accessibilityState={{ checked: filtroPet === null }} onPress={() => setPetId(null)} style={[s.opcao, filtroPet === null && s.selecionado]}><Text style={s.texto}>Todos os pets</Text></Pressable>
           {pets.map(([id, nome]) => <Pressable key={id} accessibilityRole="radio" accessibilityState={{ checked: filtroPet === id }} onPress={() => setPetId(id)} style={[s.opcao, filtroPet === id && s.selecionado]}><Text style={s.texto}>{nome}</Text></Pressable>)}
         </View>
-        <View style={s.card}><Text accessibilityRole="header" style={s.titulo}>Esta semana</Text><Text style={s.numero}>{km(semana.distanciaM)} km</Text><Text style={s.texto}>{formatarTempoPasseio(semana.duracaoMs)} · {semana.quantidade} passeios</Text></View>
-        <View style={s.card}><Text accessibilityRole="header" style={s.titulo}>Este mês</Text><Text style={s.numero}>{km(mes.distanciaM)} km</Text><Text style={s.texto}>{formatarTempoPasseio(mes.duracaoMs)} · {mes.quantidade} passeios</Text></View>
+        <Numeros itens={[
+          { rotulo: 'ESTA SEMANA', valor: `${km(semana.distanciaM)} km`, sub: `${formatarTempoPasseio(semana.duracaoMs)} · ${semana.quantidade} passeios` },
+          { rotulo: 'ESTE MÊS', valor: `${km(mes.distanciaM)} km`, sub: `${formatarTempoPasseio(mes.duracaoMs)} · ${mes.quantidade} passeios` },
+        ]} />
       </>}
       <View style={s.card}>
         <Text accessibilityRole="header" style={s.titulo}>Meta semanal opcional</Text>
@@ -122,7 +125,7 @@ function Historico({ tutorId }: { tutorId: string }) {
         {erroMeta && carregandoMeta ? <Pressable accessibilityRole="button" onPress={() => setTentativaMeta((n) => n + 1)} style={s.acao}><Text style={s.link}>Tentar carregar meta novamente</Text></Pressable> : null}
         {avisoMeta ? <Text accessibilityLiveRegion="polite" style={s.link}>{avisoMeta}</Text> : null}
       </View>
-      <Text accessibilityRole="header" style={s.titulo}>Passeios concluídos</Text>
+      <SecaoRotulo texto="PASSEIOS CONCLUÍDOS" />
       <View style={s.opcoes}>{(['semana', 'mes', 'todos'] as PeriodoHistorico[]).map((valor) => <Pressable key={valor} accessibilityRole="radio" accessibilityState={{ checked: periodo === valor }} onPress={() => setPeriodo(valor)} style={[s.opcao, periodo === valor && s.selecionado]}><Text style={s.texto}>{valor === 'semana' ? 'Semana' : valor === 'mes' ? 'Mês' : 'Todos'}</Text></Pressable>)}</View>
     </View>}
     ListEmptyComponent={!carregando ? <Text style={s.texto}>Nenhum passeio concluído neste período e filtro.</Text> : undefined}
@@ -141,15 +144,15 @@ function Historico({ tutorId }: { tutorId: string }) {
 const s = StyleSheet.create({
   // O cabeçalho traz o próprio recuo lateral; aqui ele ocupa a largura toda.
   cabecalhoLargo: { marginHorizontal: -20 },
-  tela: { flex: 1, backgroundColor: colors.background }, cabecalho: { gap: spacing.lg },
-  texto: { ...typography.body, color: colors.textMuted }, titulo: { ...typography.h3, color: colors.black },
-  numero: { ...typography.h2, color: colors.primaryDeep }, link: { ...typography.bodyMedium, color: colors.primaryDeep },
+  tela: { flex: 1, backgroundColor: colors.background }, cabecalho: { gap: 12 },
+  texto: { ...typography.small, color: colors.textMuted }, titulo: { fontFamily: typography.h3.fontFamily, fontSize: 16, color: colors.black },
+  link: { ...typography.bodyMedium, color: colors.primaryDeep },
   erro: { ...typography.body, color: colors.danger }, acao: { minHeight: 48, justifyContent: 'center' },
-  card: { padding: spacing.lg, backgroundColor: colors.surface, borderRadius: radius.lg, gap: spacing.sm },
+  card: { padding: 16, backgroundColor: colors.surface, borderRadius: 22, gap: spacing.sm },
   opcoes: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  opcao: { minHeight: 48, justifyContent: 'center', padding: spacing.md, borderWidth: 2, borderColor: colors.border, borderRadius: radius.pill },
-  selecionado: { borderColor: colors.primaryDeep, backgroundColor: colors.hero },
-  campo: { ...typography.body, minHeight: 48, padding: spacing.md, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, color: colors.black },
+  opcao: { minHeight: 40, justifyContent: 'center', paddingHorizontal: 14, backgroundColor: colors.surface, borderRadius: radius.pill },
+  selecionado: { backgroundColor: colors.primarySurface },
+  campo: { ...typography.body, minHeight: 48, padding: spacing.md, backgroundColor: colors.background, borderRadius: radius.md, color: colors.black },
   barra: { height: 10, borderRadius: radius.pill, backgroundColor: colors.background, overflow: 'hidden' },
   preenchimento: { height: '100%', backgroundColor: colors.primaryDeep },
 });

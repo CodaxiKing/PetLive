@@ -1,11 +1,11 @@
 import { useCallback, useState } from 'react'
 import { ActivityIndicator, Alert, Image, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
-import { BarraProgresso, Surgir, Tocavel } from '../../../src/components/Animacoes'
+import { BarraProgresso, Surgir } from '../../../src/components/Animacoes'
+import { alturaRodape, Apoio, BotaoLinha, Etiqueta, Linha, Lista, RodapeFixo, SecaoRotulo, TextoFim } from '../../../src/components/Design'
 import { AvisoOffline } from '../../../src/components/AvisoOffline'
 import { BotaoPrimario } from '../../../src/components/BotaoPrimario'
 import { HeroiOnda } from '../../../src/components/HeroiOnda'
-import { Icone } from '../../../src/components/Icone'
 import { reais } from '../../../src/despesas/despesas'
 import { mensagemDeErro } from '../../../src/lib/cacheOffline'
 import { textoDeErro } from '../../../src/lib/erros'
@@ -34,8 +34,9 @@ import { fontFamily } from '../../../src/theme/typography'
 const diaMes = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`
 
 /**
- * Suplementos do pet, por categoria: doses do dia com o Dei, estoque com
- * previsão de término e reposição. Os suplementos são remédios do tipo
+ * Suplementos do pet (redesenho, canvas "Suplementos"): doses do dia com o
+ * Dei, a lista em uso com quantos dias o estoque dura e, ao tocar, a folha
+ * com efeitos, reposição e parar. Os suplementos são remédios do tipo
  * 'suplemento', então lembretes, notificação e widget já valem para eles.
  */
 export default function TelaSuplementos() {
@@ -52,6 +53,8 @@ export default function TelaSuplementos() {
   const [erro, setErro] = useState<string | null>(null)
   const [salvandoDose, setSalvandoDose] = useState<string | null>(null)
   const [repondo, setRepondo] = useState<Remedio | null>(null)
+  // Folha de ações do suplemento tocado na lista.
+  const [aberto, setAberto] = useState<Remedio | null>(null)
   const [quantidade, setQuantidade] = useState('')
   const [salvandoEstoque, setSalvandoEstoque] = useState(false)
 
@@ -80,9 +83,9 @@ export default function TelaSuplementos() {
   const hoje = hojeIso()
   const emUso = (lista ?? []).filter((s) => s.ativo && !concluido(s))
   const encerrados = (lista ?? []).filter(concluido)
-  const grupos = CATEGORIAS_SUPLEMENTO.map((c) => ({ ...c, itens: emUso.filter((s) => s.categoria === c.valor) })).filter((g) => g.itens.length > 0)
-  const semCategoria = emUso.filter((s) => !CATEGORIAS_SUPLEMENTO.some((c) => c.valor === s.categoria))
-  if (semCategoria.length > 0) grupos.push({ valor: 'suporte', rotulo: 'Outros', exemplo: '', itens: semCategoria })
+  const categoria = (s: Remedio) => CATEGORIAS_SUPLEMENTO.find((c) => c.valor === s.categoria)?.rotulo ?? null
+  const porId = new Map((lista ?? []).map((s) => [s.id, s]))
+  const dosesDoDia = [...doses].sort((a, b) => a.prevista_para.localeCompare(b.prevista_para))
   const totalMes = emUso.reduce((soma, s) => soma + (custoMensalCentavos(s) ?? 0), 0)
 
   const abrirNovo = () => router.push({ pathname: '/pet/[id]/suplemento/novo', params: { id: pet.id } })
@@ -143,100 +146,46 @@ export default function TelaSuplementos() {
     ])
   }
 
-  function cartao(s: Remedio, indice: number) {
-    const doDia = doses.filter((d) => d.medication_id === s.id)
+  function linha(s: Remedio) {
     const previsao = previsaoEstoque(s, hoje)
-    const fracao = fracaoEstoque(s)
-    const estoque = textoEstoque(s)
-    const mensal = custoMensalCentavos(s)
     const foto = s.foto_path ? fotos[s.foto_path] : undefined
+    const fim =
+      s.inicio > hoje ? (
+        <Etiqueta texto={`Começa ${diaMes(s.inicio)}`} tom="azul" />
+      ) : previsao ? (
+        previsao.baixo ? (
+          <Etiqueta texto={previsao.acabou ? 'Acabou' : `${previsao.dias} ${previsao.dias === 1 ? 'dia' : 'dias'}`} tom="atencao" />
+        ) : (
+          <TextoFim texto={`${previsao.dias} dias`} />
+        )
+      ) : undefined
     return (
-      <Surgir key={s.id} indice={indice}>
-        <View style={estilos.cartao}>
-          <View style={estilos.cartaoTopo}>
-            {foto ? (
-              <Image source={{ uri: foto }} style={estilos.foto} accessibilityLabel={`Embalagem de ${s.nome}`} />
-            ) : (
-              <View style={estilos.icone}>
-                <Icone nome="frasco" size={22} cor={colors.premiumText} />
-              </View>
-            )}
-            <View style={estilos.flex}>
-              <Text style={estilos.nome} numberOfLines={1}>{s.nome}</Text>
-              <Text style={estilos.sub} numberOfLines={1}>{[s.dose, s.frequencia].filter(Boolean).join(' · ')}</Text>
-              {s.prescrito_por ? <Text style={estilos.sub} numberOfLines={1}>Indicado por {s.prescrito_por}</Text> : null}
-            </View>
-            {somenteLeitura ? null : (
-              <Pressable accessibilityRole="button" accessibilityLabel={`Parar de dar ${s.nome}`} hitSlop={10} onPress={() => confirmarEncerrar(s)}>
-                <Text style={estilos.parar}>Parar</Text>
-              </Pressable>
-            )}
-          </View>
-
-          {s.inicio > hoje ? <Text style={estilos.sub}>Começa em {diaMes(s.inicio)}</Text> : null}
-
-          {doDia.length > 0 ? (
-            <View style={estilos.doses}>
-              {doDia.map((d) => {
-                const dada = d.confirmada_em != null
-                const hora = horaDaDose(d.prevista_para)
-                return (
-                  <Pressable
-                    key={d.id}
-                    accessibilityRole="button"
-                    accessibilityLabel={dada ? `Dose das ${hora} já dada` : `Marcar a dose das ${hora} como dada`}
-                    disabled={dada || salvandoDose != null || somenteLeitura}
-                    onPress={() => dei(d)}
-                    style={({ pressed }) => [estilos.dose, dada && estilos.doseDada, pressed && { opacity: 0.7 }]}
-                  >
-                    {salvandoDose === d.id ? <ActivityIndicator size="small" color={colors.black} /> : dada ? <Icone nome="check" size={16} cor={colors.white} espessura={2.4} /> : null}
-                    <Text style={[estilos.doseTexto, dada && estilos.doseTextoDada]}>{dada ? `${hora} dado` : `${hora} · Dei`}</Text>
-                  </Pressable>
-                )
-              })}
-            </View>
-          ) : null}
-
-          {estoque ? (
-            <View style={[estilos.estoque, previsao?.baixo ? estilos.estoqueBaixo : null]}>
-              <View style={estilos.estoqueTopo}>
-                <Text style={estilos.estoqueTitulo}>{estoque}</Text>
-                {somenteLeitura ? null : (
-                  <Tocavel accessibilityRole="button" accessibilityLabel={`Repor o estoque de ${s.nome}`} onPress={() => abrirReposicao(s)} style={estilos.repor}>
-                    <Text style={estilos.reporTexto}>Repor</Text>
-                  </Tocavel>
-                )}
-              </View>
-              {fracao != null ? <BarraProgresso fracao={fracao} cor={previsao?.baixo ? colors.orange : colors.successText} fundo={colors.white} /> : null}
-              {previsao ? (
-                <Text style={[estilos.previsao, previsao.baixo ? estilos.previsaoBaixa : null]}>
-                  {textoPrevisao(previsao)}
-                  {previsao.dias > 0 ? ` · até ${diaMes(previsao.ultimoDia)}` : ''}
-                  {previsao.baixo && !previsao.acabou ? ' · hora de repor' : ''}
-                </Text>
-              ) : null}
-              {mensal != null ? <Text style={estilos.custo}>Cerca de {reais(mensal)} por mês</Text> : null}
-            </View>
-          ) : null}
-
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`Efeitos, resultados e custo de ${s.nome}`}
-            onPress={() => router.push({ pathname: '/pet/[id]/suplemento/[suplemento]', params: { id: s.pet_id, suplemento: s.id } })}
-            style={estilos.linkObs}
-          >
-            <Text style={estilos.linkObsTexto}>Efeitos, resultados e custo</Text>
-            <Icone nome="seta" size={14} cor={colors.primaryDeep} />
-          </Pressable>
-        </View>
-      </Surgir>
+      <Linha
+        key={s.id}
+        titulo={s.nome}
+        sub={[categoria(s), s.dose, s.frequencia].filter(Boolean).join(' · ') || null}
+        esquerda={foto ? <Image source={{ uri: foto }} style={estilos.foto} accessibilityLabel={`Embalagem de ${s.nome}`} /> : undefined}
+        icone="frasco"
+        tom="roxo"
+        direita={fim}
+        onPress={() => setAberto(s)}
+      />
     )
+  }
+
+  function irPara(acao: 'efeitos' | 'repor' | 'parar') {
+    const s = aberto
+    setAberto(null)
+    if (!s) return
+    if (acao === 'efeitos') router.push({ pathname: '/pet/[id]/suplemento/[suplemento]', params: { id: s.pet_id, suplemento: s.id } })
+    else if (acao === 'repor') abrirReposicao(s)
+    else confirmarEncerrar(s)
   }
 
   return (
     <View style={estilos.tela}>
       <HeroiOnda subtitulo={pet.nome} titulo="Suplementos" />
-      <ScrollView contentContainerStyle={estilos.conteudo} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={[estilos.conteudo, { paddingBottom: alturaRodape() + 12 }]} showsVerticalScrollIndicator={false}>
         <AvisoOffline />
 
         {lista == null && !erro ? (
@@ -253,40 +202,88 @@ export default function TelaSuplementos() {
           </View>
         ) : null}
 
-        {totalMes > 0 ? (
-          <View style={estilos.total}>
-            <Text style={estilos.totalRotulo}>Suplementos em uso</Text>
-            <Text style={estilos.totalValor}>{reais(totalMes)} por mês</Text>
-          </View>
+        {dosesDoDia.length > 0 ? (
+          <Surgir style={estilos.grupo}>
+            <SecaoRotulo texto="DOSES DE HOJE" />
+            <Lista>
+              {dosesDoDia.map((d) => {
+                const dada = d.confirmada_em != null
+                const hora = horaDaDose(d.prevista_para)
+                const sup = porId.get(d.medication_id)
+                return (
+                  <Linha
+                    key={d.id}
+                    marcado={dada}
+                    titulo={`${sup?.nome ?? 'Suplemento'} · ${hora}`}
+                    sub={dada ? 'Dose dada' : sup?.dose || null}
+                    direita={
+                      dada || somenteLeitura ? null : (
+                        <BotaoLinha texto={salvandoDose === d.id ? '…' : 'Dei'} desabilitado={salvandoDose != null} onPress={() => dei(d)} />
+                      )
+                    }
+                    rotuloAcessivel={dada ? `Dose das ${hora} já dada` : `Marcar a dose das ${hora} como dada`}
+                  />
+                )
+              })}
+            </Lista>
+          </Surgir>
         ) : null}
 
-        {grupos.map((g) => (
-          <View key={g.rotulo} style={estilos.grupo}>
-            <Text style={estilos.secao}>{g.rotulo}</Text>
-            {g.itens.map(cartao)}
-          </View>
-        ))}
+        {emUso.length > 0 ? (
+          <Surgir indice={1} style={estilos.grupo}>
+            <SecaoRotulo texto="EM USO" />
+            <Lista>{emUso.map(linha)}</Lista>
+          </Surgir>
+        ) : null}
+
+        {totalMes > 0 ? (
+          <Lista>
+            <Linha titulo="Gasto com suplementos" sub="Pelo preço e o tamanho das embalagens" icone="sacola" tom="roxo" direita={<TextoFim texto={`${reais(totalMes)}/mês`} />} />
+          </Lista>
+        ) : null}
 
         {encerrados.length > 0 ? (
-          <View style={estilos.grupo}>
-            <Text style={estilos.secao}>Encerrados</Text>
-            <View style={estilos.encerrados}>
-              {encerrados.map((s, i) => (
-                <View key={s.id} style={[estilos.encerrado, i > 0 && estilos.divisoria]}>
-                  <Text style={estilos.encerradoNome} numberOfLines={1}>{s.nome}</Text>
-                  <Text style={estilos.sub} numberOfLines={1}>{[s.dose, s.frequencia].filter(Boolean).join(' · ')}</Text>
-                </View>
+          <Surgir indice={2} style={estilos.grupo}>
+            <SecaoRotulo texto="ENCERRADOS" />
+            <Lista>
+              {encerrados.map((s) => (
+                <Linha key={s.id} titulo={s.nome} sub={[s.dose, s.frequencia].filter(Boolean).join(' · ') || null} direita={<Etiqueta texto="Encerrado" tom="neutro" />} />
               ))}
-            </View>
-          </View>
+            </Lista>
+          </Surgir>
         ) : null}
 
-        {lista != null ? <Text style={estilos.aviso}>{AVISO_SUPLEMENTO}</Text> : null}
+        {lista != null ? <Apoio texto={AVISO_SUPLEMENTO} /> : null}
       </ScrollView>
 
-      <View style={estilos.rodape}>
-        <BotaoPrimario titulo="Adicionar suplemento" desabilitado={somenteLeitura} icone={<Text style={estilos.maisCta}>+</Text>} onPress={abrirNovo} />
-      </View>
+      <RodapeFixo titulo="Adicionar suplemento" desabilitado={somenteLeitura} onPress={abrirNovo} />
+
+      {/* Ações do suplemento tocado: o que antes ficava no cartão. */}
+      <Modal visible={aberto != null} transparent animationType="fade" onRequestClose={() => setAberto(null)}>
+        <Pressable style={estilos.fundoModal} onPress={() => setAberto(null)} accessibilityLabel="Fechar">
+          <View style={estilos.folha}>
+            <Text style={estilos.folhaTitulo}>{aberto?.nome}</Text>
+            {aberto ? (
+              <Text style={estilos.sub}>
+                {[aberto.prescrito_por ? `Indicado por ${aberto.prescrito_por}` : null, textoEstoque(aberto), (() => {
+                  const p = previsaoEstoque(aberto, hoje)
+                  return p ? textoPrevisao(p) : null
+                })(), custoMensalCentavos(aberto) != null ? `cerca de ${reais(custoMensalCentavos(aberto) ?? 0)} por mês` : null]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </Text>
+            ) : null}
+            {aberto && fracaoEstoque(aberto) != null ? (
+              <BarraProgresso fracao={fracaoEstoque(aberto) ?? 0} cor={previsaoEstoque(aberto, hoje)?.baixo ? colors.orange : colors.successText} fundo={colors.background} />
+            ) : null}
+            <Lista style={estilos.folhaLista}>
+              <Linha titulo="Efeitos, resultados e custo" icone="diario" tom="roxo" onPress={() => irPara('efeitos')} />
+              {somenteLeitura || aberto?.estoque_atual == null ? null : <Linha titulo="Repor o estoque" icone="frasco" tom="ok" onPress={() => irPara('repor')} />}
+              {somenteLeitura ? null : <Linha titulo={`Parar de dar ${aberto?.nome ?? ''}`} icone="alerta" tom="perigo" onPress={() => irPara('parar')} />}
+            </Lista>
+          </View>
+        </Pressable>
+      </Modal>
 
       <Modal visible={repondo != null} transparent animationType="fade" onRequestClose={() => setRepondo(null)}>
         <KeyboardAvoidingView style={estilos.fundoModal} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -320,49 +317,17 @@ export default function TelaSuplementos() {
 
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
-  flex: { flex: 1, minWidth: 0 },
-  conteudo: { paddingHorizontal: 24, paddingBottom: 24, gap: 14 },
+  conteudo: { paddingHorizontal: 20, gap: 14 },
   centro: { paddingVertical: 48, alignItems: 'center', gap: 6 },
   erro: { fontFamily: fontFamily.medium, fontSize: 14, color: colors.danger, textAlign: 'center', paddingVertical: 40 },
   vazioTitulo: { fontFamily: fontFamily.bold, fontSize: 17, color: colors.black },
   vazioTexto: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 21, color: colors.textMuted, textAlign: 'center', paddingHorizontal: 12 },
-  total: { backgroundColor: colors.premiumSurface, borderRadius: 24, paddingVertical: 14, paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
-  totalRotulo: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.premiumText },
-  totalValor: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.black },
-  grupo: { gap: 10 },
-  secao: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black, marginHorizontal: 4 },
-  cartao: { backgroundColor: colors.surface, borderRadius: 28, padding: 16, gap: 12 },
-  cartaoTopo: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  icone: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.premiumSurface, alignItems: 'center', justifyContent: 'center' },
-  foto: { width: 48, height: 48, borderRadius: 14, backgroundColor: colors.disabled },
-  nome: { fontFamily: fontFamily.bold, fontSize: 17, color: colors.black },
+  grupo: { gap: 8 },
+  foto: { width: 40, height: 40, borderRadius: 12, backgroundColor: colors.disabled },
   sub: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted },
-  parar: { fontFamily: fontFamily.bold, fontSize: 13, color: colors.danger },
-  doses: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  dose: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 16, borderRadius: 22, backgroundColor: colors.primary },
-  doseDada: { backgroundColor: colors.black },
-  doseTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.black },
-  doseTextoDada: { color: colors.white },
-  estoque: { backgroundColor: colors.successSurface, borderRadius: 20, padding: 14, gap: 8 },
-  estoqueBaixo: { backgroundColor: colors.warningSurface },
-  estoqueTopo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
-  estoqueTitulo: { flexShrink: 1, fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },
-  repor: { minHeight: 36, justifyContent: 'center', paddingHorizontal: 16, borderRadius: 18, backgroundColor: colors.white },
-  reporTexto: { fontFamily: fontFamily.bold, fontSize: 13, color: colors.black },
-  previsao: { fontFamily: fontFamily.semiBold, fontSize: 13, color: colors.successText },
-  previsaoBaixa: { color: colors.warningText },
-  linkObs: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 },
-  linkObsTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.primaryDeep },
-  custo: { fontFamily: fontFamily.regular, fontSize: 12, color: colors.text },
-  encerrados: { backgroundColor: colors.surface, borderRadius: 24, paddingHorizontal: 18 },
-  encerrado: { paddingVertical: 12 },
-  encerradoNome: { fontFamily: fontFamily.semiBold, fontSize: 15, color: colors.black },
-  divisoria: { borderTopWidth: 1, borderTopColor: colors.border },
-  aviso: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 18, color: colors.textMuted },
-  rodape: { paddingHorizontal: 24, paddingTop: 12, paddingBottom: 28 },
-  maisCta: { fontFamily: fontFamily.regular, fontSize: 28, lineHeight: 32, color: colors.black },
   fundoModal: { flex: 1, backgroundColor: colors.overlay, justifyContent: 'flex-end' },
   folha: { backgroundColor: colors.surface, borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 20, paddingBottom: 36, gap: 12 },
+  folhaLista: { backgroundColor: colors.background },
   folhaTitulo: { fontFamily: fontFamily.bold, fontSize: 18, color: colors.black },
   entrada: { fontFamily: fontFamily.semiBold, fontSize: 24, color: colors.black, backgroundColor: colors.primarySurface, borderRadius: 20, paddingHorizontal: 18, paddingVertical: 12 },
   cancelar: { fontFamily: fontFamily.medium, fontSize: 14, color: colors.textMuted, textAlign: 'center' },

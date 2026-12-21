@@ -146,7 +146,7 @@ const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1, minWidth: 0 },
   carregando: { marginTop: 40 },
-  conteudo: { paddingHorizontal: 24, paddingBottom: 24 },
+  conteudo: { paddingHorizontal: 20, paddingBottom: 24 },
   filtros: { flexDirection: 'row', gap: 8, marginBottom: 16 },
   filtro: { paddingVertical: 7, paddingHorizontal: 14, borderRadius: 999, backgroundColor: colors.surface },
   filtroAtivo: { backgroundColor: colors.black },
@@ -166,5 +166,5 @@ const estilos = StyleSheet.create({
   foto: { marginTop: 10, height: 170, borderRadius: 26, overflow: 'hidden' },
   fotoImagem: { width: '100%', height: '100%' },
   nota: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 17, color: '#566070', marginTop: 4 },
-  rodape: { paddingHorizontal: 24, paddingTop: 12, paddingBottom: 28 },
+  rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28 },
 })

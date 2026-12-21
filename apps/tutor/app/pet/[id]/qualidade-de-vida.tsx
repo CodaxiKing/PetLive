@@ -164,8 +164,8 @@ export default function TelaQualidadeVida() {
 
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
-  conteudo: { paddingHorizontal: 24, paddingBottom: 24, gap: 10 },
-  item: { backgroundColor: colors.surface, borderRadius: 24, paddingVertical: 12, paddingHorizontal: 18, gap: 8 },
+  conteudo: { paddingHorizontal: 20, paddingBottom: 24, gap: 10 },
+  item: { backgroundColor: colors.surface, borderRadius: 22, paddingVertical: 12, paddingHorizontal: 18, gap: 8 },
   itemTopo: { flexDirection: 'row', justifyContent: 'space-between' },
   itemRotulo: { fontFamily: fontFamily.semiBold, fontSize: 16, color: colors.black },
   itemValor: { fontFamily: fontFamily.semiBold, fontSize: 16, color: colors.black },
@@ -177,7 +177,7 @@ const estilos = StyleSheet.create({
   totalValor: { fontFamily: fontFamily.bold, fontSize: 38, letterSpacing: -1, color: colors.black },
   totalAviso: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 19, color: colors.primaryDeep },
   observacao: { backgroundColor: colors.surface, borderRadius: 22, padding: 16, minHeight: 70, fontFamily: fontFamily.medium, fontSize: 14, color: colors.black },
-  secao: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black, marginTop: 6 },
+  secao: { fontFamily: fontFamily.bold, fontSize: 13, letterSpacing: 0.3, textTransform: 'uppercase', color: colors.textMuted, marginTop: 6, marginLeft: 4 },
   registro: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   registroData: { width: 70, fontFamily: fontFamily.semiBold, fontSize: 13, color: '#566070' },
   registroTrilho: { flex: 1, height: 10, borderRadius: 5, backgroundColor: '#E1E6EE', overflow: 'hidden' },
@@ -185,5 +185,5 @@ const estilos = StyleSheet.create({
   registroTotal: { width: 28, textAlign: 'right', fontFamily: fontFamily.bold, fontSize: 14, color: colors.black },
   resumo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, height: 54, borderRadius: 27, backgroundColor: colors.disabled, marginTop: 6 },
   resumoTexto: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },
-  rodape: { paddingHorizontal: 24, paddingTop: 12, paddingBottom: 28 },
+  rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28 },
 })

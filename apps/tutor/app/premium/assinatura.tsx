@@ -13,7 +13,6 @@ import { lerAssinatura, podeCancelar, podeManter, reativarAssinatura, resumoAssi
 import { supabase } from '../../src/lib/supabase';
 import { gerenciarNaLoja } from '../../src/premium/loja';
 import { colors } from '../../src/theme/colors';
-import { shadow } from '../../src/theme/tokens';
 import { fontFamily } from '../../src/theme/typography';
 import { textoDeErro } from '../../src/lib/erros';
 
@@ -123,7 +122,7 @@ const s = StyleSheet.create({
   seloGratis: { color: colors.white, backgroundColor: 'rgba(255,255,255,0.14)' },
   planoTitulo: { fontFamily: fontFamily.bold, fontSize: 24, letterSpacing: -0.6, color: colors.white },
   planoTexto: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: 'rgba(255,255,255,0.75)' },
-  lista: { backgroundColor: colors.surface, borderRadius: 26, ...shadow.card },
+  lista: { backgroundColor: colors.surface, borderRadius: 22 },
   linha: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingVertical: 14 },
   divisor: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   icone: { width: 42, height: 42, borderRadius: 14, backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center' },

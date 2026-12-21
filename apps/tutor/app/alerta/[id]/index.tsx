@@ -128,7 +128,7 @@ const estilos = StyleSheet.create({
   texto: { fontFamily: fontFamily.regular, fontSize: 14, color: colors.textMuted, textAlign: 'center' },
   fimTitulo: { fontFamily: fontFamily.bold, fontSize: 20, color: colors.black, textAlign: 'center' },
   voltar: { alignSelf: 'stretch', marginTop: 16 },
-  rodape: { paddingHorizontal: 24, paddingTop: 12, paddingBottom: 28, gap: 10 },
+  rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28, gap: 10 },
   acoes: { flexDirection: 'row', gap: 10 },
   acao: { flex: 1, height: 48, borderRadius: 24, borderWidth: 1.5, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
   acaoTexto: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.black },

@@ -3,6 +3,8 @@ import { ActivityIndicator, Image, ScrollView, StyleSheet, Text, View } from 're
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { Tocavel } from '../../src/components/Animacoes'
 import { BotaoPrimario } from '../../src/components/BotaoPrimario'
+import { BotaoLinha, Etiqueta, Linha, Lista, SecaoRotulo } from '../../src/components/Design'
+import { HeroiOnda } from '../../src/components/HeroiOnda'
 import { Icone } from '../../src/components/Icone'
 import { reais } from '../../src/despesas/despesas'
 import { mensagemDeErro } from '../../src/lib/cacheOffline'
@@ -63,16 +65,12 @@ export default function LojaVitrine() {
   return (
     <View style={estilos.tela}>
       <ScrollView contentContainerStyle={estilos.conteudo} showsVerticalScrollIndicator={false}>
-        <View style={estilos.heroi}>
-          <Tocavel accessibilityRole="button" accessibilityLabel="Voltar" onPress={() => router.back()} style={estilos.botaoVoltar}>
-            <Icone nome="seta" size={18} espessura={2.2} />
-          </Tocavel>
+        <HeroiOnda titulo={loja.name} subtitulo={[loja.neighborhood, loja.city].filter(Boolean).join(', ') || loja.address || 'Loja'} />
+        <View style={estilos.info}>
           <View style={estilos.selos}>
-            <Text style={[estilos.selo, loja.aberta ? estilos.seloAberto : estilos.seloFechado]}>{loja.aberta ? 'Aberto agora' : 'Fechado agora'}</Text>
-            {loja.rating_count ? <Text style={estilos.selo}>★ {String(loja.rating_avg).replace('.', ',')}</Text> : null}
+            <Etiqueta texto={loja.aberta ? 'Aberto agora' : 'Fechado agora'} tom={loja.aberta ? 'ok' : 'neutro'} />
+            {loja.rating_count ? <Etiqueta texto={`★ ${String(loja.rating_avg).replace('.', ',')}`} tom="atencao" /> : null}
           </View>
-          <Text style={estilos.nome}>{loja.name}</Text>
-          <Text style={estilos.sub}>{[loja.neighborhood, loja.city].filter(Boolean).join(', ') || loja.address}</Text>
           <Text style={estilos.sub}>
             {[horario, loja.pickup_enabled ? 'Retirada' : null, loja.delivery_enabled ? `Entrega ${loja.delivery_eta_min}–${loja.delivery_eta_max} min` : null].filter(Boolean).join(' · ')}
           </Text>
@@ -116,45 +114,45 @@ export default function LojaVitrine() {
           </>
         ) : (
           <View style={estilos.servicos}>
-            {servicos.length === 0 ? <Text style={estilos.vazio}>Nenhum serviço cadastrado ainda.</Text> : null}
-            {servicos.map((s) => {
-              const abrir = () =>
-                s.modelo === 'horario'
-                  ? router.push({ pathname: '/loja/agendar', params: { loja: loja.id, servico: s.id } })
-                  : s.modelo === 'dia'
-                    ? router.push({ pathname: '/loja/creche', params: { servico: s.id } })
-                    : s.modelo === 'diarias'
-                      ? router.push({ pathname: '/loja/hotel', params: { servico: s.id } })
-                      : router.push({ pathname: '/loja/passeio', params: { servico: s.id } })
-              return (
-                <Tocavel
-                  key={s.id}
-                  accessibilityRole="button"
-                  onPress={abrir}
-                  style={estilos.servico}
-                >
-                  <View style={estilos.flex}>
-                    <Text style={estilos.produtoNome}>{s.name}</Text>
-                    <Text style={estilos.sub}>{[s.duration_min ? `${s.duration_min} min` : null, s.description].filter(Boolean).join(' · ')}</Text>
-                    <Text style={estilos.preco}>{s.price_cents === null ? 'Sob consulta' : reais(s.price_cents)}</Text>
-                  </View>
-                  <Text style={estilos.agendar}>{s.modelo === 'horario' || s.modelo === 'passeio' ? 'Agendar' : 'Reservar'}</Text>
-                </Tocavel>
-              )
-            })}
+            <SecaoRotulo texto="SERVIÇOS" />
+            {servicos.length === 0 ? <Text style={estilos.vazio}>Nenhum serviço cadastrado ainda.</Text> : (
+              <Lista>
+                {servicos.map((s) => {
+                  const abrir = () =>
+                    s.modelo === 'horario'
+                      ? router.push({ pathname: '/loja/agendar', params: { loja: loja.id, servico: s.id } })
+                      : s.modelo === 'dia'
+                        ? router.push({ pathname: '/loja/creche', params: { servico: s.id } })
+                        : s.modelo === 'diarias'
+                          ? router.push({ pathname: '/loja/hotel', params: { servico: s.id } })
+                          : router.push({ pathname: '/loja/passeio', params: { servico: s.id } })
+                  return (
+                    <Linha
+                      key={s.id}
+                      titulo={s.name}
+                      sub={[s.duration_min ? `${s.duration_min} min` : null, s.price_cents === null ? 'Sob consulta' : reais(s.price_cents), s.description].filter(Boolean).join(' · ')}
+                      onPress={abrir}
+                      direita={<BotaoLinha texto={s.modelo === 'horario' || s.modelo === 'passeio' ? 'Agendar' : 'Reservar'} onPress={abrir} />}
+                    />
+                  )
+                })}
+              </Lista>
+            )}
           </View>
         )}
         {avaliacoes && avaliacoes.itens.length ? (
           <View style={estilos.avaliacoes}>
-            <Text style={estilos.secao}>Avaliações · ★ {String(avaliacoes.media ?? '').replace('.', ',')} ({avaliacoes.total})</Text>
-            {avaliacoes.itens.slice(0, 5).map((a) => (
-              <View key={a.id} style={estilos.avaliacao}>
-                <Text style={estilos.produtoNome}>{'★'.repeat(a.rating)}{'☆'.repeat(5 - a.rating)} · {a.autor}</Text>
-                {a.text ? <Text style={estilos.sub}>{a.text}</Text> : null}
-                <Text style={estilos.sub}>{haQuanto(a.criado_em)}</Text>
-                {a.reply_text ? <Text style={estilos.resposta}>Resposta da loja: {a.reply_text}</Text> : null}
-              </View>
-            ))}
+            <SecaoRotulo texto={`Avaliações · ★ ${String(avaliacoes.media ?? '').replace('.', ',')} (${avaliacoes.total})`} />
+            <View style={estilos.listaAvaliacoes}>
+              {avaliacoes.itens.slice(0, 5).map((a, i) => (
+                <View key={a.id} style={[estilos.avaliacao, i > 0 && estilos.divisoria]}>
+                  <Text style={estilos.produtoNome}>{'★'.repeat(a.rating)}{'☆'.repeat(5 - a.rating)} · {a.autor}</Text>
+                  {a.text ? <Text style={estilos.sub}>{a.text}</Text> : null}
+                  <Text style={estilos.sub}>{haQuanto(a.criado_em)}</Text>
+                  {a.reply_text ? <Text style={estilos.resposta}>Resposta da loja: {a.reply_text}</Text> : null}
+                </View>
+              ))}
+            </View>
           </View>
         ) : null}
       </ScrollView>
@@ -172,41 +170,35 @@ const estilos = StyleSheet.create({
   centro: { alignItems: 'center', justifyContent: 'center', padding: 24, gap: 8 },
   flex: { flex: 1, minWidth: 0 },
   conteudo: { paddingBottom: 32 },
-  heroi: { backgroundColor: colors.primarySurface, paddingTop: 52, paddingHorizontal: 24, paddingBottom: 22, borderBottomLeftRadius: 36, borderBottomRightRadius: 36, gap: 4 },
-  botaoVoltar: { width: 46, height: 46, borderRadius: 23, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', transform: [{ scaleX: -1 }], marginBottom: 12 },
+  info: { paddingHorizontal: 20, gap: 8 },
   selos: { flexDirection: 'row', gap: 6 },
-  selo: { fontFamily: fontFamily.bold, fontSize: 12, color: colors.black, backgroundColor: colors.white, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, overflow: 'hidden' },
-  seloAberto: { backgroundColor: colors.successSurface, color: colors.successText },
-  seloFechado: { backgroundColor: colors.surface, color: colors.textMuted },
-  nome: { fontFamily: fontFamily.bold, fontSize: 30, letterSpacing: -0.8, color: colors.black, marginTop: 6 },
   sub: { fontFamily: fontFamily.regular, fontSize: 13, color: colors.textMuted },
   titulo: { fontFamily: fontFamily.bold, fontSize: 20, color: colors.black },
-  abas: { flexDirection: 'row', gap: 8, paddingHorizontal: 24, marginTop: 16 },
+  abas: { flexDirection: 'row', gap: 8, paddingHorizontal: 20, marginTop: 16 },
   aba: { flex: 1, height: 42, borderRadius: 21, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
   abaAtiva: { backgroundColor: colors.black },
   abaTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.black },
   textoClaro: { color: colors.white },
-  chips: { gap: 6, paddingHorizontal: 24, paddingTop: 14 },
-  chip: { height: 36, paddingHorizontal: 14, borderRadius: 18, borderWidth: 1.5, borderColor: colors.border, justifyContent: 'center' },
+  chips: { gap: 6, paddingHorizontal: 20, paddingTop: 14 },
+  chip: { height: 36, paddingHorizontal: 14, borderRadius: 18, backgroundColor: colors.surface, justifyContent: 'center' },
   chipAtivo: { backgroundColor: colors.black, borderColor: colors.black },
   chipTexto: { fontFamily: fontFamily.semiBold, fontSize: 13, color: colors.black },
-  grade: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 18, paddingTop: 12 },
+  grade: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 14, paddingTop: 12 },
   cartao: { width: '50%', padding: 6, gap: 4 },
   foto: { width: '100%', aspectRatio: 1, borderRadius: 22 },
   semFoto: { backgroundColor: colors.primarySurface, alignItems: 'center', justifyContent: 'center' },
   receita: { position: 'absolute', top: 14, left: 14, fontFamily: fontFamily.bold, fontSize: 11, color: colors.healthText, backgroundColor: colors.healthSurface, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, overflow: 'hidden' },
   esgotado: { position: 'absolute', top: 14, left: 14, fontFamily: fontFamily.bold, fontSize: 11, color: colors.textMuted, backgroundColor: colors.white, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, overflow: 'hidden' },
   produtoNome: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.black },
-  preco: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.primaryDeep },
-  servicos: { paddingHorizontal: 24, paddingTop: 14, gap: 10 },
-  servico: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 22, padding: 14 },
+  preco: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.black },
+  servicos: { paddingHorizontal: 20, paddingTop: 16, gap: 10 },
   nota: { fontFamily: fontFamily.regular, fontSize: 12, color: colors.textMuted },
   vazio: { fontFamily: fontFamily.regular, fontSize: 14, color: colors.textMuted, paddingHorizontal: 24, paddingTop: 16, textAlign: 'center' },
   voltar: { alignSelf: 'stretch', marginTop: 16 },
-  rodape: { paddingHorizontal: 24, paddingTop: 12, paddingBottom: 28 },
-  avaliacoes: { paddingHorizontal: 24, paddingTop: 20, gap: 8 },
-  secao: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },
-  avaliacao: { backgroundColor: colors.surface, borderRadius: 20, padding: 12, gap: 2 },
+  rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28 },
+  avaliacoes: { paddingHorizontal: 20, paddingTop: 20, gap: 10 },
+  listaAvaliacoes: { backgroundColor: colors.surface, borderRadius: 22, paddingHorizontal: 16 },
+  avaliacao: { paddingVertical: 12, gap: 2 },
+  divisoria: { borderTopWidth: 1, borderTopColor: colors.border },
   resposta: { fontFamily: fontFamily.regular, fontSize: 13, color: colors.primaryDeep, marginTop: 4 },
-  agendar: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.white, backgroundColor: colors.black, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 16, overflow: 'hidden' },
 })

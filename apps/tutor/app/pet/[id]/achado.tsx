@@ -102,7 +102,7 @@ export default function PetAchado() {
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1, minWidth: 0 },
-  conteudo: { paddingHorizontal: 24, paddingBottom: 32, gap: 12 },
+  conteudo: { paddingHorizontal: 20, paddingBottom: 32, gap: 12 },
   erro: { fontFamily: fontFamily.medium, fontSize: 13, color: colors.danger },
   carregando: { marginTop: 24 },
   vazio: { fontFamily: fontFamily.regular, fontSize: 14, color: colors.textMuted, backgroundColor: colors.surface, borderRadius: 20, padding: 16 },
@@ -112,7 +112,7 @@ const estilos = StyleSheet.create({
   sub: { fontFamily: fontFamily.regular, fontSize: 12, color: colors.textMuted },
   botao: { marginTop: 6, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 52, borderRadius: 26, backgroundColor: colors.black },
   botaoTexto: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.white },
-  secao: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black, marginTop: 6 },
+  secao: { fontFamily: fontFamily.bold, fontSize: 13, letterSpacing: 0.3, textTransform: 'uppercase', color: colors.textMuted, marginTop: 6, marginLeft: 4 },
   leituras: { backgroundColor: colors.surface, borderRadius: 20, padding: 14, gap: 4 },
   linha: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 20, padding: 14 },
   linhaTitulo: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.black },

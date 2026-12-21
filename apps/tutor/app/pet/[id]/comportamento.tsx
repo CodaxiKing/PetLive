@@ -3,6 +3,7 @@ import { ActivityIndicator, Alert, KeyboardAvoidingView, Modal, Platform, Pressa
 import { useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { BotaoPrimario } from '../../../src/components/BotaoPrimario'
 import { HeroiOnda } from '../../../src/components/HeroiOnda'
+import { Apoio, Aviso, BotaoLinha, Etiqueta, Linha, Lista, SecaoRotulo, TextoFim } from '../../../src/components/Design'
 import { apagarComportamento, carregarComportamento, registrarComportamento, type RegistroComportamento } from '../../../src/comportamento/dados'
 import {
   COMANDOS,
@@ -130,17 +131,21 @@ export default function TelaComportamento() {
         {aba === 'diario' ? (
           <>
             {precisaDeAjuda(comportamentos) ? (
-              <Text style={estilos.alerta}>Agressividade ou episódios muito intensos pedem ajuda: fale com o veterinário ou um profissional de comportamento.</Text>
+              <Aviso titulo="Isso pede ajuda profissional" sub="Agressividade ou episódios muito intensos: fale com o veterinário ou um profissional de comportamento." tom="perigo" />
             ) : null}
             {frequentes.length ? (
-              <View style={estilos.bloco}>
-                <Text style={estilos.secao}>Últimos 30 dias</Text>
-                {frequentes.map((f) => (
-                  <Text key={f.assunto} style={estilos.texto}>
-                    {rotuloDe(COMPORTAMENTOS, f.assunto)}: {f.vezes} {f.vezes === 1 ? 'vez' : 'vezes'}
-                    {f.intensidadeMedia != null ? ` · intensidade média ${f.intensidadeMedia}` : ''}
-                  </Text>
-                ))}
+              <View style={estilos.grupo}>
+                <SecaoRotulo texto="ÚLTIMOS 30 DIAS" />
+                <Lista>
+                  {frequentes.map((f) => (
+                    <Linha
+                      key={f.assunto}
+                      titulo={rotuloDe(COMPORTAMENTOS, f.assunto)}
+                      sub={f.intensidadeMedia != null ? `Intensidade média ${f.intensidadeMedia}` : null}
+                      direita={<TextoFim texto={`${f.vezes} ${f.vezes === 1 ? 'vez' : 'vezes'}`} />}
+                    />
+                  ))}
+                </Lista>
               </View>
             ) : null}
             {somenteLeitura ? null : (
@@ -165,53 +170,64 @@ export default function TelaComportamento() {
         {aba === 'treino' ? (
           <>
             <Text style={estilos.intro}>Sessões curtas (3 a 5 minutos), sempre com recompensa e sem bronca. Marque cada treino: com 3 treinos bons seguidos, o comando conta como aprendido.</Text>
-            {daEspecie(COMANDOS, especie).map((c) => {
-              const e = estadoDoComando(registros, c.valor)
-              return (
-                <View key={c.valor} style={estilos.bloco}>
-                  <View style={estilos.linha}>
-                    <Text style={[estilos.secao, estilos.flex]}>{c.rotulo}</Text>
-                    <Text style={[estilos.estado, e.estado === 'aprendido' && estilos.estadoOk]}>{ESTADO_TEXTO[e.estado]}</Text>
-                  </View>
-                  <Text style={estilos.texto}>{c.dica}</Text>
-                  {e.treinos ? <Text style={estilos.sub}>{e.treinos} {e.treinos === 1 ? 'treino' : 'treinos'} registrados</Text> : null}
-                  {somenteLeitura ? null : (
-                    <Pressable accessibilityRole="button" onPress={() => abrir('treino', c.valor, c.rotulo)} hitSlop={6}>
-                      <Text style={estilos.acao}>Registrar treino de hoje</Text>
-                    </Pressable>
-                  )}
-                </View>
-              )
-            })}
+            <Lista>
+              {daEspecie(COMANDOS, especie).map((c) => {
+                const e = estadoDoComando(registros, c.valor)
+                return (
+                  <Linha
+                    key={c.valor}
+                    titulo={c.rotulo}
+                    sub={[ESTADO_TEXTO[e.estado], e.treinos ? `${e.treinos} ${e.treinos === 1 ? 'treino' : 'treinos'}` : null].filter(Boolean).join(' · ')}
+                    icone={e.estado === 'aprendido' ? 'check' : 'bandeira'}
+                    tom={e.estado === 'aprendido' ? 'ok' : 'dia'}
+                    direita={
+                      somenteLeitura ? (
+                        e.estado === 'aprendido' ? <Etiqueta texto="Aprendido" tom="ok" /> : null
+                      ) : (
+                        <BotaoLinha texto="Treinei" onPress={() => abrir('treino', c.valor, c.rotulo)} />
+                      )
+                    }
+                  />
+                )
+              })}
+            </Lista>
           </>
         ) : null}
 
         {aba === 'socializacao' ? (
           <>
             <Text style={estilos.intro}>Experiências novas em pequenas doses, sempre associadas a algo bom. Se ele mostrar medo, afaste-se e tente outro dia de mais longe.</Text>
-            <View style={estilos.bloco}>
-              <Text style={estilos.secao}>Socialização</Text>
-              {daEspecie(SOCIALIZACAO, especie).map((s, i) => {
-                const vezes = registros.filter((r) => r.tipo === 'socializacao' && r.assunto === s.valor).length
-                return (
-                  <Pressable key={s.valor} disabled={somenteLeitura} accessibilityRole="button" onPress={() => abrir('socializacao', s.valor, s.rotulo)} style={[estilos.item, i > 0 && estilos.divisoria]}>
-                    <Text style={[estilos.texto, estilos.flex]}>{s.rotulo}</Text>
-                    <Text style={estilos.sub}>{vezes ? `${vezes}x` : 'Registrar'}</Text>
-                  </Pressable>
-                )
-              })}
+            <View style={estilos.grupo}>
+              <SecaoRotulo texto="SOCIALIZAÇÃO" />
+              <Lista>
+                {daEspecie(SOCIALIZACAO, especie).map((s) => {
+                  const vezes = registros.filter((r) => r.tipo === 'socializacao' && r.assunto === s.valor).length
+                  return (
+                    <Linha
+                      key={s.valor}
+                      titulo={s.rotulo}
+                      direita={vezes ? <TextoFim texto={`${vezes}x`} /> : somenteLeitura ? null : <TextoFim texto="Registrar" />}
+                      onPress={somenteLeitura ? undefined : () => abrir('socializacao', s.valor, s.rotulo)}
+                    />
+                  )
+                })}
+              </Lista>
             </View>
-            <View style={estilos.bloco}>
-              <Text style={estilos.secao}>Enriquecimento</Text>
-              {daEspecie(ENRIQUECIMENTO, especie).map((s, i) => {
-                const vezes = registros.filter((r) => r.tipo === 'enriquecimento' && r.assunto === s.valor).length
-                return (
-                  <Pressable key={s.valor} disabled={somenteLeitura} accessibilityRole="button" onPress={() => abrir('enriquecimento', s.valor, s.rotulo)} style={[estilos.item, i > 0 && estilos.divisoria]}>
-                    <Text style={[estilos.texto, estilos.flex]}>{s.rotulo}</Text>
-                    <Text style={estilos.sub}>{vezes ? `${vezes}x` : 'Fiz hoje'}</Text>
-                  </Pressable>
-                )
-              })}
+            <View style={estilos.grupo}>
+              <SecaoRotulo texto="ENRIQUECIMENTO" />
+              <Lista>
+                {daEspecie(ENRIQUECIMENTO, especie).map((s) => {
+                  const vezes = registros.filter((r) => r.tipo === 'enriquecimento' && r.assunto === s.valor).length
+                  return (
+                    <Linha
+                      key={s.valor}
+                      titulo={s.rotulo}
+                      direita={vezes ? <TextoFim texto={`${vezes}x`} /> : somenteLeitura ? null : <TextoFim texto="Fiz hoje" />}
+                      onPress={somenteLeitura ? undefined : () => abrir('enriquecimento', s.valor, s.rotulo)}
+                    />
+                  )
+                })}
+              </Lista>
             </View>
           </>
         ) : null}
@@ -227,7 +243,7 @@ export default function TelaComportamento() {
           </View>
         ) : null}
 
-        <Text style={estilos.aviso}>O registro ajuda a conversar com o veterinário ou o adestrador. Não substitui a avaliação de um profissional.</Text>
+        <Apoio texto="O registro ajuda a conversar com o veterinário ou o adestrador. Não substitui a avaliação de um profissional." />
       </ScrollView>
 
       <Modal visible={rascunho != null} transparent animationType="fade" onRequestClose={() => setRascunho(null)}>
@@ -235,6 +251,7 @@ export default function TelaComportamento() {
           {rascunho ? (
             <View style={estilos.folha}>
               <Text style={estilos.folhaTitulo}>{rascunho.rotulo}</Text>
+              {rascunho.tipo === 'treino' ? <Text style={estilos.texto}>{COMANDOS.find((c) => c.valor === rascunho.assunto)?.dica}</Text> : null}
               {rascunho.tipo === 'comportamento' && rascunho.rotulo === 'Outro comportamento' ? (
                 <TextInput value={rascunho.assunto} onChangeText={(assunto) => setRascunho({ ...rascunho, assunto })} placeholder="O que ele fez?" placeholderTextColor={colors.textMuted} maxLength={60} style={estilos.entrada} accessibilityLabel="Comportamento" />
               ) : null}
@@ -275,38 +292,35 @@ export default function TelaComportamento() {
 function Historico({ lista, rotulo, apagar }: { lista: RegistroComportamento[]; rotulo: (r: RegistroComportamento) => string; apagar: (r: RegistroComportamento) => void }) {
   if (lista.length === 0) return <Text style={estilos.vazio}>Nenhum registro ainda. Anotar o que acontece ajuda a ver padrões e gatilhos.</Text>
   return (
-    <View style={estilos.bloco}>
-      <Text style={estilos.secao}>Histórico</Text>
-      {lista.slice(0, 40).map((r, i) => (
-        <Pressable key={r.id} onLongPress={() => apagar(r)} accessibilityHint="Toque e segure para apagar" style={[estilos.historico, i > 0 && estilos.divisoria]}>
-          <Text style={estilos.itemTitulo}>
-            {diaMes(r.dia)} · {rotulo(r)}
-            {r.intensidade != null ? ` · ${r.intensidade}/10` : ''}
-          </Text>
-          {r.gatilho ? <Text style={estilos.sub}>Antes: {r.gatilho}</Text> : null}
-          {r.observacao ? <Text style={estilos.sub}>{r.observacao}</Text> : null}
-        </Pressable>
-      ))}
+    <View style={estilos.grupo}>
+      <SecaoRotulo texto="HISTÓRICO" />
+      <Lista>
+        {lista.slice(0, 40).map((r) => (
+          <Pressable key={r.id} onLongPress={() => apagar(r)} accessibilityHint="Toque e segure para apagar">
+            <Linha
+              titulo={rotulo(r)}
+              sub={[r.gatilho ? `Antes: ${r.gatilho}` : null, r.observacao].filter(Boolean).join(' · ') || null}
+              direita={<TextoFim texto={r.intensidade != null ? `${diaMes(r.dia)} · ${r.intensidade}/10` : diaMes(r.dia)} />}
+            />
+          </Pressable>
+        ))}
+      </Lista>
     </View>
   )
 }
 
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
-  conteudo: { paddingHorizontal: 24, paddingBottom: 40, gap: 12 },
+  conteudo: { paddingHorizontal: 20, paddingTop: 4, paddingBottom: 40, gap: 14 },
+  grupo: { gap: 8 },
   flex: { flex: 1, minWidth: 0 },
   abas: { gap: 8, paddingRight: 24 },
   intro: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: colors.text },
   erro: { fontFamily: fontFamily.medium, fontSize: 14, color: colors.danger },
-  alerta: { fontFamily: fontFamily.medium, fontSize: 13, lineHeight: 19, color: colors.danger, backgroundColor: colors.dangerSurface, borderRadius: 18, padding: 14 },
-  bloco: { backgroundColor: colors.surface, borderRadius: 24, padding: 16, gap: 8 },
-  linha: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  secao: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },
+  bloco: { backgroundColor: colors.surface, borderRadius: 22, padding: 16, gap: 8 },
+  secao: { fontFamily: fontFamily.bold, fontSize: 13, letterSpacing: 0.3, textTransform: 'uppercase', color: colors.textMuted, marginTop: 6, marginLeft: 4 },
   texto: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: colors.text },
   sub: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 17, color: colors.textMuted },
-  acao: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.primaryDeep },
-  estado: { fontFamily: fontFamily.semiBold, fontSize: 12, color: colors.textMuted },
-  estadoOk: { color: colors.successText },
   pills: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   pill: { minHeight: 40, justifyContent: 'center', borderRadius: 999, borderWidth: 1.5, borderColor: colors.border, paddingHorizontal: 14, backgroundColor: colors.white },
   pillAtiva: { backgroundColor: colors.black, borderColor: colors.black },
@@ -314,13 +328,9 @@ const estilos = StyleSheet.create({
   pillTextoAtivo: { color: colors.white },
   sugestao: { minHeight: 38, justifyContent: 'center', borderRadius: 999, paddingHorizontal: 12, backgroundColor: colors.background },
   sugestaoTexto: { fontFamily: fontFamily.medium, fontSize: 13, color: colors.black },
-  item: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44, paddingVertical: 6 },
   divisoria: { borderTopWidth: 1, borderTopColor: colors.border },
   dica: { paddingVertical: 10, gap: 4 },
-  historico: { paddingVertical: 8, gap: 2 },
-  itemTitulo: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.black },
   vazio: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: colors.textMuted, backgroundColor: colors.surface, borderRadius: 20, padding: 16 },
-  aviso: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 18, color: colors.textMuted },
   fundoModal: { flex: 1, backgroundColor: colors.overlay, justifyContent: 'flex-end' },
   folha: { backgroundColor: colors.surface, borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 20, paddingBottom: 36, gap: 12 },
   folhaTitulo: { fontFamily: fontFamily.bold, fontSize: 18, color: colors.black },

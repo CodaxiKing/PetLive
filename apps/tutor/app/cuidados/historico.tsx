@@ -112,12 +112,12 @@ export default function HistoricoDeCuidados() {
 
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
-  conteudo: { paddingHorizontal: 24, paddingBottom: 32, gap: 12 },
+  conteudo: { paddingHorizontal: 20, paddingBottom: 32, gap: 12 },
   centro: { paddingVertical: 48 },
   erro: { fontFamily: fontFamily.medium, fontSize: 14, color: colors.danger, textAlign: 'center', paddingVertical: 40 },
   vazio: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: colors.textMuted, textAlign: 'center', paddingVertical: 40 },
-  bloco: { backgroundColor: colors.surface, borderRadius: 24, paddingVertical: 14, paddingHorizontal: 18, gap: 4 },
-  secao: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.black },
+  bloco: { backgroundColor: colors.surface, borderRadius: 22, paddingVertical: 14, paddingHorizontal: 18, gap: 4 },
+  secao: { fontFamily: fontFamily.bold, fontSize: 13, letterSpacing: 0.3, textTransform: 'uppercase', color: colors.textMuted, marginTop: 6, marginLeft: 4 },
   sub: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted },
   item: { paddingVertical: 10, minHeight: 48, justifyContent: 'center' },
   divisoria: { borderTopWidth: 1, borderTopColor: colors.border },

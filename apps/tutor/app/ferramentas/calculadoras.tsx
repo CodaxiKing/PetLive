@@ -361,7 +361,7 @@ export default function Calculadoras() {
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1 },
-  conteudo: { paddingHorizontal: 24, paddingBottom: spacing.lg, gap: 10 },
+  conteudo: { paddingHorizontal: 20, paddingBottom: spacing.lg, gap: 10 },
   linha: { flexDirection: 'row', gap: 8 },
   caixa: { backgroundColor: '#F5F6FA', borderRadius: 20, paddingVertical: 9, paddingHorizontal: 16, gap: 4 },
   caixaRotulo: { fontSize: 11, fontFamily: typography.h1.fontFamily, color: '#566070' },
@@ -402,5 +402,5 @@ const estilos = StyleSheet.create({
     textAlign: 'center',
     paddingHorizontal: 6,
   },
-  rodape: { paddingHorizontal: 24, paddingTop: 12, paddingBottom: 28 },
+  rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28 },
 });

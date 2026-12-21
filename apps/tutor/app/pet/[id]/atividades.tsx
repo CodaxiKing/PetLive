@@ -4,6 +4,7 @@ import { useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { BotaoPrimario } from '../../../src/components/BotaoPrimario'
 import { Campo } from '../../../src/components/Campo'
 import { HeroiOnda } from '../../../src/components/HeroiOnda'
+import { Apoio, Aviso, Linha, Lista, SecaoRotulo, TextoFim } from '../../../src/components/Design'
 import { condicoesAtivas } from '../../../src/academy/dados'
 import { apagarAtividade, apagarMeta, carregarAtividades, registrarAtividade, salvarMeta, type Atividade } from '../../../src/fitness/dados'
 import { INTENSIDADES, atividadesDaEspecie, limitacoesDoPet, minutosPorDia, resumoDoDia, rotuloAtividade, validarMeta, type Intensidade, type Meta, type TipoAtividade } from '../../../src/fitness/regras'
@@ -131,9 +132,11 @@ export default function TelaAtividades() {
       <HeroiOnda titulo="Atividades" subtitulo={pet.nome} />
       <ScrollView contentContainerStyle={estilos.conteudo} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         {limitantes.length ? (
-          <Text style={estilos.alerta}>
-            {pet.nome} tem {limitantes.join(', ')} em acompanhamento. Combine a meta e o tipo de exercício com o veterinário e prefira atividades leves até ele liberar.
-          </Text>
+          <Aviso
+            titulo={`${pet.nome} tem ${limitantes.join(', ')} em acompanhamento`}
+            sub="Combine a meta e o tipo de exercício com o veterinário e prefira atividades leves até ele liberar."
+            tom="atencao"
+          />
         ) : null}
         {dados == null && !erro ? <ActivityIndicator color={colors.primaryDeep} /> : null}
         {erro ? <Text style={estilos.erro}>{erro}</Text> : null}
@@ -142,9 +145,13 @@ export default function TelaAtividades() {
           <View style={estilos.bloco}>
             <View style={estilos.linha}>
               <View style={estilos.flex}>
-                <Text style={estilos.secao}>Hoje: {resumo.minutos} min</Text>
+                <Text style={estilos.rotulo}>HOJE</Text>
+                <Text style={estilos.valor}>
+                  {resumo.minutos}
+                  <Text style={estilos.valorDe}>{dados.meta ? ` de ${dados.meta.minutos_dia} min` : ' min'}</Text>
+                </Text>
                 <Text style={estilos.sub}>
-                  {dados.meta ? `Meta de ${dados.meta.minutos_dia} min por dia, até intensidade ${dados.meta.intensidade_max}` : 'Sem meta definida'}
+                  {dados.meta ? `Até intensidade ${dados.meta.intensidade_max}` : 'Sem meta definida'}
                   {dados.meta?.definida_por ? ` · por ${dados.meta.definida_por}` : ''}
                 </Text>
               </View>
@@ -205,19 +212,18 @@ export default function TelaAtividades() {
         )}
 
         {deHoje.length ? (
-          <View style={estilos.bloco}>
-            <Text style={estilos.secao}>Feitas hoje</Text>
-            {deHoje.map((a, i) => (
-              <Pressable key={a.id} onLongPress={() => apagar(a)} accessibilityHint="Toque e segure para apagar" style={[estilos.item, i > 0 && estilos.divisoria]}>
-                <Text style={estilos.itemTitulo}>{rotuloAtividade(a.tipo)}</Text>
-                <Text style={estilos.sub}>
-                  {a.minutos} min · {a.intensidade}
-                </Text>
-              </Pressable>
-            ))}
+          <View style={estilos.grupo}>
+            <SecaoRotulo texto="FEITAS HOJE" />
+            <Lista>
+              {deHoje.map((a) => (
+                <Pressable key={a.id} onLongPress={() => apagar(a)} accessibilityHint="Toque e segure para apagar">
+                  <Linha titulo={rotuloAtividade(a.tipo)} sub={`Intensidade ${a.intensidade}`} icone="pata" tom="dia" direita={<TextoFim texto={`${a.minutos} min`} />} />
+                </Pressable>
+              ))}
+            </Lista>
           </View>
         ) : null}
-        <Text style={estilos.aviso}>Pare a atividade se ele ficar ofegante demais, mancar ou parecer com dor, e fale com o veterinário.</Text>
+        <Apoio texto="Pare a atividade se ele ficar ofegante demais, mancar ou parecer com dor, e fale com o veterinário." />
       </ScrollView>
     </View>
   )
@@ -225,34 +231,33 @@ export default function TelaAtividades() {
 
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
-  conteudo: { paddingHorizontal: 24, paddingBottom: 40, gap: 12 },
+  conteudo: { paddingHorizontal: 20, paddingTop: 4, paddingBottom: 40, gap: 14 },
   flex: { flex: 1, minWidth: 0 },
-  alerta: { fontFamily: fontFamily.medium, fontSize: 13, lineHeight: 19, color: colors.warningText, backgroundColor: colors.warningSurface, borderRadius: 18, padding: 14 },
   erro: { fontFamily: fontFamily.medium, fontSize: 14, color: colors.danger },
-  bloco: { backgroundColor: colors.surface, borderRadius: 24, padding: 16, gap: 10 },
+  bloco: { backgroundColor: colors.surface, borderRadius: 22, padding: 16, gap: 10 },
   linha: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   linhaAcoes: { flexDirection: 'row', justifyContent: 'space-between' },
-  secao: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.black },
+  secao: { fontFamily: fontFamily.bold, fontSize: 13, letterSpacing: 0.3, textTransform: 'uppercase', color: colors.textMuted, marginTop: 6, marginLeft: 4 },
+  grupo: { gap: 8 },
+  rotulo: { fontFamily: fontFamily.bold, fontSize: 12, letterSpacing: 0.3, color: colors.successText },
+  valor: { fontFamily: fontFamily.extraBold, fontSize: 34, lineHeight: 40, letterSpacing: -0.8, color: colors.black },
+  valorDe: { fontFamily: fontFamily.semiBold, fontSize: 16, letterSpacing: 0, color: colors.textMuted },
   sub: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted },
   texto: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 19, color: colors.text },
   atencao: { fontFamily: fontFamily.semiBold, fontSize: 13, color: colors.warningText },
   acao: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.primaryDeep },
   barra: { height: 8, borderRadius: 4, backgroundColor: colors.border, overflow: 'hidden' },
-  barraCheia: { height: 8, borderRadius: 4, backgroundColor: colors.primaryDeep },
+  barraCheia: { height: 8, borderRadius: 4, backgroundColor: colors.successText },
   grafico: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', height: 90, marginTop: 4 },
   coluna: { alignItems: 'center', gap: 4, flex: 1 },
   coluna_barra: { width: 18, borderRadius: 6, backgroundColor: colors.border },
-  colunaHoje: { backgroundColor: colors.primaryDeep },
+  colunaHoje: { backgroundColor: colors.successText },
   colunaDia: { fontFamily: fontFamily.medium, fontSize: 10, color: colors.textMuted },
   pills: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   pill: { minHeight: 40, justifyContent: 'center', borderRadius: 999, borderWidth: 1.5, borderColor: colors.border, paddingHorizontal: 14, backgroundColor: colors.white },
   pillAtiva: { backgroundColor: colors.black, borderColor: colors.black },
   pillTexto: { fontFamily: fontFamily.semiBold, fontSize: 13, color: colors.black },
   pillTextoAtivo: { color: colors.white },
-  item: { paddingVertical: 8 },
-  divisoria: { borderTopWidth: 1, borderTopColor: colors.border },
-  itemTitulo: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.black },
   cancelar: { fontFamily: fontFamily.medium, fontSize: 14, color: colors.textMuted },
   apagar: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.danger },
-  aviso: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 18, color: colors.textMuted },
 })

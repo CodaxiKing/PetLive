@@ -117,15 +117,15 @@ export default function Academy() {
 
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
-  conteudo: { paddingHorizontal: 24, paddingBottom: 40, gap: 12 },
+  conteudo: { paddingHorizontal: 20, paddingBottom: 40, gap: 12 },
   busca: { flexDirection: 'row', alignItems: 'center', gap: 10, height: 52, borderRadius: 26, paddingHorizontal: 18, backgroundColor: colors.surface },
   buscaCampo: { flex: 1, fontFamily: fontFamily.medium, fontSize: 15, color: colors.black },
   chips: { gap: 8, paddingRight: 24 },
-  chip: { minHeight: 40, justifyContent: 'center', borderRadius: 999, borderWidth: 1.5, borderColor: colors.border, paddingHorizontal: 14, backgroundColor: colors.white },
+  chip: { minHeight: 40, justifyContent: 'center', borderRadius: 999, paddingHorizontal: 14, backgroundColor: colors.white },
   chipAtivo: { backgroundColor: colors.black, borderColor: colors.black },
   chipTexto: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.black },
   chipTextoAtivo: { color: colors.white },
-  secao: { fontFamily: fontFamily.bold, fontSize: 17, color: colors.black, marginTop: 4 },
+  secao: { fontFamily: fontFamily.bold, fontSize: 13, letterSpacing: 0.3, textTransform: 'uppercase', color: colors.textMuted, marginTop: 6, marginLeft: 4 },
   cartao: { backgroundColor: colors.surface, borderRadius: 22, padding: 16, gap: 4 },
   cartaoTopo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   cartaoCategoria: { fontFamily: fontFamily.semiBold, fontSize: 12, color: colors.primaryDeep },

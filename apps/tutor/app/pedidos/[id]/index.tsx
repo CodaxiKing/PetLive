@@ -4,6 +4,7 @@ import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { Tocavel } from '../../../src/components/Animacoes'
 import { BotaoPrimario } from '../../../src/components/BotaoPrimario'
 import { HeroiOnda } from '../../../src/components/HeroiOnda'
+import { Linha, Lista } from '../../../src/components/Design'
 import { reais } from '../../../src/despesas/despesas'
 import { mensagemDeErro } from '../../../src/lib/cacheOffline'
 import { avaliacaoDoPedido } from '../../../src/loja/avaliacoes'
@@ -184,29 +185,23 @@ export default function AcompanharPedido() {
           {s.message ? <Text style={estilos.recado}>“{s.message}”</Text> : null}
         </View>
 
-        {s.modelo === 'passeio' && ['em_andamento', 'concluida'].includes(s.status) ? (
-          <Tocavel accessibilityRole="button" onPress={() => router.push(`/pedidos/${s.id}/passeio`)} style={[estilos.conversa, estilos.aoVivo]}>
-            <Text style={estilos.conversaTexto}>{s.status === 'em_andamento' ? '● Acompanhar passeio ao vivo' : 'Ver o resumo do passeio'}</Text>
-            <Text style={estilos.conversaSeta}>›</Text>
-          </Tocavel>
-        ) : null}
-        <Tocavel accessibilityRole="button" onPress={() => router.push(`/pedidos/${s.id}/conversa`)} style={estilos.conversa}>
-          <Text style={estilos.conversaTexto}>Falar com a loja</Text>
-          <Text style={estilos.conversaSeta}>›</Text>
-        </Tocavel>
-
-        <View style={estilos.acoes}>
+        <Lista>
+          {s.modelo === 'passeio' && ['em_andamento', 'concluida'].includes(s.status) ? (
+            <Linha
+              titulo={s.status === 'em_andamento' ? 'Acompanhar passeio ao vivo' : 'Ver o resumo do passeio'}
+              icone="rota"
+              tom={s.status === 'em_andamento' ? 'ok' : 'azul'}
+              onPress={() => router.push(`/pedidos/${s.id}/passeio`)}
+            />
+          ) : null}
+          <Linha titulo="Falar com a loja" sub="Conversa sobre esta solicitação" icone="pessoas" tom="azul" onPress={() => router.push(`/pedidos/${s.id}/conversa`)} />
           {s.loja.phone ? (
-            <Tocavel accessibilityRole="button" onPress={() => ligarPara(s.loja.phone as string).catch(() => undefined)} style={estilos.acao}>
-              <Text style={estilos.acaoTexto}>Ligar para a loja</Text>
-            </Tocavel>
+            <Linha titulo="Ligar para a loja" icone="telefone" tom="neutro" onPress={() => ligarPara(s.loja.phone as string).catch(() => undefined)} />
           ) : null}
           {s.fulfillment === 'retirada' && s.loja.lat !== null && s.loja.lng !== null ? (
-            <Tocavel accessibilityRole="button" onPress={() => tracarRota({ lat: s.loja.lat as number, lng: s.loja.lng as number, nome: s.loja.name }).catch(() => undefined)} style={estilos.acao}>
-              <Text style={estilos.acaoTexto}>Como chegar</Text>
-            </Tocavel>
+            <Linha titulo="Como chegar" icone="local" tom="neutro" onPress={() => tracarRota({ lat: s.loja.lat as number, lng: s.loja.lng as number, nome: s.loja.name }).catch(() => undefined)} />
           ) : null}
-        </View>
+        </Lista>
       </ScrollView>
       {s.status === 'aguardando_pagamento' ? (
         <View style={estilos.rodape}>
@@ -236,15 +231,15 @@ const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   centro: { alignItems: 'center', justifyContent: 'center', padding: 24 },
   flex: { flex: 1, minWidth: 0 },
-  conteudo: { paddingHorizontal: 24, paddingBottom: 24, gap: 12 },
-  codigo: { backgroundColor: colors.successSurface, borderRadius: 24, padding: 16, alignItems: 'center', gap: 2 },
+  conteudo: { paddingHorizontal: 20, paddingTop: 4, paddingBottom: 24, gap: 12 },
+  codigo: { backgroundColor: colors.successSurface, borderRadius: 22, padding: 16, alignItems: 'center', gap: 2 },
   codigoRotulo: { fontFamily: fontFamily.bold, fontSize: 13, color: colors.successText },
   codigoValor: { fontFamily: fontFamily.extraBold, fontSize: 36, letterSpacing: 8, color: colors.black },
   aviso: { backgroundColor: colors.surface, borderRadius: 22, padding: 16, gap: 4 },
   avisoTitulo: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.black },
   avisoTexto: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: colors.textMuted },
   cartao: { backgroundColor: colors.surface, borderRadius: 22, padding: 16, gap: 8 },
-  secao: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },
+  secao: { fontFamily: fontFamily.bold, fontSize: 12, letterSpacing: 0.6, textTransform: 'uppercase', color: colors.textMuted },
   passo: { flexDirection: 'row', gap: 12, minHeight: 44 },
   bolinha: { width: 16, height: 16, borderRadius: 8, borderWidth: 2, borderColor: colors.borderStrong, backgroundColor: colors.surface, marginTop: 2 },
   bolinhaFeita: { backgroundColor: colors.primaryDeep, borderColor: colors.primaryDeep },
@@ -256,22 +251,17 @@ const estilos = StyleSheet.create({
   sub: { fontFamily: fontFamily.regular, fontSize: 13, color: colors.textMuted },
   total: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },
   recado: { fontFamily: fontFamily.regular, fontSize: 14, color: colors.black },
-  acoes: { flexDirection: 'row', gap: 10 },
-  acao: { flex: 1, height: 48, borderRadius: 24, borderWidth: 1.5, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
+  acao: { flex: 1, height: 44, borderRadius: 22, backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center' },
   acaoTexto: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.black },
-  rodape: { paddingHorizontal: 24, paddingTop: 12, paddingBottom: 28, gap: 10 },
+  rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28, gap: 10 },
   desistir: { alignSelf: 'center', paddingVertical: 4 },
   desistirTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.textMuted, textDecorationLine: 'underline' },
-  conversa: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.primarySurface, borderRadius: 22, paddingHorizontal: 16, height: 54 },
-  conversaTexto: { flex: 1, fontFamily: fontFamily.bold, fontSize: 15, color: colors.primaryDeep },
-  conversaSeta: { fontFamily: fontFamily.bold, fontSize: 22, color: colors.primaryDeep },
-  ticket: { backgroundColor: colors.primarySurface, borderRadius: 24, padding: 16, gap: 4 },
+  ticket: { backgroundColor: colors.surface, borderRadius: 22, padding: 16, gap: 4 },
   ticketServico: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.primaryDeep },
   ticketData: { fontFamily: fontFamily.medium, fontSize: 22, color: colors.black, textTransform: 'capitalize' },
   ticketHora: { fontFamily: fontFamily.bold, fontSize: 18, color: colors.black },
   ticketAcoes: { flexDirection: 'row', gap: 10, marginTop: 8 },
-  aoVivo: { backgroundColor: colors.successSurface },
-  entrega: { backgroundColor: colors.primarySurface, borderRadius: 24, padding: 16, gap: 4 },
+  entrega: { backgroundColor: colors.surface, borderRadius: 22, padding: 16, gap: 4 },
   entregaStatus: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.primaryDeep },
   entregaPrazo: { fontFamily: fontFamily.medium, fontSize: 22, color: colors.black },
   link: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.primaryDeep, marginTop: 4 },

@@ -33,7 +33,6 @@ import type { Especie } from '../../src/pets/types'
 import { progressoDias } from '../../src/remedios/doses'
 import { normalizarHorarios, type Remedio } from '../../src/remedios/types'
 import { colors } from '../../src/theme/colors'
-import { shadow } from '../../src/theme/tokens'
 import { fontFamily, typography } from '../../src/theme/typography'
 
 const DIAS_SEMANA = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom']
@@ -413,7 +412,6 @@ const estilos = StyleSheet.create({
     backgroundColor: colors.white,
     alignItems: 'center',
     justifyContent: 'center',
-    ...shadow.card,
   },
   botaoPreto: {
     width: 46,
@@ -433,7 +431,7 @@ const estilos = StyleSheet.create({
     color: colors.black,
   },
   semana: { flexDirection: 'row', gap: 6, marginTop: 16 },
-  dia: { flex: 1, alignItems: 'center', gap: 1, paddingVertical: 8, borderRadius: 18, backgroundColor: colors.white, ...shadow.card },
+  dia: { flex: 1, alignItems: 'center', gap: 1, paddingVertical: 8, borderRadius: 18, backgroundColor: colors.white },
   diaNome: { fontSize: 11, fontFamily: fontFamily.semiBold, color: colors.textMuted },
   diaPonto: { width: 5, height: 5, borderRadius: 3, marginTop: 2 },
   diaComLembrete: { backgroundColor: colors.primaryDeep },

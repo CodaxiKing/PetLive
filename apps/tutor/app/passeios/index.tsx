@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { ActivityIndicator, Alert, AppState, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, AppState, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../../src/auth/AuthProvider';
 import { BotaoPrimario } from '../../src/components/BotaoPrimario';
-import { CabecalhoTela } from '../../src/components/CabecalhoTela';
+import { Apoio, Aviso, Etiqueta, Linha, Lista, Numeros, SecaoRotulo } from '../../src/components/Design';
+import { HeroiOnda } from '../../src/components/HeroiOnda';
+import { Interruptor } from '../../src/components/Interruptor';
 import { usePets } from '../../src/pets/PetsProvider';
 import { gravadorPasseioLocal } from '../../src/passeios/sessaoLocal';
 import { gpsPasseio } from '../../src/passeios/gps';
@@ -72,27 +74,29 @@ function GravarPasseio({ tutorId }: { tutorId: string }) {
     ]);
   }
 
-  return <ScrollView style={s.tela} contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: insets.bottom + spacing.xl, gap: spacing.lg }}>
-    <View style={s.cabecalhoLargo}><CabecalhoTela titulo="Passeios" /></View>
-    <Pressable accessibilityRole="button" onPress={() => router.push('/passeios/historico')} style={s.acao}><Text style={s.link}>Histórico e meta semanal</Text></Pressable>
-    <Text style={s.texto}>{segundoPlano ? 'O passeio continua ao apagar a tela ou colocar o app em segundo plano. Sair desta tela, pausar ou finalizar encerra a gravação.' : 'Escolha seu pet e registre o passeio com GPS. Mantenha esta tela aberta: sair do app ou apagar a tela pausa a gravação.'}</Text>
-    {passeioSegundoPlanoDisponivel() ? <View style={s.card}>
-      <Text style={s.titulo}>Gravar com a tela apagada</Text>
-      <Switch accessibilityLabel="Gravar passeio com a tela apagada" value={segundoPlano} disabled={estado.carregando || estado.ocupado || atual?.status === 'gravando'} onValueChange={escolherSegundoPlano} />
-      <Text style={s.texto}>Opcional. Pause para alterar. Se o sistema encerrar o app, retome o passeio manualmente; o último registro fica salvo.</Text>
-    </View> : null}
-    <Text style={s.texto}>Grave sem internet. Salve neste aparelho e, quando quiser, sincronize trajetos e anotações com sua conta. Fotos ficam somente aqui.</Text>
-    {estado.erro ? <Text accessibilityRole="alert" style={s.erro}>{estado.erro}</Text> : null}
+  const travado = estado.ocupado || atual?.status === 'gravando';
+
+  return <View style={s.tela}>
+    <HeroiOnda titulo="Passeios" subtitulo={ultimo?.nomePet ?? pet?.nome ?? 'Com GPS'} />
+    <ScrollView style={s.tela} contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 4, paddingBottom: insets.bottom + spacing.xl, gap: 12 }}>
+    {estado.erro ? <Aviso titulo="Algo não saiu como esperado" sub={estado.erro} tom="perigo" /> : null}
     {estado.carregando ? <>
       <ActivityIndicator accessibilityLabel="Carregando passeios salvos" />
       {estado.erro ? <BotaoPrimario titulo="Tentar carregar novamente" onPress={() => { void gravador.carregar(); }} /> : null}
     </> : <>
-      {estado.aviso ? <Text accessibilityLiveRegion="polite" style={s.aviso}>{estado.aviso}</Text> : null}
+      {estado.aviso ? <Aviso titulo={estado.aviso} tom="azul" /> : null}
       {ultimo ? <View style={s.card}>
-        <Text accessibilityRole="header" style={s.titulo}>{ultimo.nomePet}</Text>
-        <Text style={s.texto}>{ultimo.status === 'gravando' ? 'Gravando passeio' : ultimo.status === 'pausado' ? 'Passeio pausado' : 'Último passeio concluído'}</Text>
-        <Text style={s.numero}>{(ultimo.distanciaM / 1000).toFixed(2).replace('.', ',')} km</Text>
-        <Text style={s.texto}>{Math.floor(duracaoPasseio(ultimo, agora) / 60000)} min de tempo ativo · {ultimo.pontos.length} pontos GPS</Text>
+        <View style={s.topoCard}>
+          <Text accessibilityRole="header" style={s.titulo}>{ultimo.nomePet}</Text>
+          <Etiqueta
+            texto={ultimo.status === 'gravando' ? 'Gravando' : ultimo.status === 'pausado' ? 'Pausado' : 'Último passeio'}
+            tom={ultimo.status === 'gravando' ? 'ok' : ultimo.status === 'pausado' ? 'atencao' : 'neutro'}
+          />
+        </View>
+        <Numeros itens={[
+          { rotulo: 'TEMPO', valor: `${Math.floor(duracaoPasseio(ultimo, agora) / 60000)} min` },
+          { rotulo: 'DISTÂNCIA', valor: `${(ultimo.distanciaM / 1000).toFixed(2).replace('.', ',')} km`, sub: `${ultimo.pontos.length} pontos GPS` },
+        ]} />
         {!ultimo.pontos.length ? <Text style={s.texto}>{ultimo.status === 'gravando' ? 'Aguardando GPS com precisão de até 35 m. Vá para um local aberto.' : 'Nenhum ponto GPS foi registrado.'}</Text> : null}
         <MapaPasseio pontos={ultimo.pontos} aoVivo={ultimo.status === 'gravando'} />
       </View> : null}
@@ -101,42 +105,56 @@ function GravarPasseio({ tutorId }: { tutorId: string }) {
           ? <BotaoPrimario titulo="Pausar passeio" carregando={estado.ocupado} onPress={() => { void gravador.pausar(); }} />
           : <BotaoPrimario titulo="Retomar passeio" desabilitado={!podeRetomar || carregandoPets} carregando={estado.ocupado} onPress={() => { void gravador.retomar(); }} />}
         {!podeRetomar && !carregandoPets ? <Text style={s.texto}>Este pet não está ativo nesta conta. Você ainda pode finalizar o passeio salvo.</Text> : null}
-        <Pressable accessibilityRole="button" disabled={estado.ocupado} onPress={finalizar} style={s.acao}><Text style={s.link}>Finalizar e revisar passeio</Text></Pressable>
-        {estado.erro ? <Pressable accessibilityRole="button" disabled={estado.ocupado} onPress={() => { void gravador.pausar(); }} style={s.acao}><Text style={s.link}>Tentar salvar os dados novamente</Text></Pressable> : null}
+        <Lista>
+          <Linha titulo="Encerrar e revisar passeio" sub="Confira o resumo, escolha uma foto e salve" icone="check" tom="ok" onPress={estado.ocupado ? undefined : finalizar} />
+          {estado.erro ? <Linha titulo="Tentar salvar os dados novamente" icone="alerta" tom="atencao" onPress={estado.ocupado ? undefined : () => { void gravador.pausar(); }} /> : null}
+        </Lista>
       </> : carregandoPets ? <ActivityIndicator accessibilityLabel="Carregando pets" /> : meusPets.length ? <>
-        <Text accessibilityRole="header" style={s.titulo}>Quem vai passear?</Text>
-        <View style={s.opcoes}>{meusPets.map((p) => <Pressable key={p.id} accessibilityRole="radio" accessibilityState={{ checked: pet?.id === p.id, disabled: estado.ocupado }} disabled={estado.ocupado} onPress={() => setPetId(p.id)} style={[s.opcao, pet?.id === p.id && s.selecionado]}><Text style={s.texto}>{p.nome}</Text></Pressable>)}</View>
+        <SecaoRotulo texto="QUEM VAI PASSEAR?" />
+        <View style={s.opcoes}>{meusPets.map((p) => <Pressable key={p.id} accessibilityRole="radio" accessibilityState={{ checked: pet?.id === p.id, disabled: estado.ocupado }} disabled={estado.ocupado} onPress={() => setPetId(p.id)} style={[s.opcao, pet?.id === p.id && s.selecionado]}><Text style={[s.opcaoTexto, pet?.id === p.id && s.opcaoTextoAtivo]}>{p.nome}</Text></Pressable>)}</View>
         <BotaoPrimario titulo="Iniciar passeio" carregando={estado.ocupado} onPress={() => { if (pet) void gravador.iniciar(pet); }} />
       </> : <BotaoPrimario titulo="Cadastrar um pet" onPress={() => router.push('/pet/novo')} />}
-      {estado.passeios.length > 0 ? <Pressable accessibilityRole="button" disabled={estado.ocupado || atual?.status === 'gravando'} style={s.acao} onPress={() => Alert.alert('Apagar passeios deste aparelho?', 'Apaga os registros, fotos e anotações guardados pelo app nesta conta, incluindo o passeio pausado. Esta ação não pode ser desfeita.', [
-        { text: 'Cancelar', style: 'cancel' }, { text: 'Apagar passeios', style: 'destructive', onPress: () => { void gravador.apagar(() => limparControlePasseios(tutorId)); } },
-      ])}><Text style={s.erro}>Apagar passeios deste aparelho</Text></Pressable> : null}
-      <View style={s.card}>
-        <Text accessibilityRole="header" style={s.titulo}>Seus passeios na nuvem</Text>
-        <Text style={s.texto}>Envie seu trajeto GPS e anotações para a sua conta privada ou recupere os de outro aparelho. Pause antes de sincronizar. Fotos não são enviadas.</Text>
-        <BotaoPrimario titulo="Sincronizar trajetos e anotações" carregando={estado.ocupado} desabilitado={atual?.status === 'gravando'} onPress={() => { void gravador.sincronizar(sincronizadorPasseios(tutorId)); }} />
-        <Text style={s.texto}>Após oito horas sem atualização, passeios pausados na nuvem são encerrados no último registro, sem somar a espera. Apagar só deste aparelho mantém a cópia na nuvem, que volta ao sincronizar.</Text>
-        <Pressable accessibilityRole="button" disabled={estado.ocupado || atual?.status === 'gravando'} style={s.acao} onPress={() => Alert.alert('Apagar passeios locais e da nuvem?', 'Remove os trajetos e anotações desta conta na nuvem e neste aparelho, incluindo suas fotos locais. Requer internet e não pode ser desfeito. Outros aparelhos podem manter cópias offline; apague-as também para evitar reenvio.', [
+
+      <Lista>
+        <Linha titulo="Histórico e meta semanal" icone="relogio" tom="azul" onPress={() => router.push('/passeios/historico')} />
+        {passeioSegundoPlanoDisponivel() ? (
+          <Linha
+            titulo="Gravar com a tela apagada"
+            sub="Opcional. Pause para alterar."
+            icone="mira"
+            tom="neutro"
+            direita={<Interruptor ligado={segundoPlano} rotulo="Gravar passeio com a tela apagada" desabilitado={estado.carregando || estado.ocupado || atual?.status === 'gravando'} onToggle={() => escolherSegundoPlano(!segundoPlano)} />}
+          />
+        ) : null}
+      </Lista>
+      <Apoio texto={segundoPlano ? 'O passeio continua ao apagar a tela ou colocar o app em segundo plano. Sair desta tela, pausar ou finalizar encerra a gravação. Se o sistema encerrar o app, retome o passeio manualmente; o último registro fica salvo.' : 'Mantenha esta tela aberta: sair do app ou apagar a tela pausa a gravação. Grave sem internet; fotos ficam só neste aparelho.'} />
+
+      <SecaoRotulo texto="SEUS PASSEIOS NA NUVEM" />
+      <Lista>
+        <Linha titulo="Sincronizar trajetos e anotações" sub="Envia para a sua conta privada ou recupera de outro aparelho" icone="compartilhar" tom="azul" onPress={travado ? undefined : () => { void gravador.sincronizar(sincronizadorPasseios(tutorId)); }} direita={estado.ocupado ? <ActivityIndicator color={colors.primaryDeep} /> : undefined} />
+        {estado.passeios.length > 0 ? <Linha titulo="Apagar passeios deste aparelho" sub="A cópia na nuvem volta ao sincronizar" icone="alerta" tom="perigo" onPress={travado ? undefined : () => Alert.alert('Apagar passeios deste aparelho?', 'Apaga os registros, fotos e anotações guardados pelo app nesta conta, incluindo o passeio pausado. Esta ação não pode ser desfeita.', [
+          { text: 'Cancelar', style: 'cancel' }, { text: 'Apagar passeios', style: 'destructive', onPress: () => { void gravador.apagar(() => limparControlePasseios(tutorId)); } },
+        ])} /> : null}
+        <Linha titulo="Apagar passeios locais e da nuvem" sub="Requer internet e não pode ser desfeito" icone="alerta" tom="perigo" onPress={travado ? undefined : () => Alert.alert('Apagar passeios locais e da nuvem?', 'Remove os trajetos e anotações desta conta na nuvem e neste aparelho, incluindo suas fotos locais. Requer internet e não pode ser desfeito. Outros aparelhos podem manter cópias offline; apague-as também para evitar reenvio.', [
           { text: 'Cancelar', style: 'cancel' }, { text: 'Apagar tudo', style: 'destructive', onPress: () => { void gravador.apagar(() => apagarPasseiosNuvem(tutorId)); } },
-        ])}><Text style={s.erro}>Apagar passeios locais e da nuvem</Text></Pressable>
-      </View>
+        ])} />
+      </Lista>
+      <Apoio texto="Pause antes de sincronizar. Fotos não são enviadas. Após oito horas sem atualização, passeios pausados na nuvem são encerrados no último registro, sem somar a espera." />
     </>}
-  </ScrollView>;
+    </ScrollView>
+  </View>;
 }
 
 const s = StyleSheet.create({
-  // O cabeçalho traz o próprio recuo lateral; aqui ele ocupa a largura toda.
-  cabecalhoLargo: { marginHorizontal: -20 },
   tela: { flex: 1, backgroundColor: colors.background },
-  texto: { ...typography.body, color: colors.textMuted },
-  titulo: { ...typography.h3, color: colors.black },
-  numero: { ...typography.h1, color: colors.primaryDeep },
-  card: { padding: spacing.lg, backgroundColor: colors.surface, borderRadius: radius.lg, gap: spacing.sm },
-  aviso: { ...typography.body, color: colors.primaryDeep },
-  erro: { ...typography.body, color: colors.danger },
-  link: { ...typography.bodyMedium, color: colors.primaryDeep },
-  acao: { minHeight: 48, justifyContent: 'center' },
+  texto: { ...typography.small, color: colors.textMuted },
+  titulo: { fontFamily: typography.h3.fontFamily, fontSize: 18, color: colors.black, flex: 1 },
+  // Sem fundo: os números já vêm em cartões brancos.
+  card: { gap: 12 },
+  topoCard: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 4 },
   opcoes: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  opcao: { minHeight: 48, justifyContent: 'center', padding: spacing.md, borderWidth: 2, borderColor: colors.border, borderRadius: radius.pill },
-  selecionado: { borderColor: colors.primaryDeep, backgroundColor: colors.hero },
+  opcao: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, borderRadius: radius.pill, backgroundColor: colors.surface },
+  selecionado: { backgroundColor: colors.black },
+  opcaoTexto: { fontFamily: typography.bodyMedium.fontFamily, fontSize: 14, color: colors.black },
+  opcaoTextoAtivo: { color: colors.white },
 });

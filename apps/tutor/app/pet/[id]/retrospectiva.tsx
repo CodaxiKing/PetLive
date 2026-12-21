@@ -14,7 +14,6 @@ import { CONQUISTAS } from '../../../src/pets/conquistas'
 import { usePets } from '../../../src/pets/PetsProvider'
 import { anoDaRota, anosRetrospectiva, carregarRetrospectiva, cartoesRetrospectiva, destaquesRetrospectiva, type RetrospectivaCarregada } from '../../../src/pets/retrospectiva'
 import { colors } from '../../../src/theme/colors'
-import { shadow } from '../../../src/theme/tokens'
 import { fontFamily } from '../../../src/theme/typography'
 
 const VISUAL: Record<string, { icone: NomeIcone; fundo: string }> = {
@@ -361,11 +360,11 @@ const estilos = StyleSheet.create({
   opcaoEscolhida: { borderColor: colors.black },
   opcaoTexto: { fontFamily: fontFamily.semiBold, fontSize: 14, color: '#566070' },
   opcaoTextoEscolhida: { color: colors.black },
-  abertura: { alignItems: 'center', gap: 8, backgroundColor: colors.surface, borderRadius: 28, paddingVertical: 22, paddingHorizontal: 18, ...shadow.card },
+  abertura: { alignItems: 'center', gap: 8, backgroundColor: colors.surface, borderRadius: 22, paddingVertical: 22, paddingHorizontal: 18 },
   aberturaMemoria: { backgroundColor: colors.premiumSurface, shadowOpacity: 0, elevation: 0 },
   aberturaTitulo: { fontFamily: fontFamily.bold, fontSize: 24, lineHeight: 30, letterSpacing: -0.6, color: colors.black, textAlign: 'center', marginTop: 6 },
   aberturaTexto: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: '#566070', textAlign: 'center' },
-  secao: { fontFamily: fontFamily.bold, fontSize: 18, color: colors.black, marginTop: 4 },
+  secao: { fontFamily: fontFamily.bold, fontSize: 13, letterSpacing: 0.3, textTransform: 'uppercase', color: colors.textMuted, marginTop: 6, marginLeft: 4 },
   grade: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12 },
   celula: { width: '48%' },
   celulaLarga: { width: '100%' },
@@ -377,13 +376,13 @@ const estilos = StyleSheet.create({
   etiquetaTexto: { fontFamily: fontFamily.bold, fontSize: 13, color: colors.black },
   fotos: { gap: 10 },
   foto: { width: 112, height: 112, borderRadius: 20, backgroundColor: colors.surface },
-  vazio: { backgroundColor: colors.surface, borderRadius: 24, padding: 20, gap: 6 },
+  vazio: { backgroundColor: colors.surface, borderRadius: 22, padding: 20, gap: 6 },
   vazioTitulo: { fontFamily: fontFamily.bold, fontSize: 17, color: colors.black },
   vazioTexto: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: '#566070' },
   aviso: { fontFamily: fontFamily.medium, fontSize: 14, lineHeight: 20, color: colors.danger },
   acao: { minHeight: 44, justifyContent: 'center' },
   link: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.primaryDeep },
-  nota: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: '#566070', backgroundColor: colors.surface, borderRadius: 24, overflow: 'hidden', padding: 18 },
+  nota: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: '#566070', backgroundColor: colors.surface, borderRadius: 22, overflow: 'hidden', padding: 18 },
   imagem: { alignSelf: 'center', borderRadius: 24, overflow: 'hidden' },
   marca: { fontFamily: fontFamily.bold, opacity: 0.7 },
   imagemCorpo: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', minHeight: 0 },

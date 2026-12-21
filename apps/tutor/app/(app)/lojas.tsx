@@ -3,6 +3,7 @@ import { ActivityIndicator, FlatList, Image, Pressable, RefreshControl, ScrollVi
 import { router, useFocusEffect } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Tocavel } from '../../src/components/Animacoes'
+import { Etiqueta } from '../../src/components/Design'
 import { Icone } from '../../src/components/Icone'
 import { textoDeErro } from '../../src/lib/erros'
 import {
@@ -23,7 +24,7 @@ import { IlustracaoLugar } from '../../src/mapa/IlustracaoLugar'
 import { formatarDistancia } from '../../src/mapa/lugares'
 import { useLocalizacao } from '../../src/mapa/useLocalizacao'
 import { colors } from '../../src/theme/colors'
-import { radius, shadow } from '../../src/theme/tokens'
+import { radius } from '../../src/theme/tokens'
 import { fontFamily, typography } from '../../src/theme/typography'
 
 /**
@@ -223,19 +224,9 @@ function CartaoLoja({ loja, onAbrir, onMapa, onRota }: { loja: LojaPerto; onAbri
         </View>
 
         <View style={estilos.selos}>
-          <View style={[estilos.selo, { backgroundColor: loja.aberta ? colors.successSurface : colors.disabled }]}>
-            <Text style={[estilos.seloTexto, { color: loja.aberta ? colors.successText : colors.textMuted }]}>
-              {loja.aberta ? 'Aberta agora' : 'Fechada agora'}
-            </Text>
-          </View>
-          {loja.emergencia_24h ? (
-            <View style={[estilos.selo, { backgroundColor: colors.healthSurface }]}>
-              <Text style={[estilos.seloTexto, { color: colors.healthText }]}>Emergência 24h</Text>
-            </View>
-          ) : null}
-          <View style={[estilos.selo, { backgroundColor: colors.primarySurface }]}>
-            <Text style={[estilos.seloTexto, { color: colors.primaryDark }]}>{textoAPartirDe(loja.a_partir_cents)}</Text>
-          </View>
+          <Etiqueta texto={loja.aberta ? 'Aberta agora' : 'Fechada agora'} tom={loja.aberta ? 'ok' : 'neutro'} />
+          {loja.emergencia_24h ? <Etiqueta texto="Emergência 24h" tom="perigo" /> : null}
+          <Etiqueta texto={textoAPartirDe(loja.a_partir_cents)} tom="neutro" />
         </View>
 
         <Text style={estilos.servicos} numberOfLines={1}>
@@ -249,7 +240,7 @@ function CartaoLoja({ loja, onAbrir, onMapa, onRota }: { loja: LojaPerto; onAbri
           <Icone nome="local" size={18} espessura={2} />
           <Text style={estilos.acaoTexto}>Ver no mapa</Text>
         </Pressable>
-        <Pressable onPress={onRota} accessibilityRole="button" accessibilityLabel={`Traçar rota até ${loja.name}`} style={[estilos.acao, estilos.acaoRota]}>
+        <Pressable onPress={onRota} accessibilityRole="button" accessibilityLabel={`Traçar rota até ${loja.name}`} style={estilos.acao}>
           <Icone nome="rota" size={18} espessura={2} />
           <Text style={estilos.acaoTexto}>Como chegar</Text>
         </Pressable>
@@ -260,8 +251,8 @@ function CartaoLoja({ loja, onAbrir, onMapa, onRota }: { loja: LojaPerto; onAbri
 
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
-  lista: { paddingHorizontal: 16, gap: 12 },
-  titulo: { ...typography.h1, color: colors.text },
+  lista: { paddingHorizontal: 20, gap: 12 },
+  titulo: { fontFamily: fontFamily.extraBold, fontSize: 32, lineHeight: 38, letterSpacing: -0.8, color: colors.black },
   subtitulo: { ...typography.caption, color: colors.textMuted, marginTop: 4 },
   chips: { gap: 8, paddingVertical: 14 },
   chip: {
@@ -270,8 +261,6 @@ const estilos = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: radius.pill,
     backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
   },
   chipAtivo: { backgroundColor: colors.black, borderColor: colors.black },
   chipTexto: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.text },
@@ -279,10 +268,10 @@ const estilos = StyleSheet.create({
   linhaRaio: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 },
   rotuloRaio: { ...typography.captionMedium, color: colors.textMuted, marginRight: 2 },
   raio: { paddingHorizontal: 12, minHeight: 34, justifyContent: 'center', borderRadius: radius.pill, backgroundColor: colors.disabled },
-  raioAtivo: { backgroundColor: colors.primary },
+  raioAtivo: { backgroundColor: colors.black },
   raioTexto: { fontFamily: fontFamily.semiBold, fontSize: 13, color: colors.textMuted },
-  raioTextoAtivo: { color: colors.primaryDark },
-  cartao: { backgroundColor: colors.surface, borderRadius: radius.xl, padding: 14, ...shadow.card },
+  raioTextoAtivo: { color: colors.white },
+  cartao: { backgroundColor: colors.surface, borderRadius: 22, padding: 14 },
   cartaoTopo: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   foto: {
     width: 64,
@@ -295,16 +284,14 @@ const estilos = StyleSheet.create({
   },
   fotoImagem: { width: '100%', height: '100%' },
   cartaoTexto: { flex: 1, minWidth: 0, gap: 2 },
-  nome: { fontFamily: fontFamily.bold, fontSize: 17, color: colors.text },
+  nome: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.black },
   linha: { ...typography.caption, color: colors.textMuted },
   selos: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 12 },
-  selo: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.pill },
-  seloTexto: { fontFamily: fontFamily.semiBold, fontSize: 12 },
   servicos: { ...typography.caption, color: colors.text, marginTop: 8 },
   acoes: { flexDirection: 'row', gap: 8, marginTop: 12 },
   acao: {
     flex: 1,
-    minHeight: 44,
+    minHeight: 42,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -312,7 +299,6 @@ const estilos = StyleSheet.create({
     borderRadius: radius.pill,
     backgroundColor: colors.background,
   },
-  acaoRota: { backgroundColor: colors.primary },
   acaoTexto: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.text },
   aviso: { alignItems: 'center', paddingVertical: 32, paddingHorizontal: 24, gap: 8 },
   avisoTitulo: { ...typography.h3, color: colors.text, textAlign: 'center', marginTop: 8 },

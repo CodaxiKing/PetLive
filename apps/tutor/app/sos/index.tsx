@@ -44,7 +44,7 @@ import {
 } from '../../src/sos/emergencia';
 import { chegadaAtual } from '../../src/sos/chegada';
 import { colors } from '../../src/theme/colors';
-import { shadow, spacing } from '../../src/theme/tokens';
+import { spacing } from '../../src/theme/tokens';
 import { fontFamily, typography } from '../../src/theme/typography';
 
 /**
@@ -146,8 +146,13 @@ export default function Sos() {
           <BotaoRedondo acessibilidade="Voltar" onPress={voltarOuInicio}>
             <ArrowLeft size={22} color={colors.black} />
           </BotaoRedondo>
-          <Text style={estilos.titulo} accessibilityRole="header">Emergência</Text>
           <Text style={estilos.offline}>Funciona sem internet</Text>
+        </View>
+        <View style={estilos.cabeca}>
+          <Text style={estilos.sobre}>EMERGÊNCIA</Text>
+          <Text style={estilos.titulo} accessibilityRole="header">
+            {nomePet ? `O que está acontecendo com ${fotoPet?.sexo === 'femea' ? 'a' : 'o'} ${nomePet}?` : 'O que está acontecendo?'}
+          </Text>
         </View>
 
         <View style={estilos.cartaoClinica} accessibilityLiveRegion="polite">
@@ -360,8 +365,10 @@ const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1, minWidth: 0 },
   conteudo: { paddingHorizontal: 20, paddingTop: 56, paddingBottom: 40, gap: 12 },
-  topo: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 4 },
-  titulo: { flex: 1, fontFamily: fontFamily.bold, fontSize: 28, letterSpacing: -0.9, color: colors.black },
+  topo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  cabeca: { gap: 2, marginBottom: 4, marginHorizontal: 4 },
+  sobre: { fontFamily: fontFamily.extraBold, fontSize: 12, letterSpacing: 0.6, color: colors.emergency },
+  titulo: { fontFamily: fontFamily.extraBold, fontSize: 28, lineHeight: 33, letterSpacing: -0.7, color: colors.black },
   offline: {
     fontSize: 11,
     fontFamily: fontFamily.bold,
@@ -430,10 +437,9 @@ const estilos = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: 24,
     padding: 14,
-    ...shadow.card,
   },
   secao: { fontSize: 17, fontFamily: fontFamily.bold, color: colors.black, marginTop: 12, marginLeft: 4 },
-  lista: { backgroundColor: colors.surface, borderRadius: 24, overflow: 'hidden', ...shadow.card },
+  lista: { backgroundColor: colors.surface, borderRadius: 22, overflow: 'hidden' },
   linha: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 14 },
   divisoria: { borderTopWidth: 1, borderTopColor: colors.border },
   linhaIcone: { width: 42, height: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },

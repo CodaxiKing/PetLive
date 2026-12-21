@@ -31,7 +31,7 @@ import { MapaLugares } from '../src/mapa/MapaLugares';
 import { usePets } from '../src/pets/PetsProvider';
 import { abrirVitrine, lojaDoLugar, type TipoClinico } from '../src/loja/loja';
 import { colors } from '../src/theme/colors';
-import { radius, shadow, spacing } from '../src/theme/tokens';
+import { radius, spacing } from '../src/theme/tokens';
 import { fontFamily, typography } from '../src/theme/typography';
 
 function CardInfo({
@@ -531,7 +531,6 @@ const estilos = StyleSheet.create({
     backgroundColor: colors.white,
     alignItems: 'center',
     justifyContent: 'center',
-    ...shadow.card,
   },
   favorito: {
     left: undefined,

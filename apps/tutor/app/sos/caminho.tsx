@@ -9,7 +9,6 @@ import { usePets } from '../../src/pets/PetsProvider'
 import { posicaoAtual } from '../../src/perdido/perdido'
 import { avisarClinica, clinicas24hPerto, minutosAte, mudarDeClinica, type Clinica24h } from '../../src/sos/chegada'
 import { colors } from '../../src/theme/colors'
-import { shadow } from '../../src/theme/tokens'
 import { fontFamily } from '../../src/theme/typography'
 import { textoDeErro } from '../../src/lib/erros'
 
@@ -167,14 +166,14 @@ const s = StyleSheet.create({
   flex: { flex: 1, minWidth: 0, gap: 2 },
   conteudo: { paddingHorizontal: 20, paddingBottom: 24, gap: 12 },
   texto: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: colors.textMuted },
-  secao: { fontFamily: fontFamily.bold, fontSize: 17, color: colors.text, marginTop: 4 },
+  secao: { fontFamily: fontFamily.bold, fontSize: 13, letterSpacing: 0.3, textTransform: 'uppercase', color: colors.textMuted, marginTop: 6, marginLeft: 4 },
   linhaChips: { gap: 8 },
-  pet: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 4, paddingRight: 14, height: 40, borderRadius: 20, backgroundColor: colors.surface, ...shadow.card },
+  pet: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 4, paddingRight: 14, height: 40, borderRadius: 20, backgroundColor: colors.surface },
   ativo: { backgroundColor: colors.black },
   chipTexto: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.text },
   textoClaro: { color: colors.white },
-  vazio: { backgroundColor: colors.surface, borderRadius: 22, padding: 16, ...shadow.card },
-  lista: { backgroundColor: colors.surface, borderRadius: 26, ...shadow.card },
+  vazio: { backgroundColor: colors.surface, borderRadius: 22, padding: 16 },
+  lista: { backgroundColor: colors.surface, borderRadius: 22 },
   item: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingVertical: 14 },
   divisor: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
   icone: { width: 42, height: 42, borderRadius: 14, backgroundColor: '#FDE0E6', alignItems: 'center', justifyContent: 'center' },
@@ -183,11 +182,11 @@ const s = StyleSheet.create({
   radioAtivo: { borderColor: colors.black },
   radioMiolo: { width: 12, height: 12, borderRadius: 6, backgroundColor: colors.black },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { height: 40, paddingHorizontal: 16, borderRadius: 20, backgroundColor: colors.surface, justifyContent: 'center', ...shadow.card },
+  chip: { height: 40, paddingHorizontal: 16, borderRadius: 20, backgroundColor: colors.surface, justifyContent: 'center' },
   info: { backgroundColor: colors.primarySurface, borderRadius: 20, padding: 14, gap: 2 },
   infoTitulo: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.primaryDeep },
   infoTexto: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 19, color: colors.primaryDeep },
-  whatsapp: { backgroundColor: colors.surface, borderRadius: 22, padding: 16, gap: 2, ...shadow.card },
+  whatsapp: { backgroundColor: colors.surface, borderRadius: 22, padding: 16, gap: 2 },
   whatsappTitulo: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.text },
   erro: { fontFamily: fontFamily.medium, fontSize: 13, color: colors.danger, paddingHorizontal: 4 },
   rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28 },

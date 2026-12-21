@@ -2,12 +2,11 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ArrowLeft } from 'phosphor-react-native/src/icons/ArrowLeft';
-import { Check } from 'phosphor-react-native/src/icons/Check';
 import { CrownSimple } from 'phosphor-react-native/src/icons/CrownSimple';
 import { useAuth } from '../src/auth/AuthProvider';
 import { BotaoPrimario } from '../src/components/BotaoPrimario';
-import { BotaoRedondo } from '../src/components/Layout';
+import { Aviso, Linha, Lista, SecaoRotulo } from '../src/components/Design';
+import { HeroiOnda } from '../src/components/HeroiOnda';
 import { textoDeErro } from '../src/lib/erros';
 import { registrarEvento } from '../src/lib/eventos';
 import { useEstadoPlano } from '../src/lib/plano';
@@ -15,7 +14,6 @@ import { comprarNaLoja, economiaAnual, lojaDisponivel, NOME_LOJA, ofertasDaLoja,
 import { conviteDe } from '../src/premium/convite';
 import { planosPremium, precoTexto, type PlanoPremium } from '../src/premium/oferta';
 import { colors } from '../src/theme/colors';
-import { shadow } from '../src/theme/tokens';
 import { fontFamily } from '../src/theme/typography';
 
 const RECURSOS = [
@@ -117,20 +115,10 @@ export default function Premium() {
     }
   }
 
-  return <ScrollView style={s.tela} contentContainerStyle={{ padding: 20, paddingTop: insets.top + 16, paddingBottom: insets.bottom + 24, gap: 14 }}>
-    <View style={s.linhaTopo}>
-      <BotaoRedondo acessibilidade="Voltar" onPress={() => router.canGoBack() ? router.back() : router.replace('/(app)/perfil')}>
-        <ArrowLeft size={22} color={colors.black} />
-      </BotaoRedondo>
-      <Text accessibilityRole="header" style={s.tituloTopo}>Premium PetLive</Text>
-    </View>
-    {convite && naoAssinante ? (
-      <View style={[s.cartao, s.convite]}>
-        <Text style={s.conviteRotulo}>Faz parte do Premium</Text>
-        <Text style={s.subtitulo}>{convite.titulo}</Text>
-        <Text style={s.conviteTexto}>{convite.texto}</Text>
-      </View>
-    ) : null}
+  return <View style={s.tela}>
+    <HeroiOnda titulo="Premium" subtitulo="PetLive" />
+    <ScrollView style={s.tela} contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 4, paddingBottom: insets.bottom + 24, gap: 14 }}>
+    {convite && naoAssinante ? <Aviso titulo={convite.titulo} sub={convite.texto} tom="roxo" /> : null}
     <View style={s.cartaoEscuro}>
       <View style={s.coroa}><CrownSimple size={22} color="#F2C14E" weight="fill" /></View>
       {plano.carregando ? <ActivityIndicator color={colors.white} accessibilityLabel="Consultando seu plano" /> : plano.erro ? <>
@@ -147,15 +135,10 @@ export default function Premium() {
       </>}
     </View>
 
-    <View style={s.cartao}>
-      <Text style={s.subtitulo}>O que vem no Premium</Text>
-      {RECURSOS.map((r) => (
-        <View key={r} style={s.recurso}>
-          <View style={s.check}><Check size={14} color={colors.successText} weight="bold" /></View>
-          <Text style={s.recursoTexto}>{r}</Text>
-        </View>
-      ))}
-    </View>
+    <SecaoRotulo texto="O QUE VEM NO PREMIUM" />
+    <Lista>
+      {RECURSOS.map((r) => <Linha key={r} titulo={r} icone="check" tom="ok" />)}
+    </Lista>
     <View style={s.cartao}>
       <Text style={s.subtitulo}>Continua grátis, sempre</Text>
       <Text style={s.texto}>Vacinas, remédios, lembretes, SOS com triagem de urgência, primeiros socorros, “Posso dar isso?”, mapa, lojas e o QR da coleira com aviso de leitura. Também a Academy, as jornadas, a dieta do veterinário, o diário de saúde e de comportamento, atividades e condição corporal. O que protege o pet nunca fica atrás de assinatura.</Text>
@@ -188,10 +171,7 @@ export default function Premium() {
     </> : disponivel && ofertas === null ? (
       <ActivityIndicator color={colors.primaryDeep} accessibilityLabel="Consultando a loja" />
     ) : (
-      <View style={[s.cartao, s.aviso]}>
-        <Text style={s.subtitulo}>Assinatura pela loja</Text>
-        <Text style={[s.texto, { color: colors.warningText }]}>A assinatura é feita pela {NOME_LOJA} e chega com a próxima versão do app. Atualize o PetLive na loja para assinar.</Text>
-      </View>
+      <Aviso titulo="Assinatura pela loja" sub={`A assinatura é feita pela ${NOME_LOJA} e chega com a próxima versão do app. Atualize o PetLive na loja para assinar.`} tom="atencao" />
     )) : null}
     {disponivel ? (
       <Pressable accessibilityRole="button" onPress={restaurar} disabled={restaurando} style={s.restaurar} hitSlop={8}>
@@ -200,29 +180,21 @@ export default function Premium() {
     ) : null}
     {/* Quem não assina chega em Minha assinatura pelo Perfil; aqui o botão só competia com o de assinar. */}
     {premium ? <BotaoPrimario titulo="Minha assinatura" claro onPress={() => router.push('/premium/assinatura')} /> : null}
-  </ScrollView>;
+    </ScrollView>
+  </View>;
 }
 const s = StyleSheet.create({
   // Versão 2: voltar e título na mesma linha.
-  linhaTopo: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  tituloTopo: { flex: 1, fontFamily: fontFamily.bold, fontSize: 26, lineHeight: 31, letterSpacing: -0.8, color: colors.black },
   tela: { flex: 1, backgroundColor: colors.background },
-  cartaoEscuro: { padding: 20, backgroundColor: colors.black, borderRadius: 24, gap: 8 },
+  cartaoEscuro: { padding: 20, backgroundColor: colors.black, borderRadius: 22, gap: 8 },
   coroa: { width: 42, height: 42, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
   planoTitulo: { fontFamily: fontFamily.bold, color: colors.white, fontSize: 22, letterSpacing: -0.4 },
   preco: { fontFamily: fontFamily.bold, color: colors.white, fontSize: 36, letterSpacing: -1.2 },
   precoMes: { fontFamily: fontFamily.semiBold, fontSize: 16, letterSpacing: 0, color: '#C9D0DB' },
   textoClaro: { fontFamily: fontFamily.regular, color: '#C9D0DB', fontSize: 15, lineHeight: 22 },
   linkClaro: { fontFamily: fontFamily.bold, color: colors.primary, fontSize: 15, paddingVertical: 8 },
-  cartao: { padding: 18, backgroundColor: colors.surface, borderRadius: 24, gap: 10, ...shadow.card },
-  aviso: { backgroundColor: colors.warningSurface, shadowOpacity: 0, elevation: 0 },
-  convite: { backgroundColor: colors.premiumSurface, shadowOpacity: 0, elevation: 0, gap: 4 },
-  conviteRotulo: { fontFamily: fontFamily.bold, color: colors.premiumText, fontSize: 12, textTransform: 'uppercase', letterSpacing: 0.4 },
-  conviteTexto: { fontFamily: fontFamily.regular, color: colors.text, fontSize: 14, lineHeight: 21 },
-  subtitulo: { fontFamily: fontFamily.bold, color: colors.black, fontSize: 17 },
-  recurso: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  check: { width: 24, height: 24, borderRadius: 12, backgroundColor: colors.successSurface, alignItems: 'center', justifyContent: 'center' },
-  recursoTexto: { flex: 1, fontFamily: fontFamily.medium, color: colors.text, fontSize: 15, lineHeight: 21 },
+  cartao: { padding: 18, backgroundColor: colors.surface, borderRadius: 22, gap: 8 },
+  subtitulo: { fontFamily: fontFamily.bold, color: colors.black, fontSize: 16 },
   texto: { fontFamily: fontFamily.regular, color: colors.textMuted, fontSize: 14, lineHeight: 21 },
   planos: { flexDirection: 'row', gap: 10 },
   plano: { flex: 1, padding: 14, borderRadius: 20, backgroundColor: colors.surface, borderWidth: 2, borderColor: colors.border, gap: 2 },

@@ -19,7 +19,6 @@ import {
 } from '../../../src/pets/albumPedido'
 import { usePets } from '../../../src/pets/PetsProvider'
 import { colors } from '../../../src/theme/colors'
-import { shadow } from '../../../src/theme/tokens'
 import { fontFamily } from '../../../src/theme/typography'
 import { textoDeErro } from '../../../src/lib/erros'
 
@@ -216,8 +215,8 @@ const s = StyleSheet.create({
   centro: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
   flex: { flex: 1, minWidth: 0, gap: 2 },
   conteudo: { paddingHorizontal: 20, paddingBottom: 24, gap: 14 },
-  secao: { fontFamily: fontFamily.bold, fontSize: 17, color: colors.text },
-  lista: { backgroundColor: colors.surface, borderRadius: 26, ...shadow.card },
+  secao: { fontFamily: fontFamily.bold, fontSize: 13, letterSpacing: 0.3, textTransform: 'uppercase', color: colors.textMuted, marginTop: 6, marginLeft: 4 },
+  lista: { backgroundColor: colors.surface, borderRadius: 22 },
   item: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingVertical: 14 },
   divisor: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
   capa: { width: 42, height: 52, borderRadius: 10, backgroundColor: '#FFF0C9', alignItems: 'center', justifyContent: 'center' },

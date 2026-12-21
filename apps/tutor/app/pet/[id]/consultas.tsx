@@ -8,7 +8,8 @@ import {
   View,
 } from 'react-native'
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
-import { BotaoPrimario } from '../../../src/components/BotaoPrimario'
+import { Surgir } from '../../../src/components/Animacoes'
+import { alturaRodape, Aviso, Linha, Lista, RodapeFixo, SecaoRotulo } from '../../../src/components/Design'
 import { HeroiOnda } from '../../../src/components/HeroiOnda'
 import { usePets } from '../../../src/pets/PetsProvider'
 import {
@@ -19,18 +20,16 @@ import {
 import { dataParaExibicao } from '../../../src/saude/types'
 import { colors } from '../../../src/theme/colors'
 import { fontFamily, typography } from '../../../src/theme/typography'
-import { radius, spacing } from '../../../src/theme/tokens'
 
 const MESES_CURTOS = [
   'JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN',
   'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ',
 ]
-const FUNDO_LINHA = [colors.hero, colors.premiumSurface, colors.warningSurface]
 
 /**
- * Consultas do pet (board: [APP-CLIENTE] "Consultas: histórico"). Segue o
- * protótipo Consultas.dc.html: herói com o nome do pet, cartão da próxima
- * consulta, histórico em fichas e botão para registrar.
+ * Consultas do pet (redesenho, canvas "Consultas"): o cartão da próxima
+ * com a data em destaque e o atalho para o relatório, o histórico em lista
+ * e "Registrar consulta" fixo na base.
  */
 export default function TelaConsultas() {
   const { id } = useLocalSearchParams<{ id: string }>()
@@ -67,14 +66,23 @@ export default function TelaConsultas() {
     router.push({ pathname: '/pet/[id]/consultas/nova', params: { id } })
   }
 
+  const dataBloco = (iso: string, escuro = false) => {
+    const [, m, d] = iso.split('-')
+    return (
+      <View style={[estilos.data, escuro && estilos.dataEscura]}>
+        <Text style={[estilos.dataDia, escuro && estilos.claro]}>{d}</Text>
+        <Text style={[estilos.dataMes, escuro && estilos.claro]}>{MESES_CURTOS[Number(m) - 1] ?? ''}</Text>
+      </View>
+    )
+  }
+
   return (
     <View style={estilos.tela}>
-      <HeroiOnda subtitulo={pet?.nome ?? ''} titulo="Consultas" altura={220}>
-      </HeroiOnda>
+      <HeroiOnda subtitulo={pet?.nome ?? ''} titulo="Consultas" />
 
       <ScrollView
         style={estilos.flex}
-        contentContainerStyle={estilos.conteudo}
+        contentContainerStyle={[estilos.conteudo, { paddingBottom: alturaRodape() + 12 }]}
         showsVerticalScrollIndicator={false}
       >
         {carregando ? (
@@ -83,155 +91,75 @@ export default function TelaConsultas() {
           </View>
         ) : (
           <>
-            {/* Próxima consulta (ou estado vazio) */}
-            <View style={estilos.proxima}>
-              <View style={estilos.flex}>
-                <Text style={estilos.proximaTitulo}>
-                  {proxima ? proxima.motivo : 'Nenhuma consulta agendada'}
-                </Text>
-                <Text style={estilos.proximaSub}>
-                  {proxima
-                    ? [dataParaExibicao(proxima.realizada_em), proxima.local]
-                        .filter(Boolean)
-                        .join(' · ')
-                    : 'Ligue para a clínica e registre aqui.'}
-                </Text>
-              </View>
-              <Pressable
-                accessibilityRole="button"
-                onPress={abrirNova}
-                style={({ pressed }) => [estilos.botaoAgendar, pressed && { opacity: 0.7 }]}
-              >
-                <Text style={estilos.botaoAgendarTexto}>Agendar</Text>
-              </Pressable>
-            </View>
-
-            <Text style={estilos.secaoTitulo}>Histórico</Text>
-
-            {historico.length === 0 ? (
-              <Text style={estilos.vazio}>
-                Nenhuma consulta concluída ainda. Registre a primeira abaixo.
-              </Text>
+            {proxima ? (
+              <Surgir style={estilos.proxima}>
+                <View style={estilos.proximaTopo}>
+                  {dataBloco(proxima.realizada_em, true)}
+                  <View style={estilos.flex}>
+                    <Text style={estilos.proximaRotulo}>PRÓXIMA</Text>
+                    <Text style={estilos.proximaTitulo} numberOfLines={2}>{proxima.motivo}</Text>
+                    <Text style={estilos.proximaSub} numberOfLines={2}>
+                      {[proxima.local, proxima.veterinario].filter(Boolean).join(' · ') || dataParaExibicao(proxima.realizada_em)}
+                    </Text>
+                  </View>
+                </View>
+                {id ? (
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={() => router.push({ pathname: '/pet/[id]/relatorio', params: { id } })}
+                    style={({ pressed }) => [estilos.levar, pressed && { opacity: 0.7 }]}
+                  >
+                    <Text style={estilos.levarTexto}>Levar o relatório</Text>
+                  </Pressable>
+                ) : null}
+              </Surgir>
             ) : (
-              <View style={estilos.lista}>
-                {historico.map((c, i) => {
-                  const [, m, d] = c.realizada_em.split('-')
-                  return (
-                    <View key={c.id} style={estilos.ficha}>
-                      <View
-                        style={[
-                          estilos.data,
-                          { backgroundColor: FUNDO_LINHA[i % FUNDO_LINHA.length] },
-                        ]}
-                      >
-                        <Text style={estilos.dataDia}>{d}</Text>
-                        <Text style={estilos.dataMes}>{MESES_CURTOS[Number(m) - 1] ?? ''}</Text>
-                      </View>
-
-                      <View style={estilos.flex}>
-                        <Text style={estilos.fichaTitulo} numberOfLines={1}>
-                          {c.motivo}
-                        </Text>
-                        <Text style={estilos.fichaSub} numberOfLines={1}>
-                          {c.local ?? c.veterinario ?? 'Clínica veterinária'}
-                        </Text>
-                      </View>
-
-                      <View style={estilos.etiqueta}>
-                        <Text style={estilos.etiquetaTexto}>Concluída</Text>
-                      </View>
-                    </View>
-                  )
-                })}
-              </View>
+              <Aviso titulo="Nenhuma consulta agendada" sub="Marcou com a clínica? Registre aqui para receber o lembrete." tom="azul" acao="Agendar" onAcao={abrirNova} />
             )}
+
+            <Surgir indice={1} style={estilos.secao}>
+              <SecaoRotulo texto="HISTÓRICO" />
+              {historico.length === 0 ? (
+                <Text style={estilos.vazio}>Nenhuma consulta concluída ainda.</Text>
+              ) : (
+                <Lista>
+                  {historico.map((c) => (
+                    <Linha
+                      key={c.id}
+                      titulo={c.motivo}
+                      sub={[c.local ?? c.veterinario ?? 'Clínica veterinária', c.realizada_em.slice(0, 4)].join(' · ')}
+                      esquerda={dataBloco(c.realizada_em)}
+                    />
+                  ))}
+                </Lista>
+              )}
+            </Surgir>
           </>
         )}
       </ScrollView>
 
-      <View style={estilos.rodape}>
-        <BotaoPrimario titulo="Registrar consulta" icone={<Text style={estilos.maisCta}>+</Text>} onPress={abrirNova} />
-      </View>
+      <RodapeFixo titulo="Registrar consulta" onPress={abrirNova} />
     </View>
   )
 }
 
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
-  flex: { flex: 1 },
-  pata: { position: 'absolute', right: 30, top: 56 },
-  maisCta: { fontFamily: fontFamily.regular, fontSize: 28, lineHeight: 32, color: colors.black },
-  conteudo: {
-    paddingHorizontal: spacing.xl,
-    paddingTop: spacing.lg,
-    paddingBottom: 130,
-    gap: spacing.md,
-  },
-  centro: { paddingVertical: spacing.xxl, alignItems: 'center' },
-  proxima: {
-    backgroundColor: colors.premiumSurface,
-    borderWidth: 1.5,
-    borderColor: '#D7BDF5',
-    borderRadius: radius.lg,
-    padding: spacing.lg,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-  },
-  proximaTitulo: { ...typography.bodyMedium, fontFamily: fontFamily.bold, color: colors.text },
-  proximaSub: { fontFamily: fontFamily.regular, fontSize: 12, color: colors.premiumText, marginTop: 2 },
-  botaoAgendar: {
-    height: 36,
-    paddingHorizontal: spacing.lg,
-    borderRadius: 18,
-    backgroundColor: colors.black,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  botaoAgendarTexto: { fontSize: 13, fontFamily: fontFamily.semiBold, color: colors.white },
-  secaoTitulo: {
-    ...typography.bodyMedium,
-    fontFamily: fontFamily.bold,
-    color: colors.text,
-    marginTop: spacing.xs,
-  },
-  vazio: { ...typography.body, color: colors.textMuted, lineHeight: 22 },
-  lista: { gap: spacing.sm },
-  ficha: {
-    backgroundColor: colors.surface,
-    borderRadius: 24,
-    padding: 10,
-    paddingRight: spacing.lg,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-  },
-  data: {
-    width: 56,
-    height: 60,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  dataDia: { fontFamily: fontFamily.bold, fontSize: 20, lineHeight: 22, color: colors.black },
-  dataMes: { fontSize: 11, fontFamily: fontFamily.semiBold, color: colors.black },
-  fichaTitulo: { fontFamily: fontFamily.semiBold, fontSize: 15, color: colors.text },
-  fichaSub: { fontFamily: fontFamily.regular, fontSize: 12, color: colors.textMuted, marginTop: 2 },
-  etiqueta: {
-    backgroundColor: colors.successSurface,
-    borderRadius: radius.pill,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
-  },
-  etiquetaTexto: { fontSize: 12, fontFamily: fontFamily.bold, color: colors.successText },
-  rodape: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    paddingHorizontal: spacing.xl,
-    paddingTop: spacing.md,
-    paddingBottom: 32,
-    backgroundColor: colors.background,
-  },
+  flex: { flex: 1, minWidth: 0 },
+  conteudo: { paddingHorizontal: 20, paddingTop: 4, gap: 14 },
+  secao: { gap: 8 },
+  centro: { paddingVertical: 48, alignItems: 'center' },
+  proxima: { backgroundColor: colors.surface, borderRadius: 22, padding: 16, gap: 14 },
+  proximaTopo: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  proximaRotulo: { fontFamily: fontFamily.extraBold, fontSize: 11, letterSpacing: 0.6, color: colors.primaryDeep },
+  proximaTitulo: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 23, color: colors.black },
+  proximaSub: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted },
+  levar: { height: 44, borderRadius: 22, backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center' },
+  levarTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.black },
+  data: { width: 48, height: 52, borderRadius: 14, backgroundColor: colors.healthSurface, alignItems: 'center', justifyContent: 'center' },
+  dataEscura: { width: 58, height: 62, borderRadius: 16, backgroundColor: colors.black },
+  dataDia: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 21, color: colors.black },
+  dataMes: { fontFamily: fontFamily.bold, fontSize: 10, letterSpacing: 0.4, color: colors.healthText },
+  claro: { color: colors.white },
+  vazio: { ...typography.caption, color: colors.textMuted, marginLeft: 4 },
 })

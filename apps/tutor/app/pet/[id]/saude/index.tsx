@@ -1,11 +1,10 @@
 import { useCallback, useState } from 'react'
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
-import { Surgir, Tocavel } from '../../../../src/components/Animacoes'
+import { Surgir } from '../../../../src/components/Animacoes'
+import { alturaRodape, Apoio, Aviso, Etiqueta, Linha, Lista, RodapeFixo, SecaoRotulo } from '../../../../src/components/Design'
 import { AvisoOffline } from '../../../../src/components/AvisoOffline'
-import { BotaoPrimario } from '../../../../src/components/BotaoPrimario'
 import { HeroiOnda } from '../../../../src/components/HeroiOnda'
-import { Icone } from '../../../../src/components/Icone'
 import { mensagemDeErro } from '../../../../src/lib/cacheOffline'
 import { textoDeErro } from '../../../../src/lib/erros'
 import { usePets } from '../../../../src/pets/PetsProvider'
@@ -22,7 +21,7 @@ import { fontFamily } from '../../../../src/theme/typography'
 const DIAS_RESUMO = 30
 
 /**
- * Minha Saúde: as condições que o veterinário diagnosticou e o tutor
+ * Condições de saúde (redesenho, canvas "Condições"): as condições que o veterinário diagnosticou e o tutor
  * acompanha. Cada uma abre o próprio painel. O app organiza os registros;
  * não diagnostica nem indica tratamento.
  */
@@ -68,8 +67,8 @@ export default function TelaMinhaSaude() {
 
   return (
     <View style={estilos.tela}>
-      <HeroiOnda subtitulo={pet.nome} titulo="Minha Saúde" />
-      <ScrollView contentContainerStyle={estilos.conteudo} showsVerticalScrollIndicator={false}>
+      <HeroiOnda subtitulo={pet.nome} titulo="Condições de saúde" />
+      <ScrollView contentContainerStyle={[estilos.conteudo, { paddingBottom: alturaRodape() + 12 }]} showsVerticalScrollIndicator={false}>
         <AvisoOffline />
 
         {condicoes == null && !erro ? (
@@ -79,99 +78,83 @@ export default function TelaMinhaSaude() {
         ) : null}
         {erro && condicoes == null ? <Text style={estilos.erro}>{erro}</Text> : null}
 
-        {condicoes != null && condicoes.length === 0 ? (
-          <View style={estilos.centro}>
-            <Text style={estilos.vazioTitulo}>Nenhuma condição em acompanhamento</Text>
-            <Text style={estilos.vazioTexto}>
-              Se o veterinário diagnosticou uma condição que pede acompanhamento, como alergia, diabetes ou epilepsia, adicione aqui para registrar a evolução e levar tudo organizado para a consulta.
-            </Text>
-          </View>
+        {ativas.length > 0 ? (
+          <Surgir style={estilos.grupo}>
+            <SecaoRotulo texto="EM ACOMPANHAMENTO" />
+            <Lista>
+              {ativas.map((c) => {
+                const definicao = doCatalogo(c.tipo)
+                if (!definicao) return null
+                const resumo = resumoCondicao(registros.filter((r) => r.condicao_id === c.id), definicao, hoje, DIAS_RESUMO)
+                const desde = tempoDesde(c.diagnosticada_em, hoje)
+                return (
+                  <Linha
+                    key={c.id}
+                    titulo={definicao.nome}
+                    sub={[desde ? `Diagnóstico ${desde.toLocaleLowerCase('pt-BR')}` : null, resumo.texto].filter(Boolean).join(' · ')}
+                    icone="coracao"
+                    tom="saude"
+                    direita={<Etiqueta texto="Em tratamento" tom="saude" />}
+                    rotuloAcessivel={`${definicao.nome}. ${resumo.texto}`}
+                    onPress={() => abrir(c)}
+                  />
+                )
+              })}
+            </Lista>
+          </Surgir>
         ) : null}
 
-        <Tocavel accessibilityRole="button" onPress={() => router.push({ pathname: '/pet/[id]/saude/alergias', params: { id: pet.id } })} style={estilos.cartao}>
-          <View style={estilos.icone}>
-            <Icone nome="alerta" size={20} cor={colors.healthText} espessura={2.2} />
-          </View>
-          <View style={estilos.flex}>
-            <Text style={estilos.nome}>Perfil de alergias</Text>
-            <Text style={estilos.sub}>O que vai na ficha de emergência e na carteirinha</Text>
-          </View>
-          <Icone nome="seta" size={18} cor={colors.textMuted} />
-        </Tocavel>
+        {condicoes != null && condicoes.length === 0 ? (
+          <Aviso
+            titulo="Nenhuma condição em acompanhamento"
+            sub="Se o veterinário diagnosticou alergia, diabetes ou epilepsia, adicione aqui para registrar a evolução e levar tudo para a consulta."
+            tom="neutro"
+          />
+        ) : null}
 
-        {ativas.map((c, indice) => {
-          const definicao = doCatalogo(c.tipo)
-          if (!definicao) return null
-          const resumo = resumoCondicao(registros.filter((r) => r.condicao_id === c.id), definicao, hoje, DIAS_RESUMO)
-          const desde = tempoDesde(c.diagnosticada_em, hoje)
-          return (
-            <Surgir key={c.id} indice={indice}>
-              <Tocavel accessibilityRole="button" accessibilityLabel={`${definicao.nome}. ${resumo.texto}`} onPress={() => abrir(c)} style={estilos.cartao}>
-                <View style={estilos.icone}>
-                  <Icone nome="coracao" size={20} cor={colors.healthText} espessura={2.2} />
-                </View>
-                <View style={estilos.flex}>
-                  <Text style={estilos.nome}>{definicao.nome}</Text>
-                  <Text style={estilos.sub}>{resumo.texto}</Text>
-                  {desde ? <Text style={estilos.sub}>Diagnóstico: {desde.toLocaleLowerCase('pt-BR')}</Text> : null}
-                </View>
-                <Icone nome="seta" size={18} cor={colors.textMuted} />
-              </Tocavel>
-            </Surgir>
-          )
-        })}
+        <Lista>
+          <Linha
+            titulo="Perfil de alergias"
+            sub="O que vai na ficha de emergência e na carteirinha"
+            icone="alerta"
+            tom="atencao"
+            onPress={() => router.push({ pathname: '/pet/[id]/saude/alergias', params: { id: pet.id } })}
+          />
+        </Lista>
 
         {encerradas.length > 0 ? (
           <View style={estilos.grupo}>
-            <Text style={estilos.secao}>Encerradas</Text>
-            <View style={estilos.encerradas}>
-              {encerradas.map((c, i) => (
-                <Tocavel key={c.id} accessibilityRole="button" onPress={() => abrir(c)} style={[estilos.encerrada, i > 0 && estilos.divisoria]}>
-                  <View style={estilos.flex}>
-                    <Text style={estilos.encerradaNome}>{doCatalogo(c.tipo)?.nome ?? 'Condição'}</Text>
-                    <Text style={estilos.sub}>{c.encerrada_em ? `Encerrada em ${dataParaExibicao(c.encerrada_em)}` : 'Encerrada'}</Text>
-                  </View>
-                  <Icone nome="seta" size={16} cor={colors.textMuted} />
-                </Tocavel>
+            <SecaoRotulo texto="ENCERRADAS" />
+            <Lista>
+              {encerradas.map((c) => (
+                <Linha
+                  key={c.id}
+                  titulo={doCatalogo(c.tipo)?.nome ?? 'Condição'}
+                  sub={c.encerrada_em ? `Encerrada em ${dataParaExibicao(c.encerrada_em)}` : 'Encerrada'}
+                  onPress={() => abrir(c)}
+                />
               ))}
-            </View>
+            </Lista>
           </View>
         ) : null}
 
-        {condicoes != null ? <Text style={estilos.aviso}>{AVISO_CONDICAO}</Text> : null}
+        {condicoes != null ? <Apoio texto={AVISO_CONDICAO} /> : null}
       </ScrollView>
 
-      <View style={estilos.rodape}>
-        {somenteLeitura ? <Text style={estilos.leitura}>{motivoSomenteLeitura(limites?.dados, id)}</Text> : null}
-        <BotaoPrimario
-          titulo="Adicionar condição"
-          desabilitado={somenteLeitura || condicoes == null}
-          onPress={() => router.push({ pathname: '/pet/[id]/saude/nova', params: { id: pet.id } })}
-        />
-      </View>
+      <RodapeFixo
+        titulo="Adicionar condição"
+        desabilitado={somenteLeitura || condicoes == null}
+        nota={somenteLeitura ? motivoSomenteLeitura(limites?.dados, id) ?? undefined : undefined}
+        onPress={() => router.push({ pathname: '/pet/[id]/saude/nova', params: { id: pet.id } })}
+      />
     </View>
   )
 }
 
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
-  flex: { flex: 1, minWidth: 0 },
-  conteudo: { paddingHorizontal: 24, paddingBottom: 24, gap: 12 },
+  conteudo: { paddingHorizontal: 20, paddingTop: 4, gap: 14 },
   centro: { paddingVertical: 48, alignItems: 'center', gap: 6 },
   erro: { fontFamily: fontFamily.medium, fontSize: 14, color: colors.danger, textAlign: 'center', paddingVertical: 40 },
-  vazioTitulo: { fontFamily: fontFamily.bold, fontSize: 17, color: colors.black, textAlign: 'center' },
-  vazioTexto: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 21, color: colors.textMuted, textAlign: 'center', paddingHorizontal: 8 },
-  cartao: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 28, padding: 16 },
-  icone: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.healthSurface, alignItems: 'center', justifyContent: 'center' },
-  nome: { fontFamily: fontFamily.bold, fontSize: 17, color: colors.black },
-  sub: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted },
-  grupo: { gap: 10, marginTop: 6 },
-  secao: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black, marginHorizontal: 4 },
-  encerradas: { backgroundColor: colors.surface, borderRadius: 24, paddingHorizontal: 18 },
-  encerrada: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12 },
-  encerradaNome: { fontFamily: fontFamily.semiBold, fontSize: 15, color: colors.black },
-  divisoria: { borderTopWidth: 1, borderTopColor: colors.border },
-  aviso: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 18, color: colors.textMuted, marginTop: 4 },
-  rodape: { paddingHorizontal: 24, paddingTop: 12, paddingBottom: 28, gap: 8 },
-  leitura: { fontFamily: fontFamily.medium, fontSize: 13, color: colors.warningText, textAlign: 'center' },
+  grupo: { gap: 8 },
 })

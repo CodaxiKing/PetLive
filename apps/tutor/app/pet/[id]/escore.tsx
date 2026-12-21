@@ -181,11 +181,11 @@ export default function TelaEscore() {
 
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
-  conteudo: { paddingHorizontal: 24, paddingBottom: 40, gap: 12 },
+  conteudo: { paddingHorizontal: 20, paddingBottom: 40, gap: 12 },
   flex: { flex: 1, minWidth: 0 },
   ultimo: { backgroundColor: colors.surface, borderRadius: 20, padding: 16, gap: 4, borderLeftWidth: 6 },
   ultimoTitulo: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },
-  secao: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.black, marginTop: 4 },
+  secao: { fontFamily: fontFamily.bold, fontSize: 13, letterSpacing: 0.3, textTransform: 'uppercase', color: colors.textMuted, marginTop: 6, marginLeft: 4 },
   sub: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted },
   texto: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: colors.text },
   negrito: { fontFamily: fontFamily.bold, color: colors.black },
@@ -202,7 +202,7 @@ const estilos = StyleSheet.create({
   caixa: { width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: colors.textMuted },
   caixaAtiva: { backgroundColor: colors.black, borderColor: colors.black },
   erro: { fontFamily: fontFamily.medium, fontSize: 14, color: colors.danger },
-  bloco: { backgroundColor: colors.surface, borderRadius: 24, paddingHorizontal: 18, paddingVertical: 10 },
+  bloco: { backgroundColor: colors.surface, borderRadius: 22, paddingHorizontal: 18, paddingVertical: 10 },
   item: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 },
   divisoria: { borderTopWidth: 1, borderTopColor: colors.border },
   bolinha: { width: 12, height: 12, borderRadius: 6 },

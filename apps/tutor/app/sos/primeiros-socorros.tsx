@@ -17,7 +17,7 @@ import { HeroiOnda } from '../../src/components/HeroiOnda';
 import { textoRevisao } from '../../src/sos/conteudo';
 import { usePacoteEmergencia } from '../../src/sos/pacote';
 import { colors } from '../../src/theme/colors';
-import { shadow, spacing } from '../../src/theme/tokens';
+import { spacing } from '../../src/theme/tokens';
 import { typography } from '../../src/theme/typography';
 import { estaOffline } from '../../src/lib/cacheOffline';
 import { registrarEvento } from '../../src/lib/eventos';
@@ -135,7 +135,6 @@ const estilos = StyleSheet.create({
     borderRadius: 26,
     borderWidth: 1.5,
     borderColor: 'transparent',
-    ...shadow.card,
   },
   cartaoAberto: { borderColor: AMARELO },
   situacao: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14 },

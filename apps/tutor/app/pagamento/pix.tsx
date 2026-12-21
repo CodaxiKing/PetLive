@@ -8,7 +8,6 @@ import { reais } from '../../src/despesas/despesas'
 import { copiarTexto } from '../../src/lib/copiar'
 import { cpfValido, desistirDoPix, ErroPix, gerarPix, mascararCpf, pagamentoDetalhe, tempoRestante, tomarDadosPix, type Pagamento } from '../../src/pagamentos/pagamentos'
 import { colors } from '../../src/theme/colors'
-import { shadow } from '../../src/theme/tokens'
 import { fontFamily } from '../../src/theme/typography'
 import { textoDeErro } from '../../src/lib/erros'
 
@@ -252,7 +251,7 @@ const s = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   centro: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 14 },
   conteudo: { paddingHorizontal: 20, paddingBottom: 24, gap: 16 },
-  cartao: { backgroundColor: colors.surface, borderRadius: 28, padding: 20, alignItems: 'center', gap: 4, ...shadow.card },
+  cartao: { backgroundColor: colors.surface, borderRadius: 22, padding: 20, alignItems: 'center', gap: 4 },
   prazo: { fontFamily: fontFamily.bold, fontSize: 13, color: '#8A6414', backgroundColor: '#FFF0C9', borderRadius: 999, overflow: 'hidden', paddingHorizontal: 12, paddingVertical: 5, marginBottom: 6 },
   prazoVencido: { color: '#A3324F', backgroundColor: '#FDE0E6' },
   valor: { fontFamily: fontFamily.bold, fontSize: 32, letterSpacing: -1, color: colors.text },
@@ -270,7 +269,7 @@ const s = StyleSheet.create({
   passoTexto: { flex: 1, fontFamily: fontFamily.regular, fontSize: 15, lineHeight: 21, color: colors.text },
   aguardando: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, backgroundColor: colors.primarySurface, borderRadius: 999, paddingVertical: 12 },
   aguardandoTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.primaryDeep },
-  formulario: { backgroundColor: colors.surface, borderRadius: 24, ...shadow.card },
+  formulario: { backgroundColor: colors.surface, borderRadius: 22 },
   campo: { height: 56, paddingHorizontal: 18, fontFamily: fontFamily.regular, fontSize: 16, color: colors.text },
   campoDivisor: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
   erro: { fontFamily: fontFamily.medium, fontSize: 13, color: colors.danger, paddingHorizontal: 4 },

@@ -208,8 +208,8 @@ export default function TelaCuidador() {
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1, minWidth: 0 },
-  conteudo: { paddingHorizontal: 24, paddingBottom: 24, gap: 10 },
-  campo: { backgroundColor: colors.surface, borderRadius: 24, paddingVertical: 12, paddingHorizontal: 16, gap: 8 },
+  conteudo: { paddingHorizontal: 20, paddingBottom: 24, gap: 10 },
+  campo: { backgroundColor: colors.surface, borderRadius: 22, paddingVertical: 12, paddingHorizontal: 16, gap: 8 },
   rotulo: { fontFamily: fontFamily.semiBold, fontSize: 12, color: '#566070' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { paddingVertical: 8, paddingHorizontal: 14, borderRadius: 999, backgroundColor: colors.white },
@@ -217,8 +217,8 @@ const estilos = StyleSheet.create({
   chipTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.black },
   chipTextoAtivo: { color: colors.white },
   entrada: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.black, paddingVertical: 2 },
-  secao: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black, marginTop: 6 },
-  item: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 24, paddingVertical: 12, paddingHorizontal: 16 },
+  secao: { fontFamily: fontFamily.bold, fontSize: 13, letterSpacing: 0.3, textTransform: 'uppercase', color: colors.textMuted, marginTop: 6, marginLeft: 4 },
+  item: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 22, paddingVertical: 12, paddingHorizontal: 16 },
   itemTitulo: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.black },
   itemSub: { fontFamily: fontFamily.regular, fontSize: 13, color: '#566070' },
   acesso: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.primarySurface, borderRadius: 24, paddingVertical: 14, paddingHorizontal: 18 },
@@ -227,5 +227,5 @@ const estilos = StyleSheet.create({
   acessoLink: { fontFamily: fontFamily.bold, fontSize: 13, color: colors.black, textDecorationLine: 'underline', marginTop: 4 },
   revogar: { fontFamily: fontFamily.bold, fontSize: 14, color: '#B3173A' },
   nota: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 17, color: '#566070', marginTop: 4 },
-  rodape: { paddingHorizontal: 24, paddingTop: 12, paddingBottom: 28 },
+  rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28 },
 })

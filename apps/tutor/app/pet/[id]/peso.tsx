@@ -6,11 +6,11 @@ import {
   Platform,
   ScrollView,
   StyleSheet,
-  Text,
   View,
 } from 'react-native'
-import { useLocalSearchParams } from 'expo-router'
-import { BotaoPrimario } from '../../../src/components/BotaoPrimario'
+import { router, useLocalSearchParams } from 'expo-router'
+import { Surgir } from '../../../src/components/Animacoes'
+import { alturaRodape, Apoio, Destaque, Linha, Lista, RodapeFixo, SecaoRotulo } from '../../../src/components/Design'
 import { HeroiOnda } from '../../../src/components/HeroiOnda'
 import { Campo } from '../../../src/components/Campo'
 import { usePets } from '../../../src/pets/PetsProvider'
@@ -25,14 +25,12 @@ import {
 } from '../../../src/saude/peso'
 import { dataParaExibicao } from '../../../src/saude/types'
 import { colors } from '../../../src/theme/colors'
-import { fontFamily, typography } from '../../../src/theme/typography'
-import { shadow, spacing } from '../../../src/theme/tokens'
 import { textoDeErro } from '../../../src/lib/erros'
 
 /**
- * Peso do pet (board: [APP-CLIENTE] "Registrar peso" e "Peso: gráfico e
- * histórico"). Segue o protótipo Peso.dc.html: herói com o peso atual,
- * gráfico de evolução, histórico e campo verde de novo peso.
+ * Peso do pet (redesenho, canvas "Peso"): o peso atual em destaque com a
+ * variação, o gráfico, o campo de novo peso, o histórico e o atalho para o
+ * escore corporal. "Registrar peso" fica fixo na base.
  */
 export default function TelaPeso() {
   const { id } = useLocalSearchParams<{ id: string }>()
@@ -89,28 +87,11 @@ export default function TelaPeso() {
       style={estilos.tela}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
-      <View style={estilos.hero}>
-        <HeroiOnda titulo={`Peso ${pet?.sexo === 'femea' ? 'da' : 'do'} ${pet?.nome ?? 'pet'}`} />
-
-        <View style={estilos.heroConteudo}>
-          <Text style={estilos.sobre}>Peso atual</Text>
-          <Text style={estilos.kg} accessibilityRole="header">
-            {carregando ? '—' : atual ? formatarKg(atual.peso) : '—'}
-            <Text style={estilos.kgUnidade}> kg</Text>
-          </Text>
-
-          {variacao ? (
-            <View style={estilos.pill}>
-              <Text style={estilos.pillTexto}>{variacao.texto}</Text>
-            </View>
-          ) : null}
-        </View>
-
-      </View>
+      <HeroiOnda subtitulo={pet?.nome ?? ''} titulo="Peso" />
 
       <ScrollView
         style={estilos.flex}
-        contentContainerStyle={estilos.conteudo}
+        contentContainerStyle={[estilos.conteudo, { paddingBottom: alturaRodape() + 12 }]}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
@@ -120,22 +101,23 @@ export default function TelaPeso() {
           </View>
         ) : (
           <>
-            <GraficoPeso registros={registros} />
+            <Surgir>
+              <Destaque
+                rotulo={atual ? `PESO EM ${dataParaExibicao(atual.medido_em)}` : 'PESO ATUAL'}
+                valor={atual ? `${formatarKg(atual.peso)} kg` : '—'}
+                sub={variacao && variacao.delta !== 0 ? variacao.texto : atual ? null : 'Registre o primeiro peso abaixo.'}
+                etiqueta={variacao && variacao.delta === 0 ? { texto: 'Estável', tom: 'ok' } : undefined}
+              />
+            </Surgir>
 
-            {maisRecentes.length > 0 ? (
-              <View style={estilos.historico}>
-                {maisRecentes.map((r) => (
-                  <View key={r.id} style={estilos.linhaPeso}>
-                    <Text style={estilos.linhaData}>{dataParaExibicao(r.medido_em)}</Text>
-                    <Text style={estilos.linhaKg}>{formatarKg(r.peso)} kg</Text>
-                  </View>
-                ))}
+            {registros.length > 1 ? (
+              <View style={estilos.grafico}>
+                <GraficoPeso registros={registros} />
               </View>
             ) : null}
 
             <Campo
               rotulo="Novo peso (kg)"
-              variante="verde"
               placeholder="0,0"
               keyboardType="decimal-pad"
               value={novo}
@@ -143,22 +125,35 @@ export default function TelaPeso() {
               editable={!salvando}
             />
 
-            <Text style={estilos.dica}>
-              Quem mede hoje atualiza o peso do pet e entra no histórico.
-            </Text>
+            {maisRecentes.length > 0 ? (
+              <View style={estilos.secao}>
+                <SecaoRotulo texto="HISTÓRICO" />
+                <Lista>
+                  {maisRecentes.map((r) => (
+                    <Linha key={r.id} titulo={`${formatarKg(r.peso)} kg`} sub={dataParaExibicao(r.medido_em)} />
+                  ))}
+                </Lista>
+              </View>
+            ) : null}
+
+            {id ? (
+              <Lista>
+                <Linha
+                  titulo="Condição corporal"
+                  sub="O peso sozinho não diz tudo: veja o escore de 1 a 9"
+                  icone="balanca"
+                  tom="saude"
+                  onPress={() => router.push({ pathname: '/pet/[id]/escore', params: { id } })}
+                />
+              </Lista>
+            ) : null}
+
+            <Apoio texto="Quem mede hoje atualiza o peso do pet e entra no histórico." />
           </>
         )}
       </ScrollView>
 
-      <View style={estilos.rodape}>
-        <BotaoPrimario
-          titulo="Registrar peso"
-          icone={<Text style={estilos.maisCta}>+</Text>}
-          onPress={salvar}
-          carregando={salvando}
-          desabilitado={carregando}
-        />
-      </View>
+      <RodapeFixo titulo="Registrar peso" onPress={salvar} carregando={salvando} desabilitado={carregando} />
     </KeyboardAvoidingView>
   )
 }
@@ -166,75 +161,8 @@ export default function TelaPeso() {
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1 },
-  hero: {
-    paddingBottom: 12,
-  },
-  pata: { position: 'absolute', right: 30, top: 60 },
-  maisCta: { fontFamily: fontFamily.regular, fontSize: 28, lineHeight: 32, color: colors.black },
-  sobre: { ...typography.captionMedium, color: colors.textMuted, marginBottom: -spacing.sm },
-  // Versão 2: o peso atual num cartão branco.
-  heroConteudo: {
-    marginHorizontal: 20,
-    paddingHorizontal: 20,
-    paddingVertical: 16,
-    gap: spacing.sm,
-    backgroundColor: colors.surface,
-    borderRadius: 24,
-    ...shadow.card,
-  },
-  kg: {
-    ...typography.h1,
-    fontFamily: fontFamily.bold,
-    fontSize: 52,
-    lineHeight: 60,
-    letterSpacing: -2.5,
-    color: colors.black,
-  },
-  kgUnidade: {
-    fontFamily: fontFamily.regular,
-    fontSize: 28,
-    letterSpacing: -0.5,
-  },
-  pill: {
-    alignSelf: 'flex-start',
-    backgroundColor: colors.white,
-    borderRadius: 999,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
-  },
-  pillTexto: {
-    ...typography.small,
-    fontFamily: fontFamily.bold,
-    color: colors.text,
-  },
-  conteudo: {
-    paddingHorizontal: spacing.xl,
-    paddingTop: spacing.xl,
-    paddingBottom: 130,
-    gap: spacing.md,
-  },
-  centro: { paddingVertical: spacing.xxl, alignItems: 'center' },
-  historico: { gap: spacing.sm },
-  linhaPeso: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    backgroundColor: colors.surface,
-    borderRadius: 20,
-    paddingHorizontal: 18,
-    paddingVertical: spacing.md,
-  },
-  linhaData: { ...typography.bodyMedium, fontFamily: fontFamily.semiBold, color: colors.text },
-  linhaKg: { ...typography.bodyMedium, fontFamily: fontFamily.bold, color: colors.text },
-  dica: { ...typography.small, color: colors.textMuted, textAlign: 'center' },
-  rodape: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    paddingHorizontal: spacing.xl,
-    paddingTop: spacing.md,
-    paddingBottom: 32,
-    backgroundColor: colors.background,
-  },
+  conteudo: { paddingHorizontal: 20, paddingTop: 4, gap: 14 },
+  secao: { gap: 8 },
+  centro: { paddingVertical: 48, alignItems: 'center' },
+  grafico: { backgroundColor: colors.surface, borderRadius: 22, padding: 12 },
 })

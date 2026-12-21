@@ -8,7 +8,7 @@ import {
 } from 'react-native'
 import { router, useLocalSearchParams } from 'expo-router'
 import { BotaoPrimario } from '../../../../src/components/BotaoPrimario'
-import { CabecalhoTela } from '../../../../src/components/CabecalhoTela'
+import { HeroiOnda } from '../../../../src/components/HeroiOnda'
 import { Campo } from '../../../../src/components/Campo'
 import {
   CONSULTA_FORM_VAZIO,
@@ -62,7 +62,7 @@ export default function NovaConsulta() {
       style={estilos.tela}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
-      <CabecalhoTela titulo="Registrar consulta" />
+      <HeroiOnda titulo="Registrar consulta" subtitulo="Consultas" />
 
       <ScrollView
         style={estilos.flex}
@@ -72,7 +72,7 @@ export default function NovaConsulta() {
       >
         <Campo
           rotulo="Motivo"
-          variante="azul"
+         
           placeholder="Ex.: Check-up, retorno, vacinação…"
           value={form.motivo}
           onChangeText={(v) => alterar('motivo', v)}
@@ -90,7 +90,7 @@ export default function NovaConsulta() {
 
         <Campo
           rotulo="Local"
-          variante="verde"
+         
           placeholder="Clínica ou consultório"
           value={form.local}
           onChangeText={(v) => alterar('local', v)}
@@ -108,7 +108,7 @@ export default function NovaConsulta() {
 
         <Campo
           rotulo="Observação"
-          variante="roxo"
+         
           placeholder="Diagnóstico, orientações, valor…"
           value={form.observacao}
           onChangeText={(v) => alterar('observacao', v)}

@@ -15,28 +15,19 @@ type Props = TextInputProps & {
   mascara?: Mascara;
 };
 
-const temaPorVariante: Record<Variante, { fundo: string; texto: string }> = {
-  roxo: { fundo: colors.premiumSurface, texto: colors.premiumText },
-  azul: { fundo: colors.primarySurface, texto: colors.primaryDeep },
-  verde: { fundo: colors.successSurface, texto: colors.successText },
-  amarelo: { fundo: colors.warningSurface, texto: colors.warningText },
-  rosa: { fundo: colors.healthSurface, texto: colors.healthText },
-  neutro: { fundo: colors.background, texto: colors.textMuted },
-};
-
 /**
- * Campo do protótipo: caixa colorida arredondada com rótulo pequeno
- * colorido, ícone à esquerda e texto forte.
+ * Campo do redesenho: caixa branca com borda, rótulo pequeno cinza, ícone
+ * à esquerda e texto forte. A `variante` fica por compatibilidade: a cor no
+ * rótulo de cada campo competia com as cores que têm significado (canvas,
+ * "cor só quando tem significado").
  */
-export function Campo({ rotulo, variante = 'neutro', icone, mascara, ...props }: Props) {
-  const tema = temaPorVariante[variante];
-
+export function Campo({ rotulo, variante, icone, mascara, ...props }: Props) {
   return (
     <View style={[estilos.campo, { backgroundColor: colors.surface, borderColor: colors.border }]}>
       {icone ? <View style={estilos.icone}>{icone}</View> : null}
 
       <View style={estilos.conteudo}>
-        <Text style={[estilos.rotulo, { color: tema.texto }]}>{rotulo}</Text>
+        <Text style={[estilos.rotulo, { color: colors.textMuted }]}>{rotulo}</Text>
         <TextInput
           // O leitor de tela anuncia o rótulo (sem isso, só o placeholder).
           accessibilityLabel={rotulo}

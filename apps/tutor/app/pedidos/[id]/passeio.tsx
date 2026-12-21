@@ -118,10 +118,10 @@ export default function PasseioLoja() {
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   centro: { alignItems: 'center', justifyContent: 'center', padding: 24 },
-  conteudo: { paddingHorizontal: 24, paddingBottom: 24, gap: 12 },
+  conteudo: { paddingHorizontal: 20, paddingBottom: 24, gap: 12 },
   sub: { fontFamily: fontFamily.regular, fontSize: 13, color: colors.textMuted },
   titulo: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.black },
-  secao: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },
+  secao: { fontFamily: fontFamily.bold, fontSize: 13, letterSpacing: 0.3, textTransform: 'uppercase', color: colors.textMuted, marginTop: 6, marginLeft: 4 },
   texto: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: colors.black },
   cartao: { backgroundColor: colors.surface, borderRadius: 22, padding: 16, gap: 6 },
   numeros: { flexDirection: 'row', gap: 10 },
@@ -133,5 +133,5 @@ const estilos = StyleSheet.create({
   faseFeita: { color: colors.successText, backgroundColor: colors.successSurface },
   fotos: { gap: 8 },
   foto: { width: 120, height: 120, borderRadius: 18 },
-  rodape: { paddingHorizontal: 24, paddingTop: 12, paddingBottom: 28 },
+  rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28 },
 })

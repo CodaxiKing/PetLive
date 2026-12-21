@@ -125,7 +125,7 @@ export default function Triagem() {
 
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
-  conteudo: { paddingHorizontal: 24, paddingBottom: 40, gap: 12 },
+  conteudo: { paddingHorizontal: 20, paddingBottom: 40, gap: 12 },
   pills: { flexDirection: 'row', gap: 8 },
   pill: { minHeight: 40, justifyContent: 'center', borderRadius: 999, borderWidth: 1.5, borderColor: colors.border, paddingHorizontal: 16, backgroundColor: colors.white },
   pillAtiva: { backgroundColor: colors.black, borderColor: colors.black },
@@ -137,7 +137,7 @@ const estilos = StyleSheet.create({
   resultadoTexto: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: colors.text },
   atalho: { minHeight: 36, justifyContent: 'center' },
   atalhoTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.black, textDecorationLine: 'underline' },
-  bloco: { backgroundColor: colors.surface, borderRadius: 24, paddingHorizontal: 18, paddingVertical: 10 },
+  bloco: { backgroundColor: colors.surface, borderRadius: 22, paddingHorizontal: 18, paddingVertical: 10 },
   secao: { fontFamily: fontFamily.bold, fontSize: 15, paddingVertical: 6 },
   sinal: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, minHeight: 48 },
   divisoria: { borderTopWidth: 1, borderTopColor: colors.border },

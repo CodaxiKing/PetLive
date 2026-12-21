@@ -16,7 +16,6 @@ import { abrirVitrine, enviarSolicitacao, esvaziarCarrinho, mudarQuantidade, sub
 import { cpfValido, escolherCupom, guardarDadosPix, mascararCpf, precisaCpf, textoCupom, useCupom } from '../../src/pagamentos/pagamentos'
 import { posicaoAtual } from '../../src/perdido/perdido'
 import { colors } from '../../src/theme/colors'
-import { shadow } from '../../src/theme/tokens'
 import { fontFamily } from '../../src/theme/typography'
 
 type Forma = 'pix_app' | 'na_loja'
@@ -304,7 +303,7 @@ const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1, minWidth: 0 },
   conteudo: { paddingHorizontal: 20, paddingBottom: 24, gap: 12 },
-  item: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 22, padding: 12, ...shadow.card },
+  item: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 22, padding: 12 },
   itemNome: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.black },
   sub: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted },
   contador: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.background, borderRadius: 22, height: 44 },
@@ -312,13 +311,13 @@ const estilos = StyleSheet.create({
   qtdTexto: { fontFamily: fontFamily.bold, fontSize: 20, color: colors.black },
   qtd: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black, minWidth: 20, textAlign: 'center' },
   modos: { flexDirection: 'row', gap: 10 },
-  modo: { borderRadius: 22, backgroundColor: colors.surface, padding: 14, gap: 2, ...shadow.card },
+  modo: { borderRadius: 22, backgroundColor: colors.surface, padding: 14, gap: 2 },
   modoAtivo: { backgroundColor: colors.black },
   modoTitulo: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.black },
   modoSub: { fontFamily: fontFamily.regular, fontSize: 12, color: colors.textMuted },
   textoClaro: { color: colors.white },
-  cartao: { backgroundColor: colors.surface, borderRadius: 22, padding: 14, gap: 8, ...shadow.card },
-  secao: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },
+  cartao: { backgroundColor: colors.surface, borderRadius: 22, padding: 14, gap: 8 },
+  secao: { fontFamily: fontFamily.bold, fontSize: 13, letterSpacing: 0.3, textTransform: 'uppercase', color: colors.textMuted, marginTop: 6, marginLeft: 4 },
   secaoGrande: { fontFamily: fontFamily.bold, fontSize: 17, color: colors.text, marginTop: 4 },
   alerta: { fontFamily: fontFamily.semiBold, fontSize: 13, color: colors.warningText },
   endereco: { borderRadius: 16, borderWidth: 1.5, borderColor: colors.border, padding: 12 },
@@ -330,7 +329,7 @@ const estilos = StyleSheet.create({
   adicionar: { paddingVertical: 6 },
   adicionarTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.primaryDeep },
   mensagem: { fontFamily: fontFamily.regular, fontSize: 15, color: colors.black, minHeight: 56, textAlignVertical: 'top' },
-  lista: { backgroundColor: colors.surface, borderRadius: 26, ...shadow.card },
+  lista: { backgroundColor: colors.surface, borderRadius: 22 },
   opcao: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingVertical: 14 },
   divisor: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   icone: { width: 42, height: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
@@ -338,7 +337,7 @@ const estilos = StyleSheet.create({
   radio: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
   radioAtivo: { borderColor: colors.black },
   radioMiolo: { width: 12, height: 12, borderRadius: 6, backgroundColor: colors.black },
-  cupom: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.surface, borderRadius: 22, paddingHorizontal: 16, paddingVertical: 14, ...shadow.card },
+  cupom: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.surface, borderRadius: 22, paddingHorizontal: 16, paddingVertical: 14 },
   cupomAtivo: { backgroundColor: '#DDF5EC' },
   cupomTitulo: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.text },
   totais: { gap: 6, paddingHorizontal: 4, marginTop: 4 },

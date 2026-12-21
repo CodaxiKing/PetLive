@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import { ActivityIndicator, Alert, Image, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { Tocavel } from '../../../src/components/Animacoes';
+import { Numeros } from '../../../src/components/Design'
 import { BotaoPrimario } from '../../../src/components/BotaoPrimario';
 import { Icone } from '../../../src/components/Icone';
 import { Interruptor } from '../../../src/components/Interruptor';
@@ -89,14 +90,10 @@ export default function PerfilPet() {
           <Text style={estilos.sub}>{linha}</Text>
           {perfil.bio ? <Text style={estilos.bio}>{perfil.bio}</Text> : null}
           <View style={estilos.numeros}>
-            <View style={estilos.numero}>
-              <Text style={estilos.numeroValor}>{perfil.total_posts}</Text>
-              <Text style={estilos.numeroRotulo}>posts</Text>
-            </View>
-            <View style={estilos.numero}>
-              <Text style={estilos.numeroValor}>{perfil.seguidores}</Text>
-              <Text style={estilos.numeroRotulo}>seguidores</Text>
-            </View>
+            <Numeros itens={[
+              { rotulo: 'POSTS', valor: String(perfil.total_posts) },
+              { rotulo: 'SEGUIDORES', valor: String(perfil.seguidores) },
+            ]} />
           </View>
           {perfil.dono ? (
             <View style={estilos.botao}>
@@ -165,26 +162,23 @@ const estilos = StyleSheet.create({
   centro: { alignItems: 'center', justifyContent: 'center', padding: 24, gap: 8 },
   flex: { flex: 1, minWidth: 0 },
   conteudo: { paddingBottom: 32 },
-  topo: { alignItems: 'center', paddingTop: 52, paddingHorizontal: 24, gap: 6, backgroundColor: colors.primarySurface, borderBottomLeftRadius: 36, borderBottomRightRadius: 36, paddingBottom: 22 },
-  botaoVoltar: { position: 'absolute', left: 24, top: 52, width: 46, height: 46, borderRadius: 23, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', transform: [{ scaleX: -1 }] },
+  topo: { alignItems: 'center', paddingTop: 52, paddingHorizontal: 20, gap: 6, paddingBottom: 8 },
+  botaoVoltar: { position: 'absolute', left: 20, top: 52, width: 46, height: 46, borderRadius: 23, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', transform: [{ scaleX: -1 }] },
   avatar: { width: 120, height: 120, borderRadius: 60, borderWidth: 4, borderColor: colors.white },
   nome: { fontFamily: fontFamily.bold, fontSize: 30, letterSpacing: -0.8, color: colors.black, marginTop: 6 },
   sub: { fontFamily: fontFamily.regular, fontSize: 14, color: colors.textMuted, textAlign: 'center' },
   bio: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: colors.black, textAlign: 'center', marginTop: 4 },
-  numeros: { flexDirection: 'row', gap: 36, marginTop: 10 },
-  numero: { alignItems: 'center' },
-  numeroValor: { fontFamily: fontFamily.bold, fontSize: 20, color: colors.black },
-  numeroRotulo: { fontFamily: fontFamily.regular, fontSize: 12, color: colors.textMuted },
+  numeros: { alignSelf: 'stretch', marginTop: 10 },
   botao: { alignSelf: 'stretch', marginTop: 12, gap: 8 },
   privado: { fontFamily: fontFamily.semiBold, fontSize: 12, color: colors.primaryDeep, textAlign: 'center' },
-  edicao: { margin: 24, marginBottom: 0, backgroundColor: colors.surface, borderRadius: 24, padding: 16, gap: 12 },
+  edicao: { margin: 20, marginBottom: 0, backgroundColor: colors.surface, borderRadius: 22, padding: 16, gap: 12 },
   linha: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   linhaTitulo: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },
   linhaSub: { fontFamily: fontFamily.regular, fontSize: 12, color: colors.textMuted },
-  campo: { fontFamily: fontFamily.regular, fontSize: 15, color: colors.black, backgroundColor: colors.surface, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 12 },
+  campo: { fontFamily: fontFamily.regular, fontSize: 15, color: colors.black, backgroundColor: colors.background, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 12 },
   cancelar: { alignSelf: 'center', padding: 6 },
   cancelarTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.textMuted },
-  grade: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 22, paddingTop: 18 },
+  grade: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 18, paddingTop: 14 },
   celula: { width: '33.33%', padding: 2 },
   miniatura: { width: '100%', aspectRatio: 1, borderRadius: 14 },
   semFoto: { backgroundColor: colors.primarySurface },

@@ -1,8 +1,8 @@
 import { useCallback, useState } from 'react'
-import { ActivityIndicator, FlatList, StyleSheet, Text, View } from 'react-native'
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { router, useFocusEffect } from 'expo-router'
-import { Tocavel } from '../../src/components/Animacoes'
 import { HeroiOnda } from '../../src/components/HeroiOnda'
+import { Etiqueta, Linha, Lista, SecaoRotulo } from '../../src/components/Design'
 import { reais } from '../../src/despesas/despesas'
 import { mensagemDeErro } from '../../src/lib/cacheOffline'
 import { minhasSolicitacoes, STATUS_FINAIS, TEXTO_STATUS, type Solicitacao } from '../../src/loja/loja'
@@ -24,30 +24,38 @@ export default function Pedidos() {
 
   return (
     <View style={estilos.tela}>
-      <HeroiOnda subtitulo="Lojas" titulo="Minhas solicitações" altura={176} />
+      <HeroiOnda subtitulo="Lojas" titulo="Minhas solicitações" />
       {!lista ? (
         <View style={estilos.centro}>{erro ? <Text style={estilos.vazio}>{erro}</Text> : <ActivityIndicator color={colors.primaryDeep} />}</View>
+      ) : lista.length === 0 ? (
+        <Text style={estilos.vazio}>Você ainda não fez solicitações. Encontre lojas no mapa.</Text>
       ) : (
-        <FlatList
-          data={lista}
-          keyExtractor={(s) => s.id}
-          contentContainerStyle={estilos.lista}
-          ItemSeparatorComponent={() => <View style={estilos.separador} />}
-          ListEmptyComponent={<Text style={estilos.vazio}>Você ainda não fez solicitações. Encontre lojas no mapa.</Text>}
-          renderItem={({ item }) => {
-            const final = STATUS_FINAIS.includes(item.status)
-            return (
-              <Tocavel accessibilityRole="button" onPress={() => router.push(`/pedidos/${item.id}`)} style={estilos.cartao}>
-                <View style={estilos.topo}>
-                  <Text style={estilos.loja} numberOfLines={1}>{item.loja.name}</Text>
-                  <Text style={[estilos.status, final ? estilos.statusFinal : estilos.statusAtivo]}>{TEXTO_STATUS[item.status]}</Text>
-                </View>
-                <Text style={estilos.sub} numberOfLines={1}>{item.itens.map((i) => `${i.nome} × ${i.qty}`).join(', ')}</Text>
-                <Text style={estilos.sub}>Nº {item.numero} · {reais(item.total_cents)} · {haQuanto(item.criado_em)}</Text>
-              </Tocavel>
-            )
-          }}
-        />
+        <ScrollView contentContainerStyle={estilos.lista} showsVerticalScrollIndicator={false}>
+          {([
+            ['EM ANDAMENTO', lista.filter((s) => !STATUS_FINAIS.includes(s.status))],
+            ['CONCLUÍDOS', lista.filter((s) => STATUS_FINAIS.includes(s.status))],
+          ] as const).map(([rotulo, itens]) =>
+            itens.length ? (
+              <View key={rotulo} style={estilos.grupo}>
+                <SecaoRotulo texto={rotulo} />
+                <Lista>
+                  {itens.map((item) => (
+                    <Linha
+                      key={item.id}
+                      titulo={item.loja.name}
+                      sub={`${item.itens.map((i) => `${i.nome} × ${i.qty}`).join(', ')} · ${reais(item.total_cents)} · ${haQuanto(item.criado_em)}`}
+                      icone="sacola"
+                      tom={STATUS_FINAIS.includes(item.status) ? 'neutro' : 'azul'}
+                      rotuloAcessivel={`${item.loja.name}, ${TEXTO_STATUS[item.status]}`}
+                      direita={<Etiqueta texto={TEXTO_STATUS[item.status]} tom={STATUS_FINAIS.includes(item.status) ? 'neutro' : 'azul'} />}
+                      onPress={() => router.push(`/pedidos/${item.id}`)}
+                    />
+                  ))}
+                </Lista>
+              </View>
+            ) : null,
+          )}
+        </ScrollView>
       )}
     </View>
   )
@@ -56,14 +64,7 @@ export default function Pedidos() {
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   centro: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
-  lista: { paddingHorizontal: 24, paddingBottom: 32 },
-  separador: { height: 10 },
-  cartao: { backgroundColor: colors.surface, borderRadius: 22, padding: 14, gap: 4 },
-  topo: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  loja: { flex: 1, fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },
-  status: { fontFamily: fontFamily.bold, fontSize: 11, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, overflow: 'hidden' },
-  statusAtivo: { backgroundColor: colors.primarySurface, color: colors.primaryDeep },
-  statusFinal: { backgroundColor: colors.surface, color: colors.textMuted },
-  sub: { fontFamily: fontFamily.regular, fontSize: 13, color: colors.textMuted },
+  lista: { paddingHorizontal: 20, paddingTop: 4, paddingBottom: 32, gap: 18 },
+  grupo: { gap: 10 },
   vazio: { fontFamily: fontFamily.regular, fontSize: 14, color: colors.textMuted, textAlign: 'center', padding: 24 },
 })

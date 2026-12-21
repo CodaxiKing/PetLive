@@ -1,12 +1,11 @@
 import { useCallback, useRef, useState } from 'react';
-import { Alert, Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { useAuth } from '../src/auth/AuthProvider';
 import { carregarCompartilhamentos, textoCompartilhamento, type ResumoCompartilhamentos } from '../src/privacidade/compartilhamentos';
 import { HeroiOnda } from '../src/components/HeroiOnda';
-import { Icone } from '../src/components/Icone';
+import { Apoio, Aviso, Linha, Lista, SecaoRotulo } from '../src/components/Design';
 import { Interruptor } from '../src/components/Interruptor';
-import { LinhaIcone } from '../src/components/LinhaIcone';
 import {
   carregarConsentimentos,
   registrarConsentimento,
@@ -127,95 +126,71 @@ export default function Privacidade() {
       .finally(() => { if (token === geracao.current) setProcessando(false); });
   }
 
-  const seta = <Icone nome="seta" size={16} cor={colors.textMuted} />;
 
   return (
     <View style={estilos.tela}>
       <HeroiOnda subtitulo="Conta" titulo="Privacidade e dados" />
 
       <ScrollView contentContainerStyle={estilos.conteudo} showsVerticalScrollIndicator={false}>
-        <Text style={estilos.secao}>CONSENTIMENTOS</Text>
-        {ALTERNAVEIS.map((item) => (
-          <View key={item.tipo} style={estilos.consentimento}>
-            <View style={estilos.flex}>
-              <Text style={estilos.consentimentoRotulo}>{item.rotulo}</Text>
-              <Text style={estilos.consentimentoDescricao}>{item.descricao}</Text>
+        <SecaoRotulo texto="CONSENTIMENTOS" />
+        <View style={estilos.lista}>
+          {ALTERNAVEIS.map((item, i) => (
+            <View key={item.tipo} style={[estilos.consentimento, i > 0 && estilos.divisoria]}>
+              <View style={estilos.flex}>
+                <Text style={estilos.consentimentoRotulo}>{item.rotulo}</Text>
+                <Text style={estilos.consentimentoDescricao}>{item.descricao}</Text>
+              </View>
+              <Interruptor
+                ligado={estados[item.tipo]?.aceito === true}
+                rotulo={item.rotulo}
+                desabilitado={processando || carregando || Boolean(erroConsulta)}
+                onToggle={() => alternar(item)}
+              />
             </View>
-            <Interruptor
-              ligado={estados[item.tipo]?.aceito === true}
-              rotulo={item.rotulo}
-              desabilitado={processando || carregando || Boolean(erroConsulta)}
-              onToggle={() => alternar(item)}
+          ))}
+        </View>
+        <Lista>
+          <Linha titulo="Termos de uso e política de privacidade" sub="Ler e rever o aceite" icone="escudo" tom="azul" onPress={() => router.push('/termos')} />
+          <Linha titulo="Permissões do aparelho" sub="Avisos e localização" icone="sino" tom="azul" onPress={() => router.push('/permissoes')} />
+        </Lista>
+
+        <SecaoRotulo texto="QUEM VÊ OS DADOS DO PET" />
+        <Lista>
+          <Linha titulo="Guarda compartilhada" sub={textoCompartilhamento(acessos?.familia ?? null, 'vínculos com acesso pelo Premium')} icone="pessoas" tom="roxo" />
+          <Linha titulo="Cuidadores" sub={textoCompartilhamento(acessos?.cuidadores ?? null, 'acessos no período vigente')} icone="pessoas" tom="roxo" />
+          <Linha titulo="Fichas e carteirinhas por link" sub={textoCompartilhamento(acessos?.fichas ?? null, 'links ativos')} icone="compartilhar" tom="azul" />
+          <Linha titulo="QR da coleira" sub={textoCompartilhamento(acessos?.qrs ?? null, 'pets com QR ativo')} icone="grade" tom="azul" />
+        </Lista>
+        <Apoio texto="Confira os acessos de cada pet na carteirinha, em Cuidador e no QR da coleira. Links públicos podem ser abertos por quem os recebe." />
+
+        <SecaoRotulo texto="MAPAS E LUGARES" />
+        <Lista>
+          <Linha titulo="Créditos dos mapas" sub="OpenStreetMap, Overture Maps e Foursquare" icone="local" tom="neutro" onPress={() => Linking.openURL('https://petlive.app/creditos').catch(() => undefined)} />
+        </Lista>
+
+        <SecaoRotulo texto="MEUS DADOS" />
+        {carregando ? <ActivityIndicator color={colors.primaryDeep} /> : null}
+        {erroConsulta ? <Aviso titulo="Não foi possível consultar seus pedidos" sub={erroConsulta} tom="perigo" acao="Tentar de novo" onAcao={recarregar} /> : null}
+        <Lista>
+          <Linha titulo="Exportar meus dados" sub="Arquivo com tudo, para salvar ou enviar" icone="livro" tom="neutro" onPress={processando ? undefined : exportar} />
+          {exclusao?.pedidoId ? (
+            <Linha
+              titulo={exclusao.executarEm ? `Exclusão agendada para ${exclusao.executarEm.toLocaleDateString('pt-BR')}` : 'Pedido de exclusão registrado'}
+              sub={exclusao.podeCancelar ? 'Toque para cancelar a exclusão' : 'Pedido em processamento'}
+              icone="bandeira"
+              tom="perigo"
+              onPress={processando || !exclusao.podeCancelar ? undefined : cancelarExclusao}
             />
-          </View>
-        ))}
-        <LinhaIcone
-          icone={<Icone nome="escudo" />}
-          rotulo="Termos de uso e política de privacidade"
-          valor="Ler e rever o aceite"
-          onPress={() => router.push('/termos')}
-          direita={seta}
-        />
-        <LinhaIcone
-          icone={<Icone nome="sino" />}
-          rotulo="Permissões do aparelho"
-          valor="Avisos e localização"
-          onPress={() => router.push('/permissoes')}
-          direita={seta}
-        />
-
-        <Text style={[estilos.secao, estilos.secaoEspaco]}>QUEM VÊ OS DADOS DO PET</Text>
-        <Text style={estilos.consentimentoDescricao}>Confira os acessos de cada pet na carteirinha, em Cuidador e no QR da coleira. Links públicos podem ser abertos por quem os recebe.</Text>
-        <LinhaIcone icone={<Icone nome="pessoas" />} rotulo="Guarda compartilhada" valor={textoCompartilhamento(acessos?.familia ?? null, 'vínculos com acesso pelo Premium')} />
-        <LinhaIcone icone={<Icone nome="pessoas" />} rotulo="Cuidadores" valor={textoCompartilhamento(acessos?.cuidadores ?? null, 'acessos no período vigente')} />
-        <LinhaIcone
-          icone={<Icone nome="escudo" />}
-          rotulo="Fichas e carteirinhas por link"
-          valor={textoCompartilhamento(acessos?.fichas ?? null, 'links ativos')}
-        />
-        <LinhaIcone icone={<Icone nome="escudo" />} rotulo="QR da coleira" valor={textoCompartilhamento(acessos?.qrs ?? null, 'pets com QR ativo')} />
-
-        <Text style={[estilos.secao, estilos.secaoEspaco]}>MAPAS E LUGARES</Text>
-        <LinhaIcone
-          icone={<Icone nome="local" />}
-          rotulo="Créditos dos mapas"
-          valor="OpenStreetMap, Overture Maps e Foursquare"
-          onPress={() => Linking.openURL('https://petlive.app/creditos').catch(() => undefined)}
-          direita={seta}
-        />
-
-        <Text style={[estilos.secao, estilos.secaoEspaco]}>MEUS DADOS</Text>
-        {carregando && <Text>Consultando seus pedidos…</Text>}
-        {erroConsulta && <LinhaIcone icone={<Icone nome="escudo" />} rotulo="Não foi possível consultar seus pedidos" valor={`${erroConsulta} Toque para tentar novamente.`} onPress={recarregar} />}
-        <LinhaIcone
-          icone={<Icone nome="livro" />}
-          rotulo="Exportar meus dados"
-          valor="Arquivo com tudo, para salvar ou enviar"
-          onPress={exportar}
-          desabilitado={processando}
-          direita={seta}
-        />
-        {exclusao?.pedidoId ? (
-          <LinhaIcone
-            icone={<Icone nome="bandeira" />}
-            rotulo={exclusao.executarEm ? `Exclusão agendada para ${exclusao.executarEm.toLocaleDateString('pt-BR')}` : 'Pedido de exclusão registrado'}
-            valor={exclusao.podeCancelar ? 'Tocar para cancelar a exclusão' : 'Pedido em processamento'}
-            fundo="#FDE0E6"
-            onPress={cancelarExclusao}
-            desabilitado={processando || !exclusao.podeCancelar}
-            direita={seta}
-          />
-        ) : (
-          <LinhaIcone
-            icone={<Icone nome="bandeira" />}
-            rotulo="Excluir minha conta"
-            valor={exclusao?.podeSolicitar ? 'Apaga a conta e os dados em 30 dias' : 'Solicitação pelo app temporariamente indisponível'}
-            fundo="#FDE0E6"
-            onPress={excluirConta}
-            desabilitado={processando || !exclusao?.podeSolicitar}
-            direita={seta}
-          />
-        )}
+          ) : (
+            <Linha
+              titulo="Excluir minha conta"
+              sub={exclusao?.podeSolicitar ? 'Apaga a conta e os dados em 30 dias' : 'Solicitação pelo app temporariamente indisponível'}
+              icone="bandeira"
+              tom="perigo"
+              onPress={processando || !exclusao?.podeSolicitar ? undefined : excluirConta}
+            />
+          )}
+        </Lista>
       </ScrollView>
     </View>
   );
@@ -224,17 +199,14 @@ export default function Privacidade() {
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1, minWidth: 0 },
-  conteudo: { paddingHorizontal: 24, paddingBottom: 40, gap: 8 },
-  secao: { fontSize: 12, fontFamily: typography.h1.fontFamily, color: '#566070' },
-  secaoEspaco: { marginTop: 4 },
+  conteudo: { paddingHorizontal: 20, paddingTop: 4, paddingBottom: 40, gap: 12 },
+  lista: { backgroundColor: colors.surface, borderRadius: 22, paddingHorizontal: 16 },
+  divisoria: { borderTopWidth: 1, borderTopColor: colors.border },
   consentimento: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: colors.surface,
-    borderRadius: 22,
     paddingVertical: 12,
-    paddingHorizontal: 16,
   },
   consentimentoRotulo: { fontSize: 14, lineHeight: 19, fontFamily: typography.h1.fontFamily, color: colors.black },
   consentimentoDescricao: { ...typography.small, color: colors.textMuted },

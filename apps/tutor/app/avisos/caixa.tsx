@@ -3,6 +3,7 @@ import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View
 import { router, useFocusEffect, type Href } from 'expo-router';
 import { useAuth } from '../../src/auth/AuthProvider';
 import { Surgir, Tocavel } from '../../src/components/Animacoes';
+import { Aviso as AvisoCartao, Linha, Lista, SecaoRotulo } from '../../src/components/Design'
 import { HeroiOnda } from '../../src/components/HeroiOnda';
 import { Icone, type NomeIcone } from '../../src/components/Icone';
 import { carregarAvisos, marcarLido, type Aviso } from '../../src/notificacoes/caixa';
@@ -123,25 +124,23 @@ export default function CaixaAvisos() {
         {carregando ? (
           <ActivityIndicator color={colors.primaryDeep} style={estilos.carregando} />
         ) : erro ? (
-          <View><Text accessibilityRole="alert" style={estilos.vazio}>Não foi possível carregar seus avisos. {erro}</Text><Pressable accessibilityRole="button" onPress={recarregar} style={estilos.preferencias}><Text style={estilos.preferenciasTexto}>Tentar novamente</Text></Pressable></View>
+          <AvisoCartao titulo="Não foi possível carregar seus avisos" sub={erro} tom="perigo" acao="Tentar novamente" onAcao={recarregar} />
         ) : listaAtual.length === 0 ? (
           <Text style={estilos.vazio}>Nenhum aviso nos últimos 30 dias. Os lembretes e as doses aparecem aqui.</Text>
         ) : (
           grupos.map((g) => (
             <View key={g.titulo} style={estilos.grupo}>
-              <Text style={estilos.grupoTitulo}>{g.titulo}</Text>
-              {g.itens.map((aviso, i) => <ItemAviso key={aviso.id} aviso={aviso} indice={i} abrindo={abrindo} onAbrir={handleAbrir} />)}
+              <SecaoRotulo texto={g.titulo.toUpperCase()} />
+              <View style={estilos.listaGrupo}>
+                {g.itens.map((aviso, i) => <ItemAviso key={aviso.id} aviso={aviso} indice={i} abrindo={abrindo} onAbrir={handleAbrir} />)}
+              </View>
             </View>
           ))
         )}
 
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => router.push('/avisos')}
-          style={({ pressed }) => [estilos.preferencias, pressed && { opacity: 0.7 }]}
-        >
-          <Text style={estilos.preferenciasTexto}>Escolher quais avisos receber</Text>
-        </Pressable>
+        <Lista>
+          <Linha titulo="Escolher quais avisos receber" icone="engrenagem" tom="neutro" onPress={() => router.push('/avisos')} />
+        </Lista>
       </ScrollView>
     </View>
   );
@@ -154,7 +153,7 @@ function ItemAviso({ aviso, indice, abrindo, onAbrir }: { aviso: Aviso; indice: 
     <Surgir indice={Math.min(indice, 4)}>
       <Tocavel accessibilityRole="button" accessibilityLabel={`${novo ? 'Novo. ' : ''}${aviso.title}. ${aviso.body ?? ''}`}
         onPress={() => { void onAbrir(aviso); }} disabled={abrindo} accessibilityState={{ disabled: abrindo, busy: abrindo }} escala={0.98}
-        style={[estilos.aviso, novo ? estilos.avisoNovo : estilos.avisoLido]}>
+        style={[estilos.aviso, indice > 0 && estilos.divisor]}>
         <View style={[estilos.icone, { backgroundColor: visual.fundo }]}><Icone nome={visual.icone} size={20} /></View>
         <View style={estilos.flex}>
           <Text style={estilos.titulo} numberOfLines={1}>{aviso.title}</Text>
@@ -179,28 +178,17 @@ const estilos = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  conteudo: { paddingHorizontal: 24, paddingBottom: 40, gap: 14 },
+  conteudo: { paddingHorizontal: 20, paddingTop: 4, paddingBottom: 40, gap: 14 },
   carregando: { marginTop: 32 },
   vazio: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 21, color: colors.textMuted, textAlign: 'center', marginTop: 24 },
   grupo: { gap: 8 },
-  grupoTitulo: { fontFamily: fontFamily.bold, fontSize: 13, color: colors.textMuted },
-  aviso: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 24, padding: 12 },
-  avisoNovo: { backgroundColor: colors.white, borderWidth: 1.5, borderColor: colors.border },
-  avisoLido: { backgroundColor: colors.surface },
-  icone: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  listaGrupo: { backgroundColor: colors.surface, borderRadius: 22, paddingHorizontal: 14 },
+  aviso: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
+  divisor: { borderTopWidth: 1, borderTopColor: colors.border },
+  icone: { width: 40, height: 40, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   titulo: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },
   corpo: { fontFamily: fontFamily.regular, fontSize: 13, color: colors.textMuted },
   lado: { alignItems: 'flex-end', gap: 8, alignSelf: 'stretch', justifyContent: 'center' },
   hora: { fontFamily: fontFamily.medium, fontSize: 12, color: colors.textMuted },
   ponto: { width: 10, height: 10, borderRadius: 5, backgroundColor: '#D93B5A' },
-  preferencias: {
-    marginTop: 8,
-    height: 54,
-    borderRadius: 27,
-    borderWidth: 1.5,
-    borderColor: colors.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  preferenciasTexto: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },
 });

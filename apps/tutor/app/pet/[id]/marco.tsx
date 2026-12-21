@@ -150,7 +150,7 @@ const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   centro: { alignItems: 'center', justifyContent: 'center' },
   flex: { flex: 1, minWidth: 0 },
-  conteudo: { paddingHorizontal: 24, paddingBottom: 24, gap: 12 },
+  conteudo: { paddingHorizontal: 20, paddingBottom: 24, gap: 12 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { paddingVertical: 8, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1.5, borderColor: '#E1E6EE' },
   chipAtivo: { backgroundColor: colors.black, borderColor: colors.black },
@@ -163,5 +163,5 @@ const estilos = StyleSheet.create({
   nota: { fontFamily: fontFamily.regular, fontSize: 12, color: '#566070' },
   apagar: { alignSelf: 'flex-start', paddingVertical: 8 },
   apagarTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: '#B3173A' },
-  rodape: { paddingHorizontal: 24, paddingTop: 12, paddingBottom: 28 },
+  rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28 },
 })

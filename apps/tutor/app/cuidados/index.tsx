@@ -3,7 +3,8 @@ import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { AvisoOffline } from '../../src/components/AvisoOffline'
 import { HeroiOnda } from '../../src/components/HeroiOnda'
-import { Icone } from '../../src/components/Icone'
+import { Surgir } from '../../src/components/Animacoes'
+import { Aviso, BotaoLinha, Linha, Lista, SecaoRotulo } from '../../src/components/Design'
 import { carregarAlimentacao, servirRefeicao, type DadosAlimentacao } from '../../src/alimentacao/dados'
 import { formatarQuantidade, refeicoesDoDia, textoRestricoes, type RefeicaoDoDia } from '../../src/alimentacao/regras'
 import { useAuth } from '../../src/auth/AuthProvider'
@@ -133,16 +134,8 @@ export default function CuidadosDeHoje() {
       if (!(await servirRefeicao(r.plano, r.alimento?.nome ?? 'Refeição', hoje))) Alert.alert('Já foi servida', 'Outra pessoa que cuida do pet já marcou esta refeição hoje.')
     })
 
-  const botao = (chave: string, rotulo: string, descricao: string, onPress: () => void) => (
-    <Pressable accessibilityRole="button" accessibilityLabel={descricao} disabled={somenteLeitura || ocupado != null} onPress={onPress} style={({ pressed }) => [estilos.botao, pressed && { opacity: 0.7 }]}>
-      {ocupado === chave ? <ActivityIndicator size="small" color={colors.black} /> : <Text style={estilos.botaoTexto}>{rotulo}</Text>}
-    </Pressable>
-  )
-  const selo = (
-    <View style={[estilos.botao, estilos.selo]} accessible accessibilityLabel="Feito">
-      <Icone nome="check" size={16} cor={colors.white} espessura={2.4} />
-    </View>
-  )
+  const dei = (chave: string, rotulo: string, onPress: () => void) =>
+    somenteLeitura ? null : <BotaoLinha texto={ocupado === chave ? '…' : rotulo} desabilitado={ocupado != null} onPress={onPress} />
 
   return (
     <View style={estilos.tela}>
@@ -161,106 +154,96 @@ export default function CuidadosDeHoje() {
 
         {!pet ? <Text style={estilos.vazio}>Cadastre um pet para ver os cuidados do dia.</Text> : null}
         {pet && carregandoTudo ? <ActivityIndicator color={colors.primaryDeep} style={estilos.centro} /> : null}
-        {pet && erro ? <Text style={estilos.erro}>Parte dos cuidados não carregou: {erro}</Text> : null}
+        {pet && erro ? <Aviso titulo="Parte dos cuidados não carregou" sub={erro} tom="atencao" /> : null}
 
         {pet && !carregandoTudo ? (
           <>
             <Text style={estilos.resumo} accessibilityRole="header">{resumoHoje(contagem)}</Text>
             {somenteLeitura ? <Text style={estilos.sub}>{motivoSomenteLeitura(limites?.dados, pet.id)}</Text> : null}
-            {alimentacao?.restricoes.length ? (
-              <View style={estilos.restricoes}>
-                <Text style={estilos.itemTitulo}>Não pode comer</Text>
-                <Text style={estilos.sub}>{textoRestricoes(alimentacao.restricoes)}</Text>
-              </View>
-            ) : null}
+            {alimentacao?.restricoes.length ? <Aviso titulo="Não pode comer" sub={textoRestricoes(alimentacao.restricoes)} tom="atencao" /> : null}
 
-            <View style={estilos.bloco}>
-              <View style={estilos.blocoTopo}>
-                <Text style={[estilos.secao, estilos.flex]}>Cuidados</Text>
-                <Pressable accessibilityRole="button" hitSlop={10} onPress={() => router.push({ pathname: '/lembretes/rotina', params: { petId: pet.id } })}>
-                  <Text style={estilos.acao}>Ajustar rotina</Text>
-                </Pressable>
-              </View>
-              {pendentes.length === 0 && feitosHoje.length === 0 ? <Text style={estilos.sub}>Nenhum cuidado previsto para hoje. Banho, tosa, unhas, ouvidos e outros itens ficam em Ajustar rotina.</Text> : null}
-              {pendentes.map((c, i) => (
-                <View key={c.lembrete.id} style={[estilos.item, i > 0 && estilos.divisoria]}>
-                  <View style={estilos.flex}>
-                    <Text style={estilos.itemTitulo} numberOfLines={2}>{c.lembrete.titulo}</Text>
-                    <Text style={c.atrasoDias > 0 ? estilos.atrasado : estilos.sub}>{rotuloPendente(c)}</Text>
-                    {distribuir ? (
-                      <Pressable accessibilityRole="button" accessibilityHint="Escolhe quem faz este cuidado" hitSlop={10} onPress={() => setDistribuindo(c)}>
-                        <Text style={estilos.quemFaz}>{rotuloResponsavel(c.lembrete.responsavel_id, session?.user.id, cuidadores) ?? 'Escolher quem faz'}</Text>
-                      </Pressable>
-                    ) : c.lembrete.responsavel_id ? (
-                      <Text style={estilos.sub}>{rotuloResponsavel(c.lembrete.responsavel_id, session?.user.id, cuidadores)}</Text>
-                    ) : null}
-                  </View>
-                  {botao(c.lembrete.id, 'Feito', `Marcar como feito: ${c.lembrete.titulo}`, () => concluir(c))}
-                </View>
-              ))}
-              {feitosHoje.map((f, i) => (
-                <View key={f.id} style={[estilos.item, (i > 0 || pendentes.length > 0) && estilos.divisoria]}>
-                  <View style={estilos.flex}>
-                    <Text style={estilos.itemTitulo} numberOfLines={2}>{f.titulo}</Text>
-                    <Text style={estilos.feito}>
-                      Feito às {horaLocal(f.feito_em)}
-                      {autor(f.feito_por) ? ` por ${autor(f.feito_por)}` : ''}
-                    </Text>
-                  </View>
-                  {selo}
-                </View>
-              ))}
-            </View>
-
-            {dosesDoDia.length > 0 ? (
-              <View style={estilos.bloco}>
-                <Text style={estilos.secao}>Remédios e suplementos</Text>
-                {dosesDoDia.map((d, i) => {
-                  const remedio = remediosDoPet.find((r) => r.id === d.medication_id)
-                  const nome = remedio?.nome ?? 'Remédio'
+            <Surgir style={estilos.grupo}>
+              <SecaoRotulo texto="CUIDADOS" />
+              <Lista>
+                {pendentes.length === 0 && feitosHoje.length === 0 ? (
+                  <Linha titulo="Nada previsto para hoje" sub="Banho, unhas, ouvidos e outros itens ficam em Ajustar rotina." />
+                ) : null}
+                {pendentes.map((c) => {
+                  const quem = rotuloResponsavel(c.lembrete.responsavel_id, session?.user.id, cuidadores)
                   return (
-                    <View key={d.id} style={[estilos.item, i > 0 && estilos.divisoria]}>
-                      <View style={estilos.flex}>
-                        <Text style={estilos.itemTitulo} numberOfLines={1}>{`${horaDaDose(d.prevista_para)} · ${nome}`}</Text>
-                        {remedio?.dose ? <Text style={estilos.sub} numberOfLines={1}>{remedio.dose}</Text> : null}
-                        {d.confirmada_em ? <Text style={estilos.feito}>Dada às {horaLocal(d.confirmada_em)}</Text> : null}
-                      </View>
-                      {d.confirmada_em ? selo : botao(d.id, 'Dei', `Marcar a dose das ${horaDaDose(d.prevista_para)} de ${nome} como dada`, () => fazer(d.id, () => confirmarDose(d.id)))}
-                    </View>
+                    <Linha
+                      key={c.lembrete.id}
+                      marcado={false}
+                      titulo={c.lembrete.titulo}
+                      sub={[rotuloPendente(c), distribuir ? quem ?? 'Toque para escolher quem faz' : quem].filter(Boolean).join(' · ')}
+                      direita={dei(c.lembrete.id, 'Feito', () => concluir(c))}
+                      rotuloAcessivel={distribuir ? `${c.lembrete.titulo}. Escolher quem faz` : `Marcar como feito: ${c.lembrete.titulo}`}
+                      onPress={distribuir ? () => setDistribuindo(c) : undefined}
+                    />
                   )
                 })}
-              </View>
+                {feitosHoje.map((f) => (
+                  <Linha
+                    key={f.id}
+                    marcado
+                    titulo={f.titulo}
+                    sub={`Feito às ${horaLocal(f.feito_em)}${autor(f.feito_por) ? ` por ${autor(f.feito_por)}` : ''}`}
+                  />
+                ))}
+              </Lista>
+            </Surgir>
+
+            {dosesDoDia.length > 0 ? (
+              <Surgir indice={1} style={estilos.grupo}>
+                <SecaoRotulo texto="REMÉDIOS E SUPLEMENTOS" />
+                <Lista>
+                  {dosesDoDia.map((d) => {
+                    const remedio = remediosDoPet.find((r) => r.id === d.medication_id)
+                    const nome = remedio?.nome ?? 'Remédio'
+                    const hora = horaDaDose(d.prevista_para)
+                    return (
+                      <Linha
+                        key={d.id}
+                        marcado={Boolean(d.confirmada_em)}
+                        titulo={`${nome} · ${hora}`}
+                        sub={d.confirmada_em ? `Dada às ${horaLocal(d.confirmada_em)}` : remedio?.dose || null}
+                        direita={d.confirmada_em ? null : dei(d.id, 'Dei', () => fazer(d.id, () => confirmarDose(d.id)))}
+                        rotuloAcessivel={d.confirmada_em ? `${nome}, dose das ${hora} dada` : `Marcar a dose das ${hora} de ${nome} como dada`}
+                      />
+                    )
+                  })}
+                </Lista>
+              </Surgir>
             ) : null}
 
             {refeicoes.length > 0 ? (
-              <View style={estilos.bloco}>
-                <View style={estilos.blocoTopo}>
-                  <Text style={[estilos.secao, estilos.flex]}>Refeições</Text>
-                  <Pressable accessibilityRole="button" hitSlop={10} onPress={() => router.push({ pathname: '/pet/[id]/alimentacao', params: { id: pet.id } })}>
-                    <Text style={estilos.acao}>Alimentação</Text>
-                  </Pressable>
-                </View>
-                {refeicoes.map((r, i) => (
-                  <View key={r.plano.id} style={[estilos.item, i > 0 && estilos.divisoria]}>
-                    <View style={estilos.flex}>
-                      <Text style={estilos.itemTitulo} numberOfLines={1}>{`${r.plano.horario} · ${r.alimento?.nome ?? 'Alimento'}`}</Text>
-                      <Text style={estilos.sub}>{formatarQuantidade(r.plano.quantidade, r.plano.unidade)}</Text>
-                      {r.servida ? (
-                        <Text style={estilos.feito}>
-                          Servida às {horaLocal(r.servida.servida_em)}
-                          {autor(r.servida.criado_por ?? null) ? ` por ${autor(r.servida.criado_por ?? null)}` : ''}
-                        </Text>
-                      ) : null}
-                    </View>
-                    {r.servida ? selo : botao(r.plano.id, 'Servi', `Marcar a refeição das ${r.plano.horario} como servida`, () => servir(r))}
-                  </View>
-                ))}
-              </View>
+              <Surgir indice={2} style={estilos.grupo}>
+                <SecaoRotulo texto="REFEIÇÕES" />
+                <Lista>
+                  {refeicoes.map((r) => (
+                    <Linha
+                      key={r.plano.id}
+                      marcado={Boolean(r.servida)}
+                      titulo={`${r.plano.horario} · ${r.alimento?.nome ?? 'Alimento'}`}
+                      sub={
+                        r.servida
+                          ? `Servida às ${horaLocal(r.servida.servida_em)}${autor(r.servida.criado_por ?? null) ? ` por ${autor(r.servida.criado_por ?? null)}` : ''}`
+                          : formatarQuantidade(r.plano.quantidade, r.plano.unidade)
+                      }
+                      direita={r.servida ? null : dei(r.plano.id, 'Servi', () => servir(r))}
+                      rotuloAcessivel={r.servida ? `Refeição das ${r.plano.horario} servida` : `Marcar a refeição das ${r.plano.horario} como servida`}
+                    />
+                  ))}
+                </Lista>
+              </Surgir>
             ) : null}
 
-            <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/cuidados/historico', params: { petId: pet.id } })} style={estilos.historico}>
-              <Text style={estilos.acao}>Ver o histórico de cuidados</Text>
-            </Pressable>
+            <Lista>
+              <Linha titulo="Ajustar rotina" sub="Banho, unhas, dentes, vermífugo e o que se repete" icone="relogio" tom="dia" onPress={() => router.push({ pathname: '/lembretes/rotina', params: { petId: pet.id } })} />
+              {refeicoes.length > 0 ? <Linha titulo="Alimentação" sub="Plano, petiscos e ração" icone="tigela" tom="dia" onPress={() => router.push({ pathname: '/pet/[id]/alimentacao', params: { id: pet.id } })} /> : null}
+              <Linha titulo="Medo de fogos" sub="Plano para festas e trovões" icone="alerta" tom="atencao" onPress={() => router.push('/cuidados/fogos')} />
+              <Linha titulo="Histórico de cuidados" icone="diario" tom="neutro" onPress={() => router.push({ pathname: '/cuidados/historico', params: { petId: pet.id } })} />
+            </Lista>
           </>
         ) : null}
       </ScrollView>
@@ -281,31 +264,15 @@ export default function CuidadosDeHoje() {
 
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
-  flex: { flex: 1, minWidth: 0 },
-  conteudo: { paddingHorizontal: 24, paddingBottom: 32, gap: 12 },
+  conteudo: { paddingHorizontal: 20, paddingTop: 4, paddingBottom: 32, gap: 14 },
   centro: { paddingVertical: 48 },
+  grupo: { gap: 8 },
   pets: { gap: 8 },
   pilula: { minHeight: 44, justifyContent: 'center', borderRadius: 999, paddingHorizontal: 16, backgroundColor: colors.surface },
   pilulaAtiva: { backgroundColor: colors.black },
   pilulaTexto: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.black },
   pilulaTextoAtiva: { color: colors.white },
   vazio: { fontFamily: fontFamily.regular, fontSize: 14, color: colors.textMuted, textAlign: 'center', paddingVertical: 40 },
-  erro: { fontFamily: fontFamily.medium, fontSize: 13, lineHeight: 18, color: colors.danger },
-  resumo: { fontFamily: fontFamily.bold, fontSize: 20, color: colors.black },
-  restricoes: { backgroundColor: colors.warningSurface, borderRadius: 20, paddingVertical: 12, paddingHorizontal: 16 },
-  bloco: { backgroundColor: colors.surface, borderRadius: 24, paddingVertical: 14, paddingHorizontal: 18, gap: 4 },
-  blocoTopo: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  secao: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.black },
-  acao: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.primaryDeep },
+  resumo: { fontFamily: fontFamily.extraBold, fontSize: 22, lineHeight: 28, letterSpacing: -0.4, color: colors.black, marginLeft: 4 },
   sub: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted },
-  item: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 },
-  divisoria: { borderTopWidth: 1, borderTopColor: colors.border },
-  itemTitulo: { fontFamily: fontFamily.bold, fontSize: 15, lineHeight: 20, color: colors.black },
-  feito: { fontFamily: fontFamily.semiBold, fontSize: 13, color: colors.successText, marginTop: 2 },
-  quemFaz: { fontFamily: fontFamily.bold, fontSize: 13, color: colors.primaryDeep, marginTop: 4 },
-  atrasado: { fontFamily: fontFamily.semiBold, fontSize: 13, color: colors.warningText, marginTop: 2 },
-  botao: { minWidth: 72, height: 44, paddingHorizontal: 16, borderRadius: 22, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
-  selo: { backgroundColor: colors.black },
-  botaoTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.black },
-  historico: { minHeight: 48, alignItems: 'center', justifyContent: 'center' },
 })
