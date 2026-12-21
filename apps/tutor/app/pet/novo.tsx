@@ -54,11 +54,11 @@ export default function NovoPet() {
       if (!pet) return
 
       if (foto) {
-        const url = await salvarFoto(pet.id, foto)
-        if (!url) {
+        const envio = await salvarFoto(pet.id, foto)
+        if (!envio.url) {
           Alert.alert(
             'Foto não enviada',
-            'O pet foi salvo, mas a foto não subiu. Você pode adicionar depois em Editar pet.',
+            `O pet foi salvo, mas a foto não subiu: ${envio.erro} Você pode adicionar depois em Editar pet.`,
           )
         }
       }

@@ -3,6 +3,7 @@ import { carregarDosesHoje, emTratamentoHoje, garantirDosesHoje, type DoseHoje }
 import type { ObservacaoSuplemento, TipoObservacao } from './suplementoObs'
 import type { ProdutoConhecido, RegistroSuplemento } from './suplementos'
 import { normalizarHorarios, type Remedio } from './types'
+import { lerBytesArquivo } from '../lib/bytesArquivo'
 
 type Linha = Omit<Remedio, 'horarios'> & { horarios: (string | number)[] | null }
 
@@ -74,7 +75,7 @@ export async function encerrarSuplemento(id: string): Promise<void> {
 export async function enviarFotoEmbalagem(usuarioId: string, petId: string, uri: string, mimeType?: string): Promise<string> {
   const extensao = mimeType?.includes('png') ? 'png' : mimeType?.includes('webp') ? 'webp' : 'jpg'
   const caminho = `${usuarioId}/suplementos/${petId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${extensao}`
-  const bytes = await (await fetch(uri)).arrayBuffer()
+  const bytes = await lerBytesArquivo(uri)
   if (bytes.byteLength > 10 * 1024 * 1024) throw new Error('A foto deve ter no máximo 10 MB.')
   const { error } = await supabase.storage
     .from('anexos')

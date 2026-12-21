@@ -1,6 +1,7 @@
 import * as Crypto from 'expo-crypto';
 import { supabase } from '../lib/supabase';
 import { conferirContaOng, conferirPaginaOng, type CursorOng } from './ong';
+import { lerBytesArquivo } from '../lib/bytesArquivo';
 export const TIPOS_DOCUMENTO = ['estatuto','comprovante','responsavel'] as const;
 export type TipoDocumentoOng = typeof TIPOS_DOCUMENTO[number];
 export type DadosCadastroOng = { cnpj: string; nome: string; cidade: string; bairro: string; responsavel_nome: string; email: string; telefone: string; documentos: Partial<Record<TipoDocumentoOng,string>> };
@@ -48,7 +49,7 @@ export async function enviarDocumentoOng(tutor:string,id:string,tipo:TipoDocumen
  const tipos:Record<string,string>={'application/pdf':'pdf','image/jpeg':'jpg','image/png':'png','image/webp':'webp'};
  const mime=arquivo.mimeType??'';if(!tipos[mime])throw new Error('Escolha PDF, JPEG, PNG ou WebP.');
  if(arquivo.size!==undefined&&(arquivo.size<=0||arquivo.size>10485760))throw new Error('O documento deve ter até 10 MB.');
- await conferirContaOng(tutor);const bytes=await(await fetch(arquivo.uri)).arrayBuffer();if(!bytes.byteLength||bytes.byteLength>10485760)throw new Error('O documento deve ter até 10 MB.');
+ await conferirContaOng(tutor);const bytes=await lerBytesArquivo(arquivo.uri);if(!bytes.byteLength||bytes.byteLength>10485760)throw new Error('O documento deve ter até 10 MB.');
  await conferirContaOng(tutor);const caminho=`${tutor}/${id}-${tipo}-${Crypto.randomUUID()}.${tipos[mime]}`;
  const {error}=await supabase.storage.from('ong-documentos').upload(caminho,bytes,{contentType:mime,upsert:false});
  if(error)throw new Error('Não foi possível enviar o documento. Confira se o rascunho continua editável e tente novamente.');

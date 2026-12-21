@@ -1,5 +1,6 @@
 import { criarClienteTemporario } from '../lib/supabase'
 import { conferirContaPet } from './conta'
+import { lerBytesArquivo } from '../lib/bytesArquivo'
 
 export type ResultadoFoto =
   | { url: string; erro: null }
@@ -32,7 +33,7 @@ export async function enviarFotoPet({ tutorId, petId, uri, mimeType }: EnvioFoto
     // Bytes do arquivo: o fetch nativo não aceita FormData com { uri }.
     let conteudo: ArrayBuffer
     try {
-      conteudo = await (await fetch(uri)).arrayBuffer()
+      conteudo = await lerBytesArquivo(uri)
     } catch {
       return { url: null, erro: 'Não deu para ler a foto escolhida. Tente outra.' }
     }

@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabase'
+import { lerBytesArquivo } from '../lib/bytesArquivo'
 
 /** Item da linha do tempo (função linha_do_tempo): marco manual ou automático. */
 export type ItemLinha = {
@@ -52,7 +53,7 @@ export async function apagarMarco(marco: Marco): Promise<void> {
 export async function enviarFotoMarco(tutorId: string, uri: string, mimeType?: string): Promise<string> {
   const extensao = mimeType?.includes('png') ? 'png' : 'jpg'
   const caminho = `${tutorId}/marcos/${Date.now()}.${extensao}`
-  const bytes = await (await fetch(uri)).arrayBuffer()
+  const bytes = await lerBytesArquivo(uri)
   const { error } = await supabase.storage
     .from('anexos')
     .upload(caminho, bytes, { contentType: mimeType ?? `image/${extensao === 'jpg' ? 'jpeg' : extensao}` })

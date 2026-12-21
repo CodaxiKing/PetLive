@@ -1,5 +1,6 @@
 import * as Crypto from 'expo-crypto'
 import { supabase } from '../lib/supabase'
+import { lerBytesArquivo } from '../lib/bytesArquivo'
 
 /** Avaliações das lojas (BUSINESS.md 5.11): só pedido concluído, uma vez por pedido. */
 export type Tag = 'atendimento' | 'pontualidade' | 'preco' | 'cuidado' | 'limpeza'
@@ -33,7 +34,7 @@ export async function enviarAvaliacao(userId: string, pedidoId: string, nota: nu
   if (foto) {
     const tipo = foto.mimeType ?? 'image/jpeg'
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(tipo)) throw new Error('Escolha uma imagem JPEG, PNG ou WebP.')
-    const bytes = await (await fetch(foto.uri)).arrayBuffer()
+    const bytes = await lerBytesArquivo(foto.uri)
     if (!bytes.byteLength || bytes.byteLength > 5 * 1024 * 1024) throw new Error('A foto deve ter até 5 MB.')
     caminho = `${userId}/${Crypto.randomUUID()}.${tipo === 'image/png' ? 'png' : tipo === 'image/webp' ? 'webp' : 'jpg'}`
     const { error } = await supabase.storage.from('avaliacoes').upload(caminho, bytes, { contentType: tipo, upsert: false })

@@ -3,7 +3,7 @@ import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useAuth } from '../../src/auth/AuthProvider';
 import { IconeSino } from '../../src/components/Layout';
-import { Icone, type NomeIcone } from '../../src/components/Icone';
+import { type NomeIcone } from '../../src/components/Icone';
 import { BotaoPrimario } from '../../src/components/BotaoPrimario';
 import { Etiqueta, HeroiMarca, Linha, Lista, SecaoRotulo, TextoFim } from '../../src/components/Design';
 import { useArtigos } from '../../src/academy/dados';
@@ -13,6 +13,7 @@ import { AvisoOffline } from '../../src/components/AvisoOffline';
 import { itensEmAndamento, type ItemAndamento } from '../../src/inicio/emAndamento';
 import { CategoriasAtalhos } from '../../src/inicio/CategoriasAtalhos';
 import { PrimeirosPassos } from '../../src/inicio/CartaoPrimeirosPassos';
+import { SeletorPet } from '../../src/inicio/SeletorPet';
 import { primeirosPassos } from '../../src/inicio/primeirosPassos';
 import { minhasSolicitacoes } from '../../src/loja/loja';
 import { meusPedidosAlbumTodos } from '../../src/pets/albumPedido';
@@ -20,7 +21,6 @@ import { chegadaAtual } from '../../src/sos/chegada';
 import { AVISO_SEM_SALVAR } from '../../src/lib/cacheOffline';
 import { useLembretes } from '../../src/lembretes/LembretesProvider';
 import type { Lembrete, TipoLembrete } from '../../src/lembretes/types';
-import { AvatarPet } from '../../src/pets/AvatarPet';
 import { BotaoPerfil } from '../../src/perfil/BotaoPerfil';
 import { usePets } from '../../src/pets/PetsProvider';
 import { contarNaoLidos } from '../../src/notificacoes/caixa';
@@ -87,7 +87,7 @@ export default function Inicio() {
   const router = useRouter();
   const { user } = useAuth();
 
-  const { pets, petAtivo, definirPetAtivo, seniores } = usePets();
+  const { pets, petAtivo } = usePets();
   const { lembretes, concluirLembrete, carregando: carregandoLembretes } = useLembretes();
   const { remedios } = useRemedios();
   const [doses, setDoses] = useState<DoseHoje[]>([]);
@@ -239,35 +239,9 @@ export default function Inicio() {
       <HeroiMarca>
         <View style={estilos.topo}>
           <BotaoPerfil />
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={estilos.flex} contentContainerStyle={estilos.pets}>
-            {pets.map((pet) => {
-              const ativo = pet.id === petAtivo?.id;
-              return (
-                <Tocavel
-                  key={pet.id}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: ativo }}
-                  accessibilityLabel={ativo ? `Abrir ${pet.nome}` : `Mostrar ${pet.nome}`}
-                  onPress={() =>
-                    ativo ? router.push({ pathname: '/pet/[id]', params: { id: pet.id } }) : definirPetAtivo(pet.id)
-                  }
-                  style={[estilos.petChip, ativo ? estilos.petChipAtivo : estilos.petChipInativo]}
-                >
-                  <AvatarPet especie={pet.especie} foto={pet.foto_url} size={32} borda={pet.borda} />
-                  <Text style={estilos.petNome} numberOfLines={1}>{pet.nome}</Text>
-                  {seniores.has(pet.id) ? <Text style={estilos.etiquetaSenior}>Sênior</Text> : null}
-                </Tocavel>
-              );
-            })}
-            <Tocavel
-              accessibilityRole="button"
-              accessibilityLabel="Adicionar pet"
-              onPress={() => router.push('/pet/novo')}
-              style={[estilos.petChip, estilos.petChipInativo, estilos.petMais]}
-            >
-              <Icone nome="cruz" size={16} espessura={2.4} />
-            </Tocavel>
-          </ScrollView>
+          <View style={estilos.flex}>
+            <SeletorPet />
+          </View>
           <Tocavel
             accessibilityRole="button"
             accessibilityLabel={naoLidos > 0 ? `Avisos, ${naoLidos} ${naoLidos === 1 ? 'novo' : 'novos'}` : 'Avisos'}
@@ -415,22 +389,6 @@ const estilos = StyleSheet.create({
     backgroundColor: colors.emergency,
     borderWidth: 2,
     borderColor: colors.white,
-  },
-  pets: { gap: 8, paddingVertical: 4, paddingHorizontal: 2 },
-  petChip: { height: 44, borderRadius: 22, flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 6, paddingRight: 14 },
-  petChipAtivo: { backgroundColor: colors.white },
-  petChipInativo: { backgroundColor: 'rgba(255,255,255,0.6)' },
-  petMais: { width: 44, paddingLeft: 0, paddingRight: 0, justifyContent: 'center' },
-  petNome: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.black, maxWidth: 110 },
-  etiquetaSenior: {
-    fontFamily: fontFamily.bold,
-    fontSize: 10,
-    color: colors.warningText,
-    backgroundColor: colors.warningSurface,
-    borderRadius: 999,
-    overflow: 'hidden',
-    paddingVertical: 2,
-    paddingHorizontal: 7,
   },
   titulos: { marginTop: 18, gap: 4 },
   data: { fontFamily: fontFamily.semiBold, fontSize: 15, color: colors.primaryDark },

@@ -1,5 +1,6 @@
 import { supabase } from '../lib/supabase'
 import type { Lado, Marcacao, RegistroMarcacao } from './corpoRegras'
+import { lerBytesArquivo } from '../lib/bytesArquivo'
 
 const COLUNAS_MARCACAO = 'id, pet_id, lado, x, y, regiao, tipo, descricao, notada_em, resolvida_em, criado_em'
 const COLUNAS_REGISTRO = 'id, marcacao_id, pet_id, data, tamanho_mm, observacao, foto_path, criado_por'
@@ -88,7 +89,7 @@ export async function apagarMarcacao(id: string, registros: Pick<RegistroMarcaca
 export async function enviarFotoCorpo(usuarioId: string, petId: string, uri: string, mimeType?: string): Promise<string> {
   const extensao = mimeType?.includes('png') ? 'png' : mimeType?.includes('webp') ? 'webp' : 'jpg'
   const caminho = `${usuarioId}/corpo/${petId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${extensao}`
-  const bytes = await (await fetch(uri)).arrayBuffer()
+  const bytes = await lerBytesArquivo(uri)
   if (bytes.byteLength > 10 * 1024 * 1024) throw new Error('A foto deve ter no máximo 10 MB.')
   const { error } = await supabase.storage
     .from('anexos')

@@ -2,6 +2,7 @@ import * as Crypto from 'expo-crypto';
 import * as Location from 'expo-location';
 import { supabase } from '../lib/supabase';
 import type { Especie } from '../pets/types';
+import { lerBytesArquivo } from '../lib/bytesArquivo';
 
 /** Pet perdido (BUSINESS.md 5.29): chamadas às funções perdido_* do banco. */
 
@@ -93,7 +94,7 @@ export async function urlFotoAvistamento(caminho: string): Promise<string | null
 export async function enviarFotoAvistamento(userId: string, foto: { uri: string; mimeType?: string | null }): Promise<string> {
   const tipo = foto.mimeType ?? 'image/jpeg';
   if (!['image/jpeg', 'image/png', 'image/webp'].includes(tipo)) throw new Error('Escolha uma imagem JPEG, PNG ou WebP.');
-  const bytes = await (await fetch(foto.uri)).arrayBuffer();
+  const bytes = await lerBytesArquivo(foto.uri);
   if (!bytes.byteLength || bytes.byteLength > 5 * 1024 * 1024) throw new Error('A foto deve ter até 5 MB.');
   const caminho = `${userId}/${Crypto.randomUUID()}.${tipo === 'image/png' ? 'png' : tipo === 'image/webp' ? 'webp' : 'jpg'}`;
   const { error } = await supabase.storage.from('avistamentos').upload(caminho, bytes, { contentType: tipo, upsert: false });

@@ -27,7 +27,8 @@ interface PetsContextValue {
   criarPet: (form: PetForm) => Promise<Pet | null>
   atualizarPet: (id: string, form: PetForm) => Promise<Pet | null>
   /** Envia a foto para o Storage e grava `foto_url` no pet. */
-  salvarFoto: (id: string, foto: { uri: string; mimeType?: string }) => Promise<string | null>
+  /** Devolve a URL nova ou o motivo da falha, para a tela mostrar ao tutor. */
+  salvarFoto: (id: string, foto: { uri: string; mimeType?: string }) => Promise<{ url: string; erro: null } | { url: null; erro: string }>
   /** Limpa `foto_url` (o arquivo no bucket fica para o próximo upload substituir). */
   removerFoto: (id: string) => Promise<boolean>
   removerPet: (id: string) => Promise<boolean>
@@ -118,7 +119,7 @@ export function PetsProvider({ children }: { children: ReactNode }) {
 
   const salvarFoto = useCallback(
     async (id: string, foto: { uri: string; mimeType?: string }) => {
-      if (!tutorId) return null
+      if (!tutorId) return { url: null, erro: 'Entre na sua conta para enviar a foto.' }
       setSalvando(true)
       setErro(null)
       try {
@@ -130,16 +131,17 @@ export function PetsProvider({ children }: { children: ReactNode }) {
         })
         if (!resultado.url) {
           setErro(resultado.erro)
-          return null
+          return { url: null, erro: resultado.erro ?? 'Não foi possível enviar a foto.' }
         }
         const pet = await escreverPet(tutorId, id, { foto_url: resultado.url })
         carga.invalidar()
         setCarregando(false)
         setPets((atual) => atual.map((p) => (p.id === id ? pet : p)))
-        return resultado.url
+        return { url: resultado.url, erro: null }
       } catch (e) {
-        setErro(mensagemDeErro(textoDeErro(e, 'Não foi possível enviar a foto. Tente novamente.')))
-        return null
+        const mensagem = mensagemDeErro(textoDeErro(e, 'Não foi possível enviar a foto. Tente novamente.'))
+        setErro(mensagem)
+        return { url: null, erro: mensagem }
       } finally { setSalvando(false) }
     },
     [tutorId, carga],

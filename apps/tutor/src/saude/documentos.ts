@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabase'
+import { lerBytesArquivo } from '../lib/bytesArquivo'
 
 export type TipoDocumentoSaude = 'cartao_vacina' | 'exame' | 'receita' | 'laudo' | 'certificado'
 
@@ -60,7 +61,7 @@ export async function enviarDocumentoSaude(
 ): Promise<string> {
   const { extensao, contentType } = formatoDoArquivo(mimeType, nome)
   const caminho = `${tutorId}/saude/${petId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${extensao}`
-  const bytes = await (await fetch(uri)).arrayBuffer()
+  const bytes = await lerBytesArquivo(uri)
   if (bytes.byteLength > 10 * 1024 * 1024) throw new Error('O arquivo deve ter no máximo 10 MB.')
   if (bytes.byteLength === 0) throw new Error('Não foi possível ler o arquivo. Escolha de novo.')
   const { error } = await supabase.storage.from('anexos').upload(caminho, bytes, { contentType })
