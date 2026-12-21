@@ -15,6 +15,8 @@ export type Evento =
   | 'sos_aberto'
   | 'sos_ligou'
   | 'sos_rota'
+  // Opção tocada dentro do SOS ({"opcao": "triagem"}); migração 20270131010000_admin_sos_contas.
+  | 'sos_opcao'
   | 'guia_aberto'
   // Funil do Premium (migração 20270116000000_eventos_premium).
   | 'premium_bloqueio'

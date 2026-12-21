@@ -175,7 +175,8 @@ export async function ultimoProximo(): Promise<Proximo | null> {
 
 export async function ocultarRemedio(): Promise<boolean> {
   try {
-    return (await AsyncStorage.getItem(CHAVE_OCULTAR)) === '1'
+    // Vem ligado por padrão: só mostra o nome do remédio se o tutor escolher.
+    return (await AsyncStorage.getItem(CHAVE_OCULTAR)) !== '0'
   } catch {
     return true
   }

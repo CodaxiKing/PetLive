@@ -1,4 +1,5 @@
 import * as Crypto from 'expo-crypto';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Location from 'expo-location';
 import { supabase } from '../lib/supabase';
 import type { Especie } from '../pets/types';
@@ -135,19 +136,39 @@ export async function ligarRegiaoPerdidos(): Promise<RegiaoPerdidos> {
     p_ativo: true, p_lat: Math.round(lat * 100) / 100, p_lng: Math.round(lng * 100) / 100,
   });
   falha(error);
+  await AsyncStorage.removeItem(CHAVE_PERDIDOS_DESLIGADO).catch(() => undefined);
   return data as RegiaoPerdidos;
 }
 
 export async function desligarRegiaoPerdidos(): Promise<RegiaoPerdidos> {
   const { data, error } = await supabase.rpc('perdido_regiao_configurar', { p_ativo: false });
   falha(error);
+  // Lembra que foi o tutor quem desligou, para o app não religar sozinho.
+  await AsyncStorage.setItem(CHAVE_PERDIDOS_DESLIGADO, '1').catch(() => undefined);
   return data as RegiaoPerdidos;
 }
 
-/** Renova a região ao abrir o app, sem pedir permissão de novo. */
+/** Marca de que o tutor desligou os alertas de pets perdidos neste aparelho. */
+export const CHAVE_PERDIDOS_DESLIGADO = 'petlive-perdidos-desligado-pelo-tutor';
+
+async function tutorDesligouPerdidos(): Promise<boolean> {
+  try {
+    return (await AsyncStorage.getItem(CHAVE_PERDIDOS_DESLIGADO)) === '1';
+  } catch {
+    // Sem saber a escolha, não liga nada sozinho.
+    return true;
+  }
+}
+
+/**
+ * Ao abrir o app: renova a região dos alertas de pets perdidos e, se o tutor
+ * nunca os desligou, já os deixa ligados (vêm ativados por padrão). Usa só a
+ * permissão de localização que o tutor já deu; nunca pede de novo aqui.
+ */
 export async function renovarRegiaoPerdidosSeLigada(): Promise<void> {
   const regiao = await consultarRegiaoPerdidos().catch(() => null);
-  if (!regiao?.ativo) return;
+  if (!regiao) return;
+  if (!regiao.ativo && await tutorDesligouPerdidos()) return;
   const { granted } = await Location.getForegroundPermissionsAsync();
   if (!granted) return;
   const p = await Location.getLastKnownPositionAsync();

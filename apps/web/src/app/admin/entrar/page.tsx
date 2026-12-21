@@ -173,7 +173,7 @@ export default function EntrarAdmin() {
                       onKeyDown={(e) => {
                         if (e.key === "Backspace" && !codigo[i] && i > 0) caixas.current[i - 1]?.focus();
                       }}
-                      className={`h-14 min-w-0 flex-1 rounded-[14px] border bg-white text-center text-xl font-bold outline-none focus-visible:ring-2 focus-visible:ring-azul ${d ? "border-tinta" : "border-borda"}`}
+                      className={`h-14 w-12 shrink-0 rounded-[14px] border bg-white text-center text-xl font-bold outline-none focus-visible:ring-2 focus-visible:ring-azul ${d ? "border-tinta" : "border-borda"}`}
                     />
                   ))}
                 </div>

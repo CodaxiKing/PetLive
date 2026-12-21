@@ -85,6 +85,10 @@ export default function Sos() {
     ligarPara(telefone);
   }
 
+  function opcao(nome: 'clinica_ver' | 'bairro' | 'levar_clinica' | 'chegada_acompanhar' | 'triagem' | 'primeiros_socorros' | 'intoxicacao' | 'achei') {
+    registrarEvento('sos_opcao', { opcao: nome });
+  }
+
   function rota(lugar: Parameters<typeof tracarRota>[0]) {
     registrarEvento('sos_rota');
     tracarRota(lugar);
@@ -103,6 +107,7 @@ export default function Sos() {
 
   async function buscarPeloBairro() {
     if (!bairro.trim()) return;
+    opcao('bairro');
     setBuscando(true);
     const ponto = await pontoDoBairro(bairro);
     if (!ponto) {
@@ -200,7 +205,7 @@ export default function Sos() {
               {clinica.doAparelho ? null : (
                 <Pressable
                   accessibilityRole="link"
-                  onPress={() => router.push({ pathname: '/lugar', params: { id: clinica.lugar.id } })}
+                  onPress={() => { opcao('clinica_ver'); router.push({ pathname: '/lugar', params: { id: clinica.lugar.id } }); }}
                   hitSlop={6}
                 >
                   <Text style={estilos.verFicha}>Ver a ficha da clínica</Text>
@@ -239,14 +244,14 @@ export default function Sos() {
         {pets.length ? (
           <Pressable
             accessibilityRole="button"
-            onPress={() =>
-              chegadaId
-                ? router.push({ pathname: '/sos/chegada/[id]', params: { id: chegadaId } })
-                : router.push({
-                    pathname: '/sos/caminho',
-                    params: clinica ? { lugar: clinica.lugar.id, nome: clinica.lugar.nome, telefone: telefoneClinica ?? '' } : {},
-                  })
-            }
+            onPress={() => {
+              opcao(chegadaId ? 'chegada_acompanhar' : 'levar_clinica');
+              if (chegadaId) router.push({ pathname: '/sos/chegada/[id]', params: { id: chegadaId } });
+              else router.push({
+                pathname: '/sos/caminho',
+                params: clinica ? { lugar: clinica.lugar.id, nome: clinica.lugar.nome, telefone: telefoneClinica ?? '' } : {},
+              });
+            }}
             style={({ pressed }) => [estilos.ficha, pressed && { opacity: 0.85 }]}
           >
             <View style={[estilos.linhaIcone, estilos.caminhoIcone]}>
@@ -264,7 +269,7 @@ export default function Sos() {
 
         <Text style={estilos.secao}>Enquanto isso</Text>
         <View style={estilos.lista}>
-          <Pressable accessibilityRole="button" onPress={() => router.push('/sos/triagem')} style={({ pressed }) => [estilos.linha, pressed && { opacity: 0.6 }]}>
+          <Pressable accessibilityRole="button" onPress={() => { opcao('triagem'); router.push('/sos/triagem'); }} style={({ pressed }) => [estilos.linha, pressed && { opacity: 0.6 }]}>
             <View style={[estilos.linhaIcone, { backgroundColor: colors.dangerSurface }]}><ListChecks size={20} color={colors.danger} /></View>
             <View style={estilos.flex}>
               <Text style={estilos.linhaTitulo}>Ele precisa de clínica?</Text>
@@ -272,7 +277,7 @@ export default function Sos() {
             </View>
             <CaretRight size={18} color={colors.textMuted} />
           </Pressable>
-          <Pressable accessibilityRole="button" onPress={() => router.push('/sos/primeiros-socorros')} style={({ pressed }) => [estilos.linha, estilos.divisoria, pressed && { opacity: 0.6 }]}>
+          <Pressable accessibilityRole="button" onPress={() => { opcao('primeiros_socorros'); router.push('/sos/primeiros-socorros'); }} style={({ pressed }) => [estilos.linha, estilos.divisoria, pressed && { opacity: 0.6 }]}>
             <View style={[estilos.linhaIcone, { backgroundColor: colors.warningSurface }]}><FirstAidKit size={20} color={colors.warningText} /></View>
             <View style={estilos.flex}>
               <Text style={estilos.linhaTitulo}>Primeiros socorros</Text>
@@ -280,7 +285,7 @@ export default function Sos() {
             </View>
             <CaretRight size={18} color={colors.textMuted} />
           </Pressable>
-          <Pressable accessibilityRole="button" onPress={() => router.push('/sos/intoxicacao')} style={({ pressed }) => [estilos.linha, estilos.divisoria, pressed && { opacity: 0.6 }]}>
+          <Pressable accessibilityRole="button" onPress={() => { opcao('intoxicacao'); router.push('/sos/intoxicacao'); }} style={({ pressed }) => [estilos.linha, estilos.divisoria, pressed && { opacity: 0.6 }]}>
             <View style={[estilos.linhaIcone, { backgroundColor: colors.warningSurface }]}><Flask size={20} color={colors.warningText} /></View>
             <View style={estilos.flex}>
               <Text style={estilos.linhaTitulo}>O que intoxica o pet</Text>
@@ -289,7 +294,7 @@ export default function Sos() {
             <CaretRight size={18} color={colors.textMuted} />
           </Pressable>
           {acheiFoto ? (
-            <Pressable accessibilityRole="button" onPress={() => router.push('/achei')} style={({ pressed }) => [estilos.linha, estilos.divisoria, pressed && { opacity: 0.6 }]}>
+            <Pressable accessibilityRole="button" onPress={() => { opcao('achei'); router.push('/achei'); }} style={({ pressed }) => [estilos.linha, estilos.divisoria, pressed && { opacity: 0.6 }]}>
               <View style={[estilos.linhaIcone, { backgroundColor: colors.primarySurface }]}><Camera size={20} color={colors.primaryDeep} /></View>
               <View style={estilos.flex}>
                 <Text style={estilos.linhaTitulo}>Achei um pet</Text>

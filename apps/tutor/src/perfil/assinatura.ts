@@ -12,8 +12,11 @@ const estados = { em_teste: 'Em teste', ativa: 'Ativa', pagamento_falhou: 'Pagam
 
 export function lerAssinatura(valor: unknown): MinhaAssinatura {
   if (!valor || typeof valor !== 'object') throw new Error('Resposta de assinatura inválida.');
-  const r = valor as MinhaAssinatura;
-  if (!['gratis', 'premium'].includes(r.plano) || typeof r.gestao_disponivel !== 'boolean') throw new Error('Resposta de assinatura inválida.');
+  const bruto = valor as Omit<MinhaAssinatura, 'gestao_disponivel'> & { gestao_disponivel: boolean | null };
+  // Sem contrato nenhum o servidor devolvia null aqui; isso é "sem gestão", não erro.
+  if (bruto.gestao_disponivel !== null && typeof bruto.gestao_disponivel !== 'boolean') throw new Error('Resposta de assinatura inválida.');
+  const r: MinhaAssinatura = { ...bruto, gestao_disponivel: bruto.gestao_disponivel === true };
+  if (!['gratis', 'premium'].includes(r.plano)) throw new Error('Resposta de assinatura inválida.');
   const a = r.assinatura;
   if (a !== null && (!a || typeof a.id !== 'string' || !['mensal', 'anual'].includes(a.ciclo)
     || !Object.hasOwn(estados, a.status) || !['asaas', 'google_play', 'app_store'].includes(a.provedor)

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Cabecalho, numero, useAdmin } from "@/components/admin/Painel";
 import { rpcAdmin } from "@/lib/admin/supabase";
+import { UsoSos } from "@/components/admin/UsoSos";
 
 type Visao = {
   tutores: number;
@@ -93,5 +94,6 @@ export default function VisaoGeral() {
       <section className="admin-bloco"><h2>Cuidados em dia (30 dias)</h2><b className="text-2xl tracking-tight">{numero(visao.doses_confirmadas_30d)}</b><p className="mt-1 text-xs text-cinza">doses confirmadas</p><div className="admin-legenda"><span>Por notificação <b>{pct(visao.doses_pela_notificacao_30d,visao.doses_confirmadas_30d)}</b></span><span>Lembretes concluídos <b>{numero(visao.lembretes_concluidos_30d)}</b></span></div></section>
       <section className="admin-bloco"><h2>Segurança e acolhimento</h2><div className="grid grid-cols-2 gap-4"><div><b className="text-2xl">{numero(visao.sos_30d)}</b><p className="text-xs text-cinza">acessos ao SOS</p></div><div><b className="text-2xl">{numero(visao.perdidos.ativos)}</b><p className="text-xs text-cinza">pets perdidos</p></div></div><div className="admin-legenda"><span>Ligações <b>{numero(visao.sos_ligacoes_30d)}</b></span><span>Encontrados no mês <b>{numero(visao.perdidos.encontrados_30d)}</b></span></div></section>
     </div>
+    <div className="mt-4"><UsoSos /></div>
   </>;
 }
