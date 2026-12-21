@@ -8,10 +8,10 @@ import { BotaoPrimario } from '../../src/components/BotaoPrimario';
 import { Etiqueta, HeroiMarca, Linha, Lista, SecaoRotulo, TextoFim } from '../../src/components/Design';
 import { useArtigos } from '../../src/academy/dados';
 import { artigosParaOPet, idadeEmMeses } from '../../src/academy/regras';
-import { idadePeso } from '../../src/pets/fichaEmergencia';
 import { Surgir, Tocavel } from '../../src/components/Animacoes';
 import { AvisoOffline } from '../../src/components/AvisoOffline';
 import { itensEmAndamento, type ItemAndamento } from '../../src/inicio/emAndamento';
+import { CategoriasAtalhos } from '../../src/inicio/CategoriasAtalhos';
 import { PrimeirosPassos } from '../../src/inicio/CartaoPrimeirosPassos';
 import { primeirosPassos } from '../../src/inicio/primeirosPassos';
 import { minhasSolicitacoes } from '../../src/loja/loja';
@@ -22,11 +22,6 @@ import { useLembretes } from '../../src/lembretes/LembretesProvider';
 import type { Lembrete, TipoLembrete } from '../../src/lembretes/types';
 import { AvatarPet } from '../../src/pets/AvatarPet';
 import { BotaoPerfil } from '../../src/perfil/BotaoPerfil';
-import {
-  antirrabicaEmDia,
-  proximaVacina,
-  seloProximaVacina,
-} from '../../src/pets/carteirinha';
 import { usePets } from '../../src/pets/PetsProvider';
 import { contarNaoLidos } from '../../src/notificacoes/caixa';
 import { sincronizarDoses } from '../../src/notificacoes/doses';
@@ -188,7 +183,6 @@ export default function Inicio() {
   ]
     .sort((a, b) => new Date(a.quando).getTime() - new Date(b.quando).getTime())
     .slice(0, 4);
-  const proxima = proximaVacina(vacinas);
   const nomePet = petAtivo?.nome ?? 'seu pet';
 
   function feito(item: ItemHoje) {
@@ -238,11 +232,6 @@ export default function Inicio() {
     : undefined;
   const tituloHoje =
     hoje.length === 0 ? 'Nada pendente hoje' : hoje.length === 1 ? '1 cuidado hoje' : `${hoje.length} cuidados hoje`;
-  const seloPet = proxima
-    ? { texto: seloProximaVacina(proxima), tom: 'atencao' as const }
-    : antirrabicaEmDia(vacinas)
-      ? { texto: 'Saúde em dia', tom: 'ok' as const }
-      : null;
   const pronome = petAtivo?.sexo === 'femea' ? 'a' : 'o';
 
   return (
@@ -376,26 +365,9 @@ export default function Inicio() {
           </>
         ) : null}
 
-        {petAtivo ? (
-          <Surgir indice={1}>
-            <Tocavel
-              accessibilityRole="button"
-              accessibilityLabel={`Abrir ${petAtivo.nome}`}
-              onPress={() => router.push({ pathname: '/pet/[id]', params: { id: petAtivo.id } })}
-              escala={0.98}
-              style={estilos.petCartao}
-            >
-              <AvatarPet especie={petAtivo.especie} foto={petAtivo.foto_url} size={56} borda={petAtivo.borda} />
-              <View style={estilos.flex}>
-                <Text style={estilos.petCartaoNome} numberOfLines={1}>{petAtivo.nome}</Text>
-                <Text style={estilos.petCartaoSub} numberOfLines={1}>
-                  {[petAtivo.raca, idadePeso(petAtivo)].filter(Boolean).join(' · ') || 'Ver perfil'}
-                </Text>
-              </View>
-              {seloPet ? <Etiqueta texto={seloPet.texto} tom={seloPet.tom} /> : null}
-            </Tocavel>
-          </Surgir>
-        ) : null}
+        <Surgir indice={1}>
+          <CategoriasAtalhos petId={petAtivo?.id ?? null} />
+        </Surgir>
 
         {sugestao && petAtivo ? (
           <>
@@ -412,15 +384,6 @@ export default function Inicio() {
           </>
         ) : null}
 
-        <Lista>
-          <Linha
-            titulo="Todos os atalhos"
-            sub="Vacinas, remédios, passeios e mais"
-            icone="grade"
-            tom="neutro"
-            onPress={() => router.push('/atalhos')}
-          />
-        </Lista>
       </View>
 
       {/* Espaço para o menu inferior flutuante não cobrir o conteúdo. */}
@@ -477,8 +440,5 @@ const estilos = StyleSheet.create({
   divisoria: { borderTopWidth: 1, borderTopColor: colors.border },
   verTudo: { alignSelf: 'flex-start', paddingVertical: 4 },
   verTudoTexto: { fontFamily: fontFamily.bold, fontSize: 13, color: colors.primaryDeep },
-  petCartao: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.surface, borderRadius: 22, padding: 16 },
-  petCartaoNome: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.black },
-  petCartaoSub: { fontFamily: fontFamily.regular, fontSize: 13, color: colors.textMuted, marginTop: 2 },
   respiro: { height: 110 },
 });
