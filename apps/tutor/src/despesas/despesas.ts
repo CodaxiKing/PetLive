@@ -2,6 +2,7 @@ import { supabase } from '../lib/supabase'
 
 /** Despesas do pet (BUSINESS.md 5.32): só registro, privado do tutor. */
 import type { Categoria } from './categorias'
+import { lerBytesArquivo } from '../lib/bytesArquivo'
 export { CATEGORIAS, chaveMes, reais, ROTULO_CATEGORIA, type Categoria } from './categorias'
 
 export type Despesa = {
@@ -60,7 +61,7 @@ export async function apagarDespesa(despesa: Despesa): Promise<void> {
 export async function enviarRecibo(tutorId: string, uri: string, mimeType?: string): Promise<string> {
   const extensao = mimeType?.includes('png') ? 'png' : 'jpg'
   const caminho = `${tutorId}/despesas/${Date.now()}.${extensao}`
-  const bytes = await (await fetch(uri)).arrayBuffer()
+  const bytes = await lerBytesArquivo(uri)
   const { error } = await supabase.storage
     .from('anexos')
     .upload(caminho, bytes, { contentType: mimeType ?? `image/${extensao === 'jpg' ? 'jpeg' : extensao}` })

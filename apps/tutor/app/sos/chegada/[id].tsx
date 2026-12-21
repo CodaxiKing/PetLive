@@ -8,7 +8,6 @@ import { EstadoTela } from '../../../src/components/EstadoTela'
 import { ligarPara } from '../../../src/mapa/acoes'
 import { cancelarIda, CHEGADA_ENCERRADA, chegadaDetalhe, cheguei, haQuanto, textoChego, type Chegada } from '../../../src/sos/chegada'
 import { colors } from '../../../src/theme/colors'
-import { shadow } from '../../../src/theme/tokens'
 import { fontFamily } from '../../../src/theme/typography'
 import { textoDeErro } from '../../../src/lib/erros'
 
@@ -161,7 +160,7 @@ const s = StyleSheet.create({
   topoClinica: { fontFamily: fontFamily.bold, fontSize: 14, color: 'rgba(255,255,255,0.85)' },
   topoTitulo: { fontFamily: fontFamily.bold, fontSize: 30, letterSpacing: -0.8, color: colors.white },
   topoTexto: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: 'rgba(255,255,255,0.85)' },
-  lista: { backgroundColor: colors.surface, borderRadius: 26, padding: 18, ...shadow.card },
+  lista: { backgroundColor: colors.surface, borderRadius: 22, padding: 18 },
   passo: { flexDirection: 'row', gap: 14 },
   trilho: { alignItems: 'center', width: 26 },
   bolinha: { width: 26, height: 26, borderRadius: 13, borderWidth: 2, borderColor: colors.border, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
@@ -173,7 +172,7 @@ const s = StyleSheet.create({
   passoTitulo: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.text },
   passoPendente: { color: colors.textMuted, fontFamily: fontFamily.semiBold },
   texto: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 19, color: colors.textMuted },
-  recebeu: { backgroundColor: colors.surface, borderRadius: 22, padding: 16, gap: 2, ...shadow.card },
+  recebeu: { backgroundColor: colors.surface, borderRadius: 22, padding: 16, gap: 2 },
   recebeuTitulo: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.text },
   cancelar: { alignSelf: 'center', paddingVertical: 4 },
   cancelarTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.textMuted, textDecorationLine: 'underline' },

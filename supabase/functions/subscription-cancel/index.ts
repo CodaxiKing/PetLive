@@ -4,6 +4,7 @@
 // serviço (cron), retoma as recorrências que ficaram sem parar por falha.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { provedorPadrao } from '../_shared/pagamentos/provedor.ts';
+import { chaveServico, chavePublica } from '../_shared/chaves.ts';
 
 const json = (corpo: unknown, status = 200) =>
   new Response(JSON.stringify(corpo), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
@@ -12,14 +13,14 @@ Deno.serve(async (req) => {
   if (req.method !== 'POST') return json({ erro: 'metodo', mensagem: 'Use POST.' }, 405);
   const auth = req.headers.get('Authorization') ?? '';
   const url = Deno.env.get('SUPABASE_URL') ?? '';
-  const chaveServico = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
+  const chaveServico = chaveServico();
   const servico = createClient(url, chaveServico, { auth: { persistSession: false } });
 
   let tutor: string | null = null;
   let resultado: unknown = null;
   if (auth !== `Bearer ${chaveServico}`) {
     if (!auth) return json({ erro: 'sem_sessao', mensagem: 'Entre na sua conta.' }, 401);
-    const usuario = createClient(url, Deno.env.get('SUPABASE_ANON_KEY') ?? '', { global: { headers: { Authorization: auth } }, auth: { persistSession: false } });
+    const usuario = createClient(url, chavePublica(), { global: { headers: { Authorization: auth } }, auth: { persistSession: false } });
     const corpo = await req.json().catch(() => ({})) as { motivo?: string };
     const { data, error } = await usuario.rpc('assinatura_cancelar', { p_motivo: corpo.motivo ?? null });
     if (error) return json({ erro: error.hint === 'loja_apps' ? 'loja_apps' : 'pedido', mensagem: error.message }, 400);

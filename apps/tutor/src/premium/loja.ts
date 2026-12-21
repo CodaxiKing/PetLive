@@ -53,17 +53,41 @@ async function preparar(tutorId: string): Promise<Purchases> {
   return p
 }
 
-export type OfertaLoja = { pacote: PurchasesPackage; preco: string; temTeste: boolean }
+export type OfertaLoja = {
+  pacote: PurchasesPackage
+  ciclo: 'mensal' | 'anual'
+  /** Preço do período, já na moeda e no formato da loja ("R$ 19,90"). */
+  preco: string
+  /** Valor numérico do período, para comparar os planos. */
+  valor: number
+  /** No anual, quanto sai por mês, quando a loja informa. */
+  porMes: string | null
+  temTeste: boolean
+}
 
-/** Plano mensal da loja, com o preço já na moeda e no formato da loja. */
-export async function ofertaDaLoja(tutorId: string): Promise<OfertaLoja | null> {
-  const p = await preparar(tutorId)
-  const ofertas = await p.getOfferings()
-  const pacote = ofertas.current?.monthly ?? ofertas.current?.availablePackages[0]
-  if (!pacote) return null
+function oferta(pacote: PurchasesPackage, ciclo: OfertaLoja['ciclo']): OfertaLoja {
   const produto = pacote.product
   const teste = produto.introPrice?.price === 0 || Boolean(produto.defaultOption?.freePhase)
-  return { pacote, preco: produto.priceString, temTeste: teste }
+  return { pacote, ciclo, preco: produto.priceString, valor: produto.price, porMes: ciclo === 'anual' ? produto.pricePerMonthString ?? null : null, temTeste: teste }
+}
+
+/**
+ * Planos que a loja oferece, o mensal primeiro. O anual só aparece quando
+ * existe o produto anual na oferta atual do RevenueCat.
+ */
+export async function ofertasDaLoja(tutorId: string): Promise<OfertaLoja[]> {
+  const p = await preparar(tutorId)
+  const atual = (await p.getOfferings()).current
+  if (!atual) return []
+  const mensal = atual.monthly ?? atual.availablePackages.find((x) => x !== atual.annual) ?? null
+  return [...(mensal ? [oferta(mensal, 'mensal')] : []), ...(atual.annual ? [oferta(atual.annual, 'anual')] : [])]
+}
+
+/** Quanto o anual economiza sobre 12 meses do mensal, em % inteiro (0 quando não compensa ou falta um dos dois). */
+export function economiaAnual(ofertas: OfertaLoja[]): number {
+  const mensal = ofertas.find((o) => o.ciclo === 'mensal'), anual = ofertas.find((o) => o.ciclo === 'anual')
+  if (!mensal || !anual || mensal.valor <= 0) return 0
+  return Math.max(0, Math.round((1 - anual.valor / (mensal.valor * 12)) * 100))
 }
 
 /** Abre a compra da loja. "cancelado" quando o tutor fecha a tela da loja. */

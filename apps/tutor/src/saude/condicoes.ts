@@ -2,6 +2,7 @@ import { todasAsPaginas } from '../lib/paginas'
 import { supabase } from '../lib/supabase'
 import { CATALOGO_EMBUTIDO, type Condicao } from './condicoesCatalogo'
 import { juntarCatalogo, type CondicaoPet, type DadosRegistro, type RegistroCondicao } from './condicoesRegras'
+import { lerBytesArquivo } from '../lib/bytesArquivo'
 
 let catalogoEmMemoria: Condicao[] | null = null
 
@@ -124,7 +125,7 @@ export async function apagarRegistro(registro: Pick<RegistroCondicao, 'id' | 'fo
 export async function enviarFotoCondicao(usuarioId: string, petId: string, uri: string, mimeType?: string): Promise<string> {
   const extensao = mimeType?.includes('png') ? 'png' : mimeType?.includes('webp') ? 'webp' : 'jpg'
   const caminho = `${usuarioId}/condicoes/${petId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${extensao}`
-  const bytes = await (await fetch(uri)).arrayBuffer()
+  const bytes = await lerBytesArquivo(uri)
   if (bytes.byteLength > 10 * 1024 * 1024) throw new Error('A foto deve ter no máximo 10 MB.')
   const { error } = await supabase.storage
     .from('anexos')

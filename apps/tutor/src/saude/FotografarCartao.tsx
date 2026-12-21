@@ -5,33 +5,46 @@ import { CameraView, useCameraPermissions } from 'expo-camera';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BotaoPrimario } from '../components/BotaoPrimario';
 import { useEstadoPlano } from '../lib/plano';
+import { irParaPremium } from '../premium/convite';
 import { colors } from '../theme/colors';
 import { typography } from '../theme/typography';
 import { conferirArquivoCartao, descartarFotoCartao, salvarFotoCartao } from './fotoCartao';
-import { guardarLeitura, lerCartao } from './leituraCartao';
+import { guardarLeitura, leiturasRestantes, lerCartao } from './leituraCartao';
 import { dadosFotoCartao, tamanhoFotoCartao, type FotoCartao } from './fotoCartaoDados';
 import { textoDeErro } from '../lib/erros';
 
 type Props = { tutorId: string; petId: string; titulo: string; data: string; onSalvo: () => void };
+/** `soLer`: plano grátis usando a leitura grátis; guardar a foto como anexo continua no Premium. */
+type PropsCaptura = Props & { onFechar: () => void; soLer: boolean };
 export function FotografarCartao(props: Props) {
   const plano = useEstadoPlano();
   const [aberta, setAberta] = useState(false), [erro, setErro] = useState<string | null>(null);
-  useFocusEffect(useCallback(() => () => setAberta(false), []));
+  // Plano grátis: uma leitura por conta (BUSINESS.md 5.22). null enquanto consulta ou se a consulta falhar.
+  const [gratis, setGratis] = useState<number | null>(null);
+  const premium = plano.plano === 'premium';
+  const consultando = plano.carregando || plano.erro;
+  useFocusEffect(useCallback(() => {
+    let vivo = true;
+    if (!consultando && !premium) leiturasRestantes().then((n) => { if (vivo) setGratis(n); }, () => { if (vivo) setGratis(null); });
+    return () => { vivo = false; setAberta(false); };
+  }, [consultando, premium]));
+  const temGratis = !premium && (gratis ?? 0) > 0;
   const abrir = () => {
-    if (plano.plano !== 'premium') { router.push('/premium'); return; }
+    if (!premium && !temGratis) { irParaPremium('cartao_foto'); return; }
     try { dadosFotoCartao(props.titulo, props.data); setErro(null); setAberta(true); }
     catch (e) { setErro(textoDeErro(e, 'Confira os campos.')); }
   };
   if (Platform.OS === 'web') return <Text style={s.texto}>A captura com guia está disponível no app do celular.</Text>;
   return <>
-    <BotaoPrimario titulo="Fotografar cartão com guia · Premium" desabilitado={plano.carregando || plano.erro} onPress={abrir} />
+    <BotaoPrimario titulo={premium ? 'Fotografar cartão com guia' : temGratis ? 'Ler o cartão por foto · 1 leitura grátis' : 'Fotografar cartão com guia · Premium'} desabilitado={plano.carregando || plano.erro} onPress={abrir} />
+    {temGratis ? <Text style={s.texto}>O app lê as vacinas da foto e você revisa antes de salvar. Depois desta, a leitura por foto faz parte do Premium.</Text> : null}
     {plano.erro ? <BotaoPrimario titulo="Tentar consultar plano" onPress={plano.recarregar} /> : null}
     {erro ? <Text accessibilityRole="alert" style={s.erro}>{erro}</Text> : null}
-    {aberta ? <Captura {...props} onFechar={() => setAberta(false)} /> : null}
+    {aberta ? <Captura {...props} soLer={!premium} onFechar={() => setAberta(false)} /> : null}
   </>;
 }
 
-function Captura({ tutorId, petId, titulo, data, onSalvo, onFechar }: Props & { onFechar: () => void }) {
+function Captura({ tutorId, petId, titulo, data, onSalvo, onFechar, soLer }: PropsCaptura) {
   const insets = useSafeAreaInsets();
   const camera = useRef<CameraView>(null), viva = useRef(true), trava = useRef(false), temporaria = useRef<string | null>(null);
   const geracaoCamera = useRef(0);
@@ -100,12 +113,12 @@ function Captura({ tutorId, petId, titulo, data, onSalvo, onFechar }: Props & { 
   }
   return <Modal visible animationType="slide" onRequestClose={() => { if (!trava.current) onFechar(); }}><ScrollView style={s.tela} contentContainerStyle={{ padding: 20, paddingTop: insets.top + 16, paddingBottom: insets.bottom + 24, gap: 16 }}>
     <Text accessibilityRole="header" style={s.titulo}>{foto ? 'Confira a foto do cartão' : 'Fotografar cartão de vacina'}</Text>
-    <Text style={s.texto}>{foto ? 'Confira se nomes e datas estão legíveis e se nenhuma borda foi cortada. Leia as vacinas para revisar e salvar na carteirinha, ou guarde só a foto como anexo privado.' : 'Apoie o cartão aberto em uma superfície plana, ilumine sem reflexos e coloque a página inteira dentro da moldura.'}</Text>
+    <Text style={s.texto}>{foto ? soLer ? 'Confira se nomes e datas estão legíveis e se nenhuma borda foi cortada. A leitura grátis só é gasta se o app conseguir ler o cartão.' : 'Confira se nomes e datas estão legíveis e se nenhuma borda foi cortada. Leia as vacinas para revisar e salvar na carteirinha, ou guarde só a foto como anexo privado.' : 'Apoie o cartão aberto em uma superfície plana, ilumine sem reflexos e coloque a página inteira dentro da moldura.'}</Text>
     {erro ? <Text accessibilityRole="alert" style={s.erro}>{erro}</Text> : null}
     {foto ? <>
       <Image source={{ uri: foto.uri }} resizeMode="contain" style={s.previa} accessibilityLabel="Prévia completa do cartão capturado" />
       <BotaoPrimario titulo="Ler as vacinas desta foto" carregando={ocupada} onPress={() => { void lerVacinas(); }} />
-      <BotaoPrimario titulo="Só salvar a foto como anexo" desabilitado={ocupada} onPress={() => { void salvar(); }} />
+      {soLer ? null : <BotaoPrimario titulo="Só salvar a foto como anexo" desabilitado={ocupada} onPress={() => { void salvar(); }} />}
       <BotaoPrimario titulo="Refazer foto" desabilitado={ocupada} onPress={refazer} />
     </> : !permissao ? <ActivityIndicator accessibilityLabel="Consultando permissão da câmera" /> : !permissao.granted ? <>
       <Text style={s.texto}>Autorize a câmera para fotografar o cartão. A foto só é enviada quando você confirmar o salvamento.</Text>

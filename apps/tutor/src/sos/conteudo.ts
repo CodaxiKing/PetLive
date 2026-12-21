@@ -11,6 +11,8 @@
  * Enquanto `revisao` for null, as telas avisam que a revisão está pendente.
  */
 
+import { SINAIS_TRIAGEM, type SinalTriagem } from './triagem';
+
 export type Revisao = { veterinario: string; crmv: string; em: string };
 
 export type Situacao = {
@@ -40,6 +42,8 @@ export type PacoteEmergencia = {
   revisao: Revisao | null;
   primeirosSocorros: Situacao[];
   toxicos: ItemToxico[];
+  /** Triagem orientativa (triagem.ts). Pacotes antigos não têm: a tela usa a do app. */
+  triagem?: SinalTriagem[];
 };
 
 const VA_A_CLINICA = 'Vá a uma clínica 24 h agora, mesmo que ele melhore.';
@@ -47,6 +51,7 @@ const VA_A_CLINICA = 'Vá a uma clínica 24 h agora, mesmo que ele melhore.';
 export const PACOTE_EMBUTIDO: PacoteEmergencia = {
   versao: 1,
   revisao: null,
+  triagem: SINAIS_TRIAGEM,
   primeirosSocorros: [
     {
       id: 'engasgo',

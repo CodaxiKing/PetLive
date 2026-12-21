@@ -54,9 +54,9 @@ describe('catálogo de condições', () => {
   })
 
   it('a migração semeia o mesmo catálogo do app', () => {
-    const sql = readFileSync(new URL('../../../../supabase/migrations/20270118000000_condicoes_saude.sql', import.meta.url), 'utf8')
+    const sql = readFileSync(new URL('../../../../supabase/migrations/20270128002000_condicoes_saude.sql', import.meta.url), 'utf8')
     // A migração dos sintomas troca os campos de otite e de olhos.
-    const troca = readFileSync(new URL('../../../../supabase/migrations/20270126000000_minha_saude_alergias_lembretes.sql', import.meta.url), 'utf8')
+    const troca = readFileSync(new URL('../../../../supabase/migrations/20270128010000_minha_saude_alergias_lembretes.sql', import.meta.url), 'utf8')
     const novos = JSON.parse(troca.split('$sintomas$')[1] ?? '[]') as { tipo: string; campos: unknown }[]
     expect(novos.map((n) => n.tipo)).toEqual(['otite', 'ocular'])
     const catalogo = (JSON.parse(sql.split('$catalogo$')[1] ?? '[]') as { tipo: string }[]).map((c) => ({ ...c, ...novos.find((n) => n.tipo === c.tipo) }))

@@ -11,7 +11,6 @@ import { AvatarPet } from '../../src/pets/AvatarPet'
 import { resumoPet } from '../../src/pets/fichaEmergencia'
 import { usePets } from '../../src/pets/PetsProvider'
 import { colors } from '../../src/theme/colors'
-import { shadow } from '../../src/theme/tokens'
 import { fontFamily } from '../../src/theme/typography'
 import { textoDeErro } from '../../src/lib/erros'
 
@@ -240,17 +239,17 @@ const estilos = StyleSheet.create({
   conteudo: { paddingHorizontal: 20, paddingBottom: 24, gap: 10 },
   flex: { flex: 1, minWidth: 0 },
   segmentos: { flexDirection: 'row', gap: 8 },
-  segmento: { height: 44, borderRadius: 22, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', ...shadow.card },
-  petCartao: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 24, padding: 12, ...shadow.card },
+  segmento: { height: 44, borderRadius: 22, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
+  petCartao: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 22, padding: 12 },
   petNome: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.black },
   trocar: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.primaryDeep, paddingHorizontal: 6 },
   info: { backgroundColor: colors.primarySurface, borderRadius: 20, padding: 14 },
   infoTexto: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 19, color: colors.primaryDeep },
-  secao: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black, marginTop: 6 },
+  secao: { fontFamily: fontFamily.bold, fontSize: 13, letterSpacing: 0.3, textTransform: 'uppercase', color: colors.textMuted, marginTop: 6, marginLeft: 4 },
   sub: { fontFamily: fontFamily.regular, fontSize: 13, color: colors.textMuted },
   linhaChips: { gap: 8 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { height: 38, paddingHorizontal: 14, borderRadius: 19, borderWidth: 1.5, borderColor: colors.border, justifyContent: 'center' },
+  chip: { height: 38, paddingHorizontal: 14, borderRadius: 19, backgroundColor: colors.surface, justifyContent: 'center' },
   pet: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 4, paddingRight: 14, height: 40, borderRadius: 20, backgroundColor: colors.surface },
   ativo: { backgroundColor: colors.black, borderColor: colors.black },
   chipTexto: { fontFamily: fontFamily.semiBold, fontSize: 13, color: colors.black },
@@ -259,7 +258,7 @@ const estilos = StyleSheet.create({
   diaSemana: { fontFamily: fontFamily.semiBold, fontSize: 12, color: colors.textMuted },
   diaNumero: { fontFamily: fontFamily.bold, fontSize: 18, color: colors.black },
   cabecalhoHorarios: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
-  horario: { width: 76, height: 44, borderRadius: 16, borderWidth: 1.5, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
+  horario: { width: 76, height: 44, borderRadius: 16, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
   horarioTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.black },
   nota: { fontFamily: fontFamily.regular, fontSize: 12, color: colors.textMuted },
   campo: { backgroundColor: colors.surface, borderRadius: 22, padding: 14 },

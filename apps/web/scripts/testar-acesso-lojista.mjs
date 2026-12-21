@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { conferirLojas, carregarAcessoLojista, CHECKLIST_LOJA } from '../src/lib/lojista/acesso.ts';
-const loja = { id: 'loja-a', name: 'Loja A', status: 'aprovada', role: 'owner', motivo_status: null, lugar_pendente: false,
+const loja = { id: 'loja-a', name: 'Loja A', status: 'aprovada', role: 'owner', kind: 'clinica', oferece: 'servicos', motivo_status: null, lugar_pendente: false,
   checklist: Object.fromEntries(Object.keys(CHECKLIST_LOJA).map(k=>[k,true])) };
 const sessao = id => ({ data: { session: id ? { user: { id, email: `${id}@example.invalid` } } : null }, error: null });
 function cliente(inicial='a', final='a', resposta={ data: [loja], error: null }) {
@@ -18,7 +18,10 @@ test('valida papéis, estados e checklist e projeta somente os campos usados', (
 test('resposta inválida não vira vínculo nem lista vazia', () => {
   for (const valor of [null,{},[null],[{ ...loja,id: '' }],[{ ...loja,role:'super' }],[{ ...loja,status:'constructor' }],
     [{ ...loja,role:'toString' }],[{ ...loja,name:' ' }],[{ ...loja,motivo_status: undefined }],
-    [{ ...loja,lugar_pendente: 'false' }],[{ ...loja,checklist: {} }],[loja,loja]]) assert.throws(()=>conferirLojas(valor));
+    [{ ...loja,lugar_pendente: 'false' }],[{ ...loja,checklist: {} }],[loja,loja],[{ ...loja,kind:'padaria' }],[{ ...loja,kind:'toString' }],[{ ...loja,oferece:'tudo' }]]) assert.throws(()=>conferirLojas(valor));
+  // Servidor antigo, sem tipo e oferta: cai no padrão em vez de travar o painel.
+  const { kind, oferece, ...antiga } = loja; void kind; void oferece;
+  assert.deepEqual(conferirLojas([antiga]),[{ ...loja,kind:'petshop',oferece:'ambos' }]);
   assert.deepEqual(conferirLojas([]),[]);
 });
 test('checklist devolvido não compartilha o objeto de entrada', () => {

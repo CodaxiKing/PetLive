@@ -6,6 +6,7 @@ import { AvisoOffline } from '../../../src/components/AvisoOffline'
 import { BotaoPrimario } from '../../../src/components/BotaoPrimario'
 import { Campo } from '../../../src/components/Campo'
 import { HeroiOnda } from '../../../src/components/HeroiOnda'
+import { Apoio, BotaoLinha, Etiqueta, Linha, Lista } from '../../../src/components/Design'
 import { useLembretes } from '../../../src/lembretes/LembretesProvider'
 import { mensagemDeErro } from '../../../src/lib/cacheOffline'
 import { textoDeErro } from '../../../src/lib/erros'
@@ -104,46 +105,62 @@ export default function Validades() {
 
           {itens ? (
             <>
-              {resumo ? <Text style={estilos.resumo}>{resumo}</Text> : null}
+              {resumo ? <Text style={estilos.resumo} accessibilityRole="header">{resumo}</Text> : null}
               {itens.length === 0 ? (
                 <Text style={estilos.sub}>Nenhum remédio, suplemento ou alimento em uso. Cadastre um deles para acompanhar a validade aqui.</Text>
               ) : (
                 <Text style={estilos.sub}>Informe a data da embalagem. O app avisa {DIAS_LEMBRETE_VALIDADE} dias antes de vencer.</Text>
               )}
 
-              {itens.map((item) => {
-                const situacao = situacaoValidade(item.validade, hoje)
-                const aberto = editando === item.id
-                return (
-                  <View key={`${item.tipo}:${item.id}`} style={[estilos.bloco, situacao?.tipo === 'vencido' && estilos.vencido, situacao?.tipo === 'vence_logo' && estilos.logo]}>
-                    <Text style={estilos.tipo}>{ROTULO_TIPO_VALIDADE[item.tipo]}</Text>
-                    <Text style={estilos.nome}>{item.nome}</Text>
-                    <Text style={[estilos.situacao, situacao?.tipo === 'vencido' && estilos.situacaoVencido]}>{textoValidade(item.validade, hoje)}</Text>
+              {itens.length ? (
+                <Lista>
+                  {itens.map((item) => {
+                    const situacao = situacaoValidade(item.validade, hoje)
+                    const fimLinha = !item.validade
+                      ? somenteLeitura ? null : <BotaoLinha texto="Informar" onPress={() => abrir(item)} />
+                      : situacao?.tipo === 'vencido'
+                        ? <Etiqueta texto="Vencido" tom="perigo" />
+                        : situacao?.tipo === 'vence_logo'
+                          ? <Etiqueta texto="Vence logo" tom="atencao" />
+                          : <Etiqueta texto="Ok" tom="ok" />
+                    return (
+                      <Linha
+                        key={`${item.tipo}:${item.id}`}
+                        titulo={item.nome}
+                        sub={`${ROTULO_TIPO_VALIDADE[item.tipo]} · ${textoValidade(item.validade, hoje)}`}
+                        direita={fimLinha}
+                        rotuloAcessivel={`${item.validade ? 'Alterar' : 'Informar'} a validade de ${item.nome}`}
+                        onPress={somenteLeitura ? undefined : () => abrir(item)}
+                      />
+                    )
+                  })}
+                </Lista>
+              ) : null}
 
-                    {aberto ? (
-                      <View style={estilos.edicao}>
-                        <Campo rotulo="Validade" placeholder="dd/mm/aaaa ou mm/aaaa" keyboardType="numbers-and-punctuation" value={texto} onChangeText={setTexto} maxLength={10} autoFocus />
-                        <BotaoPrimario titulo="Salvar" carregando={salvando} onPress={() => salvar(item, texto)} />
-                        <View style={estilos.acoes}>
-                          {item.validade ? (
-                            <Pressable accessibilityRole="button" disabled={salvando} onPress={() => salvar(item, '')} style={estilos.acaoLinha}>
-                              <Text style={estilos.acaoPerigo}>Tirar a validade</Text>
-                            </Pressable>
-                          ) : null}
-                          <Pressable accessibilityRole="button" disabled={salvando} onPress={() => setEditando(null)} style={estilos.acaoLinha}>
-                            <Text style={estilos.acao}>Cancelar</Text>
+              {(() => {
+                const item = itens.find((i) => i.id === editando)
+                if (!item) return null
+                return (
+                  <View style={estilos.bloco}>
+                    <Text style={estilos.nome}>{item.nome}</Text>
+                    <View style={estilos.edicao}>
+                      <Campo rotulo="Validade" placeholder="dd/mm/aaaa ou mm/aaaa" keyboardType="numbers-and-punctuation" value={texto} onChangeText={setTexto} maxLength={10} autoFocus />
+                      <BotaoPrimario titulo="Salvar" carregando={salvando} onPress={() => salvar(item, texto)} />
+                      <View style={estilos.acoes}>
+                        {item.validade ? (
+                          <Pressable accessibilityRole="button" disabled={salvando} onPress={() => salvar(item, '')} style={estilos.acaoLinha}>
+                            <Text style={estilos.acaoPerigo}>Tirar a validade</Text>
                           </Pressable>
-                        </View>
+                        ) : null}
+                        <Pressable accessibilityRole="button" disabled={salvando} onPress={() => setEditando(null)} style={estilos.acaoLinha}>
+                          <Text style={estilos.acao}>Cancelar</Text>
+                        </Pressable>
                       </View>
-                    ) : somenteLeitura ? null : (
-                      <Pressable accessibilityRole="button" accessibilityLabel={`${item.validade ? 'Alterar' : 'Informar'} a validade de ${item.nome}`} onPress={() => abrir(item)} style={estilos.acaoLinha}>
-                        <Text style={estilos.acao}>{item.validade ? 'Alterar' : 'Informar a validade'}</Text>
-                      </Pressable>
-                    )}
+                    </View>
                   </View>
                 )
-              })}
-              <Text style={estilos.aviso}>{AVISO_VALIDADE}</Text>
+              })()}
+              <Apoio texto={AVISO_VALIDADE} />
             </>
           ) : null}
         </View>
@@ -156,21 +173,15 @@ const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   conteudo: { paddingBottom: 48 },
   centro: { paddingVertical: 48 },
-  corpo: { paddingHorizontal: 24, gap: 12 },
+  corpo: { paddingHorizontal: 20, paddingTop: 4, gap: 14 },
   erro: { fontFamily: fontFamily.medium, fontSize: 14, color: colors.danger, textAlign: 'center', paddingVertical: 40 },
-  resumo: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },
+  resumo: { fontFamily: fontFamily.extraBold, fontSize: 22, lineHeight: 28, letterSpacing: -0.4, color: colors.black, marginLeft: 4 },
   sub: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted },
-  bloco: { backgroundColor: colors.surface, borderRadius: 24, paddingVertical: 14, paddingHorizontal: 18, gap: 2 },
-  vencido: { backgroundColor: colors.warningSurface, borderWidth: 1.5, borderColor: colors.emergency },
-  logo: { backgroundColor: colors.warningSurface },
-  tipo: { fontFamily: fontFamily.semiBold, fontSize: 12, color: colors.textMuted },
+  bloco: { backgroundColor: colors.surface, borderRadius: 22, padding: 16, gap: 2 },
   nome: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.black },
-  situacao: { fontFamily: fontFamily.medium, fontSize: 14, lineHeight: 20, color: colors.black },
-  situacaoVencido: { fontFamily: fontFamily.bold, color: colors.emergency },
   edicao: { gap: 10, marginTop: 8 },
   acoes: { flexDirection: 'row', justifyContent: 'space-between' },
   acaoLinha: { minHeight: 44, justifyContent: 'center' },
   acao: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.primaryDeep },
   acaoPerigo: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.emergency },
-  aviso: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 18, color: colors.textMuted },
 })

@@ -127,9 +127,9 @@ export default function NovaCondicao() {
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1, minWidth: 0 },
-  conteudo: { paddingHorizontal: 24, paddingBottom: 24, gap: 12 },
+  conteudo: { paddingHorizontal: 20, paddingBottom: 24, gap: 12 },
   intro: { fontFamily: fontFamily.medium, fontSize: 14, color: colors.textMuted },
-  lista: { backgroundColor: colors.surface, borderRadius: 24, paddingHorizontal: 16 },
+  lista: { backgroundColor: colors.surface, borderRadius: 22, paddingHorizontal: 16 },
   item: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, minHeight: 56 },
   divisoria: { borderTopWidth: 1, borderTopColor: colors.border },
   marca: { width: 24, height: 24, borderRadius: 12, borderWidth: 1.5, borderColor: colors.borderStrong, alignItems: 'center', justifyContent: 'center' },
@@ -139,5 +139,5 @@ const estilos = StyleSheet.create({
   apagado: { color: colors.textMuted },
   observacao: { backgroundColor: colors.surface, borderRadius: 22, padding: 16, minHeight: 90, textAlignVertical: 'top', fontFamily: fontFamily.medium, fontSize: 14, color: colors.black },
   aviso: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 18, color: colors.textMuted, marginTop: 4 },
-  rodape: { paddingHorizontal: 24, paddingTop: 12, paddingBottom: 28 },
+  rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28 },
 })

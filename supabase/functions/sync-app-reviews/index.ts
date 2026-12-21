@@ -9,6 +9,7 @@
 //     (conteúdo do .p8) e APP_STORE_APP_ID (id numérico do app).
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
 import { importPKCS8, SignJWT } from 'npm:jose@5.9.6';
+import { chamadaDeServico, chaveServico } from '../_shared/chaves.ts';
 
 type Item = { external_id: string; rating: number; author: string | null; title: string | null; text: string | null; app_version: string | null; at: string; reply_text: string | null; replied_at: string | null };
 type Pendente = { id: string; platform: 'play' | 'app_store'; external_id: string; reply_text: string };
@@ -137,9 +138,9 @@ async function appStore(supabase: SupabaseClient, pendentes: Pendente[]) {
 }
 
 Deno.serve(async (req) => {
-  const chave = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
-  // Só o cron (com a service_role) pode disparar.
-  if (!chave || req.headers.get('Authorization') !== `Bearer ${chave}`) return new Response('nao autorizado', { status: 401 });
+  const chave = chaveServico();
+  // Só o cron (com a chave secreta do projeto) pode disparar.
+  if (!chave || !chamadaDeServico(req)) return new Response('nao autorizado', { status: 401 });
   const supabase = createClient(Deno.env.get('SUPABASE_URL') ?? '', chave, { auth: { persistSession: false } });
   const { data } = await supabase.rpc('app_reviews_respostas_pendentes');
   const pendentes = (data ?? []) as Pendente[];

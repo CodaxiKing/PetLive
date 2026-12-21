@@ -1,8 +1,9 @@
 import { supabase } from '../lib/supabase'
 import { carregarDosesHoje, emTratamentoHoje, garantirDosesHoje, type DoseHoje } from './doses'
 import type { ObservacaoSuplemento, TipoObservacao } from './suplementoObs'
-import type { RegistroSuplemento } from './suplementos'
+import type { ProdutoConhecido, RegistroSuplemento } from './suplementos'
 import { normalizarHorarios, type Remedio } from './types'
+import { lerBytesArquivo } from '../lib/bytesArquivo'
 
 type Linha = Omit<Remedio, 'horarios'> & { horarios: (string | number)[] | null }
 
@@ -39,6 +40,20 @@ export async function carregarSuplementos(petId: string): Promise<DadosSuplement
   return { lista, doses }
 }
 
+/** Último produto da conta com este código de barras (a RLS limita aos pets visíveis). */
+export async function produtoPorCodigo(codigo: string): Promise<ProdutoConhecido | null> {
+  const { data, error } = await supabase
+    .from('medications')
+    .select('nome, categoria, estoque_unidade, embalagem_qtd, qtd_por_dose')
+    .eq('codigo_barras', codigo)
+    .order('criado_em', { ascending: false })
+    .limit(1)
+    .maybeSingle()
+  if (error) throw new Error(error.message)
+  if (!data) return null
+  return { ...data, embalagem_qtd: numero(data.embalagem_qtd), qtd_por_dose: numero(data.qtd_por_dose) } as ProdutoConhecido
+}
+
 export async function criarSuplemento(registro: RegistroSuplemento): Promise<void> {
   const { error } = await supabase.from('medications').insert(registro)
   if (error) throw new Error(error.message)
@@ -60,7 +75,7 @@ export async function encerrarSuplemento(id: string): Promise<void> {
 export async function enviarFotoEmbalagem(usuarioId: string, petId: string, uri: string, mimeType?: string): Promise<string> {
   const extensao = mimeType?.includes('png') ? 'png' : mimeType?.includes('webp') ? 'webp' : 'jpg'
   const caminho = `${usuarioId}/suplementos/${petId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${extensao}`
-  const bytes = await (await fetch(uri)).arrayBuffer()
+  const bytes = await lerBytesArquivo(uri)
   if (bytes.byteLength > 10 * 1024 * 1024) throw new Error('A foto deve ter no máximo 10 MB.')
   const { error } = await supabase.storage
     .from('anexos')

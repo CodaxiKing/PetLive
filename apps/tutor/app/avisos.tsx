@@ -18,7 +18,7 @@ import {
   type TipoAviso,
 } from '../src/notificacoes/prefs'
 import { colors } from '../src/theme/colors'
-import { shadow, spacing } from '../src/theme/tokens'
+import { spacing } from '../src/theme/tokens'
 import { fontFamily, typography } from '../src/theme/typography'
 import { ConfigurarRegiaoEventos } from '../src/notificacoes/ConfigurarRegiaoEventos'
 import { ConfigurarRegiaoPerdidos } from '../src/perdido/ConfigurarRegiaoPerdidos'
@@ -231,7 +231,7 @@ const estilos = StyleSheet.create({
     paddingRight: spacing.lg,
   },
   // Versão 2: os tipos de aviso numa lista branca só, com divisórias.
-  lista: { backgroundColor: colors.surface, borderRadius: 26, ...shadow.card },
+  lista: { backgroundColor: colors.surface, borderRadius: 22 },
   itemLista: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: 12, paddingHorizontal: 14 },
   divisor: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
   icone: {

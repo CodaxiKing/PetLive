@@ -336,6 +336,9 @@ max_frequency = "5s"
 # http://127.0.0.1:54321/auth/v1/callback (local) ou
 # https://<ref>.supabase.co/auth/v1/callback (remoto), exporte as duas
 # variaveis abaixo e troque enabled para true.
+# Entrar com Google: pelo navegador (OAuth) e, no Android, pela janela nativa
+# de contas (src/auth/google.ts, signInWithIdToken). O client_id aceita vários
+# IDs separados por vírgula, com o do tipo Web primeiro: Web,Android.
 [auth.external.google]
 enabled = true
 client_id = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID)"
@@ -449,4 +452,12 @@ verify_jwt = false
 
 # RevenueCat chama sem sessão; a função confere o cabeçalho Authorization.
 [functions.revenuecat-webhook]
+verify_jwt = false
+
+# Chamadas pelo pg_cron com a chave secreta no cabeçalho apikey (não é JWT):
+# a função confere a chave no código (_shared/chaves.ts).
+[functions.lgpd-delete]
+verify_jwt = false
+
+[functions.sync-app-reviews]
 verify_jwt = false

@@ -112,10 +112,10 @@ export default function NovaMarcacao() {
 
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
-  conteudo: { paddingHorizontal: 24, paddingBottom: 24, gap: 10 },
+  conteudo: { paddingHorizontal: 20, paddingBottom: 24, gap: 10 },
   regiao: { fontFamily: fontFamily.bold, fontSize: 17, color: colors.black, marginTop: 2 },
   sub: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted },
-  secao: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.black, marginTop: 8 },
+  secao: { fontFamily: fontFamily.bold, fontSize: 13, letterSpacing: 0.3, textTransform: 'uppercase', color: colors.textMuted, marginTop: 6, marginLeft: 4 },
   pilulas: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   pilula: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, borderRadius: 22, backgroundColor: colors.disabled },
   pilulaMarcada: { backgroundColor: colors.black },
@@ -123,5 +123,5 @@ const estilos = StyleSheet.create({
   pilulaTextoMarcado: { color: colors.white },
   descricao: { height: 52, borderRadius: 20, paddingHorizontal: 16, backgroundColor: colors.surface, fontFamily: fontFamily.medium, fontSize: 14, color: colors.black },
   aviso: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 18, color: colors.textMuted, marginTop: 4 },
-  rodape: { paddingHorizontal: 24, paddingTop: 12, paddingBottom: 28 },
+  rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28 },
 })

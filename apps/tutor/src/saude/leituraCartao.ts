@@ -2,7 +2,7 @@ import { File } from 'expo-file-system';
 import { supabase } from '../lib/supabase';
 import { dataParaExibicao, dataParaIso } from './types';
 
-/** Ler o cartão de vacina por foto (BUSINESS.md 5.22, Premium): função scan-vaccine-card. */
+/** Ler o cartão de vacina por foto (BUSINESS.md 5.22: Premium, e uma leitura grátis por conta): função scan-vaccine-card. */
 
 export type VacinaLida = {
   nome: string;
@@ -12,7 +12,15 @@ export type VacinaLida = {
   veterinario: string | null;
   confianca: 'alta' | 'media' | 'baixa';
 };
-export type Leitura = { legivel: boolean; vacinas: VacinaLida[]; restantes: number };
+/** `gratis`: a leitura saiu da cota do plano grátis (uma por conta), não do limite mensal do Premium. */
+export type Leitura = { legivel: boolean; vacinas: VacinaLida[]; restantes: number; gratis?: boolean };
+
+/** Leituras que a conta ainda pode fazer: no mês para o Premium, na conta para o plano grátis. */
+export async function leiturasRestantes(): Promise<number> {
+  const { data, error } = await supabase.rpc('cartao_leituras_restantes');
+  if (error) throw new Error(error.message);
+  return typeof data === 'number' && data > 0 ? data : 0;
+}
 
 /** Linha da tela de revisão: os campos editáveis em DD/MM/AAAA. */
 export type LinhaRevisao = {
@@ -61,6 +69,7 @@ export async function lerCartao(petId: string, uri: string): Promise<Leitura> {
   return {
     legivel: Boolean(data.legivel),
     restantes: Number(data.restantes ?? 0),
+    gratis: data.gratis === true,
     vacinas: (data.vacinas ?? [])
       .filter((v) => typeof v.nome === 'string' && v.nome.trim())
       .map((v) => ({

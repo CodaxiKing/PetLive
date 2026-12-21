@@ -6,7 +6,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const raiz = fileURLToPath(new URL('../../', import.meta.url));
 
-export async function montarBanco() {
+// `ate`: para antes da primeira migração cujo nome vem depois (ex.: '20270127').
+export async function montarBanco({ ate } = {}) {
   const { PGlite } = await import(pathToFileURL(raiz + 'node_modules/@electric-sql/pglite/dist/index.js').href);
   const db = new PGlite();
   await db.exec(`create role authenticated; create role anon; create role service_role bypassrls; create role supabase_admin;
@@ -37,7 +38,7 @@ create schema vault; create table vault.decrypted_secrets(name text, decrypted_s
 grant usage on schema auth,public,storage,extensions to authenticated,anon,service_role;
 `);
   const pasta = raiz + 'supabase/migrations/';
-  for (const f of (await readdir(pasta)).filter((n) => n.endsWith('.sql')).sort()) {
+  for (const f of (await readdir(pasta)).filter((n) => n.endsWith('.sql') && (!ate || n < ate)).sort()) {
     const sql = (await readFile(pasta + f, 'utf8')).replace(/create extension[^;]*;/gi, '');
     try { await db.exec(sql); } catch (e) { throw new Error(`${f}: ${e.message}`); }
   }

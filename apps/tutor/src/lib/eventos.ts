@@ -15,7 +15,14 @@ export type Evento =
   | 'sos_aberto'
   | 'sos_ligou'
   | 'sos_rota'
-  | 'guia_aberto';
+  // Opção tocada dentro do SOS ({"opcao": "triagem"}); migração 20270131010000_admin_sos_contas.
+  | 'sos_opcao'
+  | 'guia_aberto'
+  // Funil do Premium (migração 20270116000000_eventos_premium).
+  | 'premium_bloqueio'
+  | 'paywall_visto'
+  | 'premium_compra_iniciada'
+  | 'premium_compra_concluida';
 
 type Registro = { evento: Evento; props: Record<string, string | number | boolean>; ocorreu_em: string };
 

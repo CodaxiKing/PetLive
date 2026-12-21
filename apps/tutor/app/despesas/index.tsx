@@ -3,6 +3,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { Tocavel } from '../../src/components/Animacoes'
 import { BotaoPrimario } from '../../src/components/BotaoPrimario'
+import { alturaRodape, Apoio, Destaque, Linha, Lista, RodapeFixo, SecaoRotulo, TextoFim } from '../../src/components/Design'
 import { HeroiOnda } from '../../src/components/HeroiOnda'
 import { Icone } from '../../src/components/Icone'
 import { carregarDespesas, CATEGORIAS, chaveMes, reais, ROTULO_CATEGORIA, type Despesa } from '../../src/despesas/despesas'
@@ -103,11 +104,11 @@ function DespesasDaConta() {
 
   return (
     <View style={estilos.tela}>
-      <HeroiOnda subtitulo={pets.map((p) => p.nome).join(' e ') || 'Seus pets'} titulo="Despesas" altura={200} />
+      <HeroiOnda subtitulo={pets.map((p) => p.nome).join(' e ') || 'Seus pets'} titulo="Despesas" />
       {erroCarga ? <View style={estilos.conteudo}><Text accessibilityRole="alert" style={estilos.nota}>{erroCarga}</Text><BotaoPrimario titulo="Tentar carregar despesas" onPress={() => { setErroCarga(null); setDespesas(null); setTentativa((n) => n + 1) }} /></View> : despesas === null ? (
         <ActivityIndicator color={colors.primaryDeep} style={estilos.carregando} />
       ) : (
-        <ScrollView style={estilos.flex} contentContainerStyle={estilos.conteudo} showsVerticalScrollIndicator={false}>
+        <ScrollView style={estilos.flex} contentContainerStyle={[estilos.conteudo, { paddingBottom: alturaRodape() + 12 }]} showsVerticalScrollIndicator={false}>
           {pets.length > 1 ? (
             <View style={estilos.filtros}>
               {[null, ...pets.map((p) => p.id)].map((id) => (
@@ -136,11 +137,7 @@ function DespesasDaConta() {
             </Pressable>
           </View>
 
-          <View style={estilos.total}>
-            <Text style={estilos.totalRotulo}>Gasto no mês</Text>
-            <Text style={estilos.totalValor}>{reais(total)}</Text>
-            <Text style={estilos.totalApoio}>{comparacao}</Text>
-          </View>
+          <Destaque rotulo="GASTO NO MÊS" valor={reais(total)} sub={comparacao} />
 
           <View style={estilos.grafico} accessibilityLabel="Gasto dos últimos 6 meses">
             {meses6.map((k) => {
@@ -165,7 +162,7 @@ function DespesasDaConta() {
           {plano === 'gratis' ? <Text style={estilos.nota}>No plano grátis você vê os últimos 3 meses. O histórico completo fica no Premium.</Text> : null}
 
           {porCategoria.length > 0 ? (
-            <View style={estilos.categorias}>
+            <View style={[estilos.categorias, estilos.cartao]}>
               {porCategoria.map((c) => (
                 <View key={c.valor} style={estilos.categoria}>
                   <View style={[estilos.bolinha, { backgroundColor: c.cor }]} />
@@ -177,52 +174,48 @@ function DespesasDaConta() {
           ) : null}
 
           {doMes.length > 0 ? (
-            <>
-              <Text style={estilos.secao}>Despesas do mês</Text>
-              {doMes.map((d) => (
-                <Tocavel key={d.id} accessibilityRole="button" onPress={() => router.push({ pathname: '/despesas/nova', params: { id: d.id } })} style={estilos.item}>
-                  <View style={[estilos.itemIcone, { backgroundColor: CATEGORIAS.find((c) => c.valor === d.categoria)?.cor }]}>
-                    <Icone nome={d.recibo_path ? 'documento' : 'sacola'} size={18} />
-                  </View>
-                  <View style={estilos.flex}>
-                    <Text style={estilos.itemTitulo} numberOfLines={1}>
-                      {d.anotacao || ROTULO_CATEGORIA[d.categoria]}
-                    </Text>
-                    <Text style={estilos.itemSub} numberOfLines={1}>
-                      {[d.anotacao ? ROTULO_CATEGORIA[d.categoria] : null, nomePet(d.pet_id), `${d.data.slice(8, 10)}/${d.data.slice(5, 7)}`].filter(Boolean).join(' · ')}
-                    </Text>
-                  </View>
-                  <Text style={estilos.itemValor}>{reais(d.valor_centavos)}</Text>
-                </Tocavel>
-              ))}
-            </>
+            <View style={estilos.grupo}>
+              <SecaoRotulo texto="DESPESAS DO MÊS" />
+              <Lista>
+                {doMes.map((d) => (
+                  <Linha
+                    key={d.id}
+                    titulo={d.anotacao || ROTULO_CATEGORIA[d.categoria]}
+                    sub={[d.anotacao ? ROTULO_CATEGORIA[d.categoria] : null, nomePet(d.pet_id), `${d.data.slice(8, 10)}/${d.data.slice(5, 7)}`].filter(Boolean).join(' · ')}
+                    esquerda={
+                      <View style={[estilos.itemIcone, { backgroundColor: CATEGORIAS.find((c) => c.valor === d.categoria)?.cor }]}>
+                        <Icone nome={d.recibo_path ? 'documento' : 'sacola'} size={18} />
+                      </View>
+                    }
+                    direita={<TextoFim texto={reais(d.valor_centavos)} />}
+                    onPress={() => router.push({ pathname: '/despesas/nova', params: { id: d.id } })}
+                  />
+                ))}
+              </Lista>
+            </View>
           ) : null}
-          <View style={estilos.atalhos}>
-            <Tocavel accessibilityRole="button" onPress={() => router.push({ pathname: '/despesas/recorrentes', params: filtro ? { pet: filtro } : {} })} style={estilos.atalho}>
-              <Icone nome="relogio" size={20} />
-              <View style={estilos.flex}>
-                <Text style={estilos.itemTitulo}>Despesas recorrentes</Text>
-                <Text style={estilos.itemSub}>O que se repete e a previsão dos próximos meses</Text>
-              </View>
-              <Icone nome="seta" size={16} />
-            </Tocavel>
-            <Tocavel accessibilityRole="button" onPress={() => router.push({ pathname: '/despesas/comparar', params: filtro ? { pet: filtro } : {} })} style={estilos.atalho}>
-              <Icone nome="calculadora" size={20} />
-              <View style={estilos.flex}>
-                <Text style={estilos.itemTitulo}>Comparar períodos</Text>
-                <Text style={estilos.itemSub}>Este período contra o anterior, por categoria</Text>
-              </View>
-              <Icone nome="seta" size={16} />
-            </Tocavel>
-          </View>
-          <Text style={estilos.nota}>Só registro: o PetLive não paga nem cobra nada por aqui. Seus gastos ficam só na sua conta.</Text>
+          <Lista>
+            <Linha
+              titulo="Gastos que se repetem"
+              sub="O que se repete e a previsão dos próximos meses"
+              icone="relogio"
+              tom="neutro"
+              onPress={() => router.push({ pathname: '/despesas/recorrentes', params: filtro ? { pet: filtro } : {} })}
+            />
+            <Linha
+              titulo="Comparar períodos"
+              sub="Este período contra o anterior, por categoria"
+              icone="calculadora"
+              tom="neutro"
+              onPress={() => router.push({ pathname: '/despesas/comparar', params: filtro ? { pet: filtro } : {} })}
+            />
+          </Lista>
+          <Apoio texto="Só registro: o PetLive não paga nem cobra nada por aqui. Seus gastos ficam só na sua conta." />
           <AcoesDespesas mes={mostrado} petId={filtro} />
         </ScrollView>
       )}
 
-      <View style={estilos.rodape}>
-        <BotaoPrimario titulo="Adicionar despesa" icone={<Icone nome="sacola" size={22} espessura={2} />} onPress={() => router.push('/despesas/nova')} />
-      </View>
+      <RodapeFixo titulo="Adicionar despesa" onPress={() => router.push('/despesas/nova')} />
     </View>
   )
 }
@@ -231,7 +224,9 @@ const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1, minWidth: 0 },
   carregando: { marginTop: 40 },
-  conteudo: { paddingHorizontal: 24, paddingBottom: 24, gap: 14 },
+  conteudo: { paddingHorizontal: 20, paddingTop: 4, gap: 14 },
+  grupo: { gap: 8 },
+  cartao: { backgroundColor: colors.surface, borderRadius: 22, padding: 16 },
   filtros: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   filtro: { paddingVertical: 7, paddingHorizontal: 14, borderRadius: 999, backgroundColor: colors.surface },
   filtroAtivo: { backgroundColor: colors.black },
@@ -241,12 +236,7 @@ const estilos = StyleSheet.create({
   seta: { fontFamily: fontFamily.bold, fontSize: 28, color: colors.black, paddingHorizontal: 4 },
   setaInativa: { color: '#C9D0DB' },
   mes: { fontFamily: fontFamily.bold, fontSize: 18, color: colors.black },
-  // Versão 2: o total do mês num cartão escuro.
-  total: { backgroundColor: colors.black, borderRadius: 30, paddingVertical: 18, paddingHorizontal: 22 },
-  totalRotulo: { fontFamily: fontFamily.bold, fontSize: 14, color: 'rgba(255,255,255,0.75)' },
-  totalValor: { fontFamily: fontFamily.bold, fontSize: 40, letterSpacing: -1.2, color: colors.white, marginTop: 2 },
-  totalApoio: { fontFamily: fontFamily.regular, fontSize: 13, color: 'rgba(255,255,255,0.75)' },
-  grafico: { flexDirection: 'row', gap: 10, height: 170, alignItems: 'flex-end' },
+  grafico: { flexDirection: 'row', gap: 10, height: 130, alignItems: 'flex-end' },
   colunaGrafico: { flex: 1, alignItems: 'center', gap: 6, height: '100%' },
   areaBarra: { flex: 1, width: '100%', justifyContent: 'flex-end' },
   barra: { width: '100%', borderRadius: 14, backgroundColor: colors.primary },
@@ -257,16 +247,8 @@ const estilos = StyleSheet.create({
   categorias: { gap: 8 },
   categoria: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   bolinha: { width: 16, height: 16, borderRadius: 8 },
-  categoriaNome: { flex: 1, fontFamily: fontFamily.medium, fontSize: 16, color: colors.black },
-  categoriaPct: { fontFamily: fontFamily.semiBold, fontSize: 16, color: colors.black },
-  secao: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black, marginTop: 4 },
-  item: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 22, padding: 12 },
+  categoriaNome: { flex: 1, fontFamily: fontFamily.medium, fontSize: 15, color: colors.black },
+  categoriaPct: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },
   itemIcone: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
-  itemTitulo: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },
-  itemSub: { fontFamily: fontFamily.regular, fontSize: 12, color: '#566070' },
-  itemValor: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },
-  atalhos: { gap: 8, marginTop: 4 },
-  atalho: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 22, paddingVertical: 14, paddingHorizontal: 16 },
   nota: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 17, color: '#566070' },
-  rodape: { paddingHorizontal: 24, paddingTop: 12, paddingBottom: 28 },
 })

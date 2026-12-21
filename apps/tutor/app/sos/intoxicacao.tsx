@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type ComponentType } from 'react';
 import { LayoutAnimation, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { Avocado } from 'phosphor-react-native/src/icons/Avocado';
 import { Bone } from 'phosphor-react-native/src/icons/Bone';
 import { Bug } from 'phosphor-react-native/src/icons/Bug';
@@ -24,7 +24,7 @@ import { HeroiOnda } from '../../src/components/HeroiOnda';
 import { buscarToxicos, textoRevisao, type ItemToxico } from '../../src/sos/conteudo';
 import { usePacoteEmergencia } from '../../src/sos/pacote';
 import { colors } from '../../src/theme/colors';
-import { shadow, spacing } from '../../src/theme/tokens';
+import { spacing } from '../../src/theme/tokens';
 import { typography } from '../../src/theme/typography';
 import { estaOffline } from '../../src/lib/cacheOffline';
 import { registrarEvento } from '../../src/lib/eventos';
@@ -67,13 +67,16 @@ function paraQuem(item: ItemToxico): string | null {
  */
 export default function Intoxicacao() {
   const pacote = usePacoteEmergencia();
+  // Vindo do consultor de alimentos: já abre o item buscado.
+  const { item: itemInicial } = useLocalSearchParams<{ item?: string }>();
 
   // Acessos ao guia offline (métrica da Fase 1); "offline" é a última leitura sem rede.
   useEffect(() => {
     registrarEvento('guia_aberto', { guia: 'intoxicacao', offline: estaOffline() });
   }, []);
-  const [busca, setBusca] = useState('');
-  const [aberto, setAberto] = useState<string | null>(null);
+  const nomeInicial = itemInicial ? pacote.toxicos.find((t) => t.id === itemInicial)?.nome : undefined;
+  const [busca, setBusca] = useState(nomeInicial ?? '');
+  const [aberto, setAberto] = useState<string | null>(nomeInicial ? (itemInicial ?? null) : null);
 
   const itens = useMemo(() => buscarToxicos(pacote.toxicos, busca), [pacote, busca]);
 
@@ -183,7 +186,6 @@ const estilos = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
     paddingHorizontal: 18,
-    ...shadow.card,
   },
   buscaCampo: {
     flex: 1,
@@ -192,7 +194,7 @@ const estilos = StyleSheet.create({
     color: colors.black,
     paddingVertical: 0,
   },
-  lista: { backgroundColor: colors.surface, borderRadius: 26, ...shadow.card },
+  lista: { backgroundColor: colors.surface, borderRadius: 22 },
   item: { paddingVertical: 14, paddingHorizontal: 16, gap: 10 },
   divisor: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
   itemTopo: { flexDirection: 'row', alignItems: 'center', gap: 14 },

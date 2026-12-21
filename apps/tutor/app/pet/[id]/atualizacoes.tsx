@@ -29,6 +29,7 @@ const VISUAL: Record<TipoAtividade, NomeIcone> = {
   consulta: 'cruz',
   remedio: 'capsula',
   dose: 'check',
+  diario: 'diario',
 };
 
 function hora(iso: string): string {
@@ -136,7 +137,7 @@ export default function AtualizacoesPet() {
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1, minWidth: 0 },
-  conteudo: { paddingHorizontal: 24, paddingBottom: 32, gap: 8 },
+  conteudo: { paddingHorizontal: 20, paddingBottom: 32, gap: 8 },
   topo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   quem: { flex: 1, fontFamily: fontFamily.semiBold, fontSize: 13, color: colors.black },
   vivo: { flexDirection: 'row', alignItems: 'center', gap: 6 },

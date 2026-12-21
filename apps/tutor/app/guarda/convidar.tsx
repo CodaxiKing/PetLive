@@ -93,7 +93,7 @@ export default function ConvidarGuarda() {
               onPress={() => alternar(p.id)}
               style={[estilos.pet, marcado && estilos.petMarcado]}
             >
-              <AvatarPet especie={p.especie} foto={p.foto_url} size={48} />
+              <AvatarPet especie={p.especie} foto={p.foto_url} size={48} borda={p.borda} />
               <View style={estilos.flex}>
                 <Text style={estilos.petNome}>{p.nome}</Text>
                 <Text style={estilos.petSub}>{p.especie === 'gato' ? 'Gato' : 'Cão'}</Text>
@@ -125,8 +125,8 @@ export default function ConvidarGuarda() {
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1, minWidth: 0 },
-  conteudo: { paddingHorizontal: 24, paddingBottom: 24, gap: 12 },
-  secao: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black, marginTop: 4 },
+  conteudo: { paddingHorizontal: 20, paddingBottom: 24, gap: 12 },
+  secao: { fontFamily: fontFamily.bold, fontSize: 13, letterSpacing: 0.3, textTransform: 'uppercase', color: colors.textMuted, marginTop: 6, marginLeft: 4 },
   secaoSub: { fontFamily: fontFamily.medium, fontSize: 13, color: colors.textMuted },
   pet: {
     flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.white,
@@ -142,5 +142,5 @@ const estilos = StyleSheet.create({
   regraTexto: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 17, color: colors.textMuted },
   erro: { fontFamily: fontFamily.medium, fontSize: 13, color: colors.danger },
   nota: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 17, color: colors.textMuted, paddingHorizontal: 4 },
-  rodape: { paddingHorizontal: 24, paddingTop: 12, paddingBottom: 28 },
+  rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28 },
 });

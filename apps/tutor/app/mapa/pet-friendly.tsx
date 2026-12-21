@@ -274,7 +274,7 @@ const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1, minWidth: 0 },
   pata: { position: 'absolute', right: 30, top: 54 },
-  corpo: { flex: 1, paddingHorizontal: 24, gap: 8 },
+  corpo: { flex: 1, paddingHorizontal: 20, gap: 8 },
   busca: {
     height: 50,
     borderRadius: 25,
@@ -294,7 +294,7 @@ const estilos = StyleSheet.create({
   chip: { height: 38, borderRadius: 19, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center' },
   chipPerto: { flexDirection: 'row', gap: 6, paddingHorizontal: 14 },
   chipAtivo: { backgroundColor: colors.black },
-  chipInativo: { borderWidth: 1.5, borderColor: colors.border },
+  chipInativo: { backgroundColor: colors.surface },
   chipTexto: { fontFamily: fontFamily.bold, fontSize: 13, color: colors.black },
   chipTextoAtivo: { color: colors.white },
   lista: { gap: 8, paddingTop: 4, paddingBottom: 16 },
@@ -330,5 +330,5 @@ const estilos = StyleSheet.create({
   indicarSub: { fontFamily: fontFamily.regular, fontSize: 12, color: colors.textMuted },
   rodapeLista: { alignItems: 'center', gap: 2, marginTop: 4 },
   nota: { fontFamily: fontFamily.regular, fontSize: 11, lineHeight: 16, color: '#566070', textAlign: 'center', paddingHorizontal: 6, marginTop: 4 },
-  rodape: { paddingHorizontal: 24, paddingTop: 12, paddingBottom: 28 },
+  rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28 },
 });

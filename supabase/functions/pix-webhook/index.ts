@@ -3,6 +3,7 @@
 // webhook. A confirmação é idempotente no banco, então repetições são seguras.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { ErroPagamento, provedorPadrao } from '../_shared/pagamentos/provedor.ts';
+import { chaveServico } from '../_shared/chaves.ts';
 
 Deno.serve(async (req) => {
   if (req.method !== 'POST') return new Response('Use POST.', { status: 405 });
@@ -21,7 +22,7 @@ Deno.serve(async (req) => {
   }
   if (evento.tipo === 'ignorado') return Response.json({ ok: true });
 
-  const servico = createClient(Deno.env.get('SUPABASE_URL') ?? '', Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '', { auth: { persistSession: false } });
+  const servico = createClient(Deno.env.get('SUPABASE_URL') ?? '', chaveServico(), { auth: { persistSession: false } });
   const { error } = await servico.rpc('pagamento_confirmado', {
     p_provider_id: evento.id,
     p_valor_cents: evento.valorCentavos,

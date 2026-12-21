@@ -226,7 +226,7 @@ export default function Rotina() {
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1, minWidth: 0 },
-  conteudo: { paddingHorizontal: 24, paddingBottom: spacing.lg, gap: 10 },
+  conteudo: { paddingHorizontal: 20, paddingBottom: spacing.lg, gap: 10 },
   pets: { gap: 8 },
   pilula: { borderRadius: 999, paddingHorizontal: 14, paddingVertical: 7, backgroundColor: colors.surface },
   pilulaAtiva: { backgroundColor: colors.black },
@@ -265,5 +265,5 @@ const estilos = StyleSheet.create({
     textAlign: 'center',
     paddingHorizontal: 6,
   },
-  rodape: { paddingHorizontal: 24, paddingTop: 12, paddingBottom: 28 },
+  rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28 },
 })

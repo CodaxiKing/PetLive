@@ -6,6 +6,7 @@ import { Tocavel } from '../../../src/components/Animacoes'
 import { BotaoPrimario } from '../../../src/components/BotaoPrimario'
 import { ControleSegmentado } from '../../../src/components/ControleSegmentado'
 import { HeroiOnda } from '../../../src/components/HeroiOnda'
+import { Apoio, Aviso, SecaoRotulo } from '../../../src/components/Design'
 import { Icone } from '../../../src/components/Icone'
 import { Interruptor } from '../../../src/components/Interruptor'
 import { mensagemDeErro } from '../../../src/lib/cacheOffline'
@@ -112,7 +113,7 @@ export default function TelaFicha() {
       <ScrollView style={estilos.flex} contentContainerStyle={estilos.conteudo} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <View style={estilos.pet}>
           <View style={estilos.avatar}>
-            <AvatarPet especie={pet.especie} foto={pet.foto_url} size={60} />
+            <AvatarPet especie={pet.especie} foto={pet.foto_url} size={60} borda={pet.borda} />
           </View>
           <View style={estilos.flex}>
             <Text style={estilos.petNome} numberOfLines={1}>
@@ -123,11 +124,12 @@ export default function TelaFicha() {
           </View>
         </View>
 
-        {!ligado ? <Text style={estilos.pausado}>O envio por link está pausado agora. Tente de novo mais tarde.</Text> : null}
+        {!ligado ? <Aviso titulo="Envio por link pausado" sub="Tente de novo mais tarde." tom="atencao" /> : null}
 
-        <Text style={estilos.secao}>O que enviar</Text>
-        {ITENS_FICHA.map((item) => (
-          <View key={item.chave} style={estilos.item}>
+        <SecaoRotulo texto="O QUE ENVIAR" />
+        <View style={estilos.lista}>
+        {ITENS_FICHA.map((item, i) => (
+          <View key={item.chave} style={[estilos.item, i > 0 && estilos.divisoria]}>
             <View style={estilos.itemLinha}>
               <View style={estilos.flex}>
                 <Text style={estilos.itemTitulo}>{item.titulo}</Text>
@@ -156,10 +158,11 @@ export default function TelaFicha() {
             ) : null}
           </View>
         ))}
+        </View>
 
-        <Text style={estilos.secao}>O link vale por</Text>
+        <SecaoRotulo texto="O LINK VALE POR" />
         <ControleSegmentado opcoes={PRAZOS.map((h) => `${h} horas`)} ativo={prazo} onSelecionar={setPrazo} />
-        <Text style={estilos.nota}>Você pode cancelar quando quiser e é avisado quando abrirem a ficha. Os dados do pet sempre vão.</Text>
+        <Apoio texto="Você pode cancelar quando quiser e é avisado quando abrirem a ficha. Os dados do pet sempre vão." />
       </ScrollView>
 
       <View style={estilos.rodape}>
@@ -190,29 +193,20 @@ const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   centro: { alignItems: 'center', justifyContent: 'center' },
   flex: { flex: 1, minWidth: 0 },
-  conteudo: { paddingHorizontal: 24, paddingBottom: 24, gap: 10 },
-  pet: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.surface, borderRadius: 26, padding: 12 },
+  conteudo: { paddingHorizontal: 20, paddingTop: 4, paddingBottom: 24, gap: 12 },
+  pet: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.surface, borderRadius: 22, padding: 12 },
   avatar: { width: 60, height: 60, borderRadius: 30, overflow: 'hidden', backgroundColor: '#FFF0C9' },
   petNome: { fontFamily: fontFamily.bold, fontSize: 17, color: colors.black },
   petSub: { fontFamily: fontFamily.regular, fontSize: 13, color: colors.textMuted },
-  pausado: {
-    fontFamily: fontFamily.bold,
-    fontSize: 13,
-    color: '#8A6414',
-    backgroundColor: '#FFF0C9',
-    borderRadius: 16,
-    overflow: 'hidden',
-    paddingVertical: 10,
-    paddingHorizontal: 14,
-  },
-  secao: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black, marginTop: 6 },
-  item: { backgroundColor: colors.surface, borderRadius: 24, paddingVertical: 12, paddingHorizontal: 16, gap: 10 },
+  lista: { backgroundColor: colors.surface, borderRadius: 22, paddingHorizontal: 16 },
+  item: { paddingVertical: 12, gap: 10 },
+  divisoria: { borderTopWidth: 1, borderTopColor: colors.border },
   itemLinha: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   itemTitulo: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.black },
   itemSub: { fontFamily: fontFamily.regular, fontSize: 13, color: '#566070' },
   linkAlergias: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.primaryDeep, paddingVertical: 6 },
   campo: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.background,
     borderRadius: 16,
     paddingHorizontal: 14,
     paddingVertical: 10,
@@ -220,8 +214,7 @@ const estilos = StyleSheet.create({
     fontSize: 14,
     color: colors.black,
   },
-  nota: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 17, color: '#566070' },
-  rodape: { paddingHorizontal: 24, paddingTop: 12, paddingBottom: 28, gap: 10 },
+  rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28, gap: 10 },
   secundario: { height: 52, borderRadius: 26, backgroundColor: colors.disabled, alignItems: 'center', justifyContent: 'center' },
   secundarioTexto: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },
 })

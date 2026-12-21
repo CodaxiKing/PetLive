@@ -127,7 +127,7 @@ const estilos = StyleSheet.create({
   rapidaTexto: { fontFamily: fontFamily.semiBold, fontSize: 13, color: colors.black },
   erro: { fontFamily: fontFamily.medium, fontSize: 13, color: colors.danger },
   entrada: { flexDirection: 'row', alignItems: 'flex-end', gap: 8 },
-  campo: { flex: 1, minHeight: 48, maxHeight: 120, borderRadius: 24, backgroundColor: colors.surface, paddingHorizontal: 18, paddingVertical: 12, fontFamily: fontFamily.regular, fontSize: 15, color: colors.black },
+  campo: { flex: 1, minHeight: 48, maxHeight: 120, borderRadius: 22, backgroundColor: colors.surface, paddingHorizontal: 18, paddingVertical: 12, fontFamily: fontFamily.regular, fontSize: 15, color: colors.black },
   enviar: { height: 48, paddingHorizontal: 18, borderRadius: 24, backgroundColor: colors.black, alignItems: 'center', justifyContent: 'center' },
   desligado: { opacity: 0.4 },
   enviarTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.white },

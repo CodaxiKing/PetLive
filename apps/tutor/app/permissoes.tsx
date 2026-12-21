@@ -1,18 +1,18 @@
 import { useCallback, useState } from 'react';
-import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Linking, ScrollView, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import * as Notifications from 'expo-notifications';
 import * as Location from 'expo-location';
 import { garantirCanal } from '../src/notificacoes/notificacoes';
 import { atualizarPush } from '../src/notificacoes/push';
 import { BotaoPrimario } from '../src/components/BotaoPrimario';
+import { Apoio, BotaoLinha, Etiqueta, Linha, Lista } from '../src/components/Design'
 import { HeroiOnda } from '../src/components/HeroiOnda';
-import { Icone, type NomeIcone } from '../src/components/Icone';
+import { type NomeIcone } from '../src/components/Icone';
 import { usePets } from '../src/pets/PetsProvider';
 import { registrarConsentimento, type TipoConsentimento } from '../src/privacidade/consentimentos';
 import { colors } from '../src/theme/colors';
 import { spacing } from '../src/theme/tokens';
-import { typography } from '../src/theme/typography';
 
 type Estado = 'pendente' | 'concedida' | 'negada' | 'adiada';
 
@@ -140,72 +140,35 @@ export default function Permissoes() {
       <HeroiOnda subtitulo="Para funcionar melhor" titulo="Permissões" semVoltar={ehPrimeiroAcesso} />
 
       <ScrollView contentContainerStyle={estilos.conteudo} showsVerticalScrollIndicator={false}>
-        {PERMISSOES.map((permissao) => {
-          const estado = estados[permissao.chave] ?? 'pendente';
-          return (
-            <View key={permissao.chave} style={[estilos.cartao, { backgroundColor: permissao.fundo }]}>
-              <View style={estilos.topo}>
-                <View style={estilos.circulo}>
-                  <Icone nome={permissao.icone} size={20} />
-                </View>
-                <View style={estilos.flex}>
-                  <Text style={estilos.titulo}>{permissao.titulo}</Text>
-                  <Text style={estilos.descricao}>{permissao.descricao}</Text>
-                </View>
-              </View>
-
-              {estado === 'concedida' ? (
-                <View style={[estilos.botao, estilos.botaoClaro]}>
-                  <Text style={estilos.botaoTextoEscuro}>✓ Permitido</Text>
-                </View>
-              ) : (
-                <View style={estilos.botoes}>
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={`Permitir ${permissao.titulo}`}
-                    disabled={pedindo !== null}
+        <Lista>
+          {PERMISSOES.map((permissao) => {
+            const estado = estados[permissao.chave] ?? 'pendente';
+            return (
+              <Linha
+                key={permissao.chave}
+                titulo={permissao.titulo}
+                sub={permissao.descricao}
+                icone={permissao.icone}
+                tom={permissao.chave === 'avisos' ? 'atencao' : 'azul'}
+                direita={estado === 'concedida' ? (
+                  <Etiqueta texto="Permitido" tom="ok" />
+                ) : (
+                  <BotaoLinha
+                    texto={estado === 'negada' && podePerguntar[permissao.chave] === false ? 'Ajustes' : 'Permitir'}
+                    desabilitado={pedindo !== null}
                     onPress={() => permitir(permissao)}
-                    style={({ pressed }) => [estilos.botao, estilos.botaoEscuro, pressed && { opacity: 0.8 }]}
-                  >
-                    <Text style={estilos.botaoTextoClaro}>
-                      {estado === 'negada' && podePerguntar[permissao.chave] === false
-                        ? 'Abrir ajustes'
-                        : 'Permitir'}
-                    </Text>
-                  </Pressable>
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={`Agora não: ${permissao.titulo}`}
-                    accessibilityState={{ selected: estado === 'adiada' || estado === 'negada' }}
-                    disabled={pedindo !== null}
-                    onPress={() => setEstados((atual) => ({ ...atual, [permissao.chave]: 'adiada' }))}
-                    style={({ pressed }) => [
-                      estilos.botao,
-                      estilos.botaoClaro,
-                      (estado === 'adiada' || estado === 'negada') && estilos.botaoEscolhido,
-                      pressed && { opacity: 0.8 },
-                    ]}
-                  >
-                    <Text style={estilos.botaoTextoEscuro}>Agora não</Text>
-                  </Pressable>
-                </View>
-              )}
-            </View>
-          );
-        })}
+                  />
+                )}
+              />
+            );
+          })}
+        </Lista>
 
-        <Text style={estilos.nota}>
-          Câmera e fotos só são pedidas na hora de usar, por exemplo para a foto do pet. Você pode mudar
-          tudo em Ajustes.
-        </Text>
+        <Apoio texto="Câmera e fotos só são pedidas na hora de usar, por exemplo para a foto do pet. Você pode mudar tudo nos ajustes do celular." />
       </ScrollView>
 
       <View style={estilos.rodape}>
-        <BotaoPrimario
-          titulo="Continuar"
-          icone={<Icone nome="casa" size={22} />}
-          onPress={continuar}
-        />
+        <BotaoPrimario titulo="Continuar" onPress={continuar} />
       </View>
     </View>
   );
@@ -213,40 +176,6 @@ export default function Permissoes() {
 
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
-  flex: { flex: 1 },
-  conteudo: { paddingHorizontal: 24, paddingBottom: spacing.lg, gap: 10 },
-  cartao: { borderRadius: 24, paddingVertical: 14, paddingHorizontal: 16, gap: 8 },
-  topo: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  circulo: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: colors.white,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  titulo: { fontSize: 15, lineHeight: 20, fontFamily: typography.h1.fontFamily, color: colors.black },
-  descricao: { ...typography.small, lineHeight: 17, color: '#3C4656' },
-  botoes: { flexDirection: 'row', gap: 8 },
-  botao: {
-    flex: 1,
-    height: 40,
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  botaoEscuro: { backgroundColor: colors.black },
-  botaoClaro: { backgroundColor: colors.white },
-  botaoEscolhido: { borderWidth: 1.5, borderColor: colors.black },
-  botaoTextoClaro: { fontSize: 13, fontFamily: typography.h1.fontFamily, color: colors.white },
-  botaoTextoEscuro: { fontSize: 13, fontFamily: typography.h1.fontFamily, color: colors.black },
-  nota: {
-    fontSize: 11,
-    lineHeight: 16,
-    fontFamily: typography.small.fontFamily,
-    color: '#566070',
-    textAlign: 'center',
-    paddingHorizontal: 6,
-  },
-  rodape: { paddingHorizontal: 24, paddingTop: 12, paddingBottom: 28 },
+  conteudo: { paddingHorizontal: 20, paddingTop: 4, paddingBottom: spacing.lg, gap: 12 },
+  rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28 },
 });

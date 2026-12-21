@@ -7,6 +7,11 @@ describe('minha assinatura', () => {
     expect(lerAssinatura({ plano: 'premium', assinatura: null, gestao_disponivel: false }).assinatura).toBeNull();
     expect(lerAssinatura({ plano: 'gratis', assinatura, gestao_disponivel: false }).plano).toBe('gratis');
   });
+  it('aceita quem nunca assinou, quando o servidor manda gestão nula', () => {
+    const r = lerAssinatura({ plano: 'gratis', assinatura: null, gestao_disponivel: null });
+    expect(r.assinatura).toBeNull();
+    expect(r.gestao_disponivel).toBe(false);
+  });
   it('rejeita resposta ausente, estado desconhecido e período inválido', () => {
     for (const valor of [null, {}, { plano: 'premium', gestao_disponivel: false, assinatura: { ...assinatura, status: 'desconhecido' } },
       { plano: 'premium', gestao_disponivel: false, assinatura: { ...assinatura, periodo_fim: '2025-01-01' } }]) {

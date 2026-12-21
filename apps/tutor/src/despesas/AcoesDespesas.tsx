@@ -1,8 +1,9 @@
 import { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
-import { router, useFocusEffect } from 'expo-router';
+import { useFocusEffect } from 'expo-router';
 import { useAuth } from '../auth/AuthProvider';
 import { BotaoPrimario } from '../components/BotaoPrimario';
+import { irParaPremium } from '../premium/convite';
 import { Interruptor } from '../components/Interruptor';
 import { useEstadoPlano } from '../lib/plano';
 import { supabase } from '../lib/supabase';
@@ -50,7 +51,7 @@ function Acoes({ tutorId, mes, petId }: { tutorId: string; mes: string; petId: s
     {plano.carregando ? <ActivityIndicator accessibilityLabel="Conferindo Premium" /> : plano.erro ?
       <BotaoPrimario titulo="Tentar conferir plano" onPress={plano.recarregar} /> : plano.plano === 'premium' ?
       <View style={s.botoes}>{(['csv', 'pdf'] as const).map((formato) => <View key={formato} style={s.botao}><BotaoPrimario titulo={`Exportar ${formato.toUpperCase()}`} desabilitado={ocupado} onPress={() => { void exportar(formato); }} /></View>)}</View> :
-      <BotaoPrimario titulo="Exportar com Premium" onPress={() => router.push('/premium')} />}
+      <BotaoPrimario titulo="Exportar com Premium" onPress={() => irParaPremium('despesas')} />}
     <View style={s.linha}><Text style={[s.titulo, s.flex]}>Resumo mensal na caixa de avisos</Text>
       <Interruptor ligado={resumo === true} rotulo="Receber resumo mensal de despesas" desabilitado={ocupado || resumo === null || Boolean(erroResumo)} onToggle={() => { void executar(alterarResumo); }} /></View>
     <Text style={s.texto}>Opcional e desligado inicialmente. No mês seguinte, veja o total do mês anterior na sua caixa de avisos, no horário escolhido em Avisos. Os avisos gerais precisam estar ligados. Você pode desativar aqui a qualquer momento.</Text>

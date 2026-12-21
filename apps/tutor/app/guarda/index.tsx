@@ -3,6 +3,7 @@ import { ActivityIndicator, Alert, Modal, Pressable, ScrollView, StyleSheet, Tex
 import { router, useFocusEffect } from 'expo-router';
 import { Tocavel } from '../../src/components/Animacoes';
 import { BotaoPrimario } from '../../src/components/BotaoPrimario';
+import { irParaPremium } from '../../src/premium/convite';
 import { HeroiOnda } from '../../src/components/HeroiOnda';
 import { Icone } from '../../src/components/Icone';
 import { EscolherPermissao } from '../../src/guarda/EscolherPermissao';
@@ -221,7 +222,7 @@ export default function GuardaCompartilhada() {
       <View style={estilos.rodape}>
         <BotaoPrimario
           titulo={painel && !painel.premium ? 'Conhecer o Premium' : 'Convidar pessoa'}
-          onPress={() => router.push(painel && !painel.premium ? '/premium' : '/guarda/convidar')}
+          onPress={() => (painel && !painel.premium ? irParaPremium('guarda') : router.push('/guarda/convidar'))}
         />
       </View>
 
@@ -257,13 +258,13 @@ export default function GuardaCompartilhada() {
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1, minWidth: 0 },
-  conteudo: { paddingHorizontal: 24, paddingBottom: 24, gap: 12 },
+  conteudo: { paddingHorizontal: 20, paddingBottom: 24, gap: 12 },
   info: { backgroundColor: colors.primarySurface, borderRadius: 24, padding: 16 },
   infoTexto: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 19, color: colors.primaryDeep },
   infoForte: { fontFamily: fontFamily.bold, color: colors.black },
   erro: { fontFamily: fontFamily.medium, fontSize: 13, color: colors.danger },
   carregando: { marginTop: 24 },
-  secao: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black, marginTop: 4 },
+  secao: { fontFamily: fontFamily.bold, fontSize: 13, letterSpacing: 0.3, textTransform: 'uppercase', color: colors.textMuted, marginTop: 6, marginLeft: 4 },
   vazio: { fontFamily: fontFamily.regular, fontSize: 13, color: colors.textMuted, backgroundColor: colors.surface, borderRadius: 20, padding: 16 },
   cartao: { backgroundColor: colors.white, borderWidth: 1.5, borderColor: colors.border, borderRadius: 26, padding: 14, gap: 10 },
   cartaoConvite: { borderColor: colors.black },
@@ -294,5 +295,5 @@ const estilos = StyleSheet.create({
   remover: { minHeight: 48, alignItems: 'center', justifyContent: 'center' },
   removerTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.healthText },
   nota: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 17, color: colors.textMuted, paddingHorizontal: 4 },
-  rodape: { paddingHorizontal: 24, paddingTop: 12, paddingBottom: 28 },
+  rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28 },
 });

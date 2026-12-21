@@ -55,6 +55,9 @@ export type Alimento = {
   embalagem_g: number | null
   /** Quanto ainda tem em casa, em gramas; null quando o tutor não controla. */
   estoque_g: number | null
+  /** Calorias por 100 g e por unidade servida (sachê, lata, xícara...). */
+  kcal_por_100g?: number | null
+  kcal_por_unidade?: number | null
   ativo: boolean
 }
 
@@ -131,7 +134,17 @@ const limpar = (texto: string) => texto.trim().replace(/\s+/g, ' ')
 
 export type AlimentoForm = { nome: string; marca: string; tipo: TipoAlimento | null; composicao: string; embalagem: string; estoque: string }
 export const ALIMENTO_VAZIO: AlimentoForm = { nome: '', marca: '', tipo: null, composicao: '', embalagem: '', estoque: '' }
-export type AlimentoPronto = { nome: string; marca: string | null; tipo: TipoAlimento; composicao: string | null; embalagem_g: number | null; estoque_g: number | null }
+export type AlimentoPronto = {
+  nome: string
+  marca: string | null
+  tipo: TipoAlimento
+  composicao: string | null
+  embalagem_g: number | null
+  estoque_g: number | null
+  /** Calorias da embalagem ou do profissional (meta calórica); a tela junta depois de montarAlimento. */
+  kcal_por_100g?: number | null
+  kcal_por_unidade?: number | null
+}
 
 /** Confere o cadastro do alimento. Embalagem e estoque são digitados em kg e guardados em gramas. */
 export function montarAlimento(f: AlimentoForm): { erro: string } | { alimento: AlimentoPronto } {

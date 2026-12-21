@@ -1,5 +1,6 @@
 import { supabase } from '../lib/supabase';
 import type { Lugar } from './lugares';
+import { mesmoNegocio } from './mesmoNegocio';
 
 const regioes = new Map<string, { expira: number; consulta: Promise<Lugar[]> }>();
 
@@ -39,13 +40,29 @@ export function distanciaKm(a: { lat: number; lng: number }, b: { lat: number; l
   return 12742 * Math.asin(Math.sqrt(Math.min(1, h)));
 }
 
-/** Um mesmo comércio pode estar no Overture e no OSM; preserva lojas distintas. */
+/**
+ * Um mesmo comércio pode estar no Overture, no OSM, no PetLive e no Google:
+ * mesma categoria, a menos de 50 m e nome do mesmo negócio (mesmoNegocio).
+ * Fica o primeiro das listas; lojas distintas lado a lado continuam.
+ */
 export function reunirLugares(listas: Lugar[][]): Lugar[] {
   const resultado: Lugar[] = [];
   const ids = new Set<string>();
-  const nome = (valor: string) => valor.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
   for (const lugar of listas.flat()) {
-    if (ids.has(lugar.id) || resultado.some((outro) => outro.categoria === lugar.categoria && nome(outro.nome) === nome(lugar.nome) && distanciaKm(outro, lugar) < 0.05)) continue;
+    if (ids.has(lugar.id)) continue;
+    // O mesmo comércio no mesmo ponto: de outra fonte (some) ou de outro ramo
+    // (entra como ramo extra do primeiro, para o mapa mostrar um pin só).
+    const indice = resultado.findIndex((outro) => distanciaKm(outro, lugar) < 0.05 && mesmoNegocio(outro.nome, lugar.nome));
+    if (indice >= 0) {
+      const outro = resultado[indice];
+      const ramos = [...(outro.outras_categorias ?? [])];
+      for (const ramo of [lugar.categoria, ...(lugar.outras_categorias ?? [])]) {
+        if (ramo !== outro.categoria && !ramos.includes(ramo)) ramos.push(ramo);
+      }
+      if (ramos.length !== (outro.outras_categorias?.length ?? 0)) resultado[indice] = { ...outro, outras_categorias: ramos };
+      ids.add(lugar.id);
+      continue;
+    }
     ids.add(lugar.id);
     resultado.push(lugar);
   }

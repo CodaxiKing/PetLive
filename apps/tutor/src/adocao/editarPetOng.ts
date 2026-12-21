@@ -2,6 +2,7 @@ import * as Crypto from 'expo-crypto';
 import { supabase } from '../lib/supabase';
 import { conferirContaOng } from './ong';
 import { conferirPaginaAdocao, type PetAdocao } from './modelo';
+import { lerBytesArquivo } from '../lib/bytesArquivo';
 export type DadosPetOng = Pick<PetAdocao, 'nome' | 'especie' | 'nascimento' | 'porte' | 'sexo' | 'castrado' | 'vacinado' | 'vermifugado' | 'descricao' | 'fotos'> & { status: 'rascunho' | 'publicado' };
 export type EdicaoPetOng = DadosPetOng & { id: string; ong_id: string; versao: number; criado_em: string };
 export const NOVO_PET_ONG: DadosPetOng = { nome: '', especie: 'cao', nascimento: null, porte: 'medio', sexo: 'nao_informado', castrado: null, vacinado: null, vermifugado: null, descricao: '', fotos: [], status: 'rascunho' };
@@ -43,7 +44,7 @@ export async function enviarFotoOng(tutor: string, pet: string, foto: { uri: str
   await conferirContaOng(tutor);
   const tipo = foto.mimeType ?? 'image/jpeg';
   if (!['image/jpeg', 'image/png', 'image/webp'].includes(tipo)) throw new Error('Escolha JPEG, PNG ou WebP.');
-  const bytes = await (await fetch(foto.uri)).arrayBuffer();
+  const bytes = await lerBytesArquivo(foto.uri);
   if (!bytes.byteLength || bytes.byteLength > 5 * 1024 * 1024) throw new Error('A foto deve ter até 5 MB.');
   await conferirContaOng(tutor);
   const caminho = `${tutor}/${pet}-${Crypto.randomUUID()}.${tipo === 'image/png' ? 'png' : tipo === 'image/webp' ? 'webp' : 'jpg'}`;

@@ -203,7 +203,7 @@ const estilos = StyleSheet.create({
   foto: { width: 210, height: 210 },
   nome: { fontFamily: fontFamily.bold, fontSize: 40, letterSpacing: -1.2, color: colors.black, marginTop: 18 },
   anos: { fontFamily: fontFamily.medium, fontSize: 16, color: colors.premiumText },
-  corpo: { paddingHorizontal: 24, gap: 12 },
+  corpo: { paddingHorizontal: 20, gap: 12 },
   desfazer: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#FFF0C9', borderRadius: 26, padding: 14, paddingLeft: 18 },
   desfazerTitulo: { fontFamily: fontFamily.bold, fontSize: 15, color: '#4A3800' },
   desfazerSub: { fontFamily: fontFamily.regular, fontSize: 13, color: '#8A6414' },

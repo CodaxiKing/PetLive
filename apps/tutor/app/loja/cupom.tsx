@@ -9,7 +9,6 @@ import { reais } from '../../src/despesas/despesas'
 import { useCarrinho } from '../../src/loja/loja'
 import { aplicarCupom, cuponsParaMim, escolherCupom, textoCupom, useCupom, type Cupom } from '../../src/pagamentos/pagamentos'
 import { colors } from '../../src/theme/colors'
-import { shadow } from '../../src/theme/tokens'
 import { fontFamily } from '../../src/theme/typography'
 import { textoDeErro } from '../../src/lib/erros'
 
@@ -150,7 +149,7 @@ const s = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1, minWidth: 0, gap: 2 },
   conteudo: { paddingHorizontal: 20, paddingBottom: 24, gap: 14 },
-  campoLinha: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderRadius: 26, paddingLeft: 18, paddingRight: 6, height: 56, ...shadow.card },
+  campoLinha: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderRadius: 26, paddingLeft: 18, paddingRight: 6, height: 56 },
   campo: { flex: 1, fontFamily: fontFamily.bold, fontSize: 16, letterSpacing: 1, color: colors.text, paddingVertical: 0 },
   aplicar: { backgroundColor: colors.black, borderRadius: 22, paddingHorizontal: 18, height: 44, justifyContent: 'center' },
   aplicarTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.white },
@@ -158,8 +157,8 @@ const s = StyleSheet.create({
   aplicado: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#DDF5EC', borderRadius: 22, padding: 14 },
   aplicadoTitulo: { fontFamily: fontFamily.bold, fontSize: 15, color: '#14614F' },
   tirar: { fontFamily: fontFamily.bold, fontSize: 14, color: '#14614F', textDecorationLine: 'underline' },
-  secao: { fontFamily: fontFamily.bold, fontSize: 17, color: colors.text, marginTop: 4 },
-  lista: { backgroundColor: colors.surface, borderRadius: 26, ...shadow.card },
+  secao: { fontFamily: fontFamily.bold, fontSize: 13, letterSpacing: 0.3, textTransform: 'uppercase', color: colors.textMuted, marginTop: 6, marginLeft: 4 },
+  lista: { backgroundColor: colors.surface, borderRadius: 22 },
   item: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingVertical: 14 },
   divisor: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
   icone: { width: 42, height: 42, borderRadius: 14, backgroundColor: colors.primarySurface, alignItems: 'center', justifyContent: 'center' },

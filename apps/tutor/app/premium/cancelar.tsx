@@ -8,7 +8,6 @@ import { HeroiOnda } from '../../src/components/HeroiOnda'
 import { supabase } from '../../src/lib/supabase'
 import { cancelarAssinatura, lerAssinatura, podeCancelar, type MinhaAssinatura } from '../../src/perfil/assinatura'
 import { colors } from '../../src/theme/colors'
-import { shadow } from '../../src/theme/tokens'
 import { fontFamily } from '../../src/theme/typography'
 import { textoDeErro } from '../../src/lib/erros'
 
@@ -133,14 +132,14 @@ const s = StyleSheet.create({
   escuroRotulo: { fontFamily: fontFamily.bold, fontSize: 14, color: '#F2C14E' },
   escuroData: { fontFamily: fontFamily.bold, fontSize: 30, letterSpacing: -0.8, color: colors.white },
   escuroTexto: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: 'rgba(255,255,255,0.75)' },
-  secao: { fontFamily: fontFamily.bold, fontSize: 17, color: colors.text, marginTop: 4 },
-  lista: { backgroundColor: colors.surface, borderRadius: 26, ...shadow.card },
+  secao: { fontFamily: fontFamily.bold, fontSize: 13, letterSpacing: 0.3, textTransform: 'uppercase', color: colors.textMuted, marginTop: 6, marginLeft: 4 },
+  lista: { backgroundColor: colors.surface, borderRadius: 22 },
   item: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingVertical: 14 },
   divisor: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
   icone: { width: 34, height: 34, borderRadius: 12, backgroundColor: colors.successSurface, alignItems: 'center', justifyContent: 'center' },
   itemTexto: { flex: 1, fontFamily: fontFamily.medium, fontSize: 15, lineHeight: 21, color: colors.text },
   motivos: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  motivo: { borderRadius: 999, backgroundColor: colors.surface, paddingHorizontal: 14, paddingVertical: 9, ...shadow.card },
+  motivo: { borderRadius: 999, backgroundColor: colors.surface, paddingHorizontal: 14, paddingVertical: 9 },
   motivoAtivo: { backgroundColor: colors.black },
   motivoTexto: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.text },
   motivoTextoAtivo: { color: colors.white },

@@ -36,6 +36,20 @@ describe('descoberta regional sem cadastro de lojas', () => {
     const filial = { ...base, id: '3', lat: -22.77, distancia_km: 2 };
     expect(reunirLugares([[base], [repetido, filial]])).toEqual([base, filial]);
   });
+  it('junta o mesmo comércio com outro ramo num pin só, com os ramos extras', async () => {
+    const { reunirLugares } = await import('../mapa/descoberta');
+    const petshop = { id: '1', nome: 'Pet Feliz', categoria: 'petshop', lat: -22.76, lng: -43.45, distancia_km: 1 } as Lugar;
+    const banho = { ...petshop, id: '2', nome: 'Pet Feliz Banho e Tosa', categoria: 'banho_tosa', lat: -22.76002 } as Lugar;
+    const creche = { ...petshop, id: '3', categoria: 'creche' } as Lugar;
+    const vizinho = { ...petshop, id: '4', nome: 'Clínica Amigo', categoria: 'clinica' } as Lugar;
+    const lista = reunirLugares([[petshop], [banho, creche, banho], [vizinho]]);
+    expect(lista.map((l) => l.id)).toEqual(['1', '4']);
+    expect(lista[0].outras_categorias).toEqual(['banho_tosa', 'creche']);
+    // Não altera o lugar original (pode estar no cache).
+    expect(petshop.outras_categorias).toBeUndefined();
+    // Juntar de novo não duplica os ramos.
+    expect(reunirLugares([lista, [banho]])[0].outras_categorias).toEqual(['banho_tosa', 'creche']);
+  });
 });
 
 describe('importação pública regional', () => {

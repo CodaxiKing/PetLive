@@ -20,10 +20,12 @@ import {
   CATEGORIAS_SUPLEMENTO,
   SUPLEMENTO_FORM_VAZIO,
   UNIDADES_ESTOQUE,
+  formComProduto,
   montarSuplemento,
   type SuplementoForm,
 } from '../../../../src/remedios/suplementos'
-import { criarSuplemento, enviarFotoEmbalagem, removerFotoEmbalagem } from '../../../../src/remedios/suplementosDados'
+import { LerCodigoBarras } from '../../../../src/remedios/LerCodigoBarras'
+import { criarSuplemento, enviarFotoEmbalagem, produtoPorCodigo, removerFotoEmbalagem } from '../../../../src/remedios/suplementosDados'
 import { parseHorarios } from '../../../../src/remedios/types'
 import { colors } from '../../../../src/theme/colors'
 import { fontFamily } from '../../../../src/theme/typography'
@@ -65,6 +67,20 @@ export default function NovoSuplemento() {
   const [foto, setFoto] = useState<AtivoFoto | null>(null)
   const [novoHorario, setNovoHorario] = useState<string | null>(null)
   const [salvando, setSalvando] = useState(false)
+  const [lendo, setLendo] = useState(false)
+
+  async function aoLerCodigo(codigo: string) {
+    setLendo(false)
+    let produto = null
+    try {
+      produto = await produtoPorCodigo(codigo)
+    } catch {
+      // Sem conexão: guarda só o código; o tutor preenche o resto.
+    }
+    setForm((f) => formComProduto(f, codigo, produto))
+    if (produto) Alert.alert('Produto encontrado', `Preenchemos com ${produto.nome}. Confira a dose indicada pelo veterinário.`)
+    else Alert.alert('Código guardado', 'É a primeira vez deste produto na sua conta. Preencha os dados; da próxima vez o PetLive já reconhece.')
+  }
   const mudar = (parte: Partial<SuplementoForm>) => setForm((f) => ({ ...f, ...parte }))
 
   function adicionarHorario() {
@@ -113,6 +129,11 @@ export default function NovoSuplemento() {
         <HeroiOnda titulo="Novo suplemento" subtitulo={pet ? `Para ${pet.sexo === 'femea' ? 'a' : 'o'} ${pet.nome}` : undefined} />
 
         <View style={estilos.corpo}>
+          <Pressable accessibilityRole="button" onPress={() => setLendo(true)} style={estilos.codigo}>
+            <Icone nome="camera" size={20} cor={colors.black} />
+            <Text style={estilos.codigoTexto}>{form.codigoBarras ? `Código ${form.codigoBarras}` : 'Ler código de barras da embalagem'}</Text>
+          </Pressable>
+          <LerCodigoBarras visivel={lendo} onFechar={() => setLendo(false)} onLido={aoLerCodigo} />
           <Campo rotulo="Nome do suplemento" variante="roxo" placeholder="Ex.: Ômega 3" value={form.nome} onChangeText={(nome) => mudar({ nome })} maxLength={80} />
 
           <Text style={estilos.secao}>Categoria</Text>
@@ -246,12 +267,14 @@ export default function NovoSuplemento() {
 }
 
 const estilos = StyleSheet.create({
+  codigo: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 52, paddingHorizontal: 18, borderRadius: 22, backgroundColor: colors.surface },
+  codigoTexto: { flex: 1, fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.black },
   tela: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1, minWidth: 0 },
   conteudo: { paddingBottom: 130 },
-  corpo: { paddingHorizontal: 24, gap: 12 },
+  corpo: { paddingHorizontal: 20, gap: 12 },
   linha: { flexDirection: 'row', gap: 10 },
-  secao: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.black, marginTop: 4 },
+  secao: { fontFamily: fontFamily.bold, fontSize: 13, letterSpacing: 0.3, textTransform: 'uppercase', color: colors.textMuted, marginTop: 6, marginLeft: 4 },
   ajuda: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 17, color: colors.textMuted },
   pills: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   pill: { minHeight: 44, justifyContent: 'center', borderRadius: 999, borderWidth: 1.5, borderColor: colors.border, paddingHorizontal: 16, backgroundColor: colors.white },
@@ -263,7 +286,7 @@ const estilos = StyleSheet.create({
   horarioMais: { width: 48, height: 48, borderRadius: 24, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.borderStrong, alignItems: 'center', justifyContent: 'center' },
   horarioMaisTexto: { fontFamily: fontFamily.regular, fontSize: 22, color: colors.textMuted },
   estoqueTopo: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 6 },
-  foto: { backgroundColor: colors.surface, borderRadius: 24, padding: 12, gap: 10 },
+  foto: { backgroundColor: colors.surface, borderRadius: 22, padding: 12, gap: 10 },
   fotoImagem: { width: '100%', height: 180, borderRadius: 16, backgroundColor: colors.disabled },
   fotoAcoes: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 6 },
   fotoAcao: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.primaryDeep },
@@ -271,7 +294,7 @@ const estilos = StyleSheet.create({
   adicionarFoto: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, height: 54, borderRadius: 27, backgroundColor: colors.surface },
   adicionarFotoTexto: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },
   aviso: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 18, color: colors.textMuted, marginTop: 4 },
-  rodape: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 24, paddingTop: 12, paddingBottom: 32, backgroundColor: colors.background },
+  rodape: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 32, backgroundColor: colors.background },
   fundoModal: { flex: 1, backgroundColor: colors.overlay, justifyContent: 'flex-end' },
   folha: { backgroundColor: colors.surface, borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 20, paddingBottom: 36, gap: 12 },
   folhaTitulo: { fontFamily: fontFamily.bold, fontSize: 18, color: colors.black },

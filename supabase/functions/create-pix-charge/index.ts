@@ -4,6 +4,7 @@
 // falarmos com o provedor. O CPF vai só para o provedor, nunca para o banco.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { ErroPagamento, provedorPadrao } from '../_shared/pagamentos/provedor.ts';
+import { chaveServico, chavePublica } from '../_shared/chaves.ts';
 
 type Pedido = { pedido?: string; album?: string; cpf?: string; nome?: string };
 type Preparo = { id: string; pronto: boolean; amount_cents?: number; descricao?: string; expires_at?: string; customer_id?: string | null };
@@ -16,8 +17,8 @@ Deno.serve(async (req) => {
   const auth = req.headers.get('Authorization');
   if (!auth) return json({ erro: 'sem_sessao', mensagem: 'Entre na sua conta.' }, 401);
   const url = Deno.env.get('SUPABASE_URL') ?? '';
-  const usuario = createClient(url, Deno.env.get('SUPABASE_ANON_KEY') ?? '', { global: { headers: { Authorization: auth } }, auth: { persistSession: false } });
-  const servico = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '', { auth: { persistSession: false } });
+  const usuario = createClient(url, chavePublica(), { global: { headers: { Authorization: auth } }, auth: { persistSession: false } });
+  const servico = createClient(url, chaveServico(), { auth: { persistSession: false } });
 
   let corpo: Pedido;
   try {

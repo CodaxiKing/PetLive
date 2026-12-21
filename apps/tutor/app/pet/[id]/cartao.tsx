@@ -5,7 +5,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ArrowLeft } from 'phosphor-react-native/src/icons/ArrowLeft';
 import { BotaoRedondo } from '../../../src/components/Layout';
 import { BotaoPrimario } from '../../../src/components/BotaoPrimario';
-import { conviteCartao, dadosCartaoPet, dimensoesCapturaCartao, FORMATOS_CARTAO, TEMAS_CARTAO, temaCartaoPermitido, type FormatoCartao, type TemaCartao } from '../../../src/pets/cartaoPet';
+import { conviteCartao, dadosCartaoPet, dimensoesCapturaCartao, FORMATOS_CARTAO, TEMAS_CARTAO, temaCartaoPermitido, type FormatoCartao, type TemaCartao } from '../../../src/pets/cartaoPet';
+import { SITE } from '../../../src/lib/site';
+import { desenhoDaBorda } from '../../../src/pets/bordas';
 import { CodigoQR } from '../../../src/components/CodigoQR';
 import { useEstadoPlano } from '../../../src/lib/plano';
 import { usePets } from '../../../src/pets/PetsProvider';
@@ -25,10 +27,13 @@ export default function CartaoPet() {
   const [temaEscolhido, setTema] = useState<TemaCartao>('azul');
   const [formato, setFormato] = useState<FormatoCartao>('post');
   const tema = temaCartaoPermitido(temaEscolhido, premium);
-  const convite = conviteCartao(process.env.EXPO_PUBLIC_SITE_URL);
+  const convite = conviteCartao(SITE);
   const largura = Math.max(1, Math.min(larguraTela - spacing.xl * 2, 420));
   const escala = largura / 360;
   const vertical = formato === 'stories';
+  // A borda da foto (BUSINESS.md 5.46) vai junto na imagem, na escala do cartão.
+  const anel = desenhoDaBorda(pet?.borda).anel;
+  const moldura = anel ? { borderWidth: 5 * escala, borderColor: anel } : null;
   const cartao = useRef<ViewInstance>(null);
   const ocupado = useRef(false);
   const ciclo = useRef(0);
@@ -109,7 +114,7 @@ export default function CartaoPet() {
       <View key={assinatura} ref={cartao} collapsable={false} onLayout={() => setPronto(assinatura)} style={[estilos.cartao, { width: largura, height: largura * FORMATOS_CARTAO[formato].altura / FORMATOS_CARTAO[formato].largura, padding: 18 * escala, gap: 10 * escala, backgroundColor: tema.fundo }]}>
         <Text allowFontScaling={false} style={[estilos.marca, { color: tema.tinta, fontSize: 15 * escala }]}>PetLive</Text>
         <View style={[estilos.corpo, { gap: 14 * escala }, vertical && estilos.corpoVertical]}>
-          {dados.foto ? <Image source={{ uri: dados.foto }} style={[estilos.foto, { width: largura * (vertical ? 0.68 : 0.34) }]} accessibilityLabel={`Foto de ${dados.nome}`} onLoad={() => { setFotoCarregada(assinatura); setFotoFalhou(null); }} onError={() => setFotoFalhou(dados.foto)} /> : <View style={[estilos.foto, estilos.semFoto, { width: largura * (vertical ? 0.68 : 0.34), backgroundColor: tema.detalhe }]}><Text allowFontScaling={false} style={[estilos.inicial, { color: tema.tinta }]}>{dados.nome.charAt(0).toUpperCase()}</Text></View>}
+          {dados.foto ? <Image source={{ uri: dados.foto }} style={[estilos.foto, { width: largura * (vertical ? 0.68 : 0.34) }, moldura]} accessibilityLabel={`Foto de ${dados.nome}`} onLoad={() => { setFotoCarregada(assinatura); setFotoFalhou(null); }} onError={() => setFotoFalhou(dados.foto)} /> : <View style={[estilos.foto, estilos.semFoto, { width: largura * (vertical ? 0.68 : 0.34), backgroundColor: tema.detalhe }, moldura]}><Text allowFontScaling={false} style={[estilos.inicial, { color: tema.tinta }]}>{dados.nome.charAt(0).toUpperCase()}</Text></View>}
           <View style={[estilos.identidade, vertical && { alignItems: 'center' }]}>
             <Text allowFontScaling={false} numberOfLines={2} ellipsizeMode="tail" style={[estilos.nome, { color: tema.tinta, fontSize: 26 * escala, lineHeight: 31 * escala }, vertical && { textAlign: 'center' }]}>{dados.nome}</Text>
             <Text allowFontScaling={false} numberOfLines={2} style={[estilos.raca, { color: tema.tinta, fontSize: 12 * escala }, vertical && { textAlign: 'center' }]}>{dados.especie} · {dados.raca}</Text>

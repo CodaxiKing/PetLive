@@ -4,7 +4,7 @@ Todas as tabelas do esquema `public` do Supabase que o app do tutor, o site, o p
 
 ## Como foi levantado
 
-- **Fonte:** as 139 migrações de `supabase/migrations`, aplicadas em ordem num Postgres em memória (`supabase/tests/banco-memoria.mjs`). O banco hospedado `petlive-dev` foi conferido e tem exatamente as mesmas 135 tabelas.
+- **Fonte:** as 173 migrações de `supabase/migrations`, aplicadas em ordem num Postgres em memória (`supabase/tests/banco-memoria.mjs`). O banco hospedado `petlive-dev` está com as migrações até `20270129000000_lojas_aba.sql`; entram com o próximo `db push`: `20270130000000_alimentacao_meta_dieta.sql` (tabela `dietas_pet` e colunas `kcal_por_100g`/`kcal_por_unidade` em `alimentos_pet`), `20270130010000_qr_aviso_leitura.sql` (tabela `qr_leituras`, tipo de aviso `qr` e aviso de leitura do QR), `20270130020000_academy.sql` (tabela `academy_artigos`), `20270130030000_jornadas_fitness_comportamento.sql` (tabelas `jornadas_pet`, `escore_corporal`, `atividades_pet`, `metas_atividade`, `diario_comportamento` e colunas `temperatura`/`umidade`/`desencadeadores` em `diario_saude`) e `20270130040000_suplemento_codigo_barras.sql` (coluna `codigo_barras` em `medications`). As tabelas de saúde ampliada da main (suplementos, condições, mapa corporal, alimentação etc.) ainda não estão descritas aqui.
 - **Uso:** nomes de tabelas e funções do banco citados no código de `apps/tutor`, `apps/web/src` (site, `admin` e `lojista`) e `supabase/functions`.
   - **direto**: o código lê ou grava a tabela pela API (`from(...)`).
   - **função**: o código chama uma função do banco (`rpc(...)`) que lê ou grava a tabela, inclusive por funções que ela chama.
@@ -15,11 +15,11 @@ Todas as tabelas do esquema `public` do Supabase que o app do tutor, o site, o p
 
 | | Tabelas |
 |---|---|
-| Total no banco | 135 |
-| Usadas pelo app do tutor | 113 |
+| Total no banco | 139 |
+| Usadas pelo app do tutor | 116 |
 | Usadas pelo site | 19 |
 | Usadas pelo painel admin | 70 |
-| Usadas pelo painel do lojista | 7 |
+| Usadas pelo painel do lojista | 21 |
 | Usadas pelas funções do servidor | 34 |
 | Tocadas por tarefas agendadas (cron) | 49 |
 | Sem uso atual | 1 (`carteirinha_acessos`) |
@@ -32,8 +32,8 @@ Todas as tabelas do esquema `public` do Supabase que o app do tutor, o site, o p
 | [`medication_doses`](#medication_doses) | Schema inicial | direto | função | função |  |  |  |
 | [`medications`](#medications) | Schema inicial | direto | função | função |  |  |  |
 | [`notification_prefs`](#notification_prefs) | Schema inicial | direto |  | função |  | função | sim |
-| [`pets`](#pets) | Schema inicial | direto | função | direto |  | direto | sim |
-| [`profiles`](#profiles) | Schema inicial | direto | função | função |  | função | sim |
+| [`pets`](#pets) | Schema inicial | direto | função | direto | função | direto | sim |
+| [`profiles`](#profiles) | Schema inicial | direto | função | função | função | função | sim |
 | [`push_tokens`](#push_tokens) | Schema inicial | função |  | função |  | função | sim |
 | [`reminders`](#reminders) | Schema inicial | direto |  | função |  |  | sim |
 | [`vaccinations`](#vaccinations) | Schema inicial | direto | função | função |  |  | sim |
@@ -133,25 +133,25 @@ Todas as tabelas do esquema `public` do Supabase que o app do tutor, o site, o p
 | [`lgpd_worker_config`](#lgpd_worker_config) | Lgpd worker seguro | função |  |  |  | função |  |
 | [`addresses`](#addresses) | Marketplace base | direto |  |  |  |  |  |
 | [`products`](#products) | Marketplace base | função |  | função | função | função | sim |
-| [`request_events`](#request_events) | Marketplace base | função |  |  |  |  |  |
-| [`request_items`](#request_items) | Marketplace base | função |  |  |  | função | sim |
-| [`requests`](#requests) | Marketplace base | função |  |  |  | função | sim |
+| [`request_events`](#request_events) | Marketplace base | função |  |  | função |  |  |
+| [`request_items`](#request_items) | Marketplace base | função |  |  | função | função | sim |
+| [`requests`](#requests) | Marketplace base | função |  |  | função | função | sim |
 | [`services`](#services) | Marketplace base | função |  | função | função |  | sim |
 | [`store_hours`](#store_hours) | Marketplace base | função |  |  | função |  |  |
 | [`store_members`](#store_members) | Marketplace base | função |  | função | função | função | sim |
 | [`stores`](#stores) | Marketplace base | função |  | função | função | função | sim |
-| [`time_off`](#time_off) | Marketplace base | função |  |  |  |  |  |
+| [`time_off`](#time_off) | Marketplace base | função |  |  | função |  |  |
 | [`conversations`](#conversations) | Chat loja | função |  |  |  |  |  |
 | [`messages`](#messages) | Chat loja | direto |  |  |  |  |  |
 | [`reviews`](#reviews) | Avaliacoes lojas estoque | função |  | função |  |  |  |
 | [`store_documents`](#store_documents) | Loja cadastro moderacao |  |  | função | função |  |  |
 | [`store_place_claims`](#store_place_claims) | Loja cadastro moderacao |  |  | função | função |  |  |
 | [`store_reports`](#store_reports) | Loja cadastro moderacao | função |  | função |  |  |  |
-| [`daycare_plans`](#daycare_plans) | Regras servico | função |  |  |  |  |  |
-| [`lodging_rates`](#lodging_rates) | Regras servico | função |  |  |  |  |  |
-| [`request_days`](#request_days) | Regras servico | função |  |  |  |  |  |
-| [`service_extras`](#service_extras) | Regras servico | função |  |  |  |  |  |
-| [`walk_rules`](#walk_rules) | Regras servico | função |  |  |  |  | sim |
+| [`daycare_plans`](#daycare_plans) | Regras servico | função |  |  | função |  |  |
+| [`lodging_rates`](#lodging_rates) | Regras servico | função |  |  | função |  |  |
+| [`request_days`](#request_days) | Regras servico | função |  |  | função |  |  |
+| [`service_extras`](#service_extras) | Regras servico | função |  |  | função |  |  |
+| [`walk_rules`](#walk_rules) | Regras servico | função |  |  | função |  | sim |
 | [`walk_events`](#walk_events) | Passeio ao vivo | direto |  |  |  |  |  |
 | [`walk_points`](#walk_points) | Passeio ao vivo | direto |  |  |  |  |  |
 | [`walks`](#walks) | Passeio ao vivo | direto |  |  |  |  | sim |
@@ -159,10 +159,13 @@ Todas as tabelas do esquema `public` do Supabase que o app do tutor, o site, o p
 | [`coupon_uses`](#coupon_uses) | Pagamentos pix | função |  |  |  |  |  |
 | [`coupons`](#coupons) | Pagamentos pix | função |  |  |  |  |  |
 | [`payment_customers`](#payment_customers) | Pagamentos pix |  |  |  |  | função |  |
-| [`payments`](#payments) | Pagamentos pix | função |  |  |  | função | sim |
-| [`sos_arrivals`](#sos_arrivals) | Sos pre chegada | função |  |  |  |  |  |
+| [`payments`](#payments) | Pagamentos pix | função |  |  | função | função | sim |
+| [`sos_arrivals`](#sos_arrivals) | Sos pre chegada | função |  |  | função |  |  |
 | [`album_formatos`](#album_formatos) | Album pedido | função |  |  |  |  |  |
 | [`album_orders`](#album_orders) | Album pedido | função |  |  |  | função | sim |
+| [`pet_conquistas`](#pet_conquistas) | Conquistas bordas | função |  |  |  |  |  |
+| [`lojista_contas`](#lojista_contas) | Painel lojista |  |  |  | função |  |  |
+| [`diario_saude`](#diario_saude) | Diario saude | direto |  |  |  |  |  |
 
 ## Colunas de cada tabela
 
@@ -273,6 +276,7 @@ Pets do tutor. Cada tutor só vê os seus.
 | `cor_etiqueta` | text |  |  |  |
 | `ativo` | boolean | sim | `true` |  |
 | `criado_em` | timestamp with time zone | sim | `now()` |  |
+| `borda` | text | sim | `'nenhuma'::text` |  |
 | `atualizado_em` | timestamp with time zone | sim | `now()` |  |
 | `alergias` | text |  |  |  |
 | `veterinario` | text |  |  |  |
@@ -501,6 +505,7 @@ Lugares pet de fontes abertas (OpenStreetMap e Overture Maps): serviços e pet f
 | `aceita_caes` | boolean |  |  |  |
 | `area_caes` | boolean | sim | `false` |  |
 | `aceita_gatos` | boolean |  |  |  |
+| `google_place_id` | text |  |  |  |
 
 ### Consentimentos lgpd
 
@@ -1216,7 +1221,7 @@ Fotos privadas do cartão de vacina e exames do pet.
 |---|---|---|---|---|
 | `id` | uuid | sim | `gen_random_uuid()` |  |
 | `event_id` | uuid | sim |  | `events` |
-| `admin_id` | uuid | sim |  | `users` |
+| `admin_id` | uuid |  |  | `users` |
 | `acao` | text | sim |  |  |
 | `motivo` | text |  |  |  |
 | `criado_em` | timestamp with time zone | sim | `now()` |  |
@@ -2836,6 +2841,77 @@ Fotos privadas do cartão de vacina e exames do pet.
 | `status` | text | sim | `'aguardando_pagamento'::text` |  |
 | `rastreio` | text |  |  |  |
 | `pago_em` | timestamp with time zone |  |  |  |
+| `criado_em` | timestamp with time zone | sim | `now()` |  |
+| `atualizado_em` | timestamp with time zone | sim | `now()` |  |
+
+### Conquistas bordas
+
+<a id="pet_conquistas"></a>
+#### `pet_conquistas`
+
+Conquistas permanentes do pet (BUSINESS.md 5.46). A borda escolhida fica em `pets.borda`.
+
+- **Usada por:** App do tutor
+- **Segurança por linha (RLS):** ligada
+- **Criada em:** `supabase/migrations/20270117000000_conquistas_bordas.sql`
+
+| Coluna | Tipo | Obrigatória | Padrão | Referência |
+|---|---|---|---|---|
+| `pet_id` | uuid | sim |  | `pets` |
+| `conquista` | text | sim |  |  |
+| `conquistada_em` | timestamp with time zone | sim | `now()` |  |
+
+### Painel lojista
+
+<a id="lojista_contas"></a>
+#### `lojista_contas`
+
+Modelo de negócio da conta do lojista (BUSINESS.md 5.49): o porte e os ramos, perguntados no primeiro login do painel.
+
+- **Usada por:** Painel do lojista
+- **Segurança por linha (RLS):** ligada
+- **Criada em:** `supabase/migrations/20270122000000_painel_lojista.sql`
+
+| Coluna | Tipo | Obrigatória | Padrão | Referência |
+|---|---|---|---|---|
+| `user_id` | uuid | sim |  | `users` |
+| `porte` | text | sim |  |  |
+| `ramos` | text[] | sim |  |  |
+| `definido_em` | timestamp with time zone | sim | `now()` |  |
+| `atualizado_em` | timestamp with time zone | sim | `now()` |  |
+
+### Diario saude
+
+<a id="diario_saude"></a>
+#### `diario_saude`
+
+Diário de saúde: um registro por pet e por dia, todos os campos opcionais (registro rápido). Quem divide a guarda lê e escreve o mesmo dia. Entra na exportação LGPD em `saude_ampliada`. Só organiza; não é diagnóstico.
+
+- **Usada por:** App do tutor
+- **Segurança por linha (RLS):** ligada
+- **Criada em:** `supabase/migrations/20270128000000_diario_saude.sql` (a versão anterior, da branch de Premium, sai em `20270127000000_diario_unificar.sql`)
+
+| Coluna | Tipo | Obrigatória | Padrão | Referência |
+|---|---|---|---|---|
+| `id` | uuid | sim | `gen_random_uuid()` |  |
+| `pet_id` | uuid | sim |  | `pets` |
+| `data` | date | sim | `current_date` |  |
+| `humor` | text |  |  |  |
+| `apetite` | text |  |  |  |
+| `energia` | text |  |  |  |
+| `agua` | text |  |  |  |
+| `sono` | text |  |  |  |
+| `sono_horas` | numeric |  |  |  |
+| `fezes` | text |  |  |  |
+| `fezes_vezes` | smallint |  |  |  |
+| `urina` | text |  |  |  |
+| `coceira` | smallint |  |  |  |
+| `mobilidade` | text |  |  |  |
+| `sintomas` | text[] | sim | `'{}'` |  |
+| `observacao` | text |  |  |  |
+| `foto_path` | text |  |  |  |
+| `criado_por` | uuid |  | `auth.uid()` | `profiles` |
+| `atualizado_por` | uuid |  |  | `profiles` |
 | `criado_em` | timestamp with time zone | sim | `now()` |  |
 | `atualizado_em` | timestamp with time zone | sim | `now()` |  |
 

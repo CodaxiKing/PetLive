@@ -15,6 +15,8 @@ export interface Pet {
   castrado: boolean | null
   foto_url: string | null
   cor_etiqueta: string | null
+  /** Borda da foto (BUSINESS.md 5.46); ausente em respostas de servidor antigo. */
+  borda?: string | null
   /** Texto livre da carteirinha (alergias e condições, veterinário habitual, observações). */
   alergias?: string | null
   veterinario?: string | null

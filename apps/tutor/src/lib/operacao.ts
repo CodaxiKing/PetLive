@@ -37,7 +37,7 @@ export async function consultarOperacao(buscar: typeof fetch = fetch): Promise<R
   try {
     const r = await comLimite(`${URL}/rest/v1/rpc/status_publico`, {
       method: 'POST',
-      headers: { apikey: ANON, Authorization: `Bearer ${ANON}`, 'Content-Type': 'application/json' },
+      headers: { apikey: ANON, 'Content-Type': 'application/json' },
       body: '{}',
     }, 8000, buscar)
     // 4xx é problema de versão ou de chave, não queda: o app segue e os erros aparecem nas telas.

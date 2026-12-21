@@ -56,7 +56,7 @@ const estilos = StyleSheet.create({
   folha: { backgroundColor: colors.white, borderTopLeftRadius: 30, borderTopRightRadius: 30, padding: 24, paddingBottom: 40, gap: 8 },
   titulo: { fontFamily: fontFamily.bold, fontSize: 18, color: colors.black },
   sub: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted },
-  opcao: { minHeight: 52, justifyContent: 'center', borderRadius: 18, borderWidth: 1.5, borderColor: colors.border, paddingHorizontal: 16 },
+  opcao: { minHeight: 52, justifyContent: 'center', borderRadius: 18, backgroundColor: colors.surface, paddingHorizontal: 16 },
   opcaoAtiva: { borderColor: colors.black, backgroundColor: colors.surface },
   opcaoTexto: { fontFamily: fontFamily.semiBold, fontSize: 15, color: colors.black },
 })

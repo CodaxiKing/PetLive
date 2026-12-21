@@ -6,7 +6,7 @@ import { Tocavel } from '../../../src/components/Animacoes'
 import { BotaoPrimario } from '../../../src/components/BotaoPrimario'
 import { ControleSegmentado } from '../../../src/components/ControleSegmentado'
 import { HeroiOnda } from '../../../src/components/HeroiOnda'
-import { Icone } from '../../../src/components/Icone'
+import { Apoio, Aviso, BotaoLinha, Linha, Lista, SecaoRotulo } from '../../../src/components/Design'
 import { Interruptor } from '../../../src/components/Interruptor'
 import { mensagemDeErro } from '../../../src/lib/cacheOffline'
 import { useRecurso } from '../../../src/lib/configApp'
@@ -143,56 +143,29 @@ export default function TelaCompartilhar() {
 
   return (
     <KeyboardAvoidingView style={estilos.tela} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <HeroiOnda titulo="O que incluir?" subtitulo="Compartilhar" altura={200} />
+      <HeroiOnda titulo={`Compartilhar ${pet.sexo === 'femea' ? 'a' : 'o'} ${pet.nome}`} subtitulo="Escolha o que mostrar" />
 
       <ScrollView style={estilos.flex} contentContainerStyle={estilos.conteudo} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-        {!linkLigado ? (
-          <Text style={estilos.pausado}>O envio por link está pausado agora. Tente de novo mais tarde.</Text>
-        ) : null}
-        <Tocavel
-          accessibilityRole="button"
-          onPress={() => router.push(`/pet/${pet.id}/ficha`)}
-          style={estilos.emergencia}
-        >
-          <View style={estilos.flex}>
-            <Text style={estilos.emergenciaTitulo}>Ficha de emergência</Text>
-            <Text style={estilos.emergenciaSub}>Link com prazo para clínica ou cuidador, com QR</Text>
-          </View>
-          <Icone nome="seta" size={18} espessura={2} />
-        </Tocavel>
-        <Tocavel
-          accessibilityRole="button"
-          onPress={() => router.push(`/pet/${pet.id}/cuidador`)}
-          style={[estilos.emergencia, estilos.cuidador]}
-        >
-          <View style={estilos.flex}>
-            <Text style={estilos.emergenciaTitulo}>Cuidador temporário</Text>
-            <Text style={[estilos.emergenciaSub, estilos.cuidadorSub]}>Acesso com prazo para quem vai cuidar, com os remédios do dia</Text>
-          </View>
-          <Icone nome="seta" size={18} espessura={2} />
-        </Tocavel>
-        {pet.tutor_id === user?.id ? (
-          <Tocavel
-            accessibilityRole="button"
-            onPress={() => router.push('/guarda')}
-            style={[estilos.emergencia, estilos.familia]}
-          >
-            <View style={estilos.flex}>
-              <Text style={estilos.emergenciaTitulo}>Dividir os cuidados</Text>
-              <Text style={[estilos.emergenciaSub, estilos.familiaSub]}>Guarda compartilhada com outra conta PetLive</Text>
-            </View>
-            <Icone nome="seta" size={18} espessura={2} />
-          </Tocavel>
-        ) : null}
-        <Text style={estilos.intro}>
-          Escolha o que vai na carteirinha de {pet.nome}. Quem receber vê só isto. Incluídos: {ligadas.size} de {SECOES.length}.
-        </Text>
+        {!linkLigado ? <Aviso titulo="Envio por link pausado" sub="Tente de novo mais tarde." tom="atencao" /> : null}
 
-        {SECOES.map((s) => {
+        <Lista>
+          <Linha titulo="Ficha de emergência" sub="Para clínica ou hotel, com prazo e QR" icone="cruz" tom="perigo" onPress={() => router.push(`/pet/${pet.id}/ficha`)} />
+          <Linha titulo="Cuidador temporário" sub="Acesso com prazo, com os remédios do dia" icone="relogio" tom="azul" onPress={() => router.push(`/pet/${pet.id}/cuidador`)} />
+          <Linha titulo="Cartão do pet" sub="Imagem para as redes" icone="camera" tom="roxo" onPress={() => router.push({ pathname: '/pet/[id]/cartao', params: { id: pet.id } })} />
+          {pet.tutor_id === user?.id ? (
+            <Linha titulo="Família" sub="Cuidar junto com outra conta PetLive" icone="pessoas" tom="roxo" onPress={() => router.push('/guarda')} />
+          ) : null}
+        </Lista>
+
+        <SecaoRotulo texto={`LINK DA CARTEIRINHA · ${ligadas.size} DE ${SECOES.length} ITENS`} />
+        <Text style={estilos.intro}>Quem receber o link vê só o que estiver ligado.</Text>
+
+        <View style={estilos.lista}>
+        {SECOES.map((s, i) => {
           const ligado = ligadas.has(s.chave)
           const texto = s.chave in DICAS ? (s.chave as Texto) : null
           return (
-            <View key={s.chave} style={estilos.item}>
+            <View key={s.chave} style={[estilos.item, i > 0 && estilos.divisoria]}>
               <View style={estilos.itemLinha}>
                 <View style={estilos.flex}>
                   <Text style={estilos.itemTitulo}>{s.titulo}</Text>
@@ -221,42 +194,33 @@ export default function TelaCompartilhar() {
             </View>
           )
         })}
+        </View>
 
-        <Text style={estilos.secao}>O link vale por</Text>
+        <SecaoRotulo texto="O LINK VALE POR" />
         <ControleSegmentado opcoes={PRAZOS.map((h) => `${h} horas`)} ativo={prazo} onSelecionar={setPrazo} />
-        <Text style={estilos.nota}>Abre no navegador, sem login. Você pode cancelar quando quiser e vê quantas vezes foi aberto.</Text>
+        <Apoio texto="Abre no navegador, sem login. Você pode cancelar quando quiser e vê quantas vezes foi aberto." />
 
         {links.length > 0 ? (
           <>
-            <Text style={estilos.secao}>Links ativos</Text>
-            {links.map((l) => (
-              <View key={l.id} style={estilos.link}>
-                <View style={estilos.linkIcone}>
-                  <Icone nome="compartilhar" size={18} />
-                </View>
-                <View style={estilos.flex}>
-                  <Text style={estilos.linkTitulo}>Vale até {quando(l.expira_em)}</Text>
-                  <Text style={estilos.linkSub}>
-                    {l.aberturas === 0 ? 'Ainda não foi aberto' : `Aberto ${l.aberturas} ${l.aberturas === 1 ? 'vez' : 'vezes'}, a última ${quando(l.ultima_abertura_em ?? l.criado_em)}`}
-                  </Text>
-                </View>
-                <Tocavel accessibilityRole="button" accessibilityLabel="Cancelar link" onPress={() => cancelar(l)} style={estilos.linkCancelar}>
-                  <Text style={estilos.linkCancelarTexto}>Cancelar</Text>
-                </Tocavel>
-              </View>
-            ))}
+            <SecaoRotulo texto="LINKS ATIVOS" />
+            <Lista>
+              {links.map((l) => (
+                <Linha
+                  key={l.id}
+                  titulo={`Vale até ${quando(l.expira_em)}`}
+                  sub={l.aberturas === 0 ? 'Ainda não foi aberto' : `Aberto ${l.aberturas} ${l.aberturas === 1 ? 'vez' : 'vezes'}, a última ${quando(l.ultima_abertura_em ?? l.criado_em)}`}
+                  icone="compartilhar"
+                  tom="azul"
+                  direita={<BotaoLinha texto="Cancelar" onPress={() => cancelar(l)} />}
+                />
+              ))}
+            </Lista>
           </>
         ) : null}
       </ScrollView>
 
       <View style={estilos.rodape}>
-        <BotaoPrimario
-          titulo="Continuar"
-          carregando={enviando}
-          desabilitado={!linkLigado}
-          icone={<Icone nome="compartilhar" size={22} espessura={2} />}
-          onPress={continuar}
-        />
+        <BotaoPrimario titulo="Enviar o link da carteirinha" carregando={enviando} desabilitado={!linkLigado} onPress={continuar} />
       </View>
     </KeyboardAvoidingView>
   )
@@ -266,31 +230,16 @@ const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   centro: { alignItems: 'center', justifyContent: 'center' },
   flex: { flex: 1, minWidth: 0 },
-  conteudo: { paddingHorizontal: 24, paddingBottom: 24, gap: 10 },
-  pausado: {
-    fontFamily: fontFamily.bold,
-    fontSize: 13,
-    color: '#8A6414',
-    backgroundColor: '#FFF0C9',
-    borderRadius: 16,
-    overflow: 'hidden',
-    paddingVertical: 10,
-    paddingHorizontal: 14,
-  },
-  emergencia: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#FDE0E6', borderRadius: 24, paddingVertical: 14, paddingHorizontal: 18 },
-  emergenciaTitulo: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.black },
-  cuidador: { backgroundColor: colors.primarySurface },
-  cuidadorSub: { color: colors.primaryDeep },
-  familia: { backgroundColor: colors.premiumSurface },
-  familiaSub: { color: colors.premiumText },
-  emergenciaSub: { fontFamily: fontFamily.regular, fontSize: 13, color: '#A3324F' },
-  intro: { fontFamily: fontFamily.regular, fontSize: 15, lineHeight: 22, color: '#566070', marginBottom: 2 },
-  item: { backgroundColor: colors.surface, borderRadius: 24, paddingVertical: 12, paddingHorizontal: 16, gap: 10 },
+  conteudo: { paddingHorizontal: 20, paddingTop: 4, paddingBottom: 24, gap: 12 },
+  intro: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted, marginTop: -4, marginLeft: 4 },
+  lista: { backgroundColor: colors.surface, borderRadius: 22, paddingHorizontal: 16 },
+  item: { paddingVertical: 12, gap: 10 },
+  divisoria: { borderTopWidth: 1, borderTopColor: colors.border },
   itemLinha: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   itemTitulo: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.black },
-  itemDescricao: { fontFamily: fontFamily.regular, fontSize: 13, color: '#566070' },
+  itemDescricao: { fontFamily: fontFamily.regular, fontSize: 13, color: colors.textMuted },
   itemCampo: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.background,
     borderRadius: 16,
     paddingHorizontal: 14,
     paddingVertical: 10,
@@ -298,13 +247,5 @@ const estilos = StyleSheet.create({
     fontSize: 14,
     color: colors.black,
   },
-  secao: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black, marginTop: 10 },
-  nota: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 17, color: '#566070' },
-  link: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.primarySurface, borderRadius: 22, padding: 12 },
-  linkIcone: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
-  linkTitulo: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.black },
-  linkSub: { fontFamily: fontFamily.regular, fontSize: 12, color: '#2B3A4A' },
-  linkCancelar: { paddingVertical: 8, paddingHorizontal: 12, borderRadius: 999, backgroundColor: colors.white },
-  linkCancelarTexto: { fontFamily: fontFamily.bold, fontSize: 12, color: '#B3173A' },
-  rodape: { paddingHorizontal: 24, paddingTop: 12, paddingBottom: 28 },
+  rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28 },
 })

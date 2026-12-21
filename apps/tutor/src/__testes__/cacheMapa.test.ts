@@ -10,6 +10,7 @@ const { dados, storage } = vi.hoisted(() => {
 });
 vi.mock('@react-native-async-storage/async-storage', () => ({ default: storage }));
 vi.mock('../lib/supabase', () => ({ supabase: {} }));
+vi.mock('../mapa/mapaGoogle', () => ({ buildTemMapaGoogle: () => false }));
 const consulta: ConsultaMapa = { usuario: 'tutor-a', lat: -22.76, lng: -43.45, raioKm: 3, categoria: 'todos', busca: '' };
 const lugar = { id: 'local-a', nome: 'Petshop', categoria: 'petshop', fonte: 'osm', lat: -22.76, lng: -43.45 } as Lugar;
 beforeEach(() => { dados.clear(); vi.clearAllMocks(); vi.useRealTimers(); });
@@ -38,6 +39,11 @@ describe('cópia offline do mapa', () => {
     await guardarMapa(consulta, [{ ...lugar, fonte: 'google' }]);
     await guardarMapa({ ...consulta, usuario: '' }, [lugar]);
     expect(storage.setItem).not.toHaveBeenCalled();
+  });
+  it('no modo Google guarda só os lugares que não são do Google', async () => {
+    await guardarMapa(consulta, [{ ...lugar, id: 'g', fonte: 'google' }, { ...lugar, fonte: 'tutor' }]);
+    const copia = await lerMapa(consulta);
+    expect(copia?.lugares.map((l) => [l.id, l.fonte])).toEqual([[lugar.id, 'tutor']]);
   });
   it('descarta cópias corrompidas, inválidas ou com mais de sete dias', async () => {
     dados.set('petlive-cache:mapa-v2:tutor-a', '{');

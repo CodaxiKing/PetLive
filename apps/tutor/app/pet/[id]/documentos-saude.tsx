@@ -1,10 +1,10 @@
 import { useCallback, useState } from 'react'
 import { ActivityIndicator, Alert, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import * as DocumentPicker from 'expo-document-picker'
-import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
-import { BotaoPrimario } from '../../../src/components/BotaoPrimario'
+import { useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { Campo } from '../../../src/components/Campo'
 import { HeroiOnda } from '../../../src/components/HeroiOnda'
+import { alturaRodape, Apoio, Linha, Lista, RodapeFixo, SecaoRotulo } from '../../../src/components/Design'
 import { escolherFoto } from '../../../src/pets/CampoFoto'
 import { usePets } from '../../../src/pets/PetsProvider'
 import { useAuth } from '../../../src/auth/AuthProvider'
@@ -40,6 +40,8 @@ export default function DocumentosSaude() {
   const [tipo, setTipo] = useState<TipoDocumentoSaude>('cartao_vacina')
   const [titulo, setTitulo] = useState('')
   const [data, setData] = useState(hojeComoCampo())
+  // Filtro da lista de salvos: null mostra todos.
+  const [filtro, setFiltro] = useState<TipoDocumentoSaude | null>(null)
 
   const recarregar = useCallback(() => {
     if (!id) return
@@ -127,13 +129,43 @@ export default function DocumentosSaude() {
     } },
   ])
 
+  const tiposSalvos = (Object.keys(ROTULOS) as TipoDocumentoSaude[]).filter((t) => documentos.some((d) => d.tipo === t))
+  const mostrados = filtro ? documentos.filter((d) => d.tipo === filtro) : documentos
+
   return (
     <View style={estilos.tela}>
-      <HeroiOnda titulo="Documentos de saúde" subtitulo={pet?.nome ?? 'Pet'} altura={210} />
-      <ScrollView contentContainerStyle={estilos.conteudo} keyboardShouldPersistTaps="handled">
-        <Text style={estilos.ajuda}>Guarde fotos ou PDFs do cartão de vacina, de exames, receitas, laudos e certificados. Os arquivos ficam privados e só você pode acessá-los.</Text>
-        <Text style={estilos.rotulo}>Tipo de documento</Text>
-        <View style={estilos.tipos}>
+      <HeroiOnda titulo="Exames e documentos" subtitulo={pet?.nome ?? 'Pet'} />
+      <ScrollView contentContainerStyle={[estilos.conteudo, { paddingBottom: alturaRodape() + 12 }]} keyboardShouldPersistTaps="handled">
+        {tiposSalvos.length > 1 ? (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={estilos.tipos}>
+            {[null, ...tiposSalvos].map((opcao) => (
+              <Pressable key={opcao ?? 'todos'} accessibilityRole="radio" accessibilityState={{ selected: filtro === opcao }} onPress={() => setFiltro(opcao)} style={[estilos.tipo, filtro === opcao && estilos.tipoAtivo]}>
+                <Text style={[estilos.tipoTexto, filtro === opcao && estilos.tipoTextoAtivo]}>{opcao ? ROTULOS[opcao] : 'Todos'}</Text>
+              </Pressable>
+            ))}
+          </ScrollView>
+        ) : null}
+
+        {carregando ? <ActivityIndicator color={colors.primaryDeep} /> : (
+          <Lista>
+            {mostrados.length === 0 ? <Linha titulo={`Nenhum documento salvo para ${pet?.nome ?? 'este pet'}`} sub="Adicione fotos ou PDFs abaixo." /> : null}
+            {mostrados.map((doc) => (
+              <Pressable key={doc.id} accessibilityHint="Segure para remover" onLongPress={() => remover(doc)}>
+                <Linha
+                  titulo={doc.titulo}
+                  sub={`${ROTULOS[doc.tipo] ?? 'Documento'} · ${dataParaExibicao(doc.realizado_em)} · ${ehPdf(doc.arquivo_path) ? 'PDF' : 'Foto'}`}
+                  icone={ehPdf(doc.arquivo_path) ? 'documento' : 'camera'}
+                  tom="saude"
+                  rotuloAcessivel={`Abrir ${doc.titulo}`}
+                  onPress={() => { void abrir(doc) }}
+                />
+              </Pressable>
+            ))}
+          </Lista>
+        )}
+
+        <SecaoRotulo texto="NOVO DOCUMENTO" />
+        <View style={estilos.tiposQuebra}>
           {(Object.keys(ROTULOS) as TipoDocumentoSaude[]).map((opcao) => (
             <Pressable key={opcao} accessibilityRole="radio" accessibilityState={{ selected: tipo === opcao }} onPress={() => setTipo(opcao)} style={[estilos.tipo, tipo === opcao && estilos.tipoAtivo]}>
               <Text style={[estilos.tipoTexto, tipo === opcao && estilos.tipoTextoAtivo]}>{ROTULOS[opcao]}</Text>
@@ -142,50 +174,21 @@ export default function DocumentosSaude() {
         </View>
         <Campo rotulo="Nome (opcional)" placeholder={EXEMPLOS_DOCUMENTO[tipo]} value={titulo} onChangeText={setTitulo} />
         <Campo rotulo="Data do documento" mascara="data" placeholder="dd/mm/aaaa" value={data} onChangeText={setData} />
-        <BotaoPrimario titulo="Adicionar foto ou PDF" icone={<Text style={estilos.mais}>＋</Text>} onPress={perguntarImagem} carregando={enviando} />
         {tipo === 'cartao_vacina' && user && pet?.tutor_id === user.id ? <FotografarCartao key={`${user.id}:${id}`} tutorId={user.id} petId={id} titulo={titulo} data={data} onSalvo={() => { setTitulo(''); setData(hojeComoCampo()); recarregar(); }} /> : null}
-
-        <Text style={estilos.secao}>Salvos</Text>
-        {carregando ? <ActivityIndicator color={colors.primaryDeep} /> : documentos.length === 0 ? (
-          <Text style={estilos.vazio}>Nenhum documento salvo para {pet?.nome ?? 'este pet'}.</Text>
-        ) : documentos.map((doc) => (
-          <View key={doc.id} style={estilos.documento}>
-            <Pressable accessibilityRole="button" onPress={() => { void abrir(doc) }} style={estilos.detalhe}>
-              <Text style={estilos.categoria}>{ROTULOS[doc.tipo] ?? 'Documento'}{ehPdf(doc.arquivo_path) ? ' · PDF' : ''}</Text>
-              <Text style={estilos.titulo}>{doc.titulo}</Text>
-              <Text style={estilos.data}>{dataParaExibicao(doc.realizado_em)} · Toque para abrir</Text>
-            </Pressable>
-            <Pressable accessibilityRole="button" accessibilityLabel={`Remover ${doc.titulo}`} onPress={() => remover(doc)} hitSlop={10}>
-              <Text style={estilos.remover}>Remover</Text>
-            </Pressable>
-          </View>
-        ))}
+        <Apoio texto="Cartão de vacina, exames, receitas, laudos e certificados. Os arquivos ficam privados e só você pode acessá-los. Segure um documento para remover." />
       </ScrollView>
-      <View style={estilos.rodape}>
-        <BotaoPrimario titulo="Voltar ao pet" onPress={() => router.back()} />
-      </View>
+      <RodapeFixo titulo="Adicionar foto ou PDF" onPress={perguntarImagem} carregando={enviando} />
     </View>
   )
 }
 
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
-  conteudo: { padding: 24, paddingBottom: 120, gap: 12 },
-  ajuda: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 21, color: colors.textMuted },
-  rotulo: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.black, marginTop: 4 },
-  tipos: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  tipo: { borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.white, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 9 },
+  conteudo: { paddingHorizontal: 20, paddingTop: 4, gap: 12 },
+  tipos: { gap: 8 },
+  tiposQuebra: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  tipo: { backgroundColor: colors.white, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 9 },
   tipoAtivo: { borderColor: colors.black, backgroundColor: colors.black },
   tipoTexto: { fontFamily: fontFamily.semiBold, fontSize: 13, color: colors.black },
   tipoTextoAtivo: { color: colors.white },
-  mais: { fontSize: 20, color: colors.black },
-  secao: { fontFamily: fontFamily.bold, fontSize: 18, color: colors.black, marginTop: 12 },
-  vazio: { fontFamily: fontFamily.regular, fontSize: 14, color: colors.textMuted },
-  documento: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.surface, borderRadius: 22, padding: 16 },
-  detalhe: { flex: 1, gap: 3 },
-  categoria: { fontFamily: fontFamily.bold, fontSize: 11, color: colors.premiumText, textTransform: 'uppercase' },
-  titulo: { fontFamily: fontFamily.semiBold, fontSize: 15, color: colors.black },
-  data: { fontFamily: fontFamily.regular, fontSize: 12, color: colors.textMuted },
-  remover: { fontFamily: fontFamily.semiBold, fontSize: 12, color: colors.danger },
-  rodape: { paddingHorizontal: 24, paddingTop: 12, paddingBottom: 28, backgroundColor: colors.background },
 })

@@ -155,7 +155,9 @@ export default function RevisarVacinas() {
               </>
             ) : null}
             <Text style={estilos.nota}>
-              A foto não foi guardada. Restam {leitura.restantes} {leitura.restantes === 1 ? 'leitura' : 'leituras'} neste mês.
+              {leitura.gratis
+                ? 'A foto não foi guardada. Esta foi a sua leitura grátis; com o Premium são 10 por mês.'
+                : `A foto não foi guardada. Restam ${leitura.restantes} ${leitura.restantes === 1 ? 'leitura' : 'leituras'} neste mês.`}
             </Text>
           </>
         )}
@@ -179,7 +181,7 @@ export default function RevisarVacinas() {
 
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
-  conteudo: { paddingHorizontal: 24, paddingBottom: 24, gap: 12 },
+  conteudo: { paddingHorizontal: 20, paddingBottom: 24, gap: 12 },
   texto: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: colors.textMuted },
   cartao: { backgroundColor: colors.healthSurface, borderRadius: 24, padding: 14, gap: 10 },
   cartaoFora: { backgroundColor: colors.surface, opacity: 0.7 },
@@ -200,5 +202,5 @@ const estilos = StyleSheet.create({
   jaCadastrada: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.surface, borderRadius: 18, paddingVertical: 12, paddingHorizontal: 14 },
   jaTexto: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.textMuted },
   erro: { fontFamily: fontFamily.medium, fontSize: 13, color: colors.danger },
-  rodape: { paddingHorizontal: 24, paddingTop: 12, paddingBottom: 28 },
+  rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28 },
 });

@@ -51,11 +51,11 @@ function Editor({ pet }: { pet: Pet }) {
     if (foto === null) {
       await removerFoto(pet.id)
     } else if (foto) {
-      const url = await salvarFoto(pet.id, foto)
-      if (!url) {
+      const envio = await salvarFoto(pet.id, foto)
+      if (!envio.url) {
         Alert.alert(
           'Foto não enviada',
-          'As alterações foram salvas, mas a foto não subiu. Tente de novo em Editar pet.',
+          `As alterações foram salvas, mas a foto não subiu: ${envio.erro} Tente de novo em Editar pet.`,
         )
       }
     }

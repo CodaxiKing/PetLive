@@ -26,6 +26,8 @@ describe('widget vinculado à conta', () => {
     m.get.mockRejectedValueOnce(new Error('armazenamento indisponível'));
     expect(await ocultarRemedio()).toBe(true);
     m.get.mockResolvedValueOnce(null);
+    expect(await ocultarRemedio()).toBe(true);
+    m.get.mockResolvedValueOnce('0');
     expect(await ocultarRemedio()).toBe(false);
   });
   it('preserva confirmação salva e bloqueia cache antigo quando a limpeza local falha', async () => {

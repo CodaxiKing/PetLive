@@ -388,7 +388,7 @@ const estilos = StyleSheet.create({
     justifyContent: 'center',
   },
   petChipTexto: { fontSize: 14, fontFamily: fontFamily.semiBold, color: colors.black },
-  corpo: { paddingHorizontal: 24, gap: 12 },
+  corpo: { paddingHorizontal: 20, gap: 12 },
   pergunta: { fontSize: 16, fontFamily: fontFamily.bold, color: colors.black },
   grade: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   cartaoTipoLugar: { width: '48%', flexGrow: 1 },

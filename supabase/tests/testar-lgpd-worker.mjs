@@ -27,6 +27,8 @@ for (const legado of [true, false]) {
     await db.exec(sql); await db.exec(sql);
     const scheduler=await readFile(new URL('../migrations/20270109030000_lgpd_agendamento.sql',import.meta.url),'utf8');
     await db.exec(scheduler);await db.exec(scheduler);
+    const chavesNovas=await readFile(new URL('../migrations/20270126000000_chaves_novas_agendamentos.sql',import.meta.url),'utf8');
+    await db.exec(chavesNovas);await db.exec(chavesNovas);
     await db.exec('set role service_role');
     await q('select lgpd_worker_disparar()'); // Desligado: não consulta Vault/rede.
     await assert.rejects(q('select lgpd_worker_agendar()'),/Instale/);
@@ -102,6 +104,10 @@ for (const legado of [true, false]) {
     await q('select lgpd_worker_disparar()');
     await db.exec('reset role');
     assert.equal((await q('select url from net.chamadas'))[0].url, 'https://fixture.supabase.co/functions/v1/lgpd-delete');
+    // Chave nova (sb_secret_) não é JWT: vai só no apikey.
+    const cabecalhos=(await q('select headers from net.chamadas'))[0].headers;
+    assert.equal(cabecalhos.apikey, 'chave-ficticia-do-teste-sem-valor');
+    assert.equal(cabecalhos.Authorization, undefined);
     await db.exec(`update vault.decrypted_secrets set decrypted_secret='https://outro-destino.invalid' where name='project_url';set role service_role`);
     await assert.rejects(q('select lgpd_worker_disparar()'), /indisponível/);
     console.log(`OK LGPD ${legado ? 'legado' : 'app'}: flag, conta, prazo, idempotência, lease/retry, uploads, conclusão e cancelamento.`);

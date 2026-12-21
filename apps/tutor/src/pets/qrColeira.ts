@@ -1,4 +1,5 @@
-import { supabase } from '../lib/supabase';
+import { supabase } from '../lib/supabase';
+import { SITE } from '../lib/site';
 
 export type QrPet = { pet_id: string; code: string; show_photo: boolean; show_phone: boolean; show_allergies: boolean; show_microchip: boolean; active: boolean };
 export async function carregarQr(pet: string): Promise<QrPet | null> {
@@ -12,6 +13,5 @@ export async function salvarQr(pet: string, campos: Pick<QrPet, 'show_photo' | '
   return data as QrPet;
 }
 export function urlQr(codigo: string): string {
-  const site = (process.env.EXPO_PUBLIC_SITE_URL || 'https://petlive.app').replace(/\/$/, '');
-  return `${site}/p/${encodeURIComponent(codigo)}`;
+  return `${SITE}/p/${encodeURIComponent(codigo)}`;
 }

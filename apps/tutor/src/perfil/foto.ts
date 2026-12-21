@@ -1,5 +1,6 @@
 import * as Crypto from 'expo-crypto';
 import { supabase } from '../lib/supabase';
+import { lerBytesArquivo } from '../lib/bytesArquivo';
 
 const BUCKET = 'perfis';
 const TIPOS = ['image/jpeg', 'image/png', 'image/webp'];
@@ -18,11 +19,12 @@ export async function enviarFotoPerfil(
   if (!TIPOS.includes(tipo)) throw new Error('Escolha uma imagem JPEG, PNG ou WebP.');
   let bytes: ArrayBuffer;
   try {
-    bytes = await (await fetch(foto.uri)).arrayBuffer();
+    bytes = await lerBytesArquivo(foto.uri);
   } catch {
     throw new Error('Não deu para ler a foto escolhida. Tente outra.');
   }
-  if (!bytes.byteLength || bytes.byteLength > 5 * 1024 * 1024) throw new Error('A foto deve ter até 5 MB.');
+  if (!bytes.byteLength) throw new Error('Não deu para ler a foto escolhida. Tente outra.');
+  if (bytes.byteLength > 5 * 1024 * 1024) throw new Error('A foto deve ter até 5 MB.');
   const extensao = tipo === 'image/png' ? 'png' : tipo === 'image/webp' ? 'webp' : 'jpg';
   const caminho = `${tutorId}/${Crypto.randomUUID()}.${extensao}`;
 

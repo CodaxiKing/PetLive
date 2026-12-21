@@ -1,4 +1,5 @@
-import { supabase } from '../lib/supabase';
+import { supabase } from '../lib/supabase';
+import { SITE } from '../lib/site';
 import type { Especie } from '../pets/types';
 import type { PermissaoGuarda } from './permissoes';
 
@@ -39,10 +40,9 @@ export type Cuidadores = {
   pessoas: { user_id: string; nome: string; voce: boolean; desde: string; permissao?: PermissaoGuarda }[];
 };
 
-export type TipoAtividade = 'vacina' | 'vermifugo' | 'peso' | 'consulta' | 'remedio' | 'dose';
+export type TipoAtividade = 'vacina' | 'vermifugo' | 'peso' | 'consulta' | 'remedio' | 'dose' | 'diario';
 export type Atividade = { id: string; pet_id: string; autor_id: string | null; tipo: TipoAtividade; resumo: string; criado_em: string };
 
-const SITE = (process.env.EXPO_PUBLIC_SITE_URL || 'https://petlive.app').replace(/\/$/, '');
 
 /** Link que vai no convite para quem ainda não tem o app. */
 export function linkConvite(token: string): string {

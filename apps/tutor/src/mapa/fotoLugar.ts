@@ -1,4 +1,5 @@
 import * as Crypto from 'expo-crypto';
+import { lerBytesArquivo } from '../lib/bytesArquivo';
 import { supabase } from '../lib/supabase';
 
 /**
@@ -56,7 +57,7 @@ export async function meuEnvio(lugarId: string): Promise<EnvioFoto | null> {
 export async function enviarFotoLugar(userId: string, lugarId: string, foto: { uri: string; mimeType?: string | null }): Promise<void> {
   const tipo = foto.mimeType ?? 'image/jpeg';
   if (!['image/jpeg', 'image/png', 'image/webp'].includes(tipo)) throw new Error('Escolha uma imagem JPEG, PNG ou WebP.');
-  const bytes = await (await fetch(foto.uri)).arrayBuffer();
+  const bytes = await lerBytesArquivo(foto.uri);
   if (!bytes.byteLength || bytes.byteLength > 5 * 1024 * 1024) throw new Error('A foto deve ter até 5 MB.');
   const caminho = `${userId}/${Crypto.randomUUID()}.${tipo === 'image/png' ? 'png' : tipo === 'image/webp' ? 'webp' : 'jpg'}`;
   const envios = supabase.storage.from(BUCKET_ENVIOS);

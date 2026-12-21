@@ -1,14 +1,27 @@
 import { supabase } from '../lib/supabase'
 import { normalizarDiario, validarDiario, type DadosDiario, type RegistroDiario } from './diarioRegras'
+import { lerBytesArquivo } from '../lib/bytesArquivo'
 
 const COLUNAS =
-  'id, pet_id, data, humor, apetite, energia, agua, sono, sono_horas, fezes, fezes_vezes, urina, coceira, mobilidade, sintomas, observacao, foto_path, criado_por, atualizado_por'
+  'id, pet_id, data, humor, apetite, energia, agua, sono, sono_horas, fezes, fezes_vezes, urina, coceira, mobilidade, sintomas, observacao, foto_path, temperatura, umidade, desencadeadores, criado_por, atualizado_por'
 
-type Linha = Omit<RegistroDiario, 'sono_horas' | 'sintomas'> & { sono_horas: number | string | null; sintomas: string[] | null }
+type Linha = Omit<RegistroDiario, 'sono_horas' | 'sintomas' | 'temperatura' | 'desencadeadores'> & {
+  sono_horas: number | string | null
+  sintomas: string[] | null
+  temperatura?: number | string | null
+  desencadeadores?: string[] | null
+}
 
 function lerLinha(l: Linha): RegistroDiario {
   // numeric chega como texto pelo PostgREST.
-  return { ...l, sono_horas: l.sono_horas == null ? null : Number(l.sono_horas), sintomas: l.sintomas ?? [] }
+  return {
+    ...l,
+    sono_horas: l.sono_horas == null ? null : Number(l.sono_horas),
+    sintomas: l.sintomas ?? [],
+    temperatura: l.temperatura == null ? null : Number(l.temperatura),
+    umidade: l.umidade ?? null,
+    desencadeadores: l.desencadeadores ?? [],
+  }
 }
 
 /** Registros do pet a partir de `desde` ('YYYY-MM-DD'), do mais novo para o mais antigo. */
@@ -81,7 +94,7 @@ export async function apagarDia(registro: Pick<RegistroDiario, 'id' | 'foto_path
 export async function enviarFotoDiario(usuarioId: string, petId: string, uri: string, mimeType?: string): Promise<string> {
   const extensao = mimeType?.includes('png') ? 'png' : mimeType?.includes('webp') ? 'webp' : 'jpg'
   const caminho = `${usuarioId}/diario/${petId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${extensao}`
-  const bytes = await (await fetch(uri)).arrayBuffer()
+  const bytes = await lerBytesArquivo(uri)
   if (bytes.byteLength > 10 * 1024 * 1024) throw new Error('A foto deve ter no máximo 10 MB.')
   const { error } = await supabase.storage
     .from('anexos')

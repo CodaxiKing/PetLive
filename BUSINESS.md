@@ -208,6 +208,9 @@ Em uma frase: a carteira de saúde do pet, com lembretes e um mapa de lugares pe
 
 ### 4.3 Painel do lojista (computador), Fase 3
 
+- **Modelo de negócio da conta** (seção 5.49): perguntado no primeiro login, define quantas lojas cabem na conta e quais menus aparecem. Muda em Minha conta.
+- **Visão geral** com a situação do cadastro, o que espera resposta e os números dos últimos 30 dias. Quem tem mais de uma loja vê todas lado a lado em **Minhas lojas**.
+- **Cadastro e configurações da loja pelo site:** dados, endereço, atendimento, retirada e entrega, horários, folgas, documentos e envio para análise.
 - Solicitações com lista e detalhe, aceite e resposta.
 - Catálogo em tabela, cadastro e edição de produto, importação por planilha.
 - Serviços, agenda semanal, recebimentos e configurações.
@@ -355,7 +358,7 @@ O PetLive organiza informações e não substitui o atendimento veterinário. Es
 > **Minha assinatura (tela 100):** mostra o plano, a renovação, a forma de pagamento, **mudar para mensal**, **atualizar pagamento** e **cancelar**. Ao cancelar, o app diz que o Premium vale até o fim do período pago e o que muda depois.
 
 - Teste grátis de `[7]` dias para quem nunca assinou. Cobrança avisada `[2]` dias antes.
-- Planos mensal e anual, pagos por Pix ou cartão pelo Asaas.
+- Planos mensal e anual, vendidos só pela loja de apps (Google Play e App Store). O app mostra os planos que a loja oferecer: o anual aparece quando o produto anual existir na loja, com a economia sobre 12 meses do mensal.
 - **A validar:** a Apple e o Google costumam exigir a compra da própria loja para recursos digitais vendidos dentro do app, e essas regras mudaram no Brasil. Confirmar a política vigente antes de lançar o Premium. A regra vale só para o Premium: pedidos de produtos e serviços físicos não são afetados.
 - Falha de cobrança: novas tentativas por `[3]` dias. Sem sucesso, o plano volta a Grátis no fim do período já pago.
 - Cancelar mantém o Premium até o fim do período pago.
@@ -449,7 +452,7 @@ O PetLive organiza informações e não substitui o atendimento veterinário. Es
 - **Mesma vacina com outra data é dose nova**, por exemplo o reforço do ano seguinte, e entra como nova. Se todas as vacinas lidas já estiverem cadastradas, a tela avisa "O Rex já tem todas estas vacinas" e não há nada a salvar. Se o tutor desmarcar uma nova, ela também não é salva.
 - O app avisa que a leitura pode errar. O histórico salvo é igual ao registrado à mão.
 - A imagem é guardada no armazenamento privado do pet **só se o tutor permitir** (como anexo). A cópia no serviço de leitura é apagada logo após o processamento e **não é usada para treinar modelos**.
-- Limite de **10** leituras por mês no Premium (falha na leitura não conta). Sem Premium, a tela mostra o convite para assinar. Falha na leitura leva ao registro manual.
+- Limite de **10** leituras por mês no Premium (falha na leitura não conta). **O plano grátis tem 1 leitura por conta**, para preencher as vacinas do primeiro pet; depois dela a tela mostra o convite para assinar. Guardar a foto como anexo continua só no Premium. Falha na leitura leva ao registro manual.
 
 ### 5.23 Adoção (Fase 2)
 
@@ -715,6 +718,46 @@ O PetLive organiza informações e não substitui o atendimento veterinário. Es
 - **Plano.** A guarda usa o Premium do titular, e quem foi convidado não precisa de Premium. Se o Premium do titular acabar, a guarda fica **suspensa** (as pessoas veem o aviso e não acessam o pet) e volta sozinha quando o plano for reativado.
 - **Privacidade.** Cada alteração fica registrada com autor e horário. O titular vê quem tem acesso a cada pet e desde quando.
 
+### 5.46 Conquistas e bordas da foto do pet (Fase 2)
+
+- **Conquista** é um marco do pet que **fica para sempre**, diferente do selo de cuidado (5.27), que some quando a condição deixa de valer. Continua **sem ranking, sem pontos e sem aviso de cobrança**.
+- Conquistas: **Primeira vacina**, **Primeira pesagem**, **Primeira consulta**, **Primeira memória** (marco na linha do tempo), **Primeiro passeio**, **10 passeios**, **30 doses dadas**, **Carteirinha completa** e **1 ano juntos**. O servidor registra as novas quando o tutor abre a tela; pet em memória mantém as que tinha.
+- **Borda** é a moldura da foto do pet, mostrada no avatar, nos cartões do Início e da aba Pets. São 13: **3 livres** (sem borda, Céu e Lilás), **5 de conquista** (Saúde com a primeira vacina, Explorador com 10 passeios, Cuidadoso com 30 doses, Ouro com a carteirinha completa e Veterano com 1 ano) e **5 só do Premium** (Arco-íris, Noite, Coral, Esmeralda e Festa).
+- **Premium abre a coleção inteira**, inclusive as de conquista. Vale o plano do **titular** do pet, também para a família da guarda compartilhada.
+- A regra é conferida **no servidor**. Quando o Premium acaba, as bordas que só ele liberava saem dos pets; as conquistadas ficam.
+- O que protege o pet nunca fica atrás de assinatura: o Premium vende a aparência, não a conquista.
+
+### 5.47 Retrospectiva do ano do pet (Fase 2)
+
+- Resumo do ano de cada pet: passeios, quilômetros e tempo de passeio, vacinas, consultas, doses dadas, peso no começo e no fim do ano, memórias da linha do tempo e conquistas do ano. Só aparecem os números maiores que zero; ano sem registros mostra um estado vazio.
+- **Imagem para compartilhar** nos formatos Stories e Post, com a foto e a borda do pet, o nome, o ano e até quatro destaques. Segue a regra do cartão do pet (5.35): **sem peso, telefone, endereço ou vacinas em detalhe**; os registros de saúde entram somados em "cuidados registrados". O tutor vê a prévia antes de compartilhar.
+- Os passeios vêm do aparelho, como no histórico. Pet em memória recebe um texto neutro, sem tom de festa.
+- Grátis para todos. Sem ranking e sem comparação entre tutores.
+
+### 5.48 Primeiros passos e entrada no app (Fase 1)
+
+- **Boas-vindas em três páginas:** lembretes que avisam, SOS com clínica 24 h e carteirinha para o veterinário. Começar e Já tenho conta ficam sempre à vista.
+- **Primeiros passos no Início:** cartão com três tarefas e progresso para o pet escolhido: registrar a primeira vacina, ligar a rotina de cuidados e salvar o veterinário. Some quando tudo está feito ou quando o tutor dispensa (a dispensa fica no aparelho).
+- **Menos coisa à vista:** no Início, uma entrada só, **Cuidados**, leva a lembretes, remédios e rotina. A tela de atalhos é agrupada por assunto. No Perfil, Minhas solicitações, Meus eventos e Plano e seguro pet só aparecem quando há algo neles.
+
+### 5.49 Modelo de negócio do lojista (Fase 3)
+
+- No **primeiro login** do painel, antes de qualquer tela, a conta responde duas perguntas: o **tamanho** do negócio e **o que oferece**. A resposta fica na conta (não na loja), vale para o site e para o app do lojista e pode ser mudada em **Minha conta**.
+- **Tamanho (porte):**
+
+| Porte | Lojas na conta | O que muda |
+|---|---|---|
+| Uma loja | 1 | Painel de uma loja só, sem troca de unidade |
+| Mais de uma loja | até 5 | Seletor de loja, tela **Minhas lojas** com os números de todas lado a lado, cadastro de novas unidades |
+| Trabalho por conta própria | 1 perfil | Só serviços: sem vitrine de produtos e sem entrega |
+
+- **O que oferece (ramos):** petshop, clínica veterinária, banho e tosa, creche, hotelzinho, passeador e outro. Marca-se um ou mais. Os ramos sugerem o tipo da loja nova e ligam os tipos de serviço que ela pode criar: por horário (clínica, banho e tosa, outro), creche por dia, hospedagem por diária e passeio.
+- **Com a loja escolhida, vale o cadastro dela:** o menu de produtos aparece se a loja vende produtos, serviços e agenda se oferece serviços, e emergências só em clínica. Sem loja cadastrada, valem os ramos da conta.
+- **O limite de lojas é conferido no servidor.** Quem escolheu uma loja só e tenta cadastrar a segunda recebe o aviso para mudar o modelo. Não dá para reduzir o porte enquanto a conta tiver mais lojas do que o novo porte permite.
+- Conta que cadastrou loja antes de existir a pergunta segue com o limite antigo de 5 até responder.
+- **O que cada pessoa da equipe vê:** dono e gerente mudam cadastro, catálogo, horários e veem o valor dos pedidos concluídos; a equipe atende solicitações, vê a agenda e acerta o estoque, sem ver faturamento nem documentos.
+- **A loja vê do tutor só o primeiro nome e o pet.** Telefone e e-mail não aparecem nos pedidos; o contato é pelo chat. O endereço aparece só em entrega e passeio. Pedido que ainda espera o Pix não chega à loja.
+
 ---
 
 ## 6. Modelos de reserva por serviço (Fase 3)
@@ -839,13 +882,15 @@ A divisão abaixo é uma **proposta para validar**. Regra geral: tudo que proteg
 | Widget e atalhos | `[a definir]` | Sim |
 | Linha do tempo | Marcos e até `[x]` fotos | Fotos sem limite `[a definir]` |
 | Cartão do pet | 1 tema | Todos os temas |
+| Retrospectiva do ano do pet (5.47) | Sim | Sim |
+| Conquistas e bordas da foto do pet (5.46) | Conquistas, 3 bordas livres e as 5 de conquista | Todas as 13 bordas |
 | Ficha de emergência por link | Sim | Sim |
 | Modo memorial | Sim | Sim |
 | Pet sênior e escala de qualidade de vida | Sim | Sim, mais o resumo em PDF para o veterinário |
 | Álbum impresso (Fase 3) | Compra avulsa | Compra avulsa com desconto `[a definir]` |
 | Reconhecer o pet por foto (Fase 5) | Sim | Sim |
 | Checklist de viagem | Lista | Lista e PDF |
-| **Ler cartão de vacina por foto** | Não (mostra o convite) | `[x]` leituras por mês |
+| **Ler cartão de vacina por foto** | 1 leitura por conta, depois o convite | 10 leituras por mês |
 | Anexos de exames e carteira em PDF | Não | Sim |
 | Guarda compartilhada (dividir os cuidados de um ou mais pets) | Não | Sim, até `[4]` pessoas por pet |
 | Cuidador temporário | `[1]` acesso ativo `[a definir]` | Vários acessos |

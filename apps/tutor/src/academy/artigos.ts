@@ -1,0 +1,232 @@
+/**
+ * Artigos que vêm no app (funcionam sem internet desde a instalação).
+ * Os publicados em academy_artigos com o mesmo id substituem estes.
+ *
+ * Regras do conteúdo: texto curto e prático, sem doses, marcas ou
+ * diagnóstico; sempre indicar quando procurar o veterinário.
+ * IMPORTANTE: precisam de revisão veterinária antes do lançamento
+ * (revisado_por null mostra "Revisão veterinária pendente").
+ */
+import type { Artigo } from './regras'
+
+const base = { revisado_por: null, crmv: null, atualizado_em: '2026-12-20', racas: [] as string[], condicoes: [] as string[], idade_min_meses: null, idade_max_meses: null }
+
+export const ARTIGOS_EMBUTIDOS: Artigo[] = [
+  {
+    ...base,
+    id: 'vacinas-basicas',
+    categoria: 'saude',
+    titulo: 'Vacinas: por que manter em dia',
+    resumo: 'O que as vacinas protegem e como organizar o calendário com o veterinário.',
+    especies: [],
+    minutos: 3,
+    corpo: [
+      { tipo: 'p', texto: 'As vacinas ensinam o corpo do pet a se defender de doenças graves e, algumas, transmissíveis para pessoas. O calendário muda conforme a espécie, a idade, o estilo de vida e a região: quem define é o veterinário.' },
+      { tipo: 'titulo', texto: 'Como se organizar' },
+      { tipo: 'lista', itens: ['Registre cada dose na carteirinha do PetLive, com a data e o lote.', 'Crie o lembrete do reforço assim que sair da clínica.', 'Leve a carteirinha em viagens, creches e hotéis: muitos pedem a vacinação em dia.'] },
+      { tipo: 'titulo', texto: 'Depois da vacina' },
+      { tipo: 'p', texto: 'Um pouco de sono e dor no local são comuns no dia. Inchaço no rosto, vômito, dificuldade para respirar ou desmaio pedem clínica na hora.' },
+    ],
+  },
+  {
+    ...base,
+    id: 'vermifugo-antipulgas',
+    categoria: 'saude',
+    titulo: 'Vermífugo e antipulgas sem complicação',
+    resumo: 'Parasitas comuns, sinais de alerta e por que o produto precisa ser o certo para a espécie.',
+    especies: [],
+    minutos: 3,
+    corpo: [
+      { tipo: 'p', texto: 'Vermes, pulgas e carrapatos causam coceira, anemia e podem transmitir doenças. A frequência da prevenção depende do ambiente e do contato com outros animais.' },
+      { tipo: 'titulo', texto: 'Cuidado importante' },
+      { tipo: 'p', texto: 'Produto de cão pode intoxicar gato. Use só o que o veterinário indicar para a espécie e o peso do seu pet, e nunca divida comprimidos ou pipetas por conta própria.' },
+      { tipo: 'lista', itens: ['Anote a data de cada aplicação na rotina do PetLive.', 'Coceira forte, feridas ou vermes nas fezes: marque consulta.', 'Trate todos os pets da casa juntos, quando indicado.'] },
+    ],
+  },
+  {
+    ...base,
+    id: 'escovacao-dentes',
+    categoria: 'cuidados',
+    titulo: 'Dentes: escovação passo a passo',
+    resumo: 'Como acostumar o pet com a escova e os sinais de problema na boca.',
+    especies: [],
+    minutos: 4,
+    corpo: [
+      { tipo: 'p', texto: 'A placa vira tártaro e pode causar dor, mau hálito e infecção. Escovar é a forma mais eficaz de prevenir.' },
+      { tipo: 'titulo', texto: 'Acostumando aos poucos' },
+      { tipo: 'lista', itens: ['Dias 1 a 3: toque nos lábios e na gengiva e dê um petisco.', 'Dias 4 a 7: passe o dedo com pasta própria para pets.', 'Depois: use a escova macia em movimentos curtos, por poucos segundos.', 'Nunca use pasta de dente humana: alguns ingredientes são tóxicos.'] },
+      { tipo: 'p', texto: 'Gengiva sangrando, dente mole, dificuldade para comer ou mau hálito forte pedem avaliação do veterinário.' },
+    ],
+  },
+  {
+    ...base,
+    id: 'banho-frequencia',
+    categoria: 'cuidados',
+    titulo: 'Banho e escovação dos pelos',
+    resumo: 'Com que frequência dar banho, secagem e cuidados com a pele.',
+    especies: [],
+    minutos: 3,
+    corpo: [
+      { tipo: 'p', texto: 'A frequência do banho varia com o tipo de pelo e o dia a dia do pet. Banho demais resseca a pele. Gatos costumam se limpar sozinhos e só precisam de banho em casos específicos.' },
+      { tipo: 'lista', itens: ['Use produtos próprios para pets.', 'Seque bem, principalmente entre os dedos e nas dobras, para evitar fungos.', 'Escove os pelos com regularidade: diminui nós e bolas de pelo.', 'Vermelhidão, caspa forte ou queda de pelo em falhas pedem consulta.'] },
+    ],
+  },
+  {
+    ...base,
+    id: 'peso-ideal',
+    categoria: 'alimentacao',
+    titulo: 'Como saber se o peso está bom',
+    resumo: 'O que observar no corpo do pet, além da balança.',
+    especies: [],
+    minutos: 3,
+    condicoes: [],
+    corpo: [
+      { tipo: 'p', texto: 'Além do número da balança, o formato do corpo ajuda a ver se o pet está no peso. O veterinário usa o escore de condição corporal, uma escala que você pode aprender a observar em casa.' },
+      { tipo: 'lista', itens: ['Costelas: devem ser sentidas com facilidade ao passar a mão, sem estarem aparentes.', 'Cintura: vista de cima, deve haver uma leve curva depois das costelas.', 'Barriga: vista de lado, sobe em direção às patas de trás.'] },
+      { tipo: 'p', texto: 'Registre o peso no PetLive para ver a evolução. Ganho ou perda rápida, sem mudança na comida, é motivo de consulta.' },
+    ],
+  },
+  {
+    ...base,
+    id: 'petiscos',
+    categoria: 'alimentacao',
+    titulo: 'Petiscos: quanto é demais',
+    resumo: 'Petisco faz parte do carinho, mas entra na conta das calorias do dia.',
+    especies: [],
+    minutos: 2,
+    corpo: [
+      { tipo: 'p', texto: 'Petiscos somam calorias e, em excesso, desequilibram a dieta. A regra geral é que fiquem numa parte pequena do que o pet come no dia; o veterinário diz quanto vale para o seu.' },
+      { tipo: 'lista', itens: ['Prefira pedaços pequenos: o pet valoriza o gesto, não o tamanho.', 'Desconte dos petiscos quando a refeição for maior.', 'Use o consultor "Posso dar isso?" antes de oferecer comida de gente.'] },
+    ],
+  },
+  {
+    ...base,
+    id: 'filhote-primeiros-dias',
+    categoria: 'fases',
+    titulo: 'Filhote em casa: os primeiros dias',
+    resumo: 'Rotina, sono, socialização e as primeiras consultas.',
+    especies: [],
+    idade_max_meses: 6,
+    minutos: 4,
+    corpo: [
+      { tipo: 'p', texto: 'Os primeiros meses formam a base da saúde e do comportamento. Uma rotina previsível ajuda o filhote a se sentir seguro.' },
+      { tipo: 'lista', itens: ['Marque a primeira consulta logo na chegada: vacinas, vermífugo e alimentação.', 'Ofereça um cantinho tranquilo para dormir: filhotes dormem muito.', 'Apresente sons, pessoas e lugares aos poucos, sempre com experiências boas.', 'Evite contato com animais desconhecidos e chão de rua até o veterinário liberar.'] },
+      { tipo: 'p', texto: 'Filhote que para de comer, vomita várias vezes ou tem diarreia precisa ser visto rápido: eles desidratam com facilidade.' },
+    ],
+  },
+  {
+    ...base,
+    id: 'senior-cuidados',
+    categoria: 'fases',
+    titulo: 'Pet idoso: o que muda',
+    resumo: 'Consultas mais frequentes, conforto e sinais que não são "só da idade".',
+    especies: [],
+    idade_min_meses: 84,
+    minutos: 4,
+    corpo: [
+      { tipo: 'p', texto: 'Com a idade, o pet pode ter mais dificuldade de enxergar, ouvir e se mover. Muitos problemas têm tratamento quando descobertos cedo.' },
+      { tipo: 'lista', itens: ['Consultas de check-up com mais frequência, como o veterinário orientar.', 'Tapetes antiderrapantes e rampas ajudam quem tem dor nas articulações.', 'Observe água, xixi, apetite e peso: mudanças podem indicar doença.', 'Mantenha passeios e brincadeiras leves, no ritmo dele.'] },
+      { tipo: 'p', texto: 'Desorientação, perda de peso, beber muita água ou mancar não são "normais da idade": vale levar ao veterinário.' },
+    ],
+  },
+  {
+    ...base,
+    id: 'gato-caixa-areia',
+    categoria: 'comportamento',
+    titulo: 'Caixa de areia: como acertar',
+    resumo: 'Quantidade, lugar e limpeza, e quando o xixi fora do lugar é sinal de doença.',
+    especies: ['gato'],
+    minutos: 3,
+    corpo: [
+      { tipo: 'p', texto: 'Gatos são exigentes com o banheiro. Uma caixa suja ou mal posicionada leva o gato a procurar outro lugar.' },
+      { tipo: 'lista', itens: ['O ideal é ter uma caixa a mais que o número de gatos.', 'Lugar calmo, longe da comida e da água.', 'Retire as fezes todos os dias e troque a areia com regularidade.', 'Evite mudar de areia de uma vez: misture aos poucos.'] },
+      { tipo: 'p', texto: 'Ir várias vezes à caixa sem sair xixi, chorar ao urinar ou sangue na urina é urgência, principalmente em gato macho.' },
+    ],
+  },
+  {
+    ...base,
+    id: 'gato-enriquecimento',
+    categoria: 'comportamento',
+    titulo: 'Gato feliz dentro de casa',
+    resumo: 'Arranhadores, lugares altos e brincadeira de caça para um gato ativo.',
+    especies: ['gato'],
+    minutos: 3,
+    corpo: [
+      { tipo: 'p', texto: 'Gatos de apartamento precisam de estímulos para gastar energia e evitar estresse.' },
+      { tipo: 'lista', itens: ['Arranhadores verticais e horizontais, perto de onde ele dorme.', 'Prateleiras e nichos: gatos gostam de observar do alto.', 'Brinque de "caçar" com varinhas por alguns minutos, algumas vezes ao dia.', 'Esconda petiscos ou ração em brinquedos para ele procurar.'] },
+    ],
+  },
+  {
+    ...base,
+    id: 'cao-sozinho',
+    categoria: 'comportamento',
+    titulo: 'Cão que sofre quando fica sozinho',
+    resumo: 'Sinais de ansiedade de separação e como ajudar com treino gradual.',
+    especies: ['cao'],
+    condicoes: [],
+    minutos: 4,
+    corpo: [
+      { tipo: 'p', texto: 'Latir sem parar, destruir objetos ou fazer xixi fora do lugar só quando está sozinho pode ser ansiedade de separação. Bronca piora: o cão não entende e fica mais ansioso.' },
+      { tipo: 'lista', itens: ['Saídas curtas e tranquilas, aumentando o tempo aos poucos.', 'Sem despedidas e chegadas agitadas.', 'Deixe um brinquedo recheado para ele se ocupar.', 'Passeio e brincadeira antes de sair ajudam a gastar energia.'] },
+      { tipo: 'p', texto: 'Casos fortes pedem ajuda de veterinário ou adestrador com experiência em comportamento.' },
+    ],
+  },
+  {
+    ...base,
+    id: 'renal-dia-a-dia',
+    categoria: 'condicoes',
+    titulo: 'Doença renal: o dia a dia',
+    resumo: 'Água, alimentação e o que anotar para as consultas.',
+    especies: [],
+    condicoes: ['doenca_renal'],
+    minutos: 4,
+    corpo: [
+      { tipo: 'p', texto: 'Na doença renal, o acompanhamento de perto faz diferença. A dieta e os exames seguem o plano do veterinário.' },
+      { tipo: 'lista', itens: ['Deixe água fresca em vários pontos da casa.', 'Siga a dieta indicada e evite petiscos fora dela.', 'Anote água, apetite e vômitos em Minha Saúde para levar à consulta.', 'Não pule os exames de controle.'] },
+      { tipo: 'p', texto: 'Vômitos, parar de comer ou muita fraqueza pedem atendimento rápido.' },
+    ],
+  },
+  {
+    ...base,
+    id: 'obesidade-plano',
+    categoria: 'condicoes',
+    titulo: 'Emagrecer com saúde',
+    resumo: 'Como seguir o plano do veterinário sem deixar o pet com fome e sem pressa.',
+    especies: [],
+    condicoes: ['obesidade'],
+    minutos: 4,
+    corpo: [
+      { tipo: 'p', texto: 'Perder peso rápido demais faz mal, principalmente para gatos. O veterinário define a meta de calorias e o ritmo seguro.' },
+      { tipo: 'lista', itens: ['Pese a comida em vez de medir "no olho".', 'Cadastre a meta de calorias na Alimentação do PetLive para acompanhar o dia.', 'Troque parte dos petiscos por carinho e brincadeira.', 'Pese o pet com regularidade e leve a evolução às consultas.'] },
+    ],
+  },
+  {
+    ...base,
+    id: 'artrite-conforto',
+    categoria: 'condicoes',
+    titulo: 'Dor nas articulações: conforto em casa',
+    resumo: 'Adaptações simples para quem tem artrite, artrose ou displasia.',
+    especies: [],
+    condicoes: ['artrite_artrose', 'displasia'],
+    minutos: 3,
+    corpo: [
+      { tipo: 'p', texto: 'Dor nas articulações deixa o pet menos ativo e pode mudar o humor. O tratamento é do veterinário; em casa, dá para facilitar a rotina.' },
+      { tipo: 'lista', itens: ['Cama firme e acolchoada, longe de correntes de ar.', 'Tapetes antiderrapantes em pisos lisos.', 'Passeios mais curtos e frequentes, em vez de um longo.', 'Controle de peso: cada quilo a menos alivia as articulações.'] },
+    ],
+  },
+  {
+    ...base,
+    id: 'braquicefalicos-calor',
+    categoria: 'cuidados',
+    titulo: 'Focinho curto e calor',
+    resumo: 'Por que buldogues, pugs e persas sofrem mais com calor e exercício.',
+    especies: [],
+    racas: ['bulldog', 'buldogue', 'pug', 'shih tzu', 'lhasa', 'boxer', 'boston', 'persa', 'pequines'],
+    minutos: 3,
+    corpo: [
+      { tipo: 'p', texto: 'Raças de focinho curto respiram com mais esforço e se refrescam pior. Em dias quentes, o risco de golpe de calor é maior.' },
+      { tipo: 'lista', itens: ['Passeie cedo ou à noite, longe do asfalto quente.', 'Água fresca sempre e sombra.', 'Evite exercício intenso e viagens no calor.', 'Ronco alto, cansaço fácil ou língua roxa merecem avaliação.'] },
+      { tipo: 'p', texto: 'Ofegante demais, babando ou fraco depois do calor: veja Primeiros socorros no SOS e vá à clínica.' },
+    ],
+  },
+]

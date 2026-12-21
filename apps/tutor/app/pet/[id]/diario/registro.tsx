@@ -38,6 +38,7 @@ import {
   dadosDoRegistro,
   diaMes,
   diarioVazio,
+  DESENCADEADORES,
   horasParaNumero,
   isoLocal,
   limparSintomas,
@@ -128,6 +129,8 @@ export default function TelaRegistroDiario() {
   const [salvando, setSalvando] = useState(false)
   const [sonoHoras, setSonoHoras] = useState('')
   const [fezesVezes, setFezesVezes] = useState('')
+  const [temperatura, setTemperatura] = useState('')
+  const [umidade, setUmidade] = useState('')
   const [novoSintoma, setNovoSintoma] = useState('')
   // Foto: a nova (ainda só no aparelho) ou o endereço assinado da que já está salva.
   const [fotoNova, setFotoNova] = useState<AtivoFoto | null>(null)
@@ -144,6 +147,8 @@ export default function TelaRegistroDiario() {
           setDados(dadosDoRegistro(registro))
           setSonoHoras(registro.sono_horas == null ? '' : String(registro.sono_horas).replace('.', ','))
           setFezesVezes(registro.fezes_vezes == null ? '' : String(registro.fezes_vezes))
+          setTemperatura(registro.temperatura == null ? '' : String(registro.temperatura).replace('.', ','))
+          setUmidade(registro.umidade == null ? '' : String(registro.umidade))
           if (registro.foto_path) urlFotoDiario(registro.foto_path).then((url) => vivo && setFotoUrl(url), () => undefined)
         }
         setCarregando(false)
@@ -203,7 +208,11 @@ export default function TelaRegistroDiario() {
     if (horas === undefined) return Alert.alert('Horas de sono', 'Digite um número de 0 a 24, como 8 ou 7,5.')
     const vezes = vezesParaNumero(fezesVezes)
     if (vezes === undefined) return Alert.alert('Quantas vezes', 'Digite um número inteiro de 0 a 20.')
-    const pronto: DadosDiario = { ...dados, sono_horas: horas, fezes_vezes: vezes }
+    const temp = temperatura.trim() ? Number(temperatura.trim().replace(',', '.')) : null
+    if (temp !== null && !(Number.isFinite(temp) && temp >= -20 && temp <= 55)) return Alert.alert('Temperatura', 'Digite a temperatura em °C, de -20 a 55.')
+    const umid = umidade.trim() ? Number(umidade.trim()) : null
+    if (umid !== null && !(Number.isInteger(umid) && umid >= 0 && umid <= 100)) return Alert.alert('Umidade', 'Digite a umidade em %, de 0 a 100.')
+    const pronto: DadosDiario = { ...dados, sono_horas: horas, fezes_vezes: vezes, temperatura: temp == null ? null : Math.round(temp * 10) / 10, umidade: umid }
     if (diarioVazio(pronto) && !fotoNova) return Alert.alert('Nada para salvar', 'Marque pelo menos um item do dia.')
 
     setSalvando(true)
@@ -332,6 +341,27 @@ export default function TelaRegistroDiario() {
             </View>
           </View>
 
+          <View style={estilos.card}>
+            <View style={estilos.cardTopo}>
+              <Text style={estilos.cardRotulo}>Ambiente</Text>
+              <Text style={estilos.cardAjuda}>Ajuda a achar o que piora crises</Text>
+            </View>
+            <View style={estilos.linhaSintoma}>
+              <TextInput value={temperatura} onChangeText={setTemperatura} placeholder="Temperatura °C" placeholderTextColor={colors.textMuted} accessibilityLabel="Temperatura em graus" keyboardType="numbers-and-punctuation" maxLength={5} style={[estilos.campo, estilos.flex]} />
+              <TextInput value={umidade} onChangeText={setUmidade} placeholder="Umidade %" placeholderTextColor={colors.textMuted} accessibilityLabel="Umidade em porcentagem" keyboardType="number-pad" maxLength={3} style={[estilos.campo, estilos.flex]} />
+            </View>
+            <View style={estilos.pilulas}>
+              {DESENCADEADORES.map((d) => (
+                <Pilula
+                  key={d.valor}
+                  rotulo={d.rotulo}
+                  marcada={dados.desencadeadores.includes(d.valor)}
+                  onPress={() => mudar({ desencadeadores: dados.desencadeadores.includes(d.valor) ? dados.desencadeadores.filter((x) => x !== d.valor) : [...dados.desencadeadores, d.valor] })}
+                />
+              ))}
+            </View>
+          </View>
+
           <TextInput
             value={dados.observacao ?? ''}
             onChangeText={(observacao) => mudar({ observacao })}
@@ -390,9 +420,9 @@ const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1 },
   centro: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  conteudo: { paddingHorizontal: 24, paddingBottom: 24, gap: 10 },
+  conteudo: { paddingHorizontal: 20, paddingBottom: 24, gap: 10 },
   intro: { fontFamily: fontFamily.medium, fontSize: 14, color: colors.textMuted, marginBottom: 2 },
-  card: { backgroundColor: colors.surface, borderRadius: 24, paddingVertical: 14, paddingHorizontal: 18, gap: 10 },
+  card: { backgroundColor: colors.surface, borderRadius: 22, paddingVertical: 14, paddingHorizontal: 18, gap: 10 },
   cardTopo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   cardRotulo: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.black },
   cardAjuda: { flexShrink: 1, fontFamily: fontFamily.regular, fontSize: 12, color: colors.textMuted },
@@ -409,7 +439,7 @@ const estilos = StyleSheet.create({
   linhaSintoma: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   adicionar: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.black, alignItems: 'center', justifyContent: 'center' },
   observacao: { backgroundColor: colors.surface, borderRadius: 22, padding: 16, minHeight: 90, textAlignVertical: 'top', fontFamily: fontFamily.medium, fontSize: 14, color: colors.black },
-  foto: { backgroundColor: colors.surface, borderRadius: 24, padding: 12, gap: 10 },
+  foto: { backgroundColor: colors.surface, borderRadius: 22, padding: 12, gap: 10 },
   fotoImagem: { width: '100%', height: 200, borderRadius: 16, backgroundColor: colors.disabled },
   fotoEspera: { alignItems: 'center', justifyContent: 'center' },
   fotoAcoes: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 6 },
@@ -420,6 +450,6 @@ const estilos = StyleSheet.create({
   aviso: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 18, color: colors.textMuted, marginTop: 4 },
   apagar: { alignSelf: 'center', paddingVertical: 10 },
   apagarTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.danger },
-  rodape: { paddingHorizontal: 24, paddingTop: 12, paddingBottom: 28, gap: 8 },
+  rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28, gap: 8 },
   leitura: { fontFamily: fontFamily.medium, fontSize: 13, color: colors.warningText, textAlign: 'center' },
 })

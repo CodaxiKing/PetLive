@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabase'
+import { SITE } from '../lib/site'
 
 /**
  * Carteirinha por link (BUSINESS.md 5.37 e "O que incluir ao compartilhar"):
@@ -21,8 +22,6 @@ export const SECOES: { chave: Secao; titulo: string; descricao: string; padrao: 
 /** Prazos do link (BUSINESS.md: 24 h, ajustável de 6 a 72). */
 export const PRAZOS = [6, 24, 72] as const
 
-/** Endereço do site. Sem domínio próprio ainda, o build informa o do Coolify. */
-const SITE = (process.env.EXPO_PUBLIC_SITE_URL || 'https://petlive.app').replace(/\/$/, '')
 
 export function urlFicha(codigo: string): string {
   return `${SITE}/ficha/${codigo}`

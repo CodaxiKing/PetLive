@@ -3,6 +3,7 @@ import { buscarLugares, buscarPetFriendly } from '../mapa/lugares';
 import { descobrirLugares } from '../mapa/descoberta';
 const { rpc } = vi.hoisted(() => ({ rpc: vi.fn() }));
 vi.mock('../lib/supabase', () => ({ supabase: { rpc } }));
+vi.mock('../mapa/mapaGoogle', () => ({ buildTemMapaGoogle: () => false }));
 vi.mock('../mapa/descoberta', async (original) => ({ ...await original<object>(), descobrirLugares: vi.fn().mockResolvedValue([]) }));
 beforeEach(() => { vi.clearAllMocks(); vi.mocked(descobrirLugares).mockResolvedValue([]); });
 describe('filtros do mapa de lugares', () => {

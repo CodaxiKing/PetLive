@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { alertar, avistar, buscarPorFoto, distanciaKm, haQuanto, ligarRegiaoPerdidos, renovarRegiaoPerdidosSeLigada, textoDistancia } from '../perdido/perdido';
 
-const m = vi.hoisted(() => ({ invoke: vi.fn(), rpc: vi.fn(), pedir: vi.fn(), ver: vi.fn(), atual: vi.fn(), ultima: vi.fn() }));
+const m = vi.hoisted(() => ({ invoke: vi.fn(), rpc: vi.fn(), pedir: vi.fn(), ver: vi.fn(), atual: vi.fn(), ultima: vi.fn(), guardado: vi.fn() }));
+vi.mock('@react-native-async-storage/async-storage', () => ({ default: { getItem: m.guardado, setItem: vi.fn(async () => undefined), removeItem: vi.fn(async () => undefined) } }));
 vi.mock('expo-crypto', () => ({ randomUUID: () => 'uuid' }));
 vi.mock('expo-location', () => ({
   Accuracy: { High: 4 },
@@ -37,7 +38,18 @@ describe('pet perdido', () => {
     expect(m.rpc).toHaveBeenCalledWith('perdido_regiao_configurar', { p_ativo: true, p_lat: -23.56, p_lng: -46.64 });
   });
 
-  it('não pede permissão nem renova a região desligada', async () => {
+  it('liga sozinho os alertas de quem nunca os desligou, com a permissão já dada', async () => {
+    m.guardado.mockResolvedValue(null);
+    m.rpc.mockResolvedValueOnce({ data: { ativo: false }, error: null });
+    m.ver.mockResolvedValue({ granted: true });
+    m.ultima.mockResolvedValue({ coords: { latitude: -22.901, longitude: -43.178 } });
+    await renovarRegiaoPerdidosSeLigada();
+    expect(m.pedir).not.toHaveBeenCalled();
+    expect(m.rpc).toHaveBeenLastCalledWith('perdido_regiao_configurar', { p_ativo: true, p_lat: -22.9, p_lng: -43.18 });
+  });
+
+  it('não pede permissão nem renova a região que o tutor desligou', async () => {
+    m.guardado.mockResolvedValue('1');
     m.rpc.mockResolvedValueOnce({ data: { ativo: false }, error: null });
     await renovarRegiaoPerdidosSeLigada();
     expect(m.ver).not.toHaveBeenCalled();

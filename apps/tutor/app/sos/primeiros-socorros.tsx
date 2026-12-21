@@ -1,6 +1,6 @@
 import { useEffect, useState, type ComponentType } from 'react';
 import { LayoutAnimation, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { Bug } from 'phosphor-react-native/src/icons/Bug';
 import { Car } from 'phosphor-react-native/src/icons/Car';
 import { Drop } from 'phosphor-react-native/src/icons/Drop';
@@ -17,7 +17,7 @@ import { HeroiOnda } from '../../src/components/HeroiOnda';
 import { textoRevisao } from '../../src/sos/conteudo';
 import { usePacoteEmergencia } from '../../src/sos/pacote';
 import { colors } from '../../src/theme/colors';
-import { shadow, spacing } from '../../src/theme/tokens';
+import { spacing } from '../../src/theme/tokens';
 import { typography } from '../../src/theme/typography';
 import { estaOffline } from '../../src/lib/cacheOffline';
 import { registrarEvento } from '../../src/lib/eventos';
@@ -47,7 +47,9 @@ export default function PrimeirosSocorros() {
   useEffect(() => {
     registrarEvento('guia_aberto', { guia: 'primeiros_socorros', offline: estaOffline() });
   }, []);
-  const [aberta, setAberta] = useState<string | null>(null);
+  // Vindo da triagem: já abre a situação ligada ao sinal.
+  const { situacao } = useLocalSearchParams<{ situacao?: string }>();
+  const [aberta, setAberta] = useState<string | null>(situacao && pacote.primeirosSocorros.some((s) => s.id === situacao) ? situacao : null);
 
   function alternar(id: string) {
     LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
@@ -133,7 +135,6 @@ const estilos = StyleSheet.create({
     borderRadius: 26,
     borderWidth: 1.5,
     borderColor: 'transparent',
-    ...shadow.card,
   },
   cartaoAberto: { borderColor: AMARELO },
   situacao: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14 },

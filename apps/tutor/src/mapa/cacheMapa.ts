@@ -23,9 +23,15 @@ function decodificar(texto: string | null): Copia[] {
   } catch { return []; }
 }
 
-/** Guarda somente dados abertos; favoritos dependem da conta e seguem outra consulta. */
-export function guardarMapa(q: ConsultaMapa, lugares: Lugar[]): Promise<void> {
-  if (!q.usuario || q.categoria === 'salvos' || lugares.some((l) => l.fonte === 'google')) return Promise.resolve();
+/**
+ * Guarda somente o que não é do Google (termos do Places): no modo Google
+ * ficam as lojas, indicações e dados abertos da lista. Favoritos dependem da
+ * conta e seguem outra consulta.
+ */
+export function guardarMapa(q: ConsultaMapa, todos: Lugar[]): Promise<void> {
+  const lugares = todos.filter((l) => l.fonte !== 'google');
+  // Lista vazia de verdade também vale (substitui o que deixou de existir); só do Google, não.
+  if (!q.usuario || q.categoria === 'salvos' || (todos.length > 0 && !lugares.length)) return Promise.resolve();
   escrita = escrita.then(async () => {
     const copias = decodificar(await AsyncStorage.getItem(arquivo(q.usuario)));
     const nova = { chave: chave(q), quando: new Date().toISOString(), lugares: lugares.slice(0, 200) };
