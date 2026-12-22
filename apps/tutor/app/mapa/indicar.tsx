@@ -121,7 +121,7 @@ export default function IndicarLugar() {
 
   return (
     <KeyboardAvoidingView style={estilos.tela} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <HeroiOnda subtitulo="Pet friendly" titulo="Indicar um lugar" altura={196}>
+      <HeroiOnda icone="local" subtitulo="Pet friendly" titulo="Indicar um lugar">
       </HeroiOnda>
 
       <ScrollView contentContainerStyle={estilos.conteudo} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
@@ -265,7 +265,7 @@ const estilos = StyleSheet.create({
   pata: { position: 'absolute', right: 30, top: 54 },
   conteudo: { paddingHorizontal: 20, paddingBottom: 40, gap: 12 },
   intro: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 21, color: colors.textMuted },
-  secao: { fontFamily: fontFamily.bold, fontSize: 13, letterSpacing: 0.3, textTransform: 'uppercase', color: colors.textMuted, marginTop: 6, marginLeft: 4 },
+  secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black, marginTop: 8 },
   tipos: { flexDirection: 'row', gap: 8 },
   tipoFora: { flex: 1 },
   tipo: {

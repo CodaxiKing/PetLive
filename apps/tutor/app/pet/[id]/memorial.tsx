@@ -2,7 +2,6 @@ import { useCallback, useState } from 'react'
 import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { Tocavel } from '../../../src/components/Animacoes'
-import { Gradiente } from '../../../src/components/Gradiente'
 import { Icone, type NomeIcone } from '../../../src/components/Icone'
 import { Mascote } from '../../../src/components/Mascote'
 import { abrirPdf } from '../../../src/lib/pdf'
@@ -11,6 +10,7 @@ import { usePets } from '../../../src/pets/PetsProvider'
 import { colors } from '../../../src/theme/colors'
 import { fontFamily } from '../../../src/theme/typography'
 import { EstadoTela } from '../../../src/components/EstadoTela'
+import { OndaTopo } from '../../../src/components/OndaTopo'
 import { textoDeErro } from '../../../src/lib/erros'
 
 /** Até 24 h depois de registrar, o "Desfazer" fica em destaque. */
@@ -119,7 +119,7 @@ export default function TelaMemorial() {
     <View style={estilos.tela}>
       <ScrollView contentContainerStyle={estilos.conteudo} showsVerticalScrollIndicator={false}>
         <View style={estilos.topo}>
-          <Gradiente de={colors.premiumSurface} ate={colors.surface} />
+          <OndaTopo tema="roxo" />
           <Pressable accessibilityRole="button" accessibilityLabel="Voltar" onPress={() => router.back()} style={estilos.voltar}>
             <Icone nome="seta" size={20} />
           </Pressable>
@@ -172,7 +172,7 @@ const estilos = StyleSheet.create({
   centro: { alignItems: 'center', justifyContent: 'center' },
   flex: { flex: 1, minWidth: 0 },
   conteudo: { paddingBottom: 40 },
-  topo: { alignItems: 'center', paddingTop: 60, paddingBottom: 24, overflow: 'hidden' },
+  topo: { alignItems: 'center', paddingTop: 60, paddingBottom: 60, overflow: 'hidden' },
   voltar: {
     position: 'absolute',
     left: 24,

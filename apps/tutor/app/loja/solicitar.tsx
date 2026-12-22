@@ -132,7 +132,7 @@ export default function Solicitar() {
 
   return (
     <KeyboardAvoidingView style={estilos.tela} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <HeroiOnda subtitulo={loja.name} titulo="Sua solicitação" />
+      <HeroiOnda icone="sacola" subtitulo={loja.name} titulo="Sua solicitação" />
       <ScrollView contentContainerStyle={estilos.conteudo} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         {carrinho.itens.map((i) => (
           <View key={i.produto.id} style={estilos.item}>
@@ -303,7 +303,7 @@ const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1, minWidth: 0 },
   conteudo: { paddingHorizontal: 20, paddingBottom: 24, gap: 12 },
-  item: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 22, padding: 12 },
+  item: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 24, padding: 12 },
   itemNome: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.black },
   sub: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted },
   contador: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.background, borderRadius: 22, height: 44 },
@@ -311,13 +311,13 @@ const estilos = StyleSheet.create({
   qtdTexto: { fontFamily: fontFamily.bold, fontSize: 20, color: colors.black },
   qtd: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black, minWidth: 20, textAlign: 'center' },
   modos: { flexDirection: 'row', gap: 10 },
-  modo: { borderRadius: 22, backgroundColor: colors.surface, padding: 14, gap: 2 },
+  modo: { borderRadius: 24, backgroundColor: colors.surface, padding: 14, gap: 2 },
   modoAtivo: { backgroundColor: colors.black },
   modoTitulo: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.black },
-  modoSub: { fontFamily: fontFamily.regular, fontSize: 12, color: colors.textMuted },
+  modoSub: { fontFamily: fontFamily.regular, fontSize: 13, color: colors.textMuted },
   textoClaro: { color: colors.white },
-  cartao: { backgroundColor: colors.surface, borderRadius: 22, padding: 14, gap: 8 },
-  secao: { fontFamily: fontFamily.bold, fontSize: 13, letterSpacing: 0.3, textTransform: 'uppercase', color: colors.textMuted, marginTop: 6, marginLeft: 4 },
+  cartao: { backgroundColor: colors.surface, borderRadius: 24, padding: 14, gap: 8 },
+  secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black, marginTop: 8 },
   secaoGrande: { fontFamily: fontFamily.bold, fontSize: 17, color: colors.text, marginTop: 4 },
   alerta: { fontFamily: fontFamily.semiBold, fontSize: 13, color: colors.warningText },
   endereco: { borderRadius: 16, borderWidth: 1.5, borderColor: colors.border, padding: 12 },
@@ -337,7 +337,7 @@ const estilos = StyleSheet.create({
   radio: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
   radioAtivo: { borderColor: colors.black },
   radioMiolo: { width: 12, height: 12, borderRadius: 6, backgroundColor: colors.black },
-  cupom: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.surface, borderRadius: 22, paddingHorizontal: 16, paddingVertical: 14 },
+  cupom: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.surface, borderRadius: 24, paddingHorizontal: 16, paddingVertical: 14 },
   cupomAtivo: { backgroundColor: '#DDF5EC' },
   cupomTitulo: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.text },
   totais: { gap: 6, paddingHorizontal: 4, marginTop: 4 },
@@ -348,5 +348,5 @@ const estilos = StyleSheet.create({
   nota: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 19, color: colors.textMuted, paddingHorizontal: 4 },
   erro: { fontFamily: fontFamily.medium, fontSize: 13, color: colors.danger },
   rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28, gap: 6 },
-  notaRodape: { fontFamily: fontFamily.regular, fontSize: 12, color: colors.textMuted, textAlign: 'center' },
+  notaRodape: { fontFamily: fontFamily.regular, fontSize: 13, color: colors.textMuted, textAlign: 'center' },
 })

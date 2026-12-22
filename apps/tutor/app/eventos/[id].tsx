@@ -9,8 +9,7 @@ import { DenunciaEvento } from '../../src/mapa/DenunciaEvento';
 import { colors } from '../../src/theme/colors';
 import { radius, spacing } from '../../src/theme/tokens';
 import { typography } from '../../src/theme/typography';
-import { ArrowLeft } from 'phosphor-react-native/src/icons/ArrowLeft';
-import { BotaoRedondo } from '../../src/components/Layout';
+import { HeroiOnda } from '../../src/components/HeroiOnda';
 import { textoDeErro } from '../../src/lib/erros';
 
 const quando = (valor: string) => new Intl.DateTimeFormat('pt-BR', {
@@ -102,12 +101,14 @@ export default function FichaEvento() {
     } finally { if (versao === geracao.current) { acaoEmCurso.current = false; setAcao(null); } }
   }
 
-  return <ScrollView style={estilos.tela} contentContainerStyle={[estilos.conteudo, { paddingTop: insets.top + spacing.lg, paddingBottom: insets.bottom + spacing.xl }]}>
-    <View style={{ alignSelf: 'flex-start' }}>
-      <BotaoRedondo acessibilidade="Voltar" onPress={() => router.canGoBack() ? router.back() : router.replace({ pathname: '/(app)/mapa', params: { aba: 'eventos' } })}>
-        <ArrowLeft size={22} color={colors.black} />
-      </BotaoRedondo>
-    </View>
+  return <View style={estilos.tela}>
+    <HeroiOnda
+      icone="calendario"
+      titulo={evento?.titulo ?? 'Evento'}
+      subtitulo={evento ? TIPO_EVENTO[evento.tipo] : undefined}
+      onVoltar={() => (router.canGoBack() ? router.back() : router.replace({ pathname: '/(app)/mapa', params: { aba: 'eventos' } }))}
+    />
+    <ScrollView contentContainerStyle={[estilos.conteudo, { paddingBottom: insets.bottom + spacing.xl }]}>
     {denunciaRecebida === id ? <Text accessibilityLiveRegion="polite" style={estilos.texto}>Denúncia recebida. Obrigado por avisar.</Text> : null}
     {carregando ? <ActivityIndicator accessibilityLabel="Carregando evento" color={colors.primaryDeep} /> : erro ? <View style={estilos.card}>
       <Text accessibilityRole="header" style={estilos.titulo}>Não foi possível carregar</Text>
@@ -118,8 +119,6 @@ export default function FichaEvento() {
       <Text style={estilos.texto}>Ele pode ter sido encerrado, cancelado ou retirado do mapa.</Text>
     </View> : <>
       {evento.foto_url ? <Image source={{ uri: evento.foto_url }} style={estilos.foto} accessibilityLabel={`Foto de ${evento.titulo}`} /> : null}
-      <Text style={estilos.link}>{TIPO_EVENTO[evento.tipo]}</Text>
-      <Text accessibilityRole="header" style={estilos.titulo}>{evento.titulo}</Text>
       <View style={estilos.card}>
         <Text style={estilos.rotulo}>Quando</Text>
         <Text style={estilos.texto}>{quando(evento.inicio_em)} até {quando(evento.fim_em)}</Text>
@@ -157,12 +156,13 @@ export default function FichaEvento() {
       </View> : null}
       <Text style={estilos.ajuda}>O organizador é responsável pelo evento. Prefira encontros em locais públicos.</Text>
     </>}
-  </ScrollView>;
+    </ScrollView>
+  </View>;
 }
 
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
-  conteudo: { paddingHorizontal: spacing.xl, gap: spacing.md },
+  conteudo: { paddingHorizontal: 20, paddingTop: 4, gap: spacing.md },
   card: { padding: spacing.lg, borderRadius: radius.xl, backgroundColor: colors.surface, gap: spacing.sm },
   titulo: { ...typography.h2, color: colors.black },
   rotulo: { ...typography.bodyMedium, color: colors.black, marginTop: spacing.xs },

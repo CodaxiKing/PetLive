@@ -157,7 +157,7 @@ export default function TelaCarteirinha() {
 
   return (
     <View style={estilos.tela}>
-      <HeroiOnda subtitulo="Documentos" titulo="Carteirinha" />
+      <HeroiOnda icone="carteirinha" subtitulo="Documentos" titulo="Carteirinha" />
 
       <ScrollView style={estilos.flex} contentContainerStyle={[estilos.conteudo, { paddingBottom: alturaRodape() + 12 }]} showsVerticalScrollIndicator={false}>
         {/* O cartão: o que se mostra na portaria da clínica ou do hotel. */}
@@ -214,7 +214,7 @@ export default function TelaCarteirinha() {
             ) : null}
 
             <View style={estilos.grupo}>
-              <SecaoRotulo texto="VACINAS" />
+              <SecaoRotulo texto="Vacinas" />
               <Lista>
                 {vacinas.length === 0 ? <Linha titulo="Nenhuma vacina registrada" /> : null}
                 {vacinas.map((v) => {
@@ -242,7 +242,7 @@ export default function TelaCarteirinha() {
 
             {remedios.length > 0 ? (
               <View style={estilos.grupo}>
-                <SecaoRotulo texto="REMÉDIOS EM USO" />
+                <SecaoRotulo texto="Remédios em uso" />
                 <Lista>
                   {remedios.map((r) => {
                     const { dia, total } = progressoDias(r)
@@ -315,7 +315,7 @@ const estilos = StyleSheet.create({
   marca: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   logo: { width: 26, height: 26, borderRadius: 7 },
   marcaTexto: { fontFamily: fontFamily.extraBold, fontSize: 15, color: colors.black },
-  selo: { fontFamily: fontFamily.bold, fontSize: 12, color: colors.successText, backgroundColor: colors.white, borderRadius: 999, overflow: 'hidden', paddingHorizontal: 10, paddingVertical: 5 },
+  selo: { fontFamily: fontFamily.bold, fontSize: 13, color: colors.successText, backgroundColor: colors.white, borderRadius: 999, overflow: 'hidden', paddingHorizontal: 10, paddingVertical: 5 },
   seloPerigo: { color: colors.emergency },
   identidade: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   avatar: { width: 64, height: 64, borderRadius: 20, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
@@ -324,11 +324,11 @@ const estilos = StyleSheet.create({
   raca: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.primaryDark },
   campos: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 10, backgroundColor: 'rgba(255,255,255,0.55)', borderRadius: 16, padding: 12 },
   campo: { width: '50%', paddingRight: 8 },
-  campoRotulo: { fontFamily: fontFamily.semiBold, fontSize: 11, color: colors.primaryDark },
+  campoRotulo: { fontFamily: fontFamily.semiBold, fontSize: 13, color: colors.primaryDark },
   campoValor: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.black },
   bloco: { borderRadius: 22, padding: 16, gap: 10, backgroundColor: colors.surface },
   blocoTitulo: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.black },
   opcao: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   textoLivre: { fontFamily: fontFamily.medium, fontSize: 14, lineHeight: 20, color: colors.black },
-  nota: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 17, color: colors.textMuted },
+  nota: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted },
 })

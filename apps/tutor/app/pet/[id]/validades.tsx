@@ -97,7 +97,7 @@ export default function Validades() {
   return (
     <KeyboardAvoidingView style={estilos.tela} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={estilos.conteudo} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-        <HeroiOnda titulo="Validades" subtitulo={pet?.nome} />
+        <HeroiOnda icone="calendario" titulo="Validades" subtitulo={pet?.nome} />
         <View style={estilos.corpo}>
           <AvisoOffline />
           {itens == null && !erro ? <ActivityIndicator color={colors.primaryDeep} style={estilos.centro} /> : null}
@@ -177,7 +177,7 @@ const estilos = StyleSheet.create({
   erro: { fontFamily: fontFamily.medium, fontSize: 14, color: colors.danger, textAlign: 'center', paddingVertical: 40 },
   resumo: { fontFamily: fontFamily.extraBold, fontSize: 22, lineHeight: 28, letterSpacing: -0.4, color: colors.black, marginLeft: 4 },
   sub: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted },
-  bloco: { backgroundColor: colors.surface, borderRadius: 22, padding: 16, gap: 2 },
+  bloco: { backgroundColor: colors.surface, borderRadius: 24, padding: 16, gap: 2 },
   nome: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.black },
   edicao: { gap: 10, marginTop: 8 },
   acoes: { flexDirection: 'row', justifyContent: 'space-between' },

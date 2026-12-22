@@ -61,7 +61,7 @@ export default function CompararFotos() {
   if (!premium) {
     return (
       <View style={estilos.tela}>
-        <HeroiOnda subtitulo={pet.nome} titulo="Comparar fotos" />
+        <HeroiOnda icone="imagem" subtitulo={pet.nome} titulo="Comparar fotos" />
         <View style={estilos.centro}>
           {carregandoPlano ? (
             <ActivityIndicator color={colors.primaryDeep} />
@@ -115,7 +115,7 @@ export default function CompararFotos() {
 
   return (
     <View style={estilos.tela}>
-      <HeroiOnda subtitulo={marcacao ? `${pet.nome} · ${rotuloTipo(marcacao.tipo)}` : pet.nome} titulo="Comparar fotos" />
+      <HeroiOnda icone="imagem" subtitulo={marcacao ? `${pet.nome} · ${rotuloTipo(marcacao.tipo)}` : pet.nome} titulo="Comparar fotos" />
       {fotos == null ? (
         <View style={estilos.centro}>{erro ? <Text style={estilos.erro}>{erro}</Text> : <ActivityIndicator color={colors.primaryDeep} />}</View>
       ) : lista.length < 2 ? (
@@ -147,19 +147,19 @@ const estilos = StyleSheet.create({
   erro: { fontFamily: fontFamily.medium, fontSize: 14, color: colors.danger, textAlign: 'center' },
   conteudo: { paddingHorizontal: 20, paddingBottom: 32, gap: 14 },
   lado: { flexDirection: 'row', gap: 10 },
-  quadro: { flex: 1, minWidth: 0, backgroundColor: colors.surface, borderRadius: 22, padding: 10, gap: 4 },
+  quadro: { flex: 1, minWidth: 0, backgroundColor: colors.surface, borderRadius: 24, padding: 10, gap: 4 },
   quadroTitulo: { fontFamily: fontFamily.bold, fontSize: 13, color: colors.textMuted },
   foto: { width: '100%', aspectRatio: 3 / 4, borderRadius: 14, backgroundColor: colors.disabled },
   espera: { alignItems: 'center', justifyContent: 'center', backgroundColor: colors.disabled },
   data: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black, marginTop: 4 },
   sub: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted },
   fileira: { gap: 8 },
-  secao: { fontFamily: fontFamily.bold, fontSize: 13, letterSpacing: 0.3, textTransform: 'uppercase', color: colors.textMuted, marginTop: 6, marginLeft: 4 },
+  secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black, marginTop: 8 },
   miniaturas: { gap: 8, paddingRight: 8 },
   miniatura: { padding: 4, borderRadius: 16, borderWidth: 2, borderColor: 'transparent', alignItems: 'center', gap: 2 },
   miniaturaMarcada: { borderColor: colors.black },
   miniaturaImagem: { width: 60, height: 60, borderRadius: 12 },
-  miniaturaData: { fontFamily: fontFamily.medium, fontSize: 11, color: colors.textMuted },
+  miniaturaData: { fontFamily: fontFamily.medium, fontSize: 13, color: colors.textMuted },
   miniaturaDataMarcada: { fontFamily: fontFamily.bold, color: colors.black },
-  aviso: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 18, color: colors.textMuted },
+  aviso: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted },
 })

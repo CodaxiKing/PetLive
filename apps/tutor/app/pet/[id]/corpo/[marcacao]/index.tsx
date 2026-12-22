@@ -71,7 +71,7 @@ export default function TelaMarcacao() {
   if (!marcacao) {
     return (
       <View style={estilos.tela}>
-        <HeroiOnda subtitulo={pet.nome} titulo="Mapa corporal" />
+        <HeroiOnda icone="cachorro" subtitulo={pet.nome} titulo="Mapa corporal" />
         <View style={estilos.centro}>{erro ? <Text style={estilos.erro}>{erro}</Text> : <ActivityIndicator color={colors.primaryDeep} />}</View>
       </View>
     )
@@ -130,7 +130,7 @@ export default function TelaMarcacao() {
 
   return (
     <View style={estilos.tela}>
-      <HeroiOnda subtitulo={pet.nome} titulo={rotuloTipo(marcacao.tipo)} />
+      <HeroiOnda icone="cachorro" subtitulo={pet.nome} titulo={rotuloTipo(marcacao.tipo)} />
       <ScrollView contentContainerStyle={estilos.conteudo} showsVerticalScrollIndicator={false}>
         <AvisoOffline />
         <SilhuetaPet especie={especieDoMapa(pet.especie)} lado={marcacao.lado} pontos={[]} destaque={marcacao} descricao={`Local da marcação: ${rotuloRegiao(marcacao.regiao, marcacao.lado)}`} />
@@ -221,13 +221,13 @@ const estilos = StyleSheet.create({
   sub: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted },
   comparar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: 54, paddingHorizontal: 18, borderRadius: 27, backgroundColor: colors.primarySurface },
   compararTexto: { flexShrink: 1, fontFamily: fontFamily.bold, fontSize: 14, color: colors.black },
-  bloco: { backgroundColor: colors.surface, borderRadius: 22, paddingVertical: 14, paddingHorizontal: 18, gap: 8 },
-  secao: { fontFamily: fontFamily.bold, fontSize: 13, letterSpacing: 0.3, textTransform: 'uppercase', color: colors.textMuted, marginTop: 6, marginLeft: 4 },
+  bloco: { backgroundColor: colors.surface, borderRadius: 24, paddingVertical: 14, paddingHorizontal: 18, gap: 8 },
+  secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black, marginTop: 8 },
   registro: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 },
   divisoria: { borderTopWidth: 1, borderTopColor: colors.border },
   registroData: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.black },
   miniatura: { width: 64, height: 64, borderRadius: 14, backgroundColor: colors.disabled },
-  aviso: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 18, color: colors.textMuted, marginTop: 4 },
+  aviso: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted, marginTop: 4 },
   acoes: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 10, paddingHorizontal: 4 },
   acao: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.primaryDeep },
   perigo: { color: colors.danger },

@@ -62,7 +62,7 @@ export default function TelaLinhaDoTempo() {
 
   return (
     <View style={estilos.tela}>
-      <HeroiOnda subtitulo={pet?.nome ?? 'Pet'} titulo="Linha do tempo" altura={200} />
+      <HeroiOnda icone="relogio" subtitulo={pet?.nome ?? 'Pet'} titulo="Linha do tempo" />
       {itens === null ? (
         <ActivityIndicator color={colors.primaryDeep} style={estilos.carregando} />
       ) : (
@@ -147,8 +147,8 @@ const estilos = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   carregando: { marginTop: 40 },
   conteudo: { paddingHorizontal: 20, paddingBottom: 24 },
-  filtros: { flexDirection: 'row', gap: 8, marginBottom: 16 },
-  filtro: { paddingVertical: 7, paddingHorizontal: 14, borderRadius: 999, backgroundColor: colors.surface },
+  filtros: { flexDirection: 'row', gap: 8, marginTop: 14, marginBottom: 16 },
+  filtro: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, borderRadius: 999, backgroundColor: colors.surface },
   filtroAtivo: { backgroundColor: colors.black },
   filtroTexto: { fontFamily: fontFamily.bold, fontSize: 13, color: colors.black },
   filtroTextoAtivo: { color: colors.white },
@@ -165,6 +165,6 @@ const estilos = StyleSheet.create({
   descricao: { fontFamily: fontFamily.regular, fontSize: 14, color: '#566070', marginTop: 1 },
   foto: { marginTop: 10, height: 170, borderRadius: 26, overflow: 'hidden' },
   fotoImagem: { width: '100%', height: '100%' },
-  nota: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 17, color: '#566070', marginTop: 4 },
+  nota: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: '#566070', marginTop: 4 },
   rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28 },
 })

@@ -157,7 +157,7 @@ export default function TelaRelatorio() {
 
   return (
     <View style={estilos.tela}>
-      <HeroiOnda subtitulo={pet.nome} titulo="Relatório veterinário" />
+      <HeroiOnda icone="documento" subtitulo={pet.nome} titulo="Relatório veterinário" />
       <ScrollView contentContainerStyle={estilos.conteudo} showsVerticalScrollIndicator={false}>
         <AvisoOffline />
         <Text style={estilos.intro}>Um PDF com o que você registrou, para levar à consulta ou enviar ao veterinário.</Text>
@@ -296,7 +296,7 @@ const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   conteudo: { paddingHorizontal: 20, paddingBottom: 24, gap: 12 },
   intro: { fontFamily: fontFamily.medium, fontSize: 14, lineHeight: 20, color: colors.textMuted },
-  secao: { fontFamily: fontFamily.bold, fontSize: 13, letterSpacing: 0.3, textTransform: 'uppercase', color: colors.textMuted, marginTop: 6, marginLeft: 4 },
+  secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black, marginTop: 8 },
   centro: { paddingVertical: 40, alignItems: 'center' },
   erro: { fontFamily: fontFamily.medium, fontSize: 14, color: colors.danger, textAlign: 'center', paddingVertical: 24 },
   pilulas: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
@@ -304,16 +304,16 @@ const estilos = StyleSheet.create({
   pilulaMarcada: { backgroundColor: colors.black },
   pilulaTexto: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.black },
   pilulaTextoMarcado: { color: colors.white },
-  card: { backgroundColor: colors.surface, borderRadius: 22, paddingVertical: 14, paddingHorizontal: 18, gap: 6 },
+  card: { backgroundColor: colors.surface, borderRadius: 24, paddingVertical: 14, paddingHorizontal: 18, gap: 6 },
   flex: { flex: 1, minWidth: 0 },
   grupo: { gap: 2, marginBottom: 4 },
   grupoTitulo: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.black },
   secaoLinha: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 },
-  nota: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 18, color: colors.textMuted },
+  nota: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted },
   link: { minHeight: 44, justifyContent: 'center' },
   linkTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.primaryDeep },
   item: { fontFamily: fontFamily.medium, fontSize: 14, lineHeight: 20, color: colors.text },
-  aviso: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 18, color: colors.textMuted, marginTop: 4 },
+  aviso: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted, marginTop: 4 },
   rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 24, gap: 4 },
   secundario: { minHeight: 48, alignItems: 'center', justifyContent: 'center' },
   secundarioTexto: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.primaryDeep },

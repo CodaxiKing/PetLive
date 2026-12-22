@@ -116,7 +116,7 @@ export default function TelaComportamento() {
 
   return (
     <View style={estilos.tela}>
-      <HeroiOnda titulo="Comportamento" subtitulo={pet.nome} />
+      <HeroiOnda icone="sorriso" titulo="Comportamento" subtitulo={pet.nome} />
       <ScrollView contentContainerStyle={estilos.conteudo} showsVerticalScrollIndicator={false}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={estilos.abas}>
           {abas.map((a) => (
@@ -135,7 +135,7 @@ export default function TelaComportamento() {
             ) : null}
             {frequentes.length ? (
               <View style={estilos.grupo}>
-                <SecaoRotulo texto="ÚLTIMOS 30 DIAS" />
+                <SecaoRotulo texto="Últimos 30 dias" />
                 <Lista>
                   {frequentes.map((f) => (
                     <Linha
@@ -198,7 +198,7 @@ export default function TelaComportamento() {
           <>
             <Text style={estilos.intro}>Experiências novas em pequenas doses, sempre associadas a algo bom. Se ele mostrar medo, afaste-se e tente outro dia de mais longe.</Text>
             <View style={estilos.grupo}>
-              <SecaoRotulo texto="SOCIALIZAÇÃO" />
+              <SecaoRotulo texto="Socialização" />
               <Lista>
                 {daEspecie(SOCIALIZACAO, especie).map((s) => {
                   const vezes = registros.filter((r) => r.tipo === 'socializacao' && r.assunto === s.valor).length
@@ -214,7 +214,7 @@ export default function TelaComportamento() {
               </Lista>
             </View>
             <View style={estilos.grupo}>
-              <SecaoRotulo texto="ENRIQUECIMENTO" />
+              <SecaoRotulo texto="Enriquecimento" />
               <Lista>
                 {daEspecie(ENRIQUECIMENTO, especie).map((s) => {
                   const vezes = registros.filter((r) => r.tipo === 'enriquecimento' && r.assunto === s.valor).length
@@ -293,7 +293,7 @@ function Historico({ lista, rotulo, apagar }: { lista: RegistroComportamento[]; 
   if (lista.length === 0) return <Text style={estilos.vazio}>Nenhum registro ainda. Anotar o que acontece ajuda a ver padrões e gatilhos.</Text>
   return (
     <View style={estilos.grupo}>
-      <SecaoRotulo texto="HISTÓRICO" />
+      <SecaoRotulo texto="Histórico" />
       <Lista>
         {lista.slice(0, 40).map((r) => (
           <Pressable key={r.id} onLongPress={() => apagar(r)} accessibilityHint="Toque e segure para apagar">
@@ -317,10 +317,10 @@ const estilos = StyleSheet.create({
   abas: { gap: 8, paddingRight: 24 },
   intro: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: colors.text },
   erro: { fontFamily: fontFamily.medium, fontSize: 14, color: colors.danger },
-  bloco: { backgroundColor: colors.surface, borderRadius: 22, padding: 16, gap: 8 },
-  secao: { fontFamily: fontFamily.bold, fontSize: 13, letterSpacing: 0.3, textTransform: 'uppercase', color: colors.textMuted, marginTop: 6, marginLeft: 4 },
+  bloco: { backgroundColor: colors.surface, borderRadius: 24, padding: 16, gap: 8 },
+  secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black, marginTop: 8 },
   texto: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: colors.text },
-  sub: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 17, color: colors.textMuted },
+  sub: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted },
   pills: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   pill: { minHeight: 40, justifyContent: 'center', borderRadius: 999, borderWidth: 1.5, borderColor: colors.border, paddingHorizontal: 14, backgroundColor: colors.white },
   pillAtiva: { backgroundColor: colors.black, borderColor: colors.black },
@@ -330,7 +330,7 @@ const estilos = StyleSheet.create({
   sugestaoTexto: { fontFamily: fontFamily.medium, fontSize: 13, color: colors.black },
   divisoria: { borderTopWidth: 1, borderTopColor: colors.border },
   dica: { paddingVertical: 10, gap: 4 },
-  vazio: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: colors.textMuted, backgroundColor: colors.surface, borderRadius: 20, padding: 16 },
+  vazio: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: colors.textMuted, backgroundColor: colors.surface, borderRadius: 24, padding: 16 },
   fundoModal: { flex: 1, backgroundColor: colors.overlay, justifyContent: 'flex-end' },
   folha: { backgroundColor: colors.surface, borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 20, paddingBottom: 36, gap: 12 },
   folhaTitulo: { fontFamily: fontFamily.bold, fontSize: 18, color: colors.black },

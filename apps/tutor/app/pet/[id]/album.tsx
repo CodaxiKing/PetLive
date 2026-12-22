@@ -80,9 +80,9 @@ export default function AlbumAnual() {
     if (!escolhidas.has(chave) && escolhidas.size >= LIMITE_ALBUM) { Alert.alert('Álbum completo', `Escolha até ${LIMITE_ALBUM} lembranças.`); return; }
     setEscolhidas(atual => { const novo = new Set(atual); if (novo.has(chave)) novo.delete(chave); else novo.add(chave); return novo; });
   }
-  if (!pet) return <View style={s.tela}><HeroiOnda titulo="Álbum do ano" subtitulo="Pet" /><Text style={s.texto}>Escolha um pet disponível nesta conta.</Text></View>;
+  if (!pet) return <View style={s.tela}><HeroiOnda icone="imagem" titulo="Álbum do ano" subtitulo="Pet" /><Text style={s.texto}>Escolha um pet disponível nesta conta.</Text></View>;
   return <View style={s.tela}>
-    <HeroiOnda titulo="Álbum do ano" subtitulo={pet.nome} />
+    <HeroiOnda icone="imagem" titulo="Álbum do ano" subtitulo={pet.nome} />
     <FlatList key={previa ? 'previa' : 'selecao'} data={previa ? lista.filter(i => escolhidas.has(chaveLembranca(i))) : lista}
       keyExtractor={chaveLembranca} contentContainerStyle={s.conteudo}
       ListHeaderComponent={<View style={s.gap}>

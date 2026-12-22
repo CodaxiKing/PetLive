@@ -1,12 +1,12 @@
 import { useCallback, useState } from 'react';
 import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { ArrowLeft } from 'phosphor-react-native/src/icons/ArrowLeft';
 import { CrownSimple } from 'phosphor-react-native/src/icons/CrownSimple';
 import { useAuth } from '../src/auth/AuthProvider';
 import { sairDoGoogle } from '../src/auth/google';
 import { abrirAvaliacaoNaLoja, podeAvaliarNaLoja } from '../src/avaliacao/avaliacao';
 import { Surgir, Tocavel } from '../src/components/Animacoes';
+import { HeroiOnda } from '../src/components/HeroiOnda';
 import { Icone, type NomeIcone } from '../src/components/Icone';
 import { Linha, Lista, SecaoRotulo } from '../src/components/Design';
 import { limparCacheOffline } from '../src/lib/cacheOffline';
@@ -113,16 +113,16 @@ export default function Perfil() {
   }
 
   const linhas: { rotulo: string; icone: NomeIcone; acao: () => void }[] = [
-    { rotulo: 'Editar perfil', icone: 'pessoas', acao: () => router.push('/meus-dados') },
-    { rotulo: 'Minha assinatura', icone: 'documento', acao: () => router.push('/premium/assinatura') },
+    { rotulo: 'Editar perfil', icone: 'pessoa', acao: () => router.push('/meus-dados') },
+    { rotulo: 'Minha assinatura', icone: 'coroa', acao: () => router.push('/premium/assinatura') },
     { rotulo: 'Notificações', icone: 'sino', acao: () => router.push('/avisos') },
     { rotulo: 'Guarda compartilhada', icone: 'pessoas', acao: () => router.push('/guarda') },
-    ...(comunidade ? [{ rotulo: 'Comunidade', icone: 'coracao' as const, acao: () => router.push('/comunidade') }] : []),
+    ...(comunidade ? [{ rotulo: 'Comunidade', icone: 'balao' as const, acao: () => router.push('/comunidade') }] : []),
     ...(tem.pedidos ? [{ rotulo: 'Minhas solicitações', icone: 'sacola' as const, acao: () => router.push('/pedidos') }] : []),
-    ...(tem.eventos ? [{ rotulo: 'Meus eventos', icone: 'local' as const, acao: () => router.push('/eventos/meus') }] : []),
+    ...(tem.eventos ? [{ rotulo: 'Meus eventos', icone: 'calendario' as const, acao: () => router.push('/eventos/meus') }] : []),
     ...(tem.parceiros ? [{ rotulo: 'Plano e seguro pet', icone: 'escudo' as const, acao: () => router.push('/parceiros/seguro') }] : []),
-    { rotulo: 'Privacidade e dados', icone: 'escudo', acao: () => router.push('/privacidade') },
-    ...(podeAvaliarNaLoja ? [{ rotulo: 'Avaliar o PetLive', icone: 'coracao' as const, acao: avaliar }] : []),
+    { rotulo: 'Privacidade e dados', icone: 'cadeado', acao: () => router.push('/privacidade') },
+    ...(podeAvaliarNaLoja ? [{ rotulo: 'Avaliar o PetLive', icone: 'estrela' as const, acao: avaliar }] : []),
   ];
 
   const textoPlano = plano.carregando
@@ -136,37 +136,21 @@ export default function Perfil() {
   return (
     <View style={estilos.tela}>
       <ScrollView contentContainerStyle={estilos.conteudo} showsVerticalScrollIndicator={false}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Voltar"
-          onPress={() => (router.canGoBack() ? router.back() : router.navigate('/inicio'))}
-          hitSlop={8}
-          style={estilos.voltar}
+        <HeroiOnda
+          titulo={nomeExibido}
+          subtitulo={[resumoPets, plano.plano === 'premium' ? 'Premium' : plano.carregando || plano.erro ? null : 'plano grátis', cidadePerfil || cidade].filter(Boolean).join(' · ')}
+          onVoltar={() => (router.canGoBack() ? router.back() : router.navigate('/inicio'))}
+          figura={
+            <Tocavel accessibilityRole="button" accessibilityLabel="Editar perfil" onPress={() => router.push('/meus-dados')} style={estilos.avatar}>
+              {fotoUrl ? <Image source={{ uri: fotoUrl }} style={estilos.avatarFoto} /> : <Text style={estilos.avatarLetra}>{inicial}</Text>}
+              <View style={estilos.editar}>
+                <Icone nome="lapis" size={16} cor={colors.white} />
+              </View>
+            </Tocavel>
+          }
         >
-          <ArrowLeft size={22} color={colors.black} />
-        </Pressable>
-        <View style={estilos.identidade}>
-          <Tocavel accessibilityRole="button" accessibilityLabel="Editar perfil" onPress={() => router.push('/meus-dados')} style={estilos.avatar}>
-            {fotoUrl ? <Image source={{ uri: fotoUrl }} style={estilos.avatarFoto} /> : <Text style={estilos.avatarLetra}>{inicial}</Text>}
-          </Tocavel>
-          <View style={estilos.flex1}>
-            <Text style={estilos.nome} numberOfLines={1} accessibilityRole="header">
-              {nomeExibido}
-            </Text>
-            <Text style={estilos.cidadeTexto} numberOfLines={1}>
-              {[resumoPets, plano.plano === 'premium' ? 'Premium' : plano.carregando || plano.erro ? null : 'plano grátis', cidadePerfil || cidade].filter(Boolean).join(' · ')}
-            </Text>
-            {telefone ? <Text style={estilos.cidadeTexto} numberOfLines={1}>{mascaraTelefone(telefone)}</Text> : null}
-          </View>
-          <Tocavel
-            accessibilityRole="button"
-            accessibilityLabel="Editar perfil"
-            onPress={() => router.push('/meus-dados')}
-            style={estilos.editar}
-          >
-            <Icone nome="lapis" size={20} />
-          </Tocavel>
-        </View>
+          {telefone ? <Text style={estilos.telefone} numberOfLines={1}>{mascaraTelefone(telefone)}</Text> : null}
+        </HeroiOnda>
 
         <View style={estilos.corpo}>
           {/* Sem celular: a clínica, o hotel e o cuidador não têm como falar com o tutor. */}
@@ -199,11 +183,11 @@ export default function Perfil() {
             </Tocavel>
           </Surgir>
 
-          <SecaoRotulo texto="CONTA" />
+          <SecaoRotulo texto="Conta" />
           <Surgir indice={2}>
             <Lista>
               {linhas.map((linha) => (
-                <Linha key={linha.rotulo} titulo={linha.rotulo} icone={linha.icone} tom="neutro" onPress={linha.acao} />
+                <Linha key={linha.rotulo} titulo={linha.rotulo} icone={linha.icone} tom="azul" onPress={linha.acao} />
               ))}
             </Lista>
           </Surgir>
@@ -226,39 +210,33 @@ export default function Perfil() {
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   conteudo: { paddingBottom: 48 },
-  voltar: {
-    marginTop: 52,
-    marginLeft: 16,
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: colors.white,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   flex1: { flex: 1, minWidth: 0 },
-  identidade: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 24, paddingTop: 12, paddingBottom: 18 },
   avatar: {
-    width: 64,
-    height: 64,
-    borderRadius: 22,
-    backgroundColor: colors.primary,
+    width: 88,
+    height: 88,
+    borderRadius: 44,
+    borderWidth: 4,
+    borderColor: colors.white,
+    backgroundColor: '#BFE6FC',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  avatarFoto: { width: 64, height: 64, borderRadius: 22 },
-  avatarLetra: { fontSize: 28, fontFamily: fontFamily.bold, color: colors.black },
-  // Deixa a fonte calcular a altura: lineHeight apertado corta descendentes no Android.
-  nome: { fontSize: 26, paddingBottom: 2, letterSpacing: -0.8, fontFamily: fontFamily.bold, color: colors.black },
-  cidadeTexto: { fontSize: 14, fontFamily: fontFamily.regular, color: colors.textMuted },
+  avatarFoto: { width: 80, height: 80, borderRadius: 40 },
+  avatarLetra: { fontSize: 34, fontFamily: fontFamily.extraBold, color: colors.primaryDeep },
   editar: {
-    width: 46,
-    height: 46,
-    borderRadius: 23,
-    backgroundColor: colors.white,
+    position: 'absolute',
+    right: -6,
+    bottom: -6,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    borderWidth: 2,
+    borderColor: colors.white,
+    backgroundColor: colors.black,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  telefone: { fontSize: 14, lineHeight: 20, marginTop: 2, fontFamily: fontFamily.semiBold, color: colors.primaryDeep },
   corpo: { paddingHorizontal: 20, gap: 12 },
   semCelular: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.warningSurface, borderRadius: 24, padding: 16 },
   semCelularTitulo: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },
@@ -273,7 +251,7 @@ const estilos = StyleSheet.create({
   },
   premiumIcone: { width: 44, height: 44, borderRadius: 14, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
   premiumTitulo: { fontSize: 16, fontFamily: fontFamily.bold, color: colors.black },
-  premiumTexto: { fontSize: 13, lineHeight: 18, fontFamily: fontFamily.regular, color: colors.premiumText },
+  premiumTexto: { fontSize: 14, lineHeight: 20, fontFamily: fontFamily.regular, color: colors.premiumText },
   sair: { alignSelf: 'center', paddingVertical: 14, marginTop: 4 },
   sairTexto: { fontSize: 15, fontFamily: fontFamily.bold, color: colors.healthText },
 });

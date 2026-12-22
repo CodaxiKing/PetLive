@@ -5,7 +5,7 @@ import { useAuth } from '../../src/auth/AuthProvider';
 import { listarCadastrosOng, type ResumoCadastroOng } from '../../src/adocao/cadastroOng';
 import type { CursorOng } from '../../src/adocao/ong';
 import { BotaoPrimario } from '../../src/components/BotaoPrimario';
-import { CabecalhoTela } from '../../src/components/CabecalhoTela';
+import { HeroiOnda } from '../../src/components/HeroiOnda';
 import { colors } from '../../src/theme/colors';
 import { typography } from '../../src/theme/typography';
 import { textoDeErro } from '../../src/lib/erros';
@@ -21,7 +21,7 @@ function DaConta({tutor}:{tutor:string}){
  },[tutor]);
  useFocusEffect(useCallback(()=>{foco.current=true;void buscar();return()=>{foco.current=false;req.current++;trava.current=false;setItens([]);};},[buscar]));
  const status:Record<string,string>={pendente:'Em análise',aprovada:'Aprovada',recusada:'Recusada',suspensa:'Suspensa'};
- return <View style={s.tela}><CabecalhoTela titulo="Cadastros de ONG"/><FlatList contentContainerStyle={s.lista} data={itens} keyExtractor={i=>i.id}
+ return <View style={s.tela}><HeroiOnda icone="predio" titulo="Cadastros de ONG"/><FlatList contentContainerStyle={s.lista} data={itens} keyExtractor={i=>i.id}
  ListHeaderComponent={<View style={s.grupo}><Text style={s.texto}>Dados e documentos ficam privados. A equipe administrativa analisa o cadastro antes de liberar a publicação de pets.</Text><BotaoPrimario titulo="Cadastrar organização" onPress={()=>router.push('/ong/cadastro')}/><BotaoPrimario titulo="Atualizar lista" carregando={ocupado} onPress={()=>{void buscar();}}/>{erro?<Text accessibilityRole="alert" style={s.erro}>{erro}</Text>:null}</View>}
  ListEmptyComponent={!ocupado&&!erro?<Text style={s.texto}>Você ainda não possui cadastros de ONG.</Text>:undefined}
  renderItem={({item})=><View style={s.card}><Text style={s.titulo}>{item.nome}</Text><Text style={s.texto}>{item.status==='rascunho'?'Rascunho':status[item.ong_status??'pendente']??'Enviado'} · {new Date(item.criado_em).toLocaleDateString('pt-BR')}</Text><BotaoPrimario titulo={item.status==='rascunho'?'Continuar cadastro':'Consultar cadastro'} onPress={()=>router.push({pathname:'/ong/cadastro',params:{id:item.id}})}/></View>}

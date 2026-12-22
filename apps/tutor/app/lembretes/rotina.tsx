@@ -100,7 +100,7 @@ export default function Rotina() {
 
   return (
     <View style={estilos.tela}>
-      <HeroiOnda subtitulo="Lembretes" titulo="Rotina de cuidados" />
+      <HeroiOnda icone="repetir" subtitulo="Lembretes" titulo="Rotina de cuidados" />
 
       <ScrollView contentContainerStyle={estilos.conteudo} showsVerticalScrollIndicator={false}>
         {pets.length > 1 ? (
@@ -238,7 +238,7 @@ const estilos = StyleSheet.create({
   cartaoTitulo: { fontSize: 14, lineHeight: 19, fontFamily: typography.h1.fontFamily, color: colors.black },
   cartaoDescricao: { ...typography.small, color: colors.textMuted },
   dia: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  diaRotulo: { flex: 1, fontSize: 12, fontFamily: typography.label.fontFamily, color: colors.primaryDark },
+  diaRotulo: { flex: 1, fontSize: 13, fontFamily: typography.label.fontFamily, color: colors.primaryDark },
   quemFaz: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 32, alignSelf: 'flex-start' },
   quemFazTexto: { fontSize: 13, fontFamily: typography.h1.fontFamily, color: colors.black },
   passo: {
@@ -258,7 +258,7 @@ const estilos = StyleSheet.create({
     color: colors.black,
   },
   nota: {
-    fontSize: 11,
+    fontSize: 13,
     lineHeight: 16,
     fontFamily: typography.small.fontFamily,
     color: '#566070',

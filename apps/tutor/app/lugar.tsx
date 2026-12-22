@@ -575,7 +575,7 @@ const estilos = StyleSheet.create({
   },
   selinhaTexto: {
     ...typography.captionMedium,
-    fontSize: 12,
+    fontSize: 13,
     color: colors.text,
   },
   cartoes: {
@@ -586,7 +586,7 @@ const estilos = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.md,
     backgroundColor: colors.surface,
-    borderRadius: 22,
+    borderRadius: 24,
     padding: spacing.md,
     paddingRight: spacing.lg,
   },
@@ -606,7 +606,7 @@ const estilos = StyleSheet.create({
   },
   cardInfoRotulo: {
     ...typography.caption,
-    fontSize: 11,
+    fontSize: 13,
     color: colors.textMuted,
   },
   cardInfoValor: {

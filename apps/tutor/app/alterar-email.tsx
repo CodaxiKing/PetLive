@@ -57,7 +57,7 @@ function Formulario({ tutorId }: { tutorId: string }) {
 
   return (
     <KeyboardAvoidingView style={estilos.tela} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <HeroiOnda subtitulo="Editar perfil" titulo="Alterar e-mail" altura={200} />
+      <HeroiOnda icone="envelope" subtitulo="Editar perfil" titulo="Alterar e-mail" />
       <ScrollView contentContainerStyle={estilos.conteudo} keyboardShouldPersistTaps="handled">
         <Text style={estilos.texto}>E-mail atual: {user?.email ?? '—'}</Text>
         <Text style={estilos.texto}>A troca depende da confirmação por e-mail. Seu endereço atual continua válido enquanto a alteração estiver pendente.</Text>

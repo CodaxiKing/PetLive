@@ -22,5 +22,5 @@ const estilos = StyleSheet.create({
     paddingVertical: 8,
     paddingHorizontal: 14,
   },
-  texto: { fontFamily: fontFamily.semiBold, fontSize: 12, color: colors.warningText },
+  texto: { fontFamily: fontFamily.semiBold, fontSize: 13, color: colors.warningText },
 });

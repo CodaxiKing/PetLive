@@ -90,7 +90,7 @@ export default function ConviteGuarda() {
 
   return (
     <View style={estilos.tela}>
-      <HeroiOnda subtitulo={convite?.encontrado ? `${convite.titular} convidou você` : 'Guarda compartilhada'} titulo={titulo} altura={230} />
+      <HeroiOnda icone="envelope" subtitulo={convite?.encontrado ? `${convite.titular} convidou você` : 'Guarda compartilhada'} titulo={titulo} />
       <ScrollView contentContainerStyle={estilos.conteudo} showsVerticalScrollIndicator={false}>
         {!convite?.encontrado ? <Text style={estilos.texto}>Não encontramos este convite. Confira se você entrou com o e-mail que recebeu o convite.</Text> : null}
         {convite?.encontrado && convite.proprio ? <Text style={estilos.texto}>Este convite foi você que enviou.</Text> : null}
@@ -157,24 +157,24 @@ const estilos = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   conteudo: { paddingHorizontal: 20, paddingBottom: 24, gap: 12 },
   texto: { fontFamily: fontFamily.regular, fontSize: 15, lineHeight: 22, color: colors.textMuted },
-  secao: { fontFamily: fontFamily.bold, fontSize: 13, letterSpacing: 0.3, textTransform: 'uppercase', color: colors.textMuted, marginTop: 6, marginLeft: 4 },
+  secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black, marginTop: 8 },
   pet: {
     flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.white,
     borderWidth: 2, borderColor: colors.border, borderRadius: 24, paddingVertical: 10, paddingLeft: 10, paddingRight: 14,
   },
   petMarcado: { borderColor: colors.black },
   petNome: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },
-  petSub: { fontFamily: fontFamily.regular, fontSize: 12, color: colors.textMuted },
+  petSub: { fontFamily: fontFamily.regular, fontSize: 13, color: colors.textMuted },
   check: { width: 28, height: 28, borderRadius: 14, borderWidth: 2, borderColor: colors.borderStrong, alignItems: 'center', justifyContent: 'center' },
   checkMarcado: { backgroundColor: colors.black, borderColor: colors.black },
-  resumo: { backgroundColor: colors.surface, borderRadius: 22, padding: 14 },
+  resumo: { backgroundColor: colors.surface, borderRadius: 24, padding: 14 },
   resumoTexto: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 19, color: colors.textMuted },
   linhaValidade: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   validade: {
-    fontFamily: fontFamily.bold, fontSize: 11, color: colors.warningText, backgroundColor: colors.warningSurface,
+    fontFamily: fontFamily.bold, fontSize: 13, color: colors.warningText, backgroundColor: colors.warningSurface,
     borderRadius: 999, overflow: 'hidden', paddingHorizontal: 9, paddingVertical: 3,
   },
-  semPremium: { fontFamily: fontFamily.semiBold, fontSize: 12, color: colors.warningText },
+  semPremium: { fontFamily: fontFamily.semiBold, fontSize: 13, color: colors.warningText },
   erro: { fontFamily: fontFamily.medium, fontSize: 13, color: colors.danger },
   rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28, gap: 10 },
   recusar: { height: 52, borderRadius: 26, borderWidth: 1.5, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },

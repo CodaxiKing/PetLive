@@ -25,7 +25,7 @@ export default function ArtigoAcademy() {
   if (!artigo) {
     return (
       <View style={estilos.tela}>
-        <HeroiOnda titulo="Artigo" />
+        <HeroiOnda icone="livro" titulo="Artigo" />
         <View style={estilos.conteudo}>
           <Text style={estilos.p}>Este artigo não está mais disponível.</Text>
           <Pressable accessibilityRole="button" onPress={() => router.back()} style={estilos.acao}>
@@ -43,7 +43,7 @@ export default function ArtigoAcademy() {
 
   return (
     <View style={estilos.tela}>
-      <HeroiOnda titulo={artigo.titulo} subtitulo={`${rotuloCategoria(artigo.categoria)} · ${artigo.minutos} min de leitura`} />
+      <HeroiOnda icone="livro" titulo={artigo.titulo} subtitulo={`${rotuloCategoria(artigo.categoria)} · ${artigo.minutos} min de leitura`} />
       <ScrollView contentContainerStyle={estilos.conteudo} showsVerticalScrollIndicator={false}>
         <View style={estilos.botoes}>
           <Pressable accessibilityRole="button" accessibilityState={{ selected: salvo }} onPress={() => alternar(artigo.id)} style={[estilos.botao, salvo && estilos.botaoAtivo]}>
@@ -99,5 +99,5 @@ const estilos = StyleSheet.create({
   marcador: { fontFamily: fontFamily.bold, fontSize: 15, lineHeight: 23, color: colors.primaryDeep },
   acao: { minHeight: 44, justifyContent: 'center' },
   acaoTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.primaryDeep },
-  aviso: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 18, color: colors.textMuted },
+  aviso: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted },
 })

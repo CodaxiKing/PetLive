@@ -67,7 +67,7 @@ export default function TelaMinhaSaude() {
 
   return (
     <View style={estilos.tela}>
-      <HeroiOnda subtitulo={pet.nome} titulo="Condições de saúde" />
+      <HeroiOnda icone="coracao" subtitulo={pet.nome} titulo="Condições de saúde" />
       <ScrollView contentContainerStyle={[estilos.conteudo, { paddingBottom: alturaRodape() + 12 }]} showsVerticalScrollIndicator={false}>
         <AvisoOffline />
 
@@ -80,7 +80,7 @@ export default function TelaMinhaSaude() {
 
         {ativas.length > 0 ? (
           <Surgir style={estilos.grupo}>
-            <SecaoRotulo texto="EM ACOMPANHAMENTO" />
+            <SecaoRotulo texto="Em acompanhamento" />
             <Lista>
               {ativas.map((c) => {
                 const definicao = doCatalogo(c.tipo)
@@ -124,7 +124,7 @@ export default function TelaMinhaSaude() {
 
         {encerradas.length > 0 ? (
           <View style={estilos.grupo}>
-            <SecaoRotulo texto="ENCERRADAS" />
+            <SecaoRotulo texto="Encerradas" />
             <Lista>
               {encerradas.map((c) => (
                 <Linha

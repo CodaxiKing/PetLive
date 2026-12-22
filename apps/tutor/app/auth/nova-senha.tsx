@@ -58,7 +58,7 @@ export default function NovaSenha() {
 
   return (
     <KeyboardAvoidingView style={estilos.tela} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <HeroiOnda subtitulo="Conta" titulo="Nova senha" altura={210} semVoltar>
+      <HeroiOnda icone="chave" subtitulo="Conta" titulo="Nova senha" semVoltar>
       </HeroiOnda>
 
       <ScrollView contentContainerStyle={estilos.conteudo} keyboardShouldPersistTaps="handled">

@@ -36,7 +36,7 @@ export default function Comprovante() {
   if (!pg || pg === 'indisponivel') {
     return (
       <View style={s.tela}>
-        <HeroiOnda titulo="Comprovante" />
+        <HeroiOnda icone="recibo" titulo="Comprovante" />
         <View style={s.centro}>{pg ? <Text style={s.texto}>Pagamento não encontrado.</Text> : <ActivityIndicator color={colors.primaryDeep} />}</View>
       </View>
     )
@@ -58,7 +58,7 @@ export default function Comprovante() {
 
   return (
     <View style={s.tela}>
-      <HeroiOnda titulo={STATUS[pg.status]} />
+      <HeroiOnda icone="recibo" titulo={STATUS[pg.status]} />
       <ScrollView contentContainerStyle={s.conteudo} showsVerticalScrollIndicator={false}>
         <View style={s.topo}>
           {pago ? (

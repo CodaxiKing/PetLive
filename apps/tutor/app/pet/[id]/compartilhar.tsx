@@ -143,7 +143,7 @@ export default function TelaCompartilhar() {
 
   return (
     <KeyboardAvoidingView style={estilos.tela} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <HeroiOnda titulo={`Compartilhar ${pet.sexo === 'femea' ? 'a' : 'o'} ${pet.nome}`} subtitulo="Escolha o que mostrar" />
+      <HeroiOnda icone="compartilhar" titulo={`Compartilhar ${pet.sexo === 'femea' ? 'a' : 'o'} ${pet.nome}`} subtitulo="Escolha o que mostrar" />
 
       <ScrollView style={estilos.flex} contentContainerStyle={estilos.conteudo} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         {!linkLigado ? <Aviso titulo="Envio por link pausado" sub="Tente de novo mais tarde." tom="atencao" /> : null}
@@ -157,7 +157,7 @@ export default function TelaCompartilhar() {
           ) : null}
         </Lista>
 
-        <SecaoRotulo texto={`LINK DA CARTEIRINHA · ${ligadas.size} DE ${SECOES.length} ITENS`} />
+        <SecaoRotulo texto={`Link da carteirinha · ${ligadas.size} de ${SECOES.length} itens`} />
         <Text style={estilos.intro}>Quem receber o link vê só o que estiver ligado.</Text>
 
         <View style={estilos.lista}>
@@ -196,13 +196,13 @@ export default function TelaCompartilhar() {
         })}
         </View>
 
-        <SecaoRotulo texto="O LINK VALE POR" />
+        <SecaoRotulo texto="O link vale por" />
         <ControleSegmentado opcoes={PRAZOS.map((h) => `${h} horas`)} ativo={prazo} onSelecionar={setPrazo} />
         <Apoio texto="Abre no navegador, sem login. Você pode cancelar quando quiser e vê quantas vezes foi aberto." />
 
         {links.length > 0 ? (
           <>
-            <SecaoRotulo texto="LINKS ATIVOS" />
+            <SecaoRotulo texto="Links ativos" />
             <Lista>
               {links.map((l) => (
                 <Linha
@@ -232,7 +232,7 @@ const estilos = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   conteudo: { paddingHorizontal: 20, paddingTop: 4, paddingBottom: 24, gap: 12 },
   intro: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted, marginTop: -4, marginLeft: 4 },
-  lista: { backgroundColor: colors.surface, borderRadius: 22, paddingHorizontal: 16 },
+  lista: { backgroundColor: colors.surface, borderRadius: 24, paddingHorizontal: 16 },
   item: { paddingVertical: 12, gap: 10 },
   divisoria: { borderTopWidth: 1, borderTopColor: colors.border },
   itemLinha: { flexDirection: 'row', alignItems: 'center', gap: 12 },

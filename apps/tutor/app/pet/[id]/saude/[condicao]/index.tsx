@@ -130,7 +130,7 @@ export default function PainelCondicao() {
   if (!condicao || !definicao || registros == null) {
     return (
       <View style={estilos.tela}>
-        <HeroiOnda subtitulo={pet.nome} titulo="Minha Saúde" />
+        <HeroiOnda icone="coracao" subtitulo={pet.nome} titulo="Minha Saúde" />
         <View style={estilos.centro}>{erro ? <Text style={estilos.erro}>{erro}</Text> : <ActivityIndicator color={colors.primaryDeep} />}</View>
       </View>
     )
@@ -196,7 +196,7 @@ export default function PainelCondicao() {
 
   return (
     <View style={estilos.tela}>
-      <HeroiOnda subtitulo={pet.nome} titulo={definicao.nome} />
+      <HeroiOnda icone="coracao" subtitulo={pet.nome} titulo={definicao.nome} />
       <ScrollView contentContainerStyle={estilos.conteudo} showsVerticalScrollIndicator={false}>
         <AvisoOffline />
 
@@ -388,9 +388,9 @@ const estilos = StyleSheet.create({
   resumoTexto: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.black },
   encerrada: { fontFamily: fontFamily.bold, fontSize: 13, color: colors.healthText },
   sub: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted },
-  bloco: { backgroundColor: colors.surface, borderRadius: 22, paddingVertical: 14, paddingHorizontal: 18, gap: 8 },
+  bloco: { backgroundColor: colors.surface, borderRadius: 24, paddingVertical: 14, paddingHorizontal: 18, gap: 8 },
   blocoTopo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
-  secao: { fontFamily: fontFamily.bold, fontSize: 13, letterSpacing: 0.3, textTransform: 'uppercase', color: colors.textMuted, marginTop: 6, marginLeft: 4 },
+  secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black, marginTop: 8 },
   acao: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.primaryDeep },
   perigo: { color: colors.danger },
   tratamento: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48 },
@@ -398,10 +398,10 @@ const estilos = StyleSheet.create({
   registro: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 },
   divisoria: { borderTopWidth: 1, borderTopColor: colors.border },
   registroQuando: { fontFamily: fontFamily.bold, fontSize: 13, color: colors.black },
-  atencao: { fontFamily: fontFamily.semiBold, fontSize: 12, color: colors.warningText },
+  atencao: { fontFamily: fontFamily.semiBold, fontSize: 13, color: colors.warningText },
   registroTexto: { fontFamily: fontFamily.medium, fontSize: 14, lineHeight: 20, color: colors.text },
   miniatura: { width: 52, height: 52, borderRadius: 12, backgroundColor: colors.disabled },
-  aviso: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 18, color: colors.textMuted, marginTop: 4 },
+  aviso: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted, marginTop: 4 },
   relatorio: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: 54, paddingHorizontal: 18, borderRadius: 27, backgroundColor: colors.primarySurface },
   relatorioTexto: { flexShrink: 1, fontFamily: fontFamily.bold, fontSize: 14, color: colors.black },
   acoes: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 10, paddingHorizontal: 4 },

@@ -184,7 +184,7 @@ export default function TelaSuplementos() {
 
   return (
     <View style={estilos.tela}>
-      <HeroiOnda subtitulo={pet.nome} titulo="Suplementos" />
+      <HeroiOnda icone="capsula" subtitulo={pet.nome} titulo="Suplementos" />
       <ScrollView contentContainerStyle={[estilos.conteudo, { paddingBottom: alturaRodape() + 12 }]} showsVerticalScrollIndicator={false}>
         <AvisoOffline />
 
@@ -204,7 +204,7 @@ export default function TelaSuplementos() {
 
         {dosesDoDia.length > 0 ? (
           <Surgir style={estilos.grupo}>
-            <SecaoRotulo texto="DOSES DE HOJE" />
+            <SecaoRotulo texto="Doses de hoje" />
             <Lista>
               {dosesDoDia.map((d) => {
                 const dada = d.confirmada_em != null
@@ -231,7 +231,7 @@ export default function TelaSuplementos() {
 
         {emUso.length > 0 ? (
           <Surgir indice={1} style={estilos.grupo}>
-            <SecaoRotulo texto="EM USO" />
+            <SecaoRotulo texto="Em uso" />
             <Lista>{emUso.map(linha)}</Lista>
           </Surgir>
         ) : null}
@@ -244,7 +244,7 @@ export default function TelaSuplementos() {
 
         {encerrados.length > 0 ? (
           <Surgir indice={2} style={estilos.grupo}>
-            <SecaoRotulo texto="ENCERRADOS" />
+            <SecaoRotulo texto="Encerrados" />
             <Lista>
               {encerrados.map((s) => (
                 <Linha key={s.id} titulo={s.nome} sub={[s.dose, s.frequencia].filter(Boolean).join(' · ') || null} direita={<Etiqueta texto="Encerrado" tom="neutro" />} />

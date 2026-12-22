@@ -88,7 +88,7 @@ const estilos = StyleSheet.create({
   },
   rotulo: {
     ...typography.small,
-    fontSize: 11,
+    fontSize: 13,
     lineHeight: 15,
     color: colors.textMuted,
   },

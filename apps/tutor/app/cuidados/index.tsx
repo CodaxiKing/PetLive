@@ -139,7 +139,7 @@ export default function CuidadosDeHoje() {
 
   return (
     <View style={estilos.tela}>
-      <HeroiOnda subtitulo={pet?.nome ?? 'Rotina'} titulo="Cuidados de hoje" />
+      <HeroiOnda icone="tarefas" subtitulo={pet?.nome ?? 'Rotina'} titulo="Cuidados de hoje" />
       <ScrollView contentContainerStyle={estilos.conteudo} showsVerticalScrollIndicator={false}>
         <AvisoOffline />
         {pets.length > 1 ? (
@@ -163,7 +163,7 @@ export default function CuidadosDeHoje() {
             {alimentacao?.restricoes.length ? <Aviso titulo="Não pode comer" sub={textoRestricoes(alimentacao.restricoes)} tom="atencao" /> : null}
 
             <Surgir style={estilos.grupo}>
-              <SecaoRotulo texto="CUIDADOS" />
+              <SecaoRotulo texto="Cuidados" />
               <Lista>
                 {pendentes.length === 0 && feitosHoje.length === 0 ? (
                   <Linha titulo="Nada previsto para hoje" sub="Banho, unhas, ouvidos e outros itens ficam em Ajustar rotina." />
@@ -195,7 +195,7 @@ export default function CuidadosDeHoje() {
 
             {dosesDoDia.length > 0 ? (
               <Surgir indice={1} style={estilos.grupo}>
-                <SecaoRotulo texto="REMÉDIOS E SUPLEMENTOS" />
+                <SecaoRotulo texto="Remédios e suplementos" />
                 <Lista>
                   {dosesDoDia.map((d) => {
                     const remedio = remediosDoPet.find((r) => r.id === d.medication_id)
@@ -218,7 +218,7 @@ export default function CuidadosDeHoje() {
 
             {refeicoes.length > 0 ? (
               <Surgir indice={2} style={estilos.grupo}>
-                <SecaoRotulo texto="REFEIÇÕES" />
+                <SecaoRotulo texto="Refeições" />
                 <Lista>
                   {refeicoes.map((r) => (
                     <Linha

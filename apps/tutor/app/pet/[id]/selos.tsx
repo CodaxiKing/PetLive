@@ -43,7 +43,7 @@ export default function TelaSelos() {
 
   return (
     <View style={estilos.tela}>
-      <HeroiOnda subtitulo={pet?.nome ?? 'Pet'} titulo="Selos de cuidado" />
+      <HeroiOnda icone="trofeu" subtitulo={pet?.nome ?? 'Pet'} titulo="Selos de cuidado" />
       <ScrollView contentContainerStyle={estilos.conteudo} showsVerticalScrollIndicator={false}>
         {erro ? (
           <Text style={estilos.aviso} accessibilityRole="alert">
@@ -91,10 +91,10 @@ const estilos = StyleSheet.create({
   circulo: { width: 96, height: 96, borderRadius: 48, alignItems: 'center', justifyContent: 'center' },
   rotulo: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.black, textAlign: 'center' },
   rotuloApagado: { color: '#8A93A3' },
-  como: { fontFamily: fontFamily.regular, fontSize: 11, lineHeight: 14, color: '#8A93A3', textAlign: 'center', marginTop: -4 },
+  como: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: '#8A93A3', textAlign: 'center', marginTop: -4 },
   aviso: { fontFamily: fontFamily.medium, fontSize: 14, lineHeight: 20, color: colors.danger },
   comece: { backgroundColor: colors.black, borderRadius: 24, padding: 18, gap: 4 },
   comeceTitulo: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.white },
   comeceTexto: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: 'rgba(255,255,255,0.8)' },
-  nota: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: '#566070', backgroundColor: colors.surface, borderRadius: 22, overflow: 'hidden', padding: 18 },
+  nota: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: '#566070', backgroundColor: colors.surface, borderRadius: 24, overflow: 'hidden', padding: 18 },
 })

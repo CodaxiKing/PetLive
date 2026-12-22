@@ -35,7 +35,7 @@ export default function Seguro() {
 
   return (
     <View style={estilos.tela}>
-      <HeroiOnda subtitulo="Parceiros" titulo="Plano e seguro pet" altura={180} />
+      <HeroiOnda icone="escudo" subtitulo="Parceiros" titulo="Plano e seguro pet" />
       <ScrollView contentContainerStyle={estilos.conteudo} showsVerticalScrollIndicator={false}>
         {!parceiros ? (
           erro ? <Text style={estilos.vazio}>{erro}</Text> : <ActivityIndicator color={colors.primaryDeep} style={estilos.carregando} />
@@ -74,16 +74,16 @@ const estilos = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   conteudo: { paddingHorizontal: 20, paddingBottom: 32, gap: 12 },
   carregando: { marginTop: 24 },
-  vazio: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: colors.textMuted, backgroundColor: colors.surface, borderRadius: 22, padding: 16 },
-  cartao: { backgroundColor: colors.surface, borderRadius: 22, padding: 16, gap: 10 },
+  vazio: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: colors.textMuted, backgroundColor: colors.surface, borderRadius: 24, padding: 16 },
+  cartao: { backgroundColor: colors.surface, borderRadius: 24, padding: 16, gap: 10 },
   topo: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   icone: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.primarySurface, alignItems: 'center', justifyContent: 'center' },
   nome: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.black },
-  tipo: { fontFamily: fontFamily.regular, fontSize: 12, color: colors.textMuted },
+  tipo: { fontFamily: fontFamily.regular, fontSize: 13, color: colors.textMuted },
   beneficios: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: colors.black },
   rodapeCartao: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   preco: { flex: 1, fontFamily: fontFamily.semiBold, fontSize: 13, color: colors.primaryDeep },
   cotar: { height: 40, minWidth: 92, paddingHorizontal: 18, borderRadius: 20, backgroundColor: colors.black, alignItems: 'center', justifyContent: 'center' },
   cotarTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.white },
-  nota: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 17, color: colors.textMuted, paddingHorizontal: 4, marginTop: 4 },
+  nota: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted, paddingHorizontal: 4, marginTop: 4 },
 });

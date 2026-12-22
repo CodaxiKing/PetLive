@@ -69,7 +69,7 @@ export default function HistoricoDeCuidados() {
 
   return (
     <View style={estilos.tela}>
-      <HeroiOnda subtitulo={pet?.nome ?? 'Cuidados'} titulo="Histórico de cuidados" />
+      <HeroiOnda icone="relogio" subtitulo={pet?.nome ?? 'Cuidados'} titulo="Histórico de cuidados" />
       <ScrollView contentContainerStyle={estilos.conteudo} showsVerticalScrollIndicator={false}>
         <AvisoOffline />
         {feitos == null && !erro ? <ActivityIndicator color={colors.primaryDeep} style={estilos.centro} /> : null}
@@ -116,11 +116,11 @@ const estilos = StyleSheet.create({
   centro: { paddingVertical: 48 },
   erro: { fontFamily: fontFamily.medium, fontSize: 14, color: colors.danger, textAlign: 'center', paddingVertical: 40 },
   vazio: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: colors.textMuted, textAlign: 'center', paddingVertical: 40 },
-  bloco: { backgroundColor: colors.surface, borderRadius: 22, paddingVertical: 14, paddingHorizontal: 18, gap: 4 },
-  secao: { fontFamily: fontFamily.bold, fontSize: 13, letterSpacing: 0.3, textTransform: 'uppercase', color: colors.textMuted, marginTop: 6, marginLeft: 4 },
+  bloco: { backgroundColor: colors.surface, borderRadius: 24, paddingVertical: 14, paddingHorizontal: 18, gap: 4 },
+  secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black, marginTop: 8 },
   sub: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted },
   item: { paddingVertical: 10, minHeight: 48, justifyContent: 'center' },
   divisoria: { borderTopWidth: 1, borderTopColor: colors.border },
   itemTitulo: { fontFamily: fontFamily.bold, fontSize: 15, lineHeight: 20, color: colors.black },
-  nota: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 18, color: colors.textMuted },
+  nota: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted },
 })

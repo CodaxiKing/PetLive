@@ -13,8 +13,7 @@ import { fontFamily, typography } from '../../src/theme/typography';
 import { atualizarEvento, carregarEventoEditavel, TIPO_EVENTO, type EventoMapa } from '../../src/mapa/eventos';
 
 import { isoLocal, validarFormularioEvento } from '../../src/mapa/formularioEvento';
-import { ArrowLeft } from 'phosphor-react-native/src/icons/ArrowLeft';
-import { BotaoRedondo } from '../../src/components/Layout';
+import { HeroiOnda } from '../../src/components/HeroiOnda';
 import { textoDeErro } from '../../src/lib/erros';
 
 type Tipo = EventoMapa['tipo'];
@@ -123,20 +122,20 @@ export default function NovoEvento() {
     }
   }
 
-  if (editando && idCarregado !== id) return <View style={[estilos.tela, estilos.conteudo]}>
+  if (editando && idCarregado !== id) return <View style={[estilos.tela, estilos.conteudo, estilos.semTopo]}>
     <Pressable accessibilityRole="button" onPress={() => router.replace('/eventos/meus')}><Text style={estilos.voltarTexto}>Voltar aos meus eventos</Text></Pressable>
     {erroCarga ? <><Text accessibilityRole="alert" style={estilos.ajuda}>{erroCarga}</Text><Pressable accessibilityRole="button" onPress={() => { setFalhaCarga(null); setTentativa((n) => n + 1); }}><Text style={estilos.voltarTexto}>Tentar novamente</Text></Pressable></> : <ActivityIndicator accessibilityLabel="Carregando evento para edição" color={colors.primaryDeep} />}
   </View>;
 
   return (
     <KeyboardAvoidingView style={estilos.tela} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <HeroiOnda
+        icone="calendario"
+        subtitulo="Eventos"
+        titulo={editando ? 'Editar evento' : 'Criar evento'}
+        onVoltar={() => (router.canGoBack() ? router.back() : router.replace('/eventos/meus'))}
+      />
       <ScrollView contentContainerStyle={estilos.conteudo} keyboardShouldPersistTaps="handled">
-        <View style={estilos.linhaTopo}>
-          <BotaoRedondo acessibilidade="Voltar" onPress={() => router.canGoBack() ? router.back() : router.replace('/eventos/meus')}>
-            <ArrowLeft size={22} color={colors.black} />
-          </BotaoRedondo>
-          <Text accessibilityRole="header" style={estilos.tituloTopo}>{editando ? 'Editar evento' : 'Criar evento'}</Text>
-        </View>
         <Text style={estilos.ajuda}>{editando ? 'Mudar data, horário ou local envia o evento novamente para análise.' : 'Você pode enviar até 3 eventos por mês. Organizadores verificados publicam direto; os demais passam por análise.'}</Text>
 
         <Text style={estilos.rotulo}>Título</Text>
@@ -200,11 +199,10 @@ export default function NovoEvento() {
 
 const estilos = StyleSheet.create({
   // Versão 2: voltar e título na mesma linha.
-  linhaTopo: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  tituloTopo: { flex: 1, fontFamily: fontFamily.bold, fontSize: 26, lineHeight: 31, letterSpacing: -0.8, color: colors.black },
   tela: { flex: 1, backgroundColor: colors.background },
-  conteudo: { padding: spacing.xl, paddingTop: 58, paddingBottom: 48, gap: spacing.sm },
+  conteudo: { paddingHorizontal: 20, paddingTop: 4, paddingBottom: 48, gap: spacing.sm },
   voltar: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.sm },
+  semTopo: { paddingTop: 58 },
   voltarTexto: { ...typography.captionMedium, color: colors.primaryDeep },
   tituloTela: { ...typography.h1, fontFamily: fontFamily.bold, fontSize: 32, lineHeight: 38, letterSpacing: -1.1, color: colors.black },
   ajuda: { ...typography.body, color: colors.textMuted, marginBottom: spacing.md },

@@ -126,7 +126,7 @@ export default function TelaSuplemento() {
   return (
     <KeyboardAvoidingView style={estilos.tela} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={estilos.conteudo} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-        <HeroiOnda titulo={suplemento?.nome ?? 'Suplemento'} subtitulo={pet?.nome} />
+        <HeroiOnda icone="capsula" titulo={suplemento?.nome ?? 'Suplemento'} subtitulo={pet?.nome} />
         <View style={estilos.corpo}>
           <AvisoOffline />
           {lista == null && !erro ? <ActivityIndicator color={colors.primaryDeep} style={estilos.centro} /> : null}
@@ -187,9 +187,9 @@ const estilos = StyleSheet.create({
   centro: { paddingVertical: 48 },
   corpo: { paddingHorizontal: 20, gap: 12 },
   erro: { fontFamily: fontFamily.medium, fontSize: 14, color: colors.danger, textAlign: 'center', paddingVertical: 40 },
-  bloco: { backgroundColor: colors.surface, borderRadius: 22, paddingVertical: 14, paddingHorizontal: 18, gap: 6 },
+  bloco: { backgroundColor: colors.surface, borderRadius: 24, paddingVertical: 14, paddingHorizontal: 18, gap: 6 },
   adverso: { backgroundColor: colors.warningSurface },
-  secao: { fontFamily: fontFamily.bold, fontSize: 13, letterSpacing: 0.3, textTransform: 'uppercase', color: colors.textMuted, marginTop: 6, marginLeft: 4 },
+  secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black, marginTop: 8 },
   sub: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted },
   linha: { fontFamily: fontFamily.medium, fontSize: 14, lineHeight: 20, color: colors.black },
   obsTipo: { fontFamily: fontFamily.bold, fontSize: 13, color: colors.text },
@@ -200,5 +200,5 @@ const estilos = StyleSheet.create({
   pillAtiva: { backgroundColor: colors.black, borderColor: colors.black },
   pillTexto: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.black },
   pillTextoAtivo: { color: colors.white },
-  aviso: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 18, color: colors.textMuted },
+  aviso: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted },
 })

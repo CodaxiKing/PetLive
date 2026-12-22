@@ -114,7 +114,7 @@ export default function NovaVacina() {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <HeroiOnda titulo="Registrar vacina" altura={230}>
+        <HeroiOnda icone="vacina" titulo="Registrar vacina">
           {pet ? (
             <View style={estilos.petChip}>
               <View style={estilos.petAvatar}>
@@ -246,8 +246,7 @@ const estilos = StyleSheet.create({
   pata: { position: 'absolute', right: 24, top: 56 },
   petChip: {
     alignSelf: 'flex-start',
-    marginTop: 12,
-    marginLeft: 58,
+    marginTop: 10,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,

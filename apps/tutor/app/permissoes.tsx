@@ -137,7 +137,7 @@ export default function Permissoes() {
 
   return (
     <View style={estilos.tela}>
-      <HeroiOnda subtitulo="Para funcionar melhor" titulo="Permissões" semVoltar={ehPrimeiroAcesso} />
+      <HeroiOnda icone="escudo" subtitulo="Para funcionar melhor" titulo="Permissões" semVoltar={ehPrimeiroAcesso} />
 
       <ScrollView contentContainerStyle={estilos.conteudo} showsVerticalScrollIndicator={false}>
         <Lista>

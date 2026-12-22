@@ -66,7 +66,7 @@ export default function ConvidarGuarda() {
 
   return (
     <KeyboardAvoidingView style={estilos.tela} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <HeroiOnda subtitulo="Guarda compartilhada" titulo="Convidar pessoa" altura={196} />
+      <HeroiOnda icone="pessoas" subtitulo="Guarda compartilhada" titulo="Convidar pessoa" />
       <ScrollView contentContainerStyle={estilos.conteudo} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <Campo
           rotulo="E-mail da pessoa"
@@ -126,7 +126,7 @@ const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1, minWidth: 0 },
   conteudo: { paddingHorizontal: 20, paddingBottom: 24, gap: 12 },
-  secao: { fontFamily: fontFamily.bold, fontSize: 13, letterSpacing: 0.3, textTransform: 'uppercase', color: colors.textMuted, marginTop: 6, marginLeft: 4 },
+  secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black, marginTop: 8 },
   secaoSub: { fontFamily: fontFamily.medium, fontSize: 13, color: colors.textMuted },
   pet: {
     flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.white,
@@ -134,13 +134,13 @@ const estilos = StyleSheet.create({
   },
   petMarcado: { borderColor: colors.black },
   petNome: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },
-  petSub: { fontFamily: fontFamily.regular, fontSize: 12, color: colors.textMuted },
+  petSub: { fontFamily: fontFamily.regular, fontSize: 13, color: colors.textMuted },
   check: { width: 28, height: 28, borderRadius: 14, borderWidth: 2, borderColor: colors.borderStrong, alignItems: 'center', justifyContent: 'center' },
   checkMarcado: { backgroundColor: colors.black, borderColor: colors.black },
   regra: { borderRadius: 22, padding: 12, gap: 2, backgroundColor: colors.surface },
   regraTitulo: { fontFamily: fontFamily.bold, fontSize: 13, color: colors.black },
-  regraTexto: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 17, color: colors.textMuted },
+  regraTexto: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted },
   erro: { fontFamily: fontFamily.medium, fontSize: 13, color: colors.danger },
-  nota: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 17, color: colors.textMuted, paddingHorizontal: 4 },
+  nota: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted, paddingHorizontal: 4 },
   rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28 },
 });

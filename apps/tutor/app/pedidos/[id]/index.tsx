@@ -95,7 +95,7 @@ export default function AcompanharPedido() {
 
   return (
     <View style={estilos.tela}>
-      <HeroiOnda subtitulo={`Nº ${s.numero} · ${s.loja.name}`} titulo={TEXTO_STATUS[s.status]} altura={190} />
+      <HeroiOnda icone="sacola" subtitulo={`Nº ${s.numero} · ${s.loja.name}`} titulo={TEXTO_STATUS[s.status]} />
       <ScrollView contentContainerStyle={estilos.conteudo} showsVerticalScrollIndicator={false}>
         {s.kind === 'servico' && s.starts_at ? (
           <View style={estilos.ticket}>
@@ -105,11 +105,11 @@ export default function AcompanharPedido() {
             <Text style={estilos.sub}>{[s.loja.name, s.loja.address].filter(Boolean).join(' · ')}</Text>
             {!final ? (
               <View style={estilos.ticketAcoes}>
-                <Tocavel accessibilityRole="link" onPress={() => Linking.openURL(linkAgenda(`${s.itens[0]?.nome ?? 'Serviço'} · ${s.loja.name}`, s.starts_at as string, s.ends_at ?? (s.starts_at as string), s.loja.address)).catch(() => undefined)} style={estilos.acao}>
+                <Tocavel accessibilityRole="link" onPress={() => Linking.openURL(linkAgenda(`${s.itens[0]?.nome ?? 'Serviço'} · ${s.loja.name}`, s.starts_at as string, s.ends_at ?? (s.starts_at as string), s.loja.address)).catch(() => undefined)} estiloExterno={estilos.celula} style={estilos.acao}>
                   <Text style={estilos.acaoTexto}>Adicionar à agenda</Text>
                 </Tocavel>
                 {podeCancelar(s) && s.service_id ? (
-                  <Tocavel accessibilityRole="button" onPress={() => router.push({ pathname: '/loja/agendar', params: { loja: s.loja.id, servico: s.service_id as string, remarcar: s.id } })} style={estilos.acao}>
+                  <Tocavel accessibilityRole="button" onPress={() => router.push({ pathname: '/loja/agendar', params: { loja: s.loja.id, servico: s.service_id as string, remarcar: s.id } })} estiloExterno={estilos.celula} style={estilos.acao}>
                     <Text style={estilos.acaoTexto}>Remarcar</Text>
                   </Tocavel>
                 ) : null}
@@ -235,11 +235,11 @@ const estilos = StyleSheet.create({
   codigo: { backgroundColor: colors.successSurface, borderRadius: 22, padding: 16, alignItems: 'center', gap: 2 },
   codigoRotulo: { fontFamily: fontFamily.bold, fontSize: 13, color: colors.successText },
   codigoValor: { fontFamily: fontFamily.extraBold, fontSize: 36, letterSpacing: 8, color: colors.black },
-  aviso: { backgroundColor: colors.surface, borderRadius: 22, padding: 16, gap: 4 },
+  aviso: { backgroundColor: colors.surface, borderRadius: 24, padding: 16, gap: 4 },
   avisoTitulo: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.black },
   avisoTexto: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: colors.textMuted },
-  cartao: { backgroundColor: colors.surface, borderRadius: 22, padding: 16, gap: 8 },
-  secao: { fontFamily: fontFamily.bold, fontSize: 12, letterSpacing: 0.6, textTransform: 'uppercase', color: colors.textMuted },
+  cartao: { backgroundColor: colors.surface, borderRadius: 24, padding: 16, gap: 8 },
+  secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black, marginTop: 8 },
   passo: { flexDirection: 'row', gap: 12, minHeight: 44 },
   bolinha: { width: 16, height: 16, borderRadius: 8, borderWidth: 2, borderColor: colors.borderStrong, backgroundColor: colors.surface, marginTop: 2 },
   bolinhaFeita: { backgroundColor: colors.primaryDeep, borderColor: colors.primaryDeep },
@@ -251,17 +251,18 @@ const estilos = StyleSheet.create({
   sub: { fontFamily: fontFamily.regular, fontSize: 13, color: colors.textMuted },
   total: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },
   recado: { fontFamily: fontFamily.regular, fontSize: 14, color: colors.black },
-  acao: { flex: 1, height: 44, borderRadius: 22, backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center' },
+  celula: { flex: 1, minWidth: 0 },
+  acao: { height: 44, borderRadius: 22, backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center' },
   acaoTexto: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.black },
   rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28, gap: 10 },
   desistir: { alignSelf: 'center', paddingVertical: 4 },
   desistirTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.textMuted, textDecorationLine: 'underline' },
-  ticket: { backgroundColor: colors.surface, borderRadius: 22, padding: 16, gap: 4 },
+  ticket: { backgroundColor: colors.surface, borderRadius: 24, padding: 16, gap: 4 },
   ticketServico: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.primaryDeep },
   ticketData: { fontFamily: fontFamily.medium, fontSize: 22, color: colors.black, textTransform: 'capitalize' },
   ticketHora: { fontFamily: fontFamily.bold, fontSize: 18, color: colors.black },
   ticketAcoes: { flexDirection: 'row', gap: 10, marginTop: 8 },
-  entrega: { backgroundColor: colors.surface, borderRadius: 22, padding: 16, gap: 4 },
+  entrega: { backgroundColor: colors.surface, borderRadius: 24, padding: 16, gap: 4 },
   entregaStatus: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.primaryDeep },
   entregaPrazo: { fontFamily: fontFamily.medium, fontSize: 22, color: colors.black },
   link: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.primaryDeep, marginTop: 4 },

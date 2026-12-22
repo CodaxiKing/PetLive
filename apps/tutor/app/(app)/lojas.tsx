@@ -4,6 +4,7 @@ import { router, useFocusEffect } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Tocavel } from '../../src/components/Animacoes'
 import { Etiqueta } from '../../src/components/Design'
+import { HeroiOnda } from '../../src/components/HeroiOnda'
 import { Icone } from '../../src/components/Icone'
 import { textoDeErro } from '../../src/lib/erros'
 import {
@@ -24,7 +25,7 @@ import { IlustracaoLugar } from '../../src/mapa/IlustracaoLugar'
 import { formatarDistancia } from '../../src/mapa/lugares'
 import { useLocalizacao } from '../../src/mapa/useLocalizacao'
 import { colors } from '../../src/theme/colors'
-import { radius } from '../../src/theme/tokens'
+import { radius, shadow } from '../../src/theme/tokens'
 import { fontFamily, typography } from '../../src/theme/typography'
 
 /**
@@ -83,9 +84,11 @@ export default function Lojas() {
 
   const topo = (
     <View>
-      <Text style={estilos.titulo}>Lojas</Text>
+      <View style={estilos.sangria}>
+        <HeroiOnda semVoltar icone="loja" titulo="Lojas" subtitulo="Perto de você" />
+      </View>
       <Text style={estilos.subtitulo}>
-        Estabelecimentos cadastrados no PetLive perto de você, com serviços e preços.
+        Estabelecimentos cadastrados no PetLive, com serviços e preços.
       </Text>
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={estilos.chips}>
@@ -140,7 +143,7 @@ export default function Lojas() {
   }
 
   return (
-    <View style={[estilos.tela, { paddingTop: insets.top + 12 }]}>
+    <View style={estilos.tela}>
       <FlatList
         data={corpo ? [] : (lojas ?? [])}
         keyExtractor={(l) => l.id}
@@ -252,12 +255,13 @@ function CartaoLoja({ loja, onAbrir, onMapa, onRota }: { loja: LojaPerto; onAbri
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   lista: { paddingHorizontal: 20, gap: 12 },
-  titulo: { fontFamily: fontFamily.extraBold, fontSize: 32, lineHeight: 38, letterSpacing: -0.8, color: colors.black },
+  // O topo vai de ponta a ponta, por cima do respiro lateral da lista.
+  sangria: { marginHorizontal: -20 },
   subtitulo: { ...typography.caption, color: colors.textMuted, marginTop: 4 },
   chips: { gap: 8, paddingVertical: 14 },
   chip: {
     paddingHorizontal: 14,
-    minHeight: 38,
+    minHeight: 44,
     justifyContent: 'center',
     borderRadius: radius.pill,
     backgroundColor: colors.surface,
@@ -267,11 +271,11 @@ const estilos = StyleSheet.create({
   chipTextoAtivo: { color: colors.white },
   linhaRaio: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 },
   rotuloRaio: { ...typography.captionMedium, color: colors.textMuted, marginRight: 2 },
-  raio: { paddingHorizontal: 12, minHeight: 34, justifyContent: 'center', borderRadius: radius.pill, backgroundColor: colors.disabled },
+  raio: { paddingHorizontal: 14, minHeight: 44, justifyContent: 'center', borderRadius: radius.pill, backgroundColor: colors.disabled },
   raioAtivo: { backgroundColor: colors.black },
   raioTexto: { fontFamily: fontFamily.semiBold, fontSize: 13, color: colors.textMuted },
   raioTextoAtivo: { color: colors.white },
-  cartao: { backgroundColor: colors.surface, borderRadius: 22, padding: 14 },
+  cartao: { backgroundColor: colors.surface, borderRadius: 24, padding: 16, ...shadow.card },
   cartaoTopo: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   foto: {
     width: 64,
@@ -291,7 +295,7 @@ const estilos = StyleSheet.create({
   acoes: { flexDirection: 'row', gap: 8, marginTop: 12 },
   acao: {
     flex: 1,
-    minHeight: 42,
+    minHeight: 44,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

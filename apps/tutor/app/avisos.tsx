@@ -128,7 +128,7 @@ export default function TelaAvisos() {
 
   return (
     <View style={estilos.tela}>
-      <HeroiOnda subtitulo="Quando o app avisa você" titulo="Avisos" />
+      <HeroiOnda icone="sino" subtitulo="Quando o app avisa você" titulo="Avisos" />
 
       <ScrollView
         style={estilos.flex}
@@ -243,5 +243,5 @@ const estilos = StyleSheet.create({
     flexShrink: 0,
   },
   cartaoTitulo: { fontFamily: fontFamily.semiBold, fontSize: 15, color: colors.black },
-  cartaoQuando: { fontFamily: fontFamily.regular, fontSize: 12, color: colors.textMuted, marginTop: 2 },
+  cartaoQuando: { fontFamily: fontFamily.regular, fontSize: 13, color: colors.textMuted, marginTop: 2 },
 })

@@ -12,7 +12,6 @@ import {
   View,
 } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
-import { ArrowLeft } from 'phosphor-react-native/src/icons/ArrowLeft';
 import { Camera } from 'phosphor-react-native/src/icons/Camera';
 import { ListChecks } from 'phosphor-react-native/src/icons/ListChecks';
 import { Car } from 'phosphor-react-native/src/icons/Car';
@@ -25,8 +24,7 @@ import { Phone } from 'phosphor-react-native/src/icons/Phone';
 import { Stethoscope } from 'phosphor-react-native/src/icons/Stethoscope';
 import { BotaoPrimario } from '../../src/components/BotaoPrimario';
 import { Campo } from '../../src/components/Campo';
-import { BotaoRedondo } from '../../src/components/Layout';
-import { voltarOuInicio } from '../../src/lib/voltar';
+import { HeroiOnda } from '../../src/components/HeroiOnda';
 import { usePets } from '../../src/pets/PetsProvider';
 import { useRecurso } from '../../src/lib/configApp';
 import { registrarEvento } from '../../src/lib/eventos';
@@ -44,7 +42,7 @@ import {
 } from '../../src/sos/emergencia';
 import { chegadaAtual } from '../../src/sos/chegada';
 import { colors } from '../../src/theme/colors';
-import { spacing } from '../../src/theme/tokens';
+import { shadow, spacing } from '../../src/theme/tokens';
 import { fontFamily, typography } from '../../src/theme/typography';
 
 /**
@@ -147,19 +145,14 @@ export default function Sos() {
   return (
     <View style={estilos.tela}>
       <ScrollView contentContainerStyle={estilos.conteudo} showsVerticalScrollIndicator={false}>
-        <View style={estilos.topo}>
-          <BotaoRedondo acessibilidade="Voltar" onPress={voltarOuInicio}>
-            <ArrowLeft size={22} color={colors.black} />
-          </BotaoRedondo>
-          <Text style={estilos.offline}>Funciona sem internet</Text>
-        </View>
-        <View style={estilos.cabeca}>
-          <Text style={estilos.sobre}>EMERGÊNCIA</Text>
-          <Text style={estilos.titulo} accessibilityRole="header">
-            {nomePet ? `O que está acontecendo com ${fotoPet?.sexo === 'femea' ? 'a' : 'o'} ${nomePet}?` : 'O que está acontecendo?'}
-          </Text>
-        </View>
-
+        <HeroiOnda
+          tema="sos"
+          icone="socorro"
+          subtitulo="Emergência"
+          titulo={nomePet ? `O que está acontecendo com ${fotoPet?.sexo === 'femea' ? 'a' : 'o'} ${nomePet}?` : 'O que está acontecendo?'}
+          selo="Funciona sem internet"
+        />
+        <View style={estilos.corpo}>
         <View style={estilos.cartaoClinica} accessibilityLiveRegion="polite">
           <Text style={estilos.cartaoRotulo}>
             {clinica && !clinica.confirmada24h ? 'Clínica mais perto · confirme por telefone' : 'Clínica 24 h mais perto'}
@@ -167,7 +160,7 @@ export default function Sos() {
 
           {buscando ? (
             <View style={estilos.buscando}>
-              <ActivityIndicator color={colors.white} />
+              <ActivityIndicator color={colors.emergency} />
               <Text style={estilos.detalhe}>Procurando a clínica mais perto…</Text>
             </View>
           ) : clinica ? (
@@ -188,7 +181,7 @@ export default function Sos() {
                     onPress={() => ligar(telefoneClinica, 'clinica')}
                     style={({ pressed }) => [estilos.ligar, pressed && { opacity: 0.85 }]}
                   >
-                    <Phone size={20} color={colors.emergency} weight="fill" />
+                    <Phone size={20} color={colors.white} weight="fill" />
                     <Text style={estilos.ligarTexto}>Ligar agora</Text>
                   </Pressable>
                 ) : null}
@@ -198,7 +191,7 @@ export default function Sos() {
                   onPress={() => rota(clinica.lugar)}
                   style={({ pressed }) => [estilos.rota, !telefoneClinica && estilos.rotaSozinha, pressed && { opacity: 0.85 }]}
                 >
-                  <NavigationArrow size={18} color={colors.white} />
+                  <NavigationArrow size={18} color={colors.black} />
                   <Text style={estilos.rotaTexto}>Rota</Text>
                 </Pressable>
               </View>
@@ -329,6 +322,7 @@ export default function Sos() {
         <Text style={estilos.nota}>
           O PetLive organiza informações e não substitui o atendimento veterinário. Em emergência, vá à clínica.
         </Text>
+        </View>
       </ScrollView>
 
       <Modal visible={editandoVet} animationType="slide" transparent onRequestClose={() => setEditandoVet(false)}>
@@ -369,71 +363,60 @@ export default function Sos() {
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1, minWidth: 0 },
-  conteudo: { paddingHorizontal: 20, paddingTop: 56, paddingBottom: 40, gap: 12 },
-  topo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
-  cabeca: { gap: 2, marginBottom: 4, marginHorizontal: 4 },
-  sobre: { fontFamily: fontFamily.extraBold, fontSize: 12, letterSpacing: 0.6, color: colors.emergency },
-  titulo: { fontFamily: fontFamily.extraBold, fontSize: 28, lineHeight: 33, letterSpacing: -0.7, color: colors.black },
-  offline: {
-    fontSize: 11,
-    fontFamily: fontFamily.bold,
-    color: colors.successText,
-    backgroundColor: colors.successSurface,
-    borderRadius: 999,
-    overflow: 'hidden',
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-  },
-  // Versão 2: o cartão vermelho é o único lugar do app com o vermelho do SOS.
-  cartaoClinica: { backgroundColor: colors.emergency, borderRadius: 28, padding: 20, gap: 8 },
+  conteudo: { paddingBottom: 40 },
+  corpo: { paddingHorizontal: 20, paddingTop: 4, gap: 14 },
+  cartaoClinica: { backgroundColor: colors.surface, borderRadius: 24, padding: 18, gap: 6, ...shadow.card },
   cartaoRotulo: {
     alignSelf: 'flex-start',
-    fontSize: 12,
+    fontSize: 13,
+    lineHeight: 18,
     fontFamily: fontFamily.bold,
-    color: colors.white,
-    backgroundColor: 'rgba(255,255,255,0.2)',
+    color: colors.emergency,
+    backgroundColor: colors.dangerSurface,
     borderRadius: 999,
     overflow: 'hidden',
     paddingHorizontal: 10,
     paddingVertical: 4,
   },
   buscando: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6 },
-  nomeClinica: { fontSize: 24, lineHeight: 29, letterSpacing: -0.6, fontFamily: fontFamily.bold, color: colors.white },
-  detalhe: { fontSize: 14, lineHeight: 20, fontFamily: fontFamily.regular, color: '#FFE1DD' },
+  nomeClinica: { fontSize: 24, lineHeight: 29, letterSpacing: -0.6, fontFamily: fontFamily.extraBold, color: colors.black },
+  detalhe: { fontSize: 15, lineHeight: 22, fontFamily: fontFamily.regular, color: colors.textMuted },
   acoes: { flexDirection: 'row', gap: 10, marginTop: 8 },
   ligar: {
     flex: 1,
     height: 52,
     borderRadius: 26,
-    backgroundColor: colors.white,
+    backgroundColor: colors.emergency,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
   },
-  ligarTexto: { fontSize: 16, fontFamily: fontFamily.bold, color: colors.emergency },
+  ligarTexto: { fontSize: 16, fontFamily: fontFamily.bold, color: colors.white },
   rota: {
     height: 52,
     paddingHorizontal: 20,
     borderRadius: 26,
-    backgroundColor: 'rgba(255,255,255,0.2)',
+    borderWidth: 1,
+    borderColor: colors.borderStrong,
+    backgroundColor: colors.surface,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
   },
   rotaSozinha: { flex: 1 },
-  rotaTexto: { fontSize: 16, fontFamily: fontFamily.bold, color: colors.white },
-  verFicha: { fontSize: 13, fontFamily: fontFamily.bold, color: colors.white, textDecorationLine: 'underline', marginTop: 4 },
+  rotaTexto: { fontSize: 16, fontFamily: fontFamily.bold, color: colors.black },
+  verFicha: { fontSize: 14, fontFamily: fontFamily.bold, color: colors.primaryDeep, marginTop: 6 },
   bairro: { gap: 8, marginTop: 4 },
   botaoBairro: {
     height: 44,
     borderRadius: 22,
-    backgroundColor: colors.white,
+    backgroundColor: colors.black,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  botaoBairroTexto: { fontSize: 14, fontFamily: fontFamily.bold, color: colors.emergency },
+  botaoBairroTexto: { fontSize: 14, fontFamily: fontFamily.bold, color: colors.white },
   caminhoIcone: { width: 46, height: 46, backgroundColor: '#FDE0E6' },
   ficha: {
     flexDirection: 'row',
@@ -443,14 +426,14 @@ const estilos = StyleSheet.create({
     borderRadius: 24,
     padding: 14,
   },
-  secao: { fontSize: 17, fontFamily: fontFamily.bold, color: colors.black, marginTop: 12, marginLeft: 4 },
-  lista: { backgroundColor: colors.surface, borderRadius: 22, overflow: 'hidden' },
+  secao: { fontSize: 18, lineHeight: 24, letterSpacing: -0.2, fontFamily: fontFamily.extraBold, color: colors.black, marginTop: 8 },
+  lista: { backgroundColor: colors.surface, borderRadius: 24, ...shadow.card },
   linha: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 14 },
   divisoria: { borderTopWidth: 1, borderTopColor: colors.border },
   linhaIcone: { width: 42, height: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  linhaTitulo: { fontSize: 15, fontFamily: fontFamily.bold, color: colors.black },
-  linhaSub: { fontSize: 13, fontFamily: fontFamily.regular, color: colors.textMuted, marginTop: 1 },
-  nota: { fontSize: 12, lineHeight: 18, fontFamily: fontFamily.regular, color: colors.textMuted, marginHorizontal: 4, marginTop: 4 },
+  linhaTitulo: { fontSize: 16, lineHeight: 22, fontFamily: fontFamily.bold, color: colors.black },
+  linhaSub: { fontSize: 14, lineHeight: 20, fontFamily: fontFamily.regular, color: colors.textMuted, marginTop: 1 },
+  nota: { fontSize: 13, lineHeight: 19, fontFamily: fontFamily.regular, color: colors.textMuted, marginHorizontal: 4, marginTop: 4 },
   fundoModal: { flex: 1, backgroundColor: colors.overlay, justifyContent: 'flex-end' },
   folha: {
     backgroundColor: colors.surface,

@@ -58,7 +58,7 @@ export default function PrimeirosSocorros() {
 
   return (
     <View style={estilos.tela}>
-      <HeroiOnda titulo="Primeiros socorros">
+      <HeroiOnda icone="socorro" tema="sos" titulo="Primeiros socorros">
         <View style={estilos.offline}>
           <WifiSlash size={16} color={colors.successText} weight="bold" />
           <Text style={estilos.offlineTexto}>Funciona sem internet</Text>

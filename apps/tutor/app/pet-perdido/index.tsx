@@ -79,7 +79,7 @@ export default function PetPerdido() {
 
   return (
     <KeyboardAvoidingView style={estilos.tela} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <HeroiOnda subtitulo="Alerta para quem está perto" titulo="Meu pet sumiu" altura={196} />
+      <HeroiOnda icone="megafone" tema="sos" subtitulo="Alerta para quem está perto" titulo="Meu pet sumiu" />
       <ScrollView contentContainerStyle={estilos.conteudo} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         {pets.length > 1 ? (
           <View style={estilos.pets}>
@@ -166,22 +166,22 @@ const estilos = StyleSheet.create({
   petAtivo: { backgroundColor: colors.black },
   petNome: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.black },
   textoClaro: { color: colors.white },
-  secao: { fontFamily: fontFamily.bold, fontSize: 13, letterSpacing: 0.3, textTransform: 'uppercase', color: colors.textMuted, marginTop: 6, marginLeft: 4 },
+  secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black, marginTop: 8 },
   local: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.primarySurface, borderRadius: 22, padding: 14 },
   localOk: { backgroundColor: colors.successSurface },
   localTitulo: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },
-  localSub: { fontFamily: fontFamily.regular, fontSize: 12, color: colors.textMuted },
+  localSub: { fontFamily: fontFamily.regular, fontSize: 13, color: colors.textMuted },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   chip: { height: 38, paddingHorizontal: 14, borderRadius: 19, backgroundColor: colors.surface, justifyContent: 'center' },
   chipAtivo: { backgroundColor: colors.black, borderColor: colors.black },
   chipTexto: { fontFamily: fontFamily.semiBold, fontSize: 13, color: colors.black },
-  campo: { backgroundColor: colors.surface, borderRadius: 22, padding: 14, gap: 4, marginTop: 6 },
-  rotulo: { fontFamily: fontFamily.semiBold, fontSize: 12, color: colors.textMuted },
+  campo: { backgroundColor: colors.surface, borderRadius: 24, padding: 14, gap: 4, marginTop: 6 },
+  rotulo: { fontFamily: fontFamily.semiBold, fontSize: 13, color: colors.textMuted },
   texto: { fontFamily: fontFamily.regular, fontSize: 15, color: colors.black, minHeight: 60, textAlignVertical: 'top' },
-  linha: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 22, padding: 14 },
+  linha: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 24, padding: 14 },
   linhaTitulo: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },
-  linhaSub: { fontFamily: fontFamily.regular, fontSize: 12, color: colors.textMuted },
+  linhaSub: { fontFamily: fontFamily.regular, fontSize: 13, color: colors.textMuted },
   erro: { fontFamily: fontFamily.medium, fontSize: 13, color: colors.danger },
-  nota: { fontFamily: fontFamily.regular, fontSize: 12, color: colors.textMuted, paddingHorizontal: 4 },
+  nota: { fontFamily: fontFamily.regular, fontSize: 13, color: colors.textMuted, paddingHorizontal: 4 },
   rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28 },
 });

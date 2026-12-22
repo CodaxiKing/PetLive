@@ -125,7 +125,7 @@ export default function PagarComPix() {
     const valido = nome.trim().length >= 3 && cpfValido(cpf)
     return (
       <KeyboardAvoidingView style={s.tela} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <HeroiOnda titulo="Pagar com Pix" />
+        <HeroiOnda icone="pix" titulo="Pagar com Pix" />
         <ScrollView contentContainerStyle={s.conteudo} keyboardShouldPersistTaps="handled">
           <Text style={s.texto}>Para gerar o primeiro Pix, o banco pede o nome e o CPF de quem paga. O CPF vai só para o emissor da cobrança; o PetLive não guarda.</Text>
           <View style={s.formulario}>
@@ -155,7 +155,7 @@ export default function PagarComPix() {
     if (!alvo) {
       return (
         <View style={s.tela}>
-          <HeroiOnda titulo="Pagar com Pix" />
+          <HeroiOnda icone="pix" titulo="Pagar com Pix" />
           <View style={s.centro}>
             <Text style={s.texto}>Pagamento não encontrado.</Text>
           </View>
@@ -164,7 +164,7 @@ export default function PagarComPix() {
     }
     return (
       <View style={s.tela}>
-        <HeroiOnda titulo="Pagar com Pix" />
+        <HeroiOnda icone="pix" titulo="Pagar com Pix" />
         <View style={s.centro}>
           {erro ? (
             <>
@@ -184,7 +184,7 @@ export default function PagarComPix() {
 
   return (
     <View style={s.tela}>
-      <HeroiOnda titulo="Pagar com Pix" />
+      <HeroiOnda icone="pix" titulo="Pagar com Pix" />
       <ScrollView contentContainerStyle={s.conteudo} showsVerticalScrollIndicator={false}>
         <View style={s.cartao}>
           <Text style={[s.prazo, vencido && s.prazoVencido]}>{vencido ? 'O Pix venceu' : `Expira em ${tempoRestante(pg.expires_at, agora)}`}</Text>
@@ -251,7 +251,7 @@ const s = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   centro: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 14 },
   conteudo: { paddingHorizontal: 20, paddingBottom: 24, gap: 16 },
-  cartao: { backgroundColor: colors.surface, borderRadius: 22, padding: 20, alignItems: 'center', gap: 4 },
+  cartao: { backgroundColor: colors.surface, borderRadius: 24, padding: 20, alignItems: 'center', gap: 4 },
   prazo: { fontFamily: fontFamily.bold, fontSize: 13, color: '#8A6414', backgroundColor: '#FFF0C9', borderRadius: 999, overflow: 'hidden', paddingHorizontal: 12, paddingVertical: 5, marginBottom: 6 },
   prazoVencido: { color: '#A3324F', backgroundColor: '#FDE0E6' },
   valor: { fontFamily: fontFamily.bold, fontSize: 32, letterSpacing: -1, color: colors.text },

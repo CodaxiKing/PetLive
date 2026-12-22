@@ -111,7 +111,7 @@ export default function Termos() {
 
   return (
     <View style={estilos.tela}>
-      <HeroiOnda
+      <HeroiOnda icone="documento"
         subtitulo={ehPrimeiroAcesso ? 'Quase lá' : 'Conta'}
         titulo="Termos e privacidade"
         semVoltar={ehPrimeiroAcesso}
@@ -198,7 +198,7 @@ const estilos = StyleSheet.create({
     alignItems: 'flex-start',
     gap: 12,
     backgroundColor: colors.surface,
-    borderRadius: 20,
+    borderRadius: 24,
     paddingVertical: 12,
     paddingHorizontal: 14,
   },
@@ -214,7 +214,7 @@ const estilos = StyleSheet.create({
   caixaVazia: { borderWidth: 2, borderColor: '#D5DAE2' },
   check: { color: colors.primary, fontSize: 14, fontFamily: typography.overline.fontFamily },
   itemRotulo: { ...typography.captionMedium, fontFamily: typography.h1.fontFamily, color: colors.black },
-  obrigatorio: { fontSize: 11, fontFamily: typography.h1.fontFamily, color: '#A3324F' },
+  obrigatorio: { fontSize: 13, fontFamily: typography.h1.fontFamily, color: '#A3324F' },
   itemDescricao: { ...typography.small, lineHeight: 17, color: colors.textMuted },
   link: {
     ...typography.captionMedium,
@@ -224,7 +224,7 @@ const estilos = StyleSheet.create({
   },
   nota: {
     ...typography.small,
-    fontSize: 11,
+    fontSize: 13,
     lineHeight: 16,
     color: '#566070',
     textAlign: 'center',

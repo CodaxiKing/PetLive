@@ -41,7 +41,7 @@ export default function AlterarSenha() {
 
   return (
     <KeyboardAvoidingView style={estilos.tela} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <HeroiOnda subtitulo="Editar perfil" titulo="Alterar senha" altura={200} />
+      <HeroiOnda icone="chave" subtitulo="Editar perfil" titulo="Alterar senha" />
       <ScrollView contentContainerStyle={estilos.conteudo} keyboardShouldPersistTaps="handled">
         {temSenha(user) ? (
           <>

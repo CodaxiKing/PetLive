@@ -109,7 +109,7 @@ export default function TelaFicha() {
 
   return (
     <KeyboardAvoidingView style={estilos.tela} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <HeroiOnda subtitulo="Emergência" titulo="Ficha de emergência" />
+      <HeroiOnda icone="socorro" subtitulo="Emergência" titulo="Ficha de emergência" />
       <ScrollView style={estilos.flex} contentContainerStyle={estilos.conteudo} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <View style={estilos.pet}>
           <View style={estilos.avatar}>
@@ -126,7 +126,7 @@ export default function TelaFicha() {
 
         {!ligado ? <Aviso titulo="Envio por link pausado" sub="Tente de novo mais tarde." tom="atencao" /> : null}
 
-        <SecaoRotulo texto="O QUE ENVIAR" />
+        <SecaoRotulo texto="O que enviar" />
         <View style={estilos.lista}>
         {ITENS_FICHA.map((item, i) => (
           <View key={item.chave} style={[estilos.item, i > 0 && estilos.divisoria]}>
@@ -160,7 +160,7 @@ export default function TelaFicha() {
         ))}
         </View>
 
-        <SecaoRotulo texto="O LINK VALE POR" />
+        <SecaoRotulo texto="O link vale por" />
         <ControleSegmentado opcoes={PRAZOS.map((h) => `${h} horas`)} ativo={prazo} onSelecionar={setPrazo} />
         <Apoio texto="Você pode cancelar quando quiser e é avisado quando abrirem a ficha. Os dados do pet sempre vão." />
       </ScrollView>
@@ -194,11 +194,11 @@ const estilos = StyleSheet.create({
   centro: { alignItems: 'center', justifyContent: 'center' },
   flex: { flex: 1, minWidth: 0 },
   conteudo: { paddingHorizontal: 20, paddingTop: 4, paddingBottom: 24, gap: 12 },
-  pet: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.surface, borderRadius: 22, padding: 12 },
+  pet: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.surface, borderRadius: 24, padding: 12 },
   avatar: { width: 60, height: 60, borderRadius: 30, overflow: 'hidden', backgroundColor: '#FFF0C9' },
   petNome: { fontFamily: fontFamily.bold, fontSize: 17, color: colors.black },
   petSub: { fontFamily: fontFamily.regular, fontSize: 13, color: colors.textMuted },
-  lista: { backgroundColor: colors.surface, borderRadius: 22, paddingHorizontal: 16 },
+  lista: { backgroundColor: colors.surface, borderRadius: 24, paddingHorizontal: 16 },
   item: { paddingVertical: 12, gap: 10 },
   divisoria: { borderTopWidth: 1, borderTopColor: colors.border },
   itemLinha: { flexDirection: 'row', alignItems: 'center', gap: 12 },

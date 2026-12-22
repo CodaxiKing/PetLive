@@ -62,7 +62,7 @@ export default function NovaConsulta() {
       style={estilos.tela}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
-      <HeroiOnda titulo="Registrar consulta" subtitulo="Consultas" />
+      <HeroiOnda icone="estetoscopio" titulo="Registrar consulta" subtitulo="Consultas" />
 
       <ScrollView
         style={estilos.flex}

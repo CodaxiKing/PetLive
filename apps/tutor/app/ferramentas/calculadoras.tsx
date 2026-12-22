@@ -153,7 +153,7 @@ export default function Calculadoras() {
 
   return (
     <View style={estilos.tela}>
-      <HeroiOnda subtitulo="Ferramentas" titulo="Calculadoras" />
+      <HeroiOnda icone="calculadora" subtitulo="Ferramentas" titulo="Calculadoras" />
 
       <ScrollView
         contentContainerStyle={estilos.conteudo}
@@ -364,7 +364,7 @@ const estilos = StyleSheet.create({
   conteudo: { paddingHorizontal: 20, paddingBottom: spacing.lg, gap: 10 },
   linha: { flexDirection: 'row', gap: 8 },
   caixa: { backgroundColor: '#F5F6FA', borderRadius: 20, paddingVertical: 9, paddingHorizontal: 16, gap: 4 },
-  caixaRotulo: { fontSize: 11, fontFamily: typography.h1.fontFamily, color: '#566070' },
+  caixaRotulo: { fontSize: 13, fontFamily: typography.h1.fontFamily, color: '#566070' },
   entrada: {
     fontSize: 14,
     fontFamily: typography.label.fontFamily,
@@ -382,7 +382,7 @@ const estilos = StyleSheet.create({
   opcaoTexto: { fontSize: 13, fontFamily: typography.label.fontFamily, color: colors.black },
   opcaoTextoAtiva: { color: colors.white },
   resultado: { backgroundColor: '#D8F2E3', borderRadius: 26, paddingVertical: 16, paddingHorizontal: 18 },
-  resultadoRotulo: { fontSize: 12, fontFamily: typography.h1.fontFamily, color: '#1F6B45' },
+  resultadoRotulo: { fontSize: 13, fontFamily: typography.h1.fontFamily, color: '#1F6B45' },
   resultadoValor: {
     fontSize: 34,
     lineHeight: 40,
@@ -392,10 +392,10 @@ const estilos = StyleSheet.create({
   },
   resultadoDetalhe: { fontSize: 13, lineHeight: 18, fontFamily: typography.caption.fontFamily, color: '#1F6B45' },
   mini: { flex: 1, borderRadius: 20, paddingVertical: 10, paddingHorizontal: 14 },
-  miniRotulo: { fontSize: 11, fontFamily: typography.h1.fontFamily },
+  miniRotulo: { fontSize: 13, fontFamily: typography.h1.fontFamily },
   miniValor: { fontSize: 18, lineHeight: 24, fontFamily: typography.h1.fontFamily, color: colors.black },
   nota: {
-    fontSize: 11,
+    fontSize: 13,
     lineHeight: 16,
     fontFamily: typography.small.fontFamily,
     color: '#566070',

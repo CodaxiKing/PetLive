@@ -70,7 +70,7 @@ export default function EstouACaminho() {
 
   return (
     <View style={s.tela}>
-      <HeroiOnda subtitulo="SOS" titulo={trocar ? 'Mudar de clínica' : 'Vou levar à clínica'} />
+      <HeroiOnda icone="carro" tema="sos" subtitulo="SOS" titulo={trocar ? 'Mudar de clínica' : 'Vou levar à clínica'} />
       <ScrollView contentContainerStyle={s.conteudo} showsVerticalScrollIndicator={false}>
         <Text style={s.texto}>A clínica recebe na hora a ficha de emergência e o tempo até vocês chegarem.</Text>
 
@@ -166,13 +166,13 @@ const s = StyleSheet.create({
   flex: { flex: 1, minWidth: 0, gap: 2 },
   conteudo: { paddingHorizontal: 20, paddingBottom: 24, gap: 12 },
   texto: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: colors.textMuted },
-  secao: { fontFamily: fontFamily.bold, fontSize: 13, letterSpacing: 0.3, textTransform: 'uppercase', color: colors.textMuted, marginTop: 6, marginLeft: 4 },
+  secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black, marginTop: 8 },
   linhaChips: { gap: 8 },
   pet: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 4, paddingRight: 14, height: 40, borderRadius: 20, backgroundColor: colors.surface },
   ativo: { backgroundColor: colors.black },
   chipTexto: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.text },
   textoClaro: { color: colors.white },
-  vazio: { backgroundColor: colors.surface, borderRadius: 22, padding: 16 },
+  vazio: { backgroundColor: colors.surface, borderRadius: 24, padding: 16 },
   lista: { backgroundColor: colors.surface, borderRadius: 22 },
   item: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingVertical: 14 },
   divisor: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
@@ -186,7 +186,7 @@ const s = StyleSheet.create({
   info: { backgroundColor: colors.primarySurface, borderRadius: 20, padding: 14, gap: 2 },
   infoTitulo: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.primaryDeep },
   infoTexto: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 19, color: colors.primaryDeep },
-  whatsapp: { backgroundColor: colors.surface, borderRadius: 22, padding: 16, gap: 2 },
+  whatsapp: { backgroundColor: colors.surface, borderRadius: 24, padding: 16, gap: 2 },
   whatsappTitulo: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.text },
   erro: { fontFamily: fontFamily.medium, fontSize: 13, color: colors.danger, paddingHorizontal: 4 },
   rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28 },

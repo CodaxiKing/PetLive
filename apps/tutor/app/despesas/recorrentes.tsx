@@ -98,7 +98,7 @@ function Recorrentes() {
 
   return (
     <View style={estilos.tela}>
-      <HeroiOnda subtitulo={filtro ? nomePet(filtro) : 'Despesas'} titulo="Recorrentes" altura={200} />
+      <HeroiOnda icone="repetir" subtitulo={filtro ? nomePet(filtro) : 'Despesas'} titulo="Recorrentes" />
       {erro ? (
         <View style={estilos.conteudo}>
           <Text accessibilityRole="alert" style={estilos.nota}>{erro}</Text>
@@ -198,30 +198,30 @@ const estilos = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   carregando: { marginTop: 40 },
   conteudo: { paddingHorizontal: 20, paddingBottom: 24, gap: 14 },
-  vazio: { backgroundColor: colors.surface, borderRadius: 22, padding: 18, gap: 6 },
+  vazio: { backgroundColor: colors.surface, borderRadius: 24, padding: 18, gap: 6 },
   vazioTitulo: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.black },
   total: { backgroundColor: colors.black, borderRadius: 30, paddingVertical: 18, paddingHorizontal: 22 },
   totalRotulo: { fontFamily: fontFamily.bold, fontSize: 14, color: 'rgba(255,255,255,0.75)' },
   totalValor: { fontFamily: fontFamily.bold, fontSize: 40, letterSpacing: -1.2, color: colors.white, marginTop: 2 },
   totalApoio: { fontFamily: fontFamily.regular, fontSize: 13, color: 'rgba(255,255,255,0.75)' },
-  secao: { fontFamily: fontFamily.bold, fontSize: 13, letterSpacing: 0.3, textTransform: 'uppercase', color: colors.textMuted, marginTop: 6, marginLeft: 4 },
+  secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black, marginTop: 8 },
   previsao: { gap: 8 },
   linhaMes: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   mesCurto: { width: 34, fontFamily: fontFamily.semiBold, fontSize: 13, color: '#566070' },
   trilho: { flex: 1, height: 14, borderRadius: 7, backgroundColor: colors.surface, overflow: 'hidden' },
   barra: { height: 14, borderRadius: 7, backgroundColor: colors.primary },
   mesValor: { width: 96, textAlign: 'right', fontFamily: fontFamily.bold, fontSize: 13, color: colors.black },
-  item: { backgroundColor: colors.surface, borderRadius: 22, padding: 12, gap: 10 },
+  item: { backgroundColor: colors.surface, borderRadius: 24, padding: 12, gap: 10 },
   itemCorpo: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   itemIcone: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   itemTitulo: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },
-  itemSub: { fontFamily: fontFamily.regular, fontSize: 12, color: '#566070' },
+  itemSub: { fontFamily: fontFamily.regular, fontSize: 13, color: '#566070' },
   vencida: { fontFamily: fontFamily.bold, color: '#B3173A' },
   itemValor: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },
   lancar: { minHeight: 44, borderRadius: 16, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14 },
   lancarDestaque: { backgroundColor: colors.black },
   lancarTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.black },
   lancarTextoDestaque: { color: colors.white },
-  nota: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 17, color: '#566070' },
+  nota: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: '#566070' },
   rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28 },
 })

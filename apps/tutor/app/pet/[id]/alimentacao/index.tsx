@@ -169,7 +169,7 @@ export default function TelaAlimentacao() {
 
   return (
     <View style={estilos.tela}>
-      <HeroiOnda subtitulo={pet.nome} titulo="Alimentação" />
+      <HeroiOnda icone="tigela" subtitulo={pet.nome} titulo="Alimentação" />
       <ScrollView contentContainerStyle={estilos.conteudo} showsVerticalScrollIndicator={false}>
         <AvisoOffline />
 
@@ -185,7 +185,7 @@ export default function TelaAlimentacao() {
             {dieta ? (
               <Surgir>
                 <Destaque
-                  rotulo={dieta.dieta_terapeutica ? `DIETA ${dieta.dieta_terapeutica.toLocaleUpperCase('pt-BR')}` : rotuloAbordagem(dieta.abordagem).toLocaleUpperCase('pt-BR')}
+                  rotulo={dieta.dieta_terapeutica ? `Dieta ${dieta.dieta_terapeutica}` : rotuloAbordagem(dieta.abordagem)}
                   valor={dieta.kcal_dia ? `${calorias?.kcal ?? 0} de ${dieta.kcal_dia} kcal` : `por ${dieta.profissional}`}
                   barra={dieta.kcal_dia ? Math.min(100, meta?.porcentagem ?? 0) : undefined}
                   etiqueta={
@@ -210,7 +210,7 @@ export default function TelaAlimentacao() {
             ) : null}
 
             <Surgir indice={1} style={estilos.grupo}>
-              <SecaoRotulo texto={`REFEIÇÕES DE HOJE · ${resumoDoDia(refeicoes).toLocaleUpperCase('pt-BR')}`} />
+              <SecaoRotulo texto={`Refeições de hoje · ${resumoDoDia(refeicoes)}`} />
               <Lista>
                 {refeicoes.map((r) => {
                   const autor = r.servida ? porQuem(r.servida) : null
@@ -249,7 +249,7 @@ export default function TelaAlimentacao() {
             </Surgir>
 
             <Surgir indice={2} style={estilos.grupo}>
-              <SecaoRotulo texto="PETISCOS DE HOJE" />
+              <SecaoRotulo texto="Petiscos de hoje" />
               <Lista>
                 {petiscos.map((s) => (
                   <Pressable key={s.id} accessibilityRole="button" accessibilityHint={somenteLeitura ? undefined : 'Segure para apagar'} onLongPress={() => apagarPetisco(s)}>
@@ -282,7 +282,7 @@ export default function TelaAlimentacao() {
             </Lista>
 
             <View style={estilos.grupo}>
-              <SecaoRotulo texto="RAÇÃO E ALIMENTOS" />
+              <SecaoRotulo texto="Ração e alimentos" />
               <Lista>
                 {dados.alimentos.map((a) => {
                   const previsao = previsaoRacao(a.estoque_g, consumoDiarioG(dados.plano, a.id), hoje)

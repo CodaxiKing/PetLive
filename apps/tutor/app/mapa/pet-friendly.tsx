@@ -125,7 +125,7 @@ export default function TelaPetFriendly() {
 
   return (
     <View style={estilos.tela}>
-      <HeroiOnda subtitulo="Mapa" titulo="Pet friendly" altura={196}>
+      <HeroiOnda icone="sol" subtitulo="Mapa" titulo="Pet friendly">
       </HeroiOnda>
 
       <View style={estilos.corpo}>

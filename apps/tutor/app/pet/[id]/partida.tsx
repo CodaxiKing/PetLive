@@ -65,7 +65,7 @@ export default function TelaPartida() {
 
   return (
     <KeyboardAvoidingView style={estilos.tela} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <HeroiOnda subtitulo={nome} titulo="Registrar a partida" />
+      <HeroiOnda icone="coracao" tema="roxo" subtitulo={nome} titulo="Registrar a partida" />
       <ScrollView style={estilos.flex} contentContainerStyle={estilos.conteudo} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <Text style={estilos.intro}>
           Sentimos muito pela partida {doPet}. Quando quiser, registre aqui. Nada será apagado.
@@ -123,7 +123,7 @@ const estilos = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   conteudo: { paddingHorizontal: 20, paddingBottom: 24, gap: 12 },
   intro: { fontFamily: fontFamily.regular, fontSize: 16, lineHeight: 24, color: '#566070' },
-  secao: { fontFamily: fontFamily.bold, fontSize: 13, letterSpacing: 0.3, textTransform: 'uppercase', color: colors.textMuted, marginTop: 6, marginLeft: 4 },
+  secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black, marginTop: 8 },
   item: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   check: { width: 34, height: 34, borderRadius: 10, backgroundColor: colors.black, alignItems: 'center', justifyContent: 'center' },
   itemTexto: { flex: 1, fontFamily: fontFamily.regular, fontSize: 15, color: colors.black },
@@ -134,7 +134,7 @@ const estilos = StyleSheet.create({
   alca: { alignSelf: 'center', width: 44, height: 5, borderRadius: 3, backgroundColor: '#D5DAE2' },
   folhaTitulo: { fontFamily: fontFamily.bold, fontSize: 24, letterSpacing: -0.5, color: colors.black },
   folhaTexto: { fontFamily: fontFamily.regular, fontSize: 15, lineHeight: 22, color: '#566070' },
-  folhaNota: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: '#2B3A4A', backgroundColor: colors.surface, borderRadius: 18, overflow: 'hidden', padding: 14 },
+  folhaNota: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: '#2B3A4A', backgroundColor: colors.surface, borderRadius: 24, overflow: 'hidden', padding: 14 },
   negrito: { fontFamily: fontFamily.bold },
   botaoVoltar: { height: 52, borderRadius: 26, borderWidth: 1.5, borderColor: '#E1E6EE', alignItems: 'center', justifyContent: 'center' },
   botaoVoltarTexto: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },

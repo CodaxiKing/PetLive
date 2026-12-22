@@ -23,7 +23,7 @@ export default function ApoioLuto() {
   }, [])
   return (
     <View style={estilos.tela}>
-      <HeroiOnda subtitulo="Em memória" titulo="Apoio ao luto" />
+      <HeroiOnda icone="coracao" tema="roxo" subtitulo="Em memória" titulo="Apoio ao luto" />
       <ScrollView contentContainerStyle={estilos.conteudo} showsVerticalScrollIndicator={false}>
         {recursos.map((r) => {
           const link = linkSeguro(r.link)
@@ -59,7 +59,7 @@ const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1, minWidth: 0 },
   conteudo: { paddingHorizontal: 20, paddingBottom: 32, gap: 12 },
-  cartao: { backgroundColor: colors.surface, borderRadius: 22, padding: 18, gap: 6 },
+  cartao: { backgroundColor: colors.surface, borderRadius: 24, padding: 18, gap: 6 },
   titulo: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.black },
   texto: { fontFamily: fontFamily.regular, fontSize: 15, lineHeight: 22, color: '#2B3A4A' },
   cvv: { backgroundColor: colors.premiumSurface },

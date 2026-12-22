@@ -102,7 +102,7 @@ export default function TelaDiario() {
 
   return (
     <View style={estilos.tela}>
-      <HeroiOnda subtitulo={pet.nome} titulo="Diário de saúde" />
+      <HeroiOnda icone="diario" subtitulo={pet.nome} titulo="Diário de saúde" />
       <ScrollView contentContainerStyle={estilos.conteudo} showsVerticalScrollIndicator={false}>
         <AvisoOffline />
 
@@ -248,16 +248,16 @@ const estilos = StyleSheet.create({
   hojeIconeFeito: { backgroundColor: colors.white },
   hojeTitulo: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.black },
   hojeSub: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.text },
-  seguidos: { fontFamily: fontFamily.bold, fontSize: 12, color: colors.successText },
+  seguidos: { fontFamily: fontFamily.bold, fontSize: 13, color: colors.successText },
   vazio: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 21, color: colors.textMuted, textAlign: 'center', paddingVertical: 28, paddingHorizontal: 8 },
-  secao: { fontFamily: fontFamily.bold, fontSize: 13, letterSpacing: 0.3, textTransform: 'uppercase', color: colors.textMuted, marginTop: 6, marginLeft: 4 },
-  dias: { backgroundColor: colors.surface, borderRadius: 22, paddingHorizontal: 18 },
+  secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black, marginTop: 8 },
+  dias: { backgroundColor: colors.surface, borderRadius: 24, paddingHorizontal: 18 },
   dia: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14 },
   divisoria: { borderTopWidth: 1, borderTopColor: colors.border },
   diaData: { width: 48, fontFamily: fontFamily.bold, fontSize: 14, color: colors.black },
   diaResumo: { fontFamily: fontFamily.semiBold, fontSize: 14, lineHeight: 19, color: colors.black },
-  diaObs: { fontFamily: fontFamily.regular, fontSize: 12, color: colors.textMuted, marginTop: 2 },
-  aviso: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 18, color: colors.textMuted, marginTop: 4 },
+  diaObs: { fontFamily: fontFamily.regular, fontSize: 13, color: colors.textMuted, marginTop: 2 },
+  aviso: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted, marginTop: 4 },
   alerta: { backgroundColor: colors.warningSurface, borderRadius: 24, padding: 16, gap: 8 },
   alertaTitulo: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.black },
   alertaItem: { fontFamily: fontFamily.semiBold, fontSize: 14, lineHeight: 20, color: colors.black },
@@ -267,7 +267,7 @@ const estilos = StyleSheet.create({
   alertaBotaoTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.black },
   alertaSos: { backgroundColor: colors.emergency },
   alertaSosTexto: { color: colors.white },
-  lembrete: { backgroundColor: colors.surface, borderRadius: 22, padding: 16, gap: 10 },
+  lembrete: { backgroundColor: colors.surface, borderRadius: 24, padding: 16, gap: 10 },
   lembreteTitulo: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },
   lembretePills: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   pill: { minHeight: 44, justifyContent: 'center', borderRadius: 999, borderWidth: 1.5, borderColor: colors.border, paddingHorizontal: 14, backgroundColor: colors.white },

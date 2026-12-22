@@ -79,7 +79,7 @@ export default function TelaFogos() {
 
   return (
     <View style={estilos.tela}>
-      <HeroiOnda subtitulo="Cuidados" titulo="Fogos e trovão" />
+      <HeroiOnda icone="brilho" subtitulo="Cuidados" titulo="Fogos e trovão" />
       <ScrollView contentContainerStyle={estilos.conteudo} showsVerticalScrollIndicator={false}>
         <View style={estilos.proxima}>
           {data === undefined ? (
@@ -174,15 +174,15 @@ const estilos = StyleSheet.create({
   proximaRotulo: { fontFamily: fontFamily.bold, fontSize: 14, color: '#F2C14E' },
   proximaTitulo: { fontFamily: fontFamily.bold, fontSize: 24, letterSpacing: -0.5, color: colors.white },
   proximaSub: { fontFamily: fontFamily.regular, fontSize: 14, color: 'rgba(255,255,255,0.75)' },
-  item: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 22, paddingVertical: 14, paddingHorizontal: 18 },
+  item: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 24, paddingVertical: 14, paddingHorizontal: 18 },
   itemTitulo: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.black },
   itemSub: { fontFamily: fontFamily.regular, fontSize: 13, color: '#566070' },
-  secao: { fontFamily: fontFamily.bold, fontSize: 13, letterSpacing: 0.3, textTransform: 'uppercase', color: colors.textMuted, marginTop: 6, marginLeft: 4 },
+  secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black, marginTop: 8 },
   check: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   caixa: { width: 34, height: 34, borderRadius: 10, borderWidth: 2, borderColor: '#D5DAE2', alignItems: 'center', justifyContent: 'center' },
   caixaFeita: { backgroundColor: colors.black, borderColor: colors.black },
   checkTexto: { fontFamily: fontFamily.regular, fontSize: 15, lineHeight: 21, color: colors.black },
   checkLink: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.primaryDeep, textDecorationLine: 'underline' },
-  nota: { fontFamily: fontFamily.regular, fontSize: 12, color: '#566070', textAlign: 'center', marginTop: 4 },
+  nota: { fontFamily: fontFamily.regular, fontSize: 13, color: '#566070', textAlign: 'center', marginTop: 4 },
   rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28 },
 })

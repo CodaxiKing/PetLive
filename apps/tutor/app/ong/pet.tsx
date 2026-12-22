@@ -6,7 +6,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { useAuth } from '../../src/auth/AuthProvider';
 import { dadosDaEdicao, enviarFotoOng, NOVO_PET_ONG, obterPetOng, salvarPetOng, type DadosPetOng } from '../../src/adocao/editarPetOng';
 import { BotaoPrimario } from '../../src/components/BotaoPrimario';
-import { CabecalhoTela } from '../../src/components/CabecalhoTela';
+import { HeroiOnda } from '../../src/components/HeroiOnda';
 import { colors } from '../../src/theme/colors';
 import { typography } from '../../src/theme/typography';
 import { textoDeErro } from '../../src/lib/erros';
@@ -16,7 +16,7 @@ export default function PetDaOng() {
   const { pet, ong } = useLocalSearchParams<{ pet?: string; ong?: string }>();
   if (carregando) return <ActivityIndicator accessibilityLabel="Carregando sua conta" />;
   if (!user) return <Redirect href="/welcome" />;
-  if ((!uuid(pet) && !uuid(ong)) || (pet !== undefined && !uuid(pet))) return <View><CabecalhoTela titulo="Pet da ONG" /><Text>Link inválido. Volte ao painel da ONG.</Text></View>;
+  if ((!uuid(pet) && !uuid(ong)) || (pet !== undefined && !uuid(pet))) return <View><HeroiOnda icone="pata" titulo="Pet da ONG" /><Text style={{ ...typography.body, color: colors.textMuted, paddingHorizontal: 24 }}>Link inválido. Volte ao painel da ONG.</Text></View>;
   return <Editor key={`${user.id}:${pet ?? ong}`} tutor={user.id} petInicial={pet} ongInicial={ong} />;
 }
 function Editor({ tutor, petInicial, ongInicial }: { tutor: string; petInicial?: string; ongInicial?: string }) {
@@ -57,8 +57,8 @@ function Editor({ tutor, petInicial, ongInicial }: { tutor: string; petInicial?:
   function escolhas(campo: 'especie' | 'porte' | 'sexo' | 'castrado' | 'vacinado' | 'vermifugado', titulo: string, opcoes: [string | boolean | null, string][]) {
     return <View style={s.grupo}><Text style={s.rotulo}>{titulo}</Text><View style={s.linha}>{opcoes.map(([valor, rotulo]) => <Pressable key={String(valor)} accessibilityRole="radio" accessibilityLabel={`${titulo}: ${rotulo}`} accessibilityState={{ checked: dados[campo] === valor, disabled: ocupado }} disabled={ocupado} onPress={() => alterar(campo, valor as DadosPetOng[typeof campo])} style={[s.opcao, dados[campo] === valor && s.ativo]}><Text style={s.texto}>{rotulo}</Text></Pressable>)}</View></View>;
   }
-  if (petInicial && !versao) return <View style={s.tela}><CabecalhoTela titulo="Pet da ONG" /><View style={s.conteudo}>{erro ? <Text accessibilityRole="alert" style={s.erro}>{erro}</Text> : <Text style={s.texto}>Carregando a ficha do pet…</Text>}<BotaoPrimario titulo="Atualizar ficha" carregando={ocupado} onPress={() => { void carregar(); }} /></View></View>;
-  return <KeyboardAvoidingView style={s.tela} behavior={Platform.OS === 'ios' ? 'padding' : undefined}><CabecalhoTela titulo={petInicial ? 'Editar pet da ONG' : 'Novo pet da ONG'} />
+  if (petInicial && !versao) return <View style={s.tela}><HeroiOnda icone="pata" titulo="Pet da ONG" /><View style={s.conteudo}>{erro ? <Text accessibilityRole="alert" style={s.erro}>{erro}</Text> : <Text style={s.texto}>Carregando a ficha do pet…</Text>}<BotaoPrimario titulo="Atualizar ficha" carregando={ocupado} onPress={() => { void carregar(); }} /></View></View>;
+  return <KeyboardAvoidingView style={s.tela} behavior={Platform.OS === 'ios' ? 'padding' : undefined}><HeroiOnda icone="pata" titulo={petInicial ? 'Editar pet da ONG' : 'Novo pet da ONG'} />
     <ScrollView contentContainerStyle={s.conteudo} keyboardShouldPersistTaps="handled">
       <Text style={s.texto}>Preencha os dados e salve um rascunho. Depois adicione fotos e publique. As fotos são públicas; escolha apenas imagens autorizadas para divulgação. Alterações só entram na ficha ao salvar.</Text>
       <Text style={s.rotulo}>Nome</Text><TextInput accessibilityLabel="Nome do pet para adoção" editable={!ocupado} value={dados.nome} maxLength={60} onChangeText={(v) => alterar('nome', v)} style={s.campo} />

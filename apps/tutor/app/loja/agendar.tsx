@@ -110,7 +110,7 @@ export default function Agendar() {
 
   return (
     <KeyboardAvoidingView style={estilos.tela} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <HeroiOnda subtitulo={loja.name} titulo={reservaId ? 'Remarcar horário' : clinica ? 'Agendar consulta' : 'Agendar horário'} />
+      <HeroiOnda icone="calendario" subtitulo={loja.name} titulo={reservaId ? 'Remarcar horário' : clinica ? 'Agendar consulta' : 'Agendar horário'} />
       <ScrollView contentContainerStyle={estilos.conteudo} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         {!reservaId && tipos.length ? (
           <>
@@ -240,12 +240,12 @@ const estilos = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   segmentos: { flexDirection: 'row', gap: 8 },
   segmento: { height: 44, borderRadius: 22, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
-  petCartao: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 22, padding: 12 },
+  petCartao: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 24, padding: 12 },
   petNome: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.black },
   trocar: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.primaryDeep, paddingHorizontal: 6 },
   info: { backgroundColor: colors.primarySurface, borderRadius: 20, padding: 14 },
   infoTexto: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 19, color: colors.primaryDeep },
-  secao: { fontFamily: fontFamily.bold, fontSize: 13, letterSpacing: 0.3, textTransform: 'uppercase', color: colors.textMuted, marginTop: 6, marginLeft: 4 },
+  secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black, marginTop: 8 },
   sub: { fontFamily: fontFamily.regular, fontSize: 13, color: colors.textMuted },
   linhaChips: { gap: 8 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
@@ -255,13 +255,13 @@ const estilos = StyleSheet.create({
   chipTexto: { fontFamily: fontFamily.semiBold, fontSize: 13, color: colors.black },
   textoClaro: { color: colors.white },
   dia: { width: 56, height: 66, borderRadius: 20, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', gap: 2 },
-  diaSemana: { fontFamily: fontFamily.semiBold, fontSize: 12, color: colors.textMuted },
+  diaSemana: { fontFamily: fontFamily.semiBold, fontSize: 13, color: colors.textMuted },
   diaNumero: { fontFamily: fontFamily.bold, fontSize: 18, color: colors.black },
   cabecalhoHorarios: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
   horario: { width: 76, height: 44, borderRadius: 16, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
   horarioTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.black },
-  nota: { fontFamily: fontFamily.regular, fontSize: 12, color: colors.textMuted },
-  campo: { backgroundColor: colors.surface, borderRadius: 22, padding: 14 },
+  nota: { fontFamily: fontFamily.regular, fontSize: 13, color: colors.textMuted },
+  campo: { backgroundColor: colors.surface, borderRadius: 24, padding: 14 },
   texto: { fontFamily: fontFamily.regular, fontSize: 15, color: colors.black, minHeight: 50, textAlignVertical: 'top' },
   erro: { fontFamily: fontFamily.medium, fontSize: 13, color: colors.danger },
   rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28, gap: 8 },

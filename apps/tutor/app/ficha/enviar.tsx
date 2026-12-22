@@ -41,7 +41,7 @@ export default function TelaEnviarFicha() {
   if (!pet) {
     return (
       <View style={estilos.tela}>
-        <HeroiOnda subtitulo={nome} titulo="Enviar a ficha" />
+        <HeroiOnda icone="compartilhar" subtitulo={nome} titulo="Enviar a ficha" />
         <View style={estilos.vazio}>
           <Text style={estilos.vazioTexto}>Cadastre um pet para enviar a ficha de emergência.</Text>
           <BotaoPrimario titulo="Cadastrar pet" onPress={() => router.push('/pet/novo')} />
@@ -70,7 +70,7 @@ export default function TelaEnviarFicha() {
 
   return (
     <View style={estilos.tela}>
-      <HeroiOnda subtitulo={nome} titulo="Enviar a ficha" />
+      <HeroiOnda icone="compartilhar" subtitulo={nome} titulo="Enviar a ficha" />
       <ScrollView style={estilos.flex} contentContainerStyle={estilos.conteudo} showsVerticalScrollIndicator={false}>
         {telefone ? (
           <>
@@ -180,7 +180,7 @@ const estilos = StyleSheet.create({
   petChipAtivo: { backgroundColor: colors.black },
   petChipTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.black },
   petChipTextoAtivo: { color: colors.white },
-  secao: { fontFamily: fontFamily.bold, fontSize: 13, letterSpacing: 0.3, textTransform: 'uppercase', color: colors.textMuted, marginTop: 6, marginLeft: 4 },
+  secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black, marginTop: 8 },
   balao: {
     fontFamily: fontFamily.regular,
     fontSize: 15,
@@ -196,7 +196,7 @@ const estilos = StyleSheet.create({
   inclui: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6 },
   chip: {
     fontFamily: fontFamily.bold,
-    fontSize: 12,
+    fontSize: 13,
     color: '#A3324F',
     backgroundColor: '#FDE0E6',
     borderRadius: 999,

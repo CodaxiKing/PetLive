@@ -24,7 +24,7 @@ export default function Pedidos() {
 
   return (
     <View style={estilos.tela}>
-      <HeroiOnda subtitulo="Lojas" titulo="Minhas solicitações" />
+      <HeroiOnda icone="sacola" subtitulo="Lojas" titulo="Minhas solicitações" />
       {!lista ? (
         <View style={estilos.centro}>{erro ? <Text style={estilos.vazio}>{erro}</Text> : <ActivityIndicator color={colors.primaryDeep} />}</View>
       ) : lista.length === 0 ? (
@@ -32,8 +32,8 @@ export default function Pedidos() {
       ) : (
         <ScrollView contentContainerStyle={estilos.lista} showsVerticalScrollIndicator={false}>
           {([
-            ['EM ANDAMENTO', lista.filter((s) => !STATUS_FINAIS.includes(s.status))],
-            ['CONCLUÍDOS', lista.filter((s) => STATUS_FINAIS.includes(s.status))],
+            ['Em andamento', lista.filter((s) => !STATUS_FINAIS.includes(s.status))],
+            ['Concluídos', lista.filter((s) => STATUS_FINAIS.includes(s.status))],
           ] as const).map(([rotulo, itens]) =>
             itens.length ? (
               <View key={rotulo} style={estilos.grupo}>

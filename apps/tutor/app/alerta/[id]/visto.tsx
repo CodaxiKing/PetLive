@@ -50,7 +50,7 @@ export default function ViEstePet() {
 
   return (
     <KeyboardAvoidingView style={estilos.tela} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <HeroiOnda subtitulo="Pet perdido" titulo="Vi este pet" altura={180} />
+      <HeroiOnda icone="olho" tema="sos" subtitulo="Pet perdido" titulo="Vi este pet" />
       <ScrollView contentContainerStyle={estilos.conteudo} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <View style={estilos.local}>
           <Icone nome="local" size={20} cor={colors.primaryDeep} espessura={2} />
@@ -99,22 +99,22 @@ const estilos = StyleSheet.create({
   conteudo: { paddingHorizontal: 20, paddingBottom: 24, gap: 10 },
   local: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.primarySurface, borderRadius: 20, padding: 14 },
   localTexto: { flex: 1, fontFamily: fontFamily.medium, fontSize: 13, color: colors.primaryDeep },
-  secao: { fontFamily: fontFamily.bold, fontSize: 13, letterSpacing: 0.3, textTransform: 'uppercase', color: colors.textMuted, marginTop: 6, marginLeft: 4 },
+  secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black, marginTop: 8 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   chip: { height: 38, paddingHorizontal: 14, borderRadius: 19, backgroundColor: colors.surface, justifyContent: 'center' },
   chipAtivo: { backgroundColor: colors.black, borderColor: colors.black },
   chipTexto: { fontFamily: fontFamily.semiBold, fontSize: 13, color: colors.black },
   textoClaro: { color: colors.white },
-  campo: { backgroundColor: colors.surface, borderRadius: 22, padding: 14, gap: 4, marginTop: 6 },
-  rotulo: { fontFamily: fontFamily.semiBold, fontSize: 12, color: colors.textMuted },
+  campo: { backgroundColor: colors.surface, borderRadius: 24, padding: 14, gap: 4, marginTop: 6 },
+  rotulo: { fontFamily: fontFamily.semiBold, fontSize: 13, color: colors.textMuted },
   texto: { fontFamily: fontFamily.regular, fontSize: 15, color: colors.black, minHeight: 60, textAlignVertical: 'top' },
   fotoBotao: { flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.borderStrong, borderRadius: 22, padding: 12 },
   fotoPrevia: { width: 48, height: 48, borderRadius: 14 },
   fotoTexto: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.black },
-  linha: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 22, padding: 14 },
+  linha: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 24, padding: 14 },
   linhaTitulo: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },
-  linhaSub: { fontFamily: fontFamily.regular, fontSize: 12, color: colors.textMuted },
-  nota: { fontFamily: fontFamily.regular, fontSize: 12, color: colors.textMuted, paddingHorizontal: 4 },
+  linhaSub: { fontFamily: fontFamily.regular, fontSize: 13, color: colors.textMuted },
+  nota: { fontFamily: fontFamily.regular, fontSize: 13, color: colors.textMuted, paddingHorizontal: 4 },
   erro: { fontFamily: fontFamily.medium, fontSize: 13, color: colors.danger },
   rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28 },
 });

@@ -1,17 +1,14 @@
 import { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, router } from 'expo-router';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ArrowLeft } from 'phosphor-react-native/src/icons/ArrowLeft';
-import { BotaoRedondo } from '../../src/components/Layout';
 import { cancelarEvento, dataHoraEvento, meusEventos, STATUS_EVENTO, TIPO_EVENTO, type EventoMeu } from '../../src/mapa/eventos';
 import { colors } from '../../src/theme/colors';
 import { radius, spacing } from '../../src/theme/tokens';
 import { fontFamily, typography } from '../../src/theme/typography';
+import { HeroiOnda } from '../../src/components/HeroiOnda';
 import { textoDeErro } from '../../src/lib/erros';
 
 export default function MeusEventos() {
-  const insets = useSafeAreaInsets();
   const [eventos, setEventos] = useState<EventoMeu[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [cancelando, setCancelando] = useState<string | null>(null);
@@ -49,11 +46,12 @@ export default function MeusEventos() {
 
   return (
     <View style={estilos.tela}>
-      <View style={[estilos.topo, { paddingTop: insets.top + spacing.lg }]}>
-        <View style={estilos.linhaTopo}>
-          <BotaoRedondo acessibilidade="Voltar" onPress={() => router.canGoBack() ? router.back() : router.replace('/(app)/perfil')}><ArrowLeft size={22} color={colors.black} /></BotaoRedondo>
-          <Text accessibilityRole="header" style={estilos.tituloTopo}>Meus eventos</Text>
-        </View>
+      <HeroiOnda
+        icone="calendario"
+        titulo="Meus eventos"
+        onVoltar={() => (router.canGoBack() ? router.back() : router.replace('/(app)/perfil'))}
+      />
+      <View style={estilos.topo}>
         <Text style={estilos.subtitulo}>Acompanhe a análise, as presenças e os eventos encerrados.</Text>
         <Pressable accessibilityRole="button" disabled={cancelando !== null} onPress={() => router.push('/eventos/novo')} style={estilos.editar}><Text style={estilos.link}>Criar evento</Text></Pressable>
       </View>
@@ -83,9 +81,7 @@ export default function MeusEventos() {
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   // Versão 2: voltar e título na mesma linha.
-  linhaTopo: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  tituloTopo: { flex: 1, fontFamily: fontFamily.bold, fontSize: 26, lineHeight: 31, letterSpacing: -0.8, color: colors.black },
-  topo: { paddingHorizontal: 20, paddingTop: 58, paddingBottom: spacing.lg, gap: 4 },
+  topo: { paddingHorizontal: 20, paddingTop: 4, paddingBottom: spacing.sm, gap: 4 },
   voltar: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.lg },
   link: { ...typography.captionMedium, color: colors.primaryDeep },
   titulo: { ...typography.h1, fontFamily: fontFamily.bold, fontSize: 32, lineHeight: 38, letterSpacing: -1.1, color: colors.black },

@@ -103,7 +103,7 @@ export default function TelaRecorrente() {
 
   return (
     <KeyboardAvoidingView style={estilos.tela} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <HeroiOnda subtitulo="Despesas recorrentes" titulo={id ? 'Editar recorrente' : 'Nova recorrente'} altura={200} />
+      <HeroiOnda icone="repetir" subtitulo="Despesas recorrentes" titulo={id ? 'Editar recorrente' : 'Nova recorrente'} />
       <ScrollView style={estilos.flex} contentContainerStyle={estilos.conteudo} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <Campo rotulo="Nome" placeholder="Ex.: plano de saúde" value={descricao} onChangeText={setDescricao} maxLength={80} />
 
@@ -196,11 +196,11 @@ const estilos = StyleSheet.create({
   chipAtivo: { backgroundColor: colors.black },
   chipTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.black },
   chipTextoAtivo: { color: colors.white },
-  valor: { backgroundColor: colors.surface, borderRadius: 22, paddingVertical: 14, paddingHorizontal: 20 },
-  rotulo: { fontFamily: fontFamily.semiBold, fontSize: 12, color: '#566070' },
+  valor: { backgroundColor: colors.surface, borderRadius: 24, paddingVertical: 14, paddingHorizontal: 20 },
+  rotulo: { fontFamily: fontFamily.semiBold, fontSize: 13, color: '#566070' },
   valorTexto: { fontFamily: fontFamily.bold, fontSize: 40, letterSpacing: -1, color: colors.black, paddingVertical: 2 },
-  bloco: { backgroundColor: colors.surface, borderRadius: 22, paddingVertical: 12, paddingHorizontal: 16, gap: 8 },
-  nota: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 17, color: '#566070' },
+  bloco: { backgroundColor: colors.surface, borderRadius: 24, paddingVertical: 12, paddingHorizontal: 16, gap: 8 },
+  nota: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: '#566070' },
   apagar: { alignSelf: 'flex-start', paddingVertical: 8 },
   apagarTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: '#B3173A' },
   rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28 },

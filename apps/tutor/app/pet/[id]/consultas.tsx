@@ -78,7 +78,7 @@ export default function TelaConsultas() {
 
   return (
     <View style={estilos.tela}>
-      <HeroiOnda subtitulo={pet?.nome ?? ''} titulo="Consultas" />
+      <HeroiOnda icone="estetoscopio" subtitulo={pet?.nome ?? ''} titulo="Consultas" />
 
       <ScrollView
         style={estilos.flex}
@@ -96,7 +96,7 @@ export default function TelaConsultas() {
                 <View style={estilos.proximaTopo}>
                   {dataBloco(proxima.realizada_em, true)}
                   <View style={estilos.flex}>
-                    <Text style={estilos.proximaRotulo}>PRÓXIMA</Text>
+                    <Text style={estilos.proximaRotulo}>Próxima</Text>
                     <Text style={estilos.proximaTitulo} numberOfLines={2}>{proxima.motivo}</Text>
                     <Text style={estilos.proximaSub} numberOfLines={2}>
                       {[proxima.local, proxima.veterinario].filter(Boolean).join(' · ') || dataParaExibicao(proxima.realizada_em)}
@@ -118,7 +118,7 @@ export default function TelaConsultas() {
             )}
 
             <Surgir indice={1} style={estilos.secao}>
-              <SecaoRotulo texto="HISTÓRICO" />
+              <SecaoRotulo texto="Histórico" />
               {historico.length === 0 ? (
                 <Text style={estilos.vazio}>Nenhuma consulta concluída ainda.</Text>
               ) : (
@@ -149,9 +149,9 @@ const estilos = StyleSheet.create({
   conteudo: { paddingHorizontal: 20, paddingTop: 4, gap: 14 },
   secao: { gap: 8 },
   centro: { paddingVertical: 48, alignItems: 'center' },
-  proxima: { backgroundColor: colors.surface, borderRadius: 22, padding: 16, gap: 14 },
+  proxima: { backgroundColor: colors.surface, borderRadius: 24, padding: 16, gap: 14 },
   proximaTopo: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  proximaRotulo: { fontFamily: fontFamily.extraBold, fontSize: 11, letterSpacing: 0.6, color: colors.primaryDeep },
+  proximaRotulo: { fontFamily: fontFamily.extraBold, fontSize: 13, letterSpacing: 0.6, color: colors.primaryDeep },
   proximaTitulo: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 23, color: colors.black },
   proximaSub: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted },
   levar: { height: 44, borderRadius: 22, backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center' },

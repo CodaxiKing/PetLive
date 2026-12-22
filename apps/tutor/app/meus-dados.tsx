@@ -206,7 +206,7 @@ function FormularioPerfil({ tutorId }: { tutorId: string }) {
 
   return (
     <KeyboardAvoidingView style={estilos.tela} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <HeroiOnda subtitulo="Perfil" titulo="Meus dados" />
+      <HeroiOnda icone="pessoa" subtitulo="Perfil" titulo="Meus dados" />
       <ScrollView contentContainerStyle={estilos.conteudo} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <View style={estilos.fotoBloco}>
           <Tocavel accessibilityRole="button" accessibilityLabel="Trocar foto do perfil" onPress={trocarFoto} style={estilos.foto}>
@@ -232,12 +232,12 @@ function FormularioPerfil({ tutorId }: { tutorId: string }) {
           <Text style={estilos.localizacaoTexto}>Usar minha localização</Text>
         </Tocavel>
 
-        <SecaoRotulo texto="CONTATO DE EMERGÊNCIA" />
+        <SecaoRotulo texto="Contato de emergência" />
         <Text style={estilos.ajuda}>Alguém para a clínica ou o cuidador procurar se não conseguirem falar com você.</Text>
         <Campo rotulo="Nome" autoCapitalize="words" placeholder="Ex.: Ana (irmã)" value={dados.contato_emergencia_nome} onChangeText={(v) => mudar('contato_emergencia_nome', v)} maxLength={60} />
         <Campo rotulo="Celular" mascara="telefone" placeholder="(21) 99999-9999" value={dados.contato_emergencia_telefone} onChangeText={(v) => mudar('contato_emergencia_telefone', v)} />
 
-        <SecaoRotulo texto="CONTA" />
+        <SecaoRotulo texto="Conta" />
         <Lista>
           <Linha titulo={user?.email ?? '—'} sub="E-mail de acesso" icone="documento" tom="azul" rotuloAcessivel="Alterar e-mail de acesso" onPress={() => router.push('/alterar-email')} />
           {temSenha(user) ? (
@@ -262,9 +262,9 @@ const estilos = StyleSheet.create({
   falhaCarga: { paddingHorizontal: 24, gap: 20, width: '100%' },
   flex: { flex: 1, minWidth: 0 },
   conteudo: { paddingHorizontal: 20, paddingTop: 4, paddingBottom: 24, gap: 12 },
-  linha: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 22, paddingVertical: 14, paddingHorizontal: 16 },
+  linha: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 24, paddingVertical: 14, paddingHorizontal: 16 },
   linhaTitulo: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },
-  linhaSub: { fontFamily: fontFamily.regular, fontSize: 12, color: '#566070' },
+  linhaSub: { fontFamily: fontFamily.regular, fontSize: 13, color: '#566070' },
   ajuda: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted, marginTop: -4, marginLeft: 4 },
   rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28 },
   fotoBloco: { alignItems: 'center', gap: 6, paddingTop: 8, marginBottom: 4 },

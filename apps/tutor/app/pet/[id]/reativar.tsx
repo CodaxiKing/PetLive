@@ -49,7 +49,7 @@ export default function TelaReativar() {
 
   return (
     <View style={estilos.tela}>
-      <HeroiOnda subtitulo={nome} titulo={`Reativar ${o} ${nome}`} />
+      <HeroiOnda icone="pata" subtitulo={nome} titulo={`Reativar ${o} ${nome}`} />
       <ScrollView style={estilos.flex} contentContainerStyle={estilos.conteudo} showsVerticalScrollIndicator={false}>
         <Text style={estilos.intro}>
           Se você registrou por engano, está tudo certo. Ao reativar, {o} {nome} volta para o app como antes.
@@ -88,7 +88,7 @@ const estilos = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   conteudo: { paddingHorizontal: 20, paddingBottom: 24, gap: 12 },
   intro: { fontFamily: fontFamily.regular, fontSize: 16, lineHeight: 24, color: '#566070' },
-  secao: { fontFamily: fontFamily.bold, fontSize: 13, letterSpacing: 0.3, textTransform: 'uppercase', color: colors.textMuted, marginTop: 6, marginLeft: 4 },
+  secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black, marginTop: 8 },
   item: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   check: { width: 34, height: 34, borderRadius: 10, backgroundColor: colors.black, alignItems: 'center', justifyContent: 'center' },
   traco: { backgroundColor: colors.surface, borderRadius: 17 },

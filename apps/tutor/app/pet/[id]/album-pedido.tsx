@@ -97,7 +97,7 @@ export default function PedidoAlbum() {
   if (!pet || !itens.length) {
     return (
       <View style={s.tela}>
-        <HeroiOnda titulo="Pedido do álbum" />
+        <HeroiOnda icone="sacola" titulo="Pedido do álbum" />
         <View style={s.centro}>
           <Text style={s.texto}>Monte o álbum e veja a prévia antes de pedir.</Text>
         </View>
@@ -107,7 +107,7 @@ export default function PedidoAlbum() {
 
   return (
     <KeyboardAvoidingView style={s.tela} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <HeroiOnda titulo="Pedido do álbum" />
+      <HeroiOnda icone="sacola" titulo="Pedido do álbum" />
       <ScrollView contentContainerStyle={s.conteudo} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <Text style={s.secao}>Resumo do pedido</Text>
         {formatos === null ? (
@@ -215,14 +215,14 @@ const s = StyleSheet.create({
   centro: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
   flex: { flex: 1, minWidth: 0, gap: 2 },
   conteudo: { paddingHorizontal: 20, paddingBottom: 24, gap: 14 },
-  secao: { fontFamily: fontFamily.bold, fontSize: 13, letterSpacing: 0.3, textTransform: 'uppercase', color: colors.textMuted, marginTop: 6, marginLeft: 4 },
+  secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black, marginTop: 8 },
   lista: { backgroundColor: colors.surface, borderRadius: 22 },
   item: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingVertical: 14 },
   divisor: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
   capa: { width: 42, height: 52, borderRadius: 10, backgroundColor: '#FFF0C9', alignItems: 'center', justifyContent: 'center' },
   itemTitulo: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.text },
   selecionado: { color: colors.primaryDeep },
-  rotulo: { fontFamily: fontFamily.semiBold, fontSize: 12, color: colors.textMuted },
+  rotulo: { fontFamily: fontFamily.semiBold, fontSize: 13, color: colors.textMuted },
   texto: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: colors.textMuted },
   trocar: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.primaryDeep },
   radio: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },

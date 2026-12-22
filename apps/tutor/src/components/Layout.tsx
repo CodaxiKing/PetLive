@@ -99,7 +99,7 @@ const estilos = StyleSheet.create({
   },
   secaoAcao: {
     fontFamily: fontFamily.regular,
-    fontSize: 12,
+    fontSize: 13,
     color: colors.textMuted,
   },
 });

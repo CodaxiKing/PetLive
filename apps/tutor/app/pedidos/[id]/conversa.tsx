@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
-import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
+import { useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { Tocavel } from '../../../src/components/Animacoes'
-import { Icone } from '../../../src/components/Icone'
 import { mensagemDeErro } from '../../../src/lib/cacheOffline'
 import { abrirConversa, enviarMensagem, juntarMensagens, ouvirMensagens, RESPOSTAS_RAPIDAS, type Conversa } from '../../../src/loja/chat'
 import { colors } from '../../../src/theme/colors'
 import { fontFamily } from '../../../src/theme/typography'
+import { HeroiOnda } from '../../../src/components/HeroiOnda'
 import { textoDeErro } from '../../../src/lib/erros'
 
 const hora = (iso: string) => new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
@@ -53,15 +53,7 @@ export default function ConversaLoja() {
 
   return (
     <KeyboardAvoidingView style={estilos.tela} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <View style={estilos.barra}>
-        <Tocavel accessibilityRole="button" accessibilityLabel="Voltar" onPress={() => router.back()} style={estilos.botaoVoltar}>
-          <Icone nome="seta" size={18} espessura={2.2} />
-        </Tocavel>
-        <View style={estilos.flex}>
-          <Text style={estilos.titulo} numberOfLines={1}>{conversa.loja}</Text>
-          <Text style={estilos.sub}>Pedido nº {conversa.numero}</Text>
-        </View>
-      </View>
+      <HeroiOnda icone="balao" titulo={conversa.loja} subtitulo={`Pedido nº ${conversa.numero}`} />
       <FlatList
         ref={lista}
         data={conversa.mensagens}
@@ -106,18 +98,13 @@ export default function ConversaLoja() {
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   centro: { alignItems: 'center', justifyContent: 'center', padding: 24 },
-  flex: { flex: 1, minWidth: 0 },
-  barra: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingTop: 52, paddingHorizontal: 24, paddingBottom: 12, backgroundColor: colors.primarySurface },
-  botaoVoltar: { width: 46, height: 46, borderRadius: 23, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', transform: [{ scaleX: -1 }] },
-  titulo: { fontFamily: fontFamily.bold, fontSize: 17, color: colors.black },
-  sub: { fontFamily: fontFamily.regular, fontSize: 12, color: colors.textMuted },
   mensagens: { padding: 16, gap: 8, flexGrow: 1 },
   balao: { maxWidth: '80%', borderRadius: 20, paddingHorizontal: 14, paddingVertical: 10, gap: 2 },
   minha: { alignSelf: 'flex-end', backgroundColor: colors.black, borderBottomRightRadius: 6 },
   dela: { alignSelf: 'flex-start', backgroundColor: colors.surface, borderBottomLeftRadius: 6 },
   balaoTexto: { fontFamily: fontFamily.regular, fontSize: 15, lineHeight: 21, color: colors.black },
   textoClaro: { color: colors.white },
-  balaoHora: { fontFamily: fontFamily.regular, fontSize: 11, color: colors.textMuted, alignSelf: 'flex-end' },
+  balaoHora: { fontFamily: fontFamily.regular, fontSize: 13, color: colors.textMuted, alignSelf: 'flex-end' },
   horaClara: { color: '#C9D0DB' },
   vazio: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: colors.textMuted, textAlign: 'center', padding: 24 },
   fechada: { fontFamily: fontFamily.semiBold, fontSize: 13, color: colors.textMuted, textAlign: 'center', padding: 20, paddingBottom: 32 },

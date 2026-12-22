@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { ArrowLeft } from 'phosphor-react-native/src/icons/ArrowLeft'
+import { HeroiOnda } from '../../src/components/HeroiOnda'
 import {
   ActivityIndicator,
   Alert,
@@ -183,38 +183,21 @@ export default function Lembretes() {
 
   return (
     <View style={estilos.tela}>
-      <View style={estilos.heroi}>
-        <View style={estilos.topo}>
+      <HeroiOnda
+        titulo="Lembretes"
+        subtitulo={`${MESES[hoje.getMonth()]} ${hoje.getFullYear()}`}
+        direita={
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Voltar"
+            accessibilityLabel="Novo lembrete"
             hitSlop={8}
-            onPress={() => router.back()}
-            style={estilos.botaoBranco}
+            onPress={() => router.push('/lembretes/novo')}
+            style={estilos.botaoPreto}
           >
-            <ArrowLeft size={22} color={colors.black} />
+            <Text style={estilos.botaoPretoSinal}>+</Text>
           </Pressable>
-          <View style={estilos.topoTextos}>
-            <Text style={estilos.mes}>
-              {MESES[hoje.getMonth()]} {hoje.getFullYear()}
-            </Text>
-            <Text style={estilos.titulo} accessibilityRole="header">
-              Lembretes
-            </Text>
-          </View>
-          <View style={estilos.topoDireita}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Novo lembrete"
-              hitSlop={8}
-              onPress={() => router.push('/lembretes/novo')}
-              style={estilos.botaoPreto}
-            >
-              <Text style={estilos.botaoPretoSinal}>+</Text>
-            </Pressable>
-          </View>
-        </View>
-
+        }
+      >
         <View style={estilos.semana}>
           {semana.map((dia, i) => {
             const ehHoje = dia === hojeIso
@@ -238,8 +221,7 @@ export default function Lembretes() {
             )
           })}
         </View>
-
-      </View>
+      </HeroiOnda>
 
       <ScrollView
         contentContainerStyle={estilos.conteudo}
@@ -401,18 +383,6 @@ const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1, minWidth: 0 },
   // Versão 2: voltar, título e o + na mesma linha; a semana em blocos brancos.
-  heroi: { paddingHorizontal: 20, paddingTop: 56, paddingBottom: 8 },
-  topo: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  topoTextos: { flex: 1, minWidth: 0 },
-  topoDireita: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  botaoBranco: {
-    width: 46,
-    height: 46,
-    borderRadius: 23,
-    backgroundColor: colors.white,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   botaoPreto: {
     width: 46,
     height: 46,
@@ -422,17 +392,9 @@ const estilos = StyleSheet.create({
     justifyContent: 'center',
   },
   botaoPretoSinal: { fontFamily: fontFamily.regular, fontSize: 26, lineHeight: 30, color: colors.white },
-  mes: { fontSize: 13, fontFamily: fontFamily.medium, color: colors.textMuted },
-  titulo: {
-    fontSize: 26,
-    lineHeight: 31,
-    letterSpacing: -0.8,
-    fontFamily: fontFamily.bold,
-    color: colors.black,
-  },
   semana: { flexDirection: 'row', gap: 6, marginTop: 16 },
   dia: { flex: 1, alignItems: 'center', gap: 1, paddingVertical: 8, borderRadius: 18, backgroundColor: colors.white },
-  diaNome: { fontSize: 11, fontFamily: fontFamily.semiBold, color: colors.textMuted },
+  diaNome: { fontSize: 13, fontFamily: fontFamily.semiBold, color: colors.textMuted },
   diaPonto: { width: 5, height: 5, borderRadius: 3, marginTop: 2 },
   diaComLembrete: { backgroundColor: colors.primaryDeep },
   diaPontoHoje: { backgroundColor: colors.primary },
@@ -447,13 +409,13 @@ const estilos = StyleSheet.create({
   vazioTitulo: { ...typography.h3, color: colors.text },
   vazioTexto: { ...typography.caption, color: colors.textMuted, textAlign: 'center' },
   secao: { gap: 10 },
-  secaoTitulo: { fontSize: 16, fontFamily: fontFamily.bold, color: colors.black },
+  secaoTitulo: { fontSize: 18, lineHeight: 24, letterSpacing: -0.2, fontFamily: fontFamily.extraBold, color: colors.black },
   cartao: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    borderRadius: 30,
-    borderWidth: 1.5,
+    borderRadius: 24,
+    borderWidth: 1,
     padding: 12,
     paddingRight: 14,
   },
@@ -467,7 +429,7 @@ const estilos = StyleSheet.create({
     justifyContent: 'center',
   },
   cartaoTitulo: { fontSize: 16, fontFamily: fontFamily.bold, color: colors.black },
-  cartaoSub: { fontSize: 13, fontFamily: fontFamily.medium },
+  cartaoSub: { fontSize: 14, fontFamily: fontFamily.medium },
   feito: {
     width: 40,
     height: 40,

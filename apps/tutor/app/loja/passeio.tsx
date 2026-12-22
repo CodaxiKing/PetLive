@@ -74,7 +74,7 @@ export default function AgendarPasseio() {
 
   return (
     <KeyboardAvoidingView style={er.tela} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <HeroiOnda subtitulo={loja.name} titulo="Agendar passeio" altura={176} />
+      <HeroiOnda icone="passeio" subtitulo={loja.name} titulo="Agendar passeio" />
       <ScrollView contentContainerStyle={er.conteudo} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         {pets.length > 1 ? (<><Text style={er.secao}>Pet</Text><EscolhaPet pets={pets} selecionado={petId} onEscolher={setPetId} /></>) : null}
         <Text style={er.secao}>Duração</Text>

@@ -69,7 +69,7 @@ export default function Academy() {
 
   return (
     <View style={estilos.tela}>
-      <HeroiOnda titulo="PetLive Academy" subtitulo="Aprenda a cuidar melhor, sem internet também" />
+      <HeroiOnda icone="livro" titulo="PetLive Academy" subtitulo="Aprenda a cuidar melhor, sem internet também" />
       <ScrollView contentContainerStyle={estilos.conteudo} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <View style={estilos.busca}>
           <MagnifyingGlass size={20} color={colors.black} />
@@ -125,12 +125,12 @@ const estilos = StyleSheet.create({
   chipAtivo: { backgroundColor: colors.black, borderColor: colors.black },
   chipTexto: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.black },
   chipTextoAtivo: { color: colors.white },
-  secao: { fontFamily: fontFamily.bold, fontSize: 13, letterSpacing: 0.3, textTransform: 'uppercase', color: colors.textMuted, marginTop: 6, marginLeft: 4 },
-  cartao: { backgroundColor: colors.surface, borderRadius: 22, padding: 16, gap: 4 },
+  secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black, marginTop: 8 },
+  cartao: { backgroundColor: colors.surface, borderRadius: 24, padding: 16, gap: 4 },
   cartaoTopo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  cartaoCategoria: { fontFamily: fontFamily.semiBold, fontSize: 12, color: colors.primaryDeep },
+  cartaoCategoria: { fontFamily: fontFamily.semiBold, fontSize: 13, color: colors.primaryDeep },
   cartaoTitulo: { fontFamily: fontFamily.bold, fontSize: 16, lineHeight: 21, color: colors.black },
   cartaoResumo: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 19, color: colors.textMuted },
-  vazio: { fontFamily: fontFamily.medium, fontSize: 14, color: colors.textMuted, backgroundColor: colors.surface, borderRadius: 20, padding: 16 },
-  aviso: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 18, color: colors.textMuted },
+  vazio: { fontFamily: fontFamily.medium, fontSize: 14, color: colors.textMuted, backgroundColor: colors.surface, borderRadius: 24, padding: 16 },
+  aviso: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted },
 })

@@ -45,7 +45,7 @@ export default function TelaConsultor() {
 
   return (
     <View style={estilos.tela}>
-      <HeroiOnda titulo="Posso dar isso?" subtitulo={pet?.nome ?? 'Consultor de alimentos'} />
+      <HeroiOnda icone="tigela" titulo="Posso dar isso?" subtitulo={pet?.nome ?? 'Consultor de alimentos'} />
       <ScrollView contentContainerStyle={estilos.conteudo} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <View style={estilos.busca}>
           <MagnifyingGlass size={20} color={colors.black} />
@@ -128,19 +128,19 @@ const estilos = StyleSheet.create({
   pillAtiva: { backgroundColor: colors.black, borderColor: colors.black },
   pillTexto: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.black },
   pillTextoAtivo: { color: colors.white },
-  lista: { backgroundColor: colors.surface, borderRadius: 22, paddingHorizontal: 18, paddingVertical: 6 },
+  lista: { backgroundColor: colors.surface, borderRadius: 24, paddingHorizontal: 18, paddingVertical: 6 },
   item: { paddingVertical: 12, gap: 4 },
   divisoria: { borderTopWidth: 1, borderTopColor: colors.border },
   itemTopo: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   itemNome: { flex: 1, fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },
   selo: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
-  seloTexto: { fontFamily: fontFamily.bold, fontSize: 12 },
+  seloTexto: { fontFamily: fontFamily.bold, fontSize: 13 },
   nota: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 19, color: colors.text },
   acao: { fontFamily: fontFamily.bold, fontSize: 13, color: colors.danger, marginTop: 2 },
-  vazio: { backgroundColor: colors.surface, borderRadius: 22, padding: 18 },
+  vazio: { backgroundColor: colors.surface, borderRadius: 24, padding: 18 },
   vazioTexto: { fontFamily: fontFamily.medium, fontSize: 14, lineHeight: 20, color: colors.text },
   sos: { backgroundColor: colors.dangerSurface, borderRadius: 24, padding: 18, gap: 8 },
   sosTitulo: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.black },
   sosTexto: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 19, color: colors.text },
-  aviso: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 18, color: colors.textMuted },
+  aviso: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted },
 })

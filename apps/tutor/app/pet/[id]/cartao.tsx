@@ -2,8 +2,6 @@ import { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, Image, PixelRatio, Platform, Pressable, ScrollView, Share, StyleSheet, Text, useWindowDimensions, View, type ViewInstance } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ArrowLeft } from 'phosphor-react-native/src/icons/ArrowLeft';
-import { BotaoRedondo } from '../../../src/components/Layout';
 import { BotaoPrimario } from '../../../src/components/BotaoPrimario';
 import { conviteCartao, dadosCartaoPet, dimensoesCapturaCartao, FORMATOS_CARTAO, TEMAS_CARTAO, temaCartaoPermitido, type FormatoCartao, type TemaCartao } from '../../../src/pets/cartaoPet';
 import { SITE } from '../../../src/lib/site';
@@ -14,6 +12,7 @@ import { usePets } from '../../../src/pets/PetsProvider';
 import { conferirSelos, SELOS, type Selo } from '../../../src/pets/selos';
 import { colors } from '../../../src/theme/colors';
 import { radius, spacing } from '../../../src/theme/tokens';
+import { HeroiOnda } from '../../../src/components/HeroiOnda';
 import { fontFamily, typography } from '../../../src/theme/typography';
 
 export default function CartaoPet() {
@@ -92,11 +91,14 @@ export default function CartaoPet() {
     finally { if (versao === ciclo.current) { ocupado.current = false; setGerando(false); } }
   }
 
-  return <ScrollView style={estilos.tela} contentContainerStyle={{ padding: 20, paddingTop: insets.top + spacing.lg, paddingBottom: insets.bottom + spacing.xl, gap: spacing.lg }}>
-    <View style={estilos.linhaTopo}>
-      <BotaoRedondo acessibilidade="Voltar" onPress={() => router.canGoBack() ? router.back() : router.replace('/(app)/pets')}><ArrowLeft size={22} color={colors.black} /></BotaoRedondo>
-      <Text accessibilityRole="header" style={estilos.tituloTopo}>Cartão do pet</Text>
-    </View>
+  return <View style={estilos.tela}>
+    <HeroiOnda
+      icone="imagem"
+      titulo="Cartão do pet"
+      subtitulo={dados?.nome}
+      onVoltar={() => (router.canGoBack() ? router.back() : router.replace('/(app)/pets'))}
+    />
+    <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 4, paddingBottom: insets.bottom + spacing.xl, gap: spacing.lg }}>
     {carregando ? <ActivityIndicator accessibilityLabel="Carregando pet" /> : !dados ? <Text style={estilos.texto}>Pet não encontrado. Volte à lista de pets.</Text> : <>
       <Text accessibilityRole="header" style={estilos.secao}>Formato</Text>
       <View style={estilos.opcoes}>
@@ -140,13 +142,12 @@ export default function CartaoPet() {
       <BotaoPrimario titulo="Gerar e compartilhar imagem" onPress={() => void compartilhar()} carregando={gerando} desabilitado={pronto !== assinatura || !fotoPronta || selos === null} />
       {convite ? <Pressable accessibilityRole="button" disabled={gerando} onPress={() => void compartilharConvite()} style={estilos.acao}><Text style={estilos.link}>Compartilhar link de convite</Text></Pressable> : <Text style={estilos.erro}>O endereço do convite não está configurado. A imagem pode ser gerada sem o convite.</Text>}
     </>}
-  </ScrollView>;
+    </ScrollView>
+  </View>;
 }
 
 const estilos = StyleSheet.create({
   // Versão 2: voltar e título na mesma linha.
-  linhaTopo: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  tituloTopo: { flex: 1, fontFamily: fontFamily.bold, fontSize: 26, lineHeight: 31, letterSpacing: -0.8, color: colors.black },
   tela: { flex: 1, backgroundColor: colors.background },
   titulo: { ...typography.h2, color: colors.black },
   texto: { ...typography.body, color: colors.textMuted },

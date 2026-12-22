@@ -59,7 +59,7 @@ export default function TelaSenior() {
 
   return (
     <View style={estilos.tela}>
-      <HeroiOnda subtitulo={[pet.nome, idadeEmAnos(pet.nascimento)].filter(Boolean).join(' · ')} titulo="Pet sênior" altura={200} />
+      <HeroiOnda icone="coracao" subtitulo={[pet.nome, idadeEmAnos(pet.nascimento)].filter(Boolean).join(' · ')} titulo="Pet sênior" />
       <ScrollView contentContainerStyle={estilos.conteudo} showsVerticalScrollIndicator={false}>
         <View style={estilos.aviso}>
           <Text style={estilos.avisoTitulo}>Rotina adaptada para a idade</Text>
@@ -120,7 +120,7 @@ const estilos = StyleSheet.create({
   aviso: { backgroundColor: '#FFF0C9', borderRadius: 28, paddingVertical: 16, paddingHorizontal: 20, gap: 4 },
   avisoTitulo: { fontFamily: fontFamily.bold, fontSize: 14, color: '#8A5A00' },
   avisoTexto: { fontFamily: fontFamily.regular, fontSize: 16, lineHeight: 23, color: '#2B3A4A' },
-  item: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 22, paddingVertical: 14, paddingHorizontal: 18 },
+  item: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 24, paddingVertical: 14, paddingHorizontal: 18 },
   itemTitulo: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.black },
   itemSub: { fontFamily: fontFamily.regular, fontSize: 13, color: '#566070' },
   sinais: { paddingVertical: 12 },
@@ -131,5 +131,5 @@ const estilos = StyleSheet.create({
   escalaTitulo: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.black },
   escalaSub: { fontFamily: fontFamily.regular, fontSize: 13, color: colors.premiumText },
   seta: { fontFamily: fontFamily.bold, fontSize: 24, color: colors.black },
-  nota: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 17, color: '#566070' },
+  nota: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: '#566070' },
 })

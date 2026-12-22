@@ -3,7 +3,6 @@ import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, S
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { Tocavel } from '../../../src/components/Animacoes';
 import { BotaoPrimario } from '../../../src/components/BotaoPrimario';
-import { Icone } from '../../../src/components/Icone';
 import {
   abrirPost,
   apagarComentario,
@@ -21,6 +20,7 @@ import { mensagemDeErro } from '../../../src/lib/cacheOffline';
 import { haQuanto } from '../../../src/perdido/perdido';
 import { colors } from '../../../src/theme/colors';
 import { fontFamily } from '../../../src/theme/typography';
+import { HeroiOnda } from '../../../src/components/HeroiOnda';
 import { textoDeErro } from '../../../src/lib/erros';
 
 /** Post com os comentários. */
@@ -92,12 +92,7 @@ export default function PostComunidade() {
   const { post } = aberto;
   return (
     <KeyboardAvoidingView style={estilos.tela} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <View style={estilos.barra}>
-        <Tocavel accessibilityRole="button" accessibilityLabel="Voltar" onPress={() => router.back()} style={estilos.botaoVoltar}>
-          <Icone nome="seta" size={18} espessura={2.2} />
-        </Tocavel>
-        <Text style={estilos.titulo}>Post de {post.pet}</Text>
-      </View>
+      <HeroiOnda icone="balao" subtitulo="Comunidade" titulo={`Post de ${post.pet}`} />
       <ScrollView contentContainerStyle={estilos.conteudo} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <CartaoPost
           post={post}
@@ -135,12 +130,9 @@ export default function PostComunidade() {
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   centro: { alignItems: 'center', justifyContent: 'center', padding: 24 },
-  barra: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingTop: 52, paddingHorizontal: 24, paddingBottom: 12 },
-  botaoVoltar: { width: 46, height: 46, borderRadius: 23, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', transform: [{ scaleX: -1 }] },
-  titulo: { flex: 1, fontFamily: fontFamily.bold, fontSize: 18, color: colors.black },
   conteudo: { paddingHorizontal: 20, paddingBottom: 24, gap: 10 },
-  secao: { fontFamily: fontFamily.bold, fontSize: 13, letterSpacing: 0.3, textTransform: 'uppercase', color: colors.textMuted, marginTop: 6, marginLeft: 4 },
-  comentario: { backgroundColor: colors.surface, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 10, gap: 2 },
+  secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black, marginTop: 8 },
+  comentario: { backgroundColor: colors.surface, borderRadius: 24, paddingHorizontal: 14, paddingVertical: 10, gap: 2 },
   comentarioAutor: { fontFamily: fontFamily.bold, fontSize: 13, color: colors.black },
   comentarioQuando: { fontFamily: fontFamily.regular, color: colors.textMuted },
   comentarioTexto: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: colors.black },

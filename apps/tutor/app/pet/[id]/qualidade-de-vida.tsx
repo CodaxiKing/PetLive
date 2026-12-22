@@ -111,7 +111,7 @@ export default function TelaQualidadeVida() {
 
   return (
     <View style={estilos.tela}>
-      <HeroiOnda subtitulo={pet.nome} titulo="Qualidade de vida" altura={200} />
+      <HeroiOnda icone="coracao" subtitulo={pet.nome} titulo="Qualidade de vida" />
       <ScrollView contentContainerStyle={estilos.conteudo} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         {itens.map((i) => (
           <Barra key={i.chave} rotulo={i.rotulo} ajuda={i.pergunta} valor={notas[i.chave]} onMudar={(v) => setNotas((n) => ({ ...n, [i.chave]: v }))} />
@@ -165,19 +165,19 @@ export default function TelaQualidadeVida() {
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   conteudo: { paddingHorizontal: 20, paddingBottom: 24, gap: 10 },
-  item: { backgroundColor: colors.surface, borderRadius: 22, paddingVertical: 12, paddingHorizontal: 18, gap: 8 },
+  item: { backgroundColor: colors.surface, borderRadius: 24, paddingVertical: 12, paddingHorizontal: 18, gap: 8 },
   itemTopo: { flexDirection: 'row', justifyContent: 'space-between' },
   itemRotulo: { fontFamily: fontFamily.semiBold, fontSize: 16, color: colors.black },
   itemValor: { fontFamily: fontFamily.semiBold, fontSize: 16, color: colors.black },
   trilho: { height: 14, borderRadius: 7, backgroundColor: '#E1E6EE', overflow: 'hidden', justifyContent: 'center' },
   preenchido: { height: 14, borderRadius: 7, backgroundColor: colors.primary },
-  ajuda: { fontFamily: fontFamily.regular, fontSize: 11, color: '#566070' },
+  ajuda: { fontFamily: fontFamily.regular, fontSize: 13, color: '#566070' },
   total: { backgroundColor: colors.primarySurface, borderRadius: 28, paddingVertical: 18, paddingHorizontal: 22, gap: 2 },
   totalRotulo: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.primaryDeep },
   totalValor: { fontFamily: fontFamily.bold, fontSize: 38, letterSpacing: -1, color: colors.black },
   totalAviso: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 19, color: colors.primaryDeep },
   observacao: { backgroundColor: colors.surface, borderRadius: 22, padding: 16, minHeight: 70, fontFamily: fontFamily.medium, fontSize: 14, color: colors.black },
-  secao: { fontFamily: fontFamily.bold, fontSize: 13, letterSpacing: 0.3, textTransform: 'uppercase', color: colors.textMuted, marginTop: 6, marginLeft: 4 },
+  secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black, marginTop: 8 },
   registro: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   registroData: { width: 70, fontFamily: fontFamily.semiBold, fontSize: 13, color: '#566070' },
   registroTrilho: { flex: 1, height: 10, borderRadius: 5, backgroundColor: '#E1E6EE', overflow: 'hidden' },

@@ -59,7 +59,7 @@ function Comparar() {
 
   return (
     <View style={estilos.tela}>
-      <HeroiOnda subtitulo="Despesas" titulo="Comparar períodos" altura={200} />
+      <HeroiOnda icone="grafico" subtitulo="Despesas" titulo="Comparar períodos" />
       {erro ? (
         <View style={estilos.conteudo}>
           <Text accessibilityRole="alert" style={estilos.nota}>{erro}</Text>
@@ -172,11 +172,11 @@ const estilos = StyleSheet.create({
   trilho: { height: 16, borderRadius: 8, backgroundColor: colors.surface, overflow: 'hidden' },
   barra: { height: 16, borderRadius: 8, backgroundColor: colors.primary },
   barraAtual: { backgroundColor: colors.black },
-  secao: { fontFamily: fontFamily.bold, fontSize: 13, letterSpacing: 0.3, textTransform: 'uppercase', color: colors.textMuted, marginTop: 6, marginLeft: 4 },
-  categoria: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 20, padding: 12 },
+  secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black, marginTop: 8 },
+  categoria: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 24, padding: 12 },
   bolinha: { width: 16, height: 16, borderRadius: 8 },
   categoriaNome: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },
-  categoriaSub: { fontFamily: fontFamily.regular, fontSize: 12, color: '#566070' },
+  categoriaSub: { fontFamily: fontFamily.regular, fontSize: 13, color: '#566070' },
   categoriaDif: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.black },
-  nota: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 17, color: '#566070' },
+  nota: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: '#566070' },
 })

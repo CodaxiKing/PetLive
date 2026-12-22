@@ -129,10 +129,10 @@ export default function Privacidade() {
 
   return (
     <View style={estilos.tela}>
-      <HeroiOnda subtitulo="Conta" titulo="Privacidade e dados" />
+      <HeroiOnda icone="cadeado" subtitulo="Conta" titulo="Privacidade e dados" />
 
       <ScrollView contentContainerStyle={estilos.conteudo} showsVerticalScrollIndicator={false}>
-        <SecaoRotulo texto="CONSENTIMENTOS" />
+        <SecaoRotulo texto="Consentimentos" />
         <View style={estilos.lista}>
           {ALTERNAVEIS.map((item, i) => (
             <View key={item.tipo} style={[estilos.consentimento, i > 0 && estilos.divisoria]}>
@@ -154,7 +154,7 @@ export default function Privacidade() {
           <Linha titulo="Permissões do aparelho" sub="Avisos e localização" icone="sino" tom="azul" onPress={() => router.push('/permissoes')} />
         </Lista>
 
-        <SecaoRotulo texto="QUEM VÊ OS DADOS DO PET" />
+        <SecaoRotulo texto="Quem vê os dados do pet" />
         <Lista>
           <Linha titulo="Guarda compartilhada" sub={textoCompartilhamento(acessos?.familia ?? null, 'vínculos com acesso pelo Premium')} icone="pessoas" tom="roxo" />
           <Linha titulo="Cuidadores" sub={textoCompartilhamento(acessos?.cuidadores ?? null, 'acessos no período vigente')} icone="pessoas" tom="roxo" />
@@ -163,12 +163,12 @@ export default function Privacidade() {
         </Lista>
         <Apoio texto="Confira os acessos de cada pet na carteirinha, em Cuidador e no QR da coleira. Links públicos podem ser abertos por quem os recebe." />
 
-        <SecaoRotulo texto="MAPAS E LUGARES" />
+        <SecaoRotulo texto="Mapas e lugares" />
         <Lista>
           <Linha titulo="Créditos dos mapas" sub="OpenStreetMap, Overture Maps e Foursquare" icone="local" tom="neutro" onPress={() => Linking.openURL('https://petlive.app/creditos').catch(() => undefined)} />
         </Lista>
 
-        <SecaoRotulo texto="MEUS DADOS" />
+        <SecaoRotulo texto="Meus dados" />
         {carregando ? <ActivityIndicator color={colors.primaryDeep} /> : null}
         {erroConsulta ? <Aviso titulo="Não foi possível consultar seus pedidos" sub={erroConsulta} tom="perigo" acao="Tentar de novo" onAcao={recarregar} /> : null}
         <Lista>
@@ -200,7 +200,7 @@ const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1, minWidth: 0 },
   conteudo: { paddingHorizontal: 20, paddingTop: 4, paddingBottom: 40, gap: 12 },
-  lista: { backgroundColor: colors.surface, borderRadius: 22, paddingHorizontal: 16 },
+  lista: { backgroundColor: colors.surface, borderRadius: 24, paddingHorizontal: 16 },
   divisoria: { borderTopWidth: 1, borderTopColor: colors.border },
   consentimento: {
     flexDirection: 'row',

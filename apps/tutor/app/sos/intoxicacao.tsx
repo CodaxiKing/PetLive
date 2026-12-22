@@ -87,7 +87,7 @@ export default function Intoxicacao() {
 
   return (
     <View style={estilos.tela}>
-      <HeroiOnda titulo="O que intoxica" />
+      <HeroiOnda icone="frasco" tema="sos" titulo="O que intoxica" />
 
       <ScrollView
         contentContainerStyle={estilos.conteudo}
@@ -202,7 +202,7 @@ const estilos = StyleSheet.create({
   itemNome: { fontSize: 16, lineHeight: 21, fontFamily: typography.h1.fontFamily, color: colors.black },
   itemResumo: { fontSize: 14, lineHeight: 19, fontFamily: typography.caption.fontFamily, color: colors.textMuted },
   selo: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: typography.h1.fontFamily,
     borderRadius: 999,
     overflow: 'hidden',
@@ -210,7 +210,7 @@ const estilos = StyleSheet.create({
     paddingVertical: 4,
   },
   detalhe: { backgroundColor: colors.background, borderRadius: 16, padding: 12, gap: 2, marginLeft: 56 },
-  detalheRotulo: { fontSize: 11, fontFamily: typography.h1.fontFamily, color: colors.textMuted, marginTop: 4 },
+  detalheRotulo: { fontSize: 13, fontFamily: typography.h1.fontFamily, color: colors.textMuted, marginTop: 4 },
   detalheTexto: { fontSize: 13, lineHeight: 19, fontFamily: typography.caption.fontFamily, color: colors.black },
   vazio: { ...typography.caption, color: colors.textMuted, textAlign: 'center', paddingVertical: spacing.md },
   nota: {

@@ -86,7 +86,7 @@ export default function TelaRefeicao() {
   return (
     <KeyboardAvoidingView style={estilos.tela} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={estilos.conteudo} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-        <HeroiOnda titulo={refeicaoId ? 'Editar refeição' : 'Nova refeição'} subtitulo={pet?.nome} />
+        <HeroiOnda icone="tigela" titulo={refeicaoId ? 'Editar refeição' : 'Nova refeição'} subtitulo={pet?.nome} />
         {!alimentos ? (
           <View style={estilos.centro}>
             <ActivityIndicator color={colors.primaryDeep} />
@@ -136,7 +136,7 @@ const estilos = StyleSheet.create({
   conteudo: { paddingBottom: 48 },
   centro: { paddingVertical: 48, alignItems: 'center' },
   corpo: { paddingHorizontal: 20, gap: 12 },
-  secao: { fontFamily: fontFamily.bold, fontSize: 13, letterSpacing: 0.3, textTransform: 'uppercase', color: colors.textMuted, marginTop: 6, marginLeft: 4 },
+  secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black, marginTop: 8 },
   sub: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted },
   pills: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   pill: { minHeight: 44, maxWidth: '100%', justifyContent: 'center', borderRadius: 999, borderWidth: 1.5, borderColor: colors.border, paddingHorizontal: 16, backgroundColor: colors.white },

@@ -5,7 +5,7 @@ import { useAuth } from '../../src/auth/AuthProvider';
 import { idadeAdocao, type DetalheAdocao } from '../../src/adocao/modelo';
 import { carregarDetalheAdocao, enviarInteresseAdocao, favoritarAdocao } from '../../src/adocao/repositorio';
 import { BotaoPrimario } from '../../src/components/BotaoPrimario';
-import { CabecalhoTela } from '../../src/components/CabecalhoTela';
+import { HeroiOnda } from '../../src/components/HeroiOnda';
 import { colors } from '../../src/theme/colors';
 import { typography } from '../../src/theme/typography';
 import { textoDeErro } from '../../src/lib/erros';
@@ -16,7 +16,7 @@ export default function FichaAdocao() {
   if (carregando) return <ActivityIndicator accessibilityLabel="Carregando sua conta" />;
   if (!user) return <Redirect href="/welcome" />;
   if (typeof id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
-    return <View style={s.tela}><CabecalhoTela titulo="Adoção" /><Text style={s.texto}>Este link de adoção é inválido.</Text></View>;
+    return <View style={s.tela}><HeroiOnda icone="adotar" titulo="Adoção" /><Text style={[s.texto, { paddingHorizontal: 24 }]}>Este link de adoção é inválido.</Text></View>;
   }
   return <FichaDaConta key={`${user.id}:${id}`} tutorId={user.id} petId={id} />;
 }
@@ -52,7 +52,7 @@ function FichaDaConta({ tutorId, petId }: { tutorId: string; petId: string }) {
   }
   const pet = detalhe?.pet;
   return <KeyboardAvoidingView style={s.tela} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-    <CabecalhoTela titulo="Pet para adoção" />
+    <HeroiOnda icone="adotar" titulo="Pet para adoção" />
     <ScrollView contentContainerStyle={s.conteudo} keyboardShouldPersistTaps="handled">
       {carregando ? <ActivityIndicator accessibilityLabel="Carregando ficha de adoção" /> : null}
       {erro ? <Text accessibilityRole="alert" style={s.erro}>{erro}</Text> : null}

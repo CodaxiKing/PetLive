@@ -4,13 +4,13 @@ import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { Tocavel } from '../../../src/components/Animacoes';
 import { Numeros } from '../../../src/components/Design'
 import { BotaoPrimario } from '../../../src/components/BotaoPrimario';
-import { Icone } from '../../../src/components/Icone';
 import { Interruptor } from '../../../src/components/Interruptor';
 import { Mascote } from '../../../src/components/Mascote';
 import { abrirPerfil, configurarPerfil, idadeTexto, seguir, urlsDasFotos, type PerfilPublico } from '../../../src/comunidade/comunidade';
 import { mensagemDeErro } from '../../../src/lib/cacheOffline';
 import { colors } from '../../../src/theme/colors';
 import { fontFamily } from '../../../src/theme/typography';
+import { HeroiOnda } from '../../../src/components/HeroiOnda';
 import { textoDeErro } from '../../../src/lib/erros';
 
 /** Perfil público do pet (protótipo PerfilPet, tela 63). Tudo privado até o titular ligar. */
@@ -81,18 +81,17 @@ export default function PerfilPet() {
   return (
     <View style={estilos.tela}>
       <ScrollView contentContainerStyle={estilos.conteudo} showsVerticalScrollIndicator={false}>
+        <HeroiOnda
+          titulo={pet.nome}
+          subtitulo={linha}
+          figura={pet.foto_url ? <Image source={{ uri: pet.foto_url }} style={estilos.avatar} accessibilityLabel={`Foto de ${pet.nome}`} /> : <Mascote especie={pet.especie} size={100} />}
+        />
         <View style={estilos.topo}>
-          <Tocavel accessibilityRole="button" accessibilityLabel="Voltar" onPress={() => router.back()} style={estilos.botaoVoltar}>
-            <Icone nome="seta" size={18} espessura={2.2} />
-          </Tocavel>
-          {pet.foto_url ? <Image source={{ uri: pet.foto_url }} style={estilos.avatar} accessibilityLabel={`Foto de ${pet.nome}`} /> : <Mascote especie={pet.especie} size={120} />}
-          <Text style={estilos.nome}>{pet.nome}</Text>
-          <Text style={estilos.sub}>{linha}</Text>
           {perfil.bio ? <Text style={estilos.bio}>{perfil.bio}</Text> : null}
           <View style={estilos.numeros}>
             <Numeros itens={[
-              { rotulo: 'POSTS', valor: String(perfil.total_posts) },
-              { rotulo: 'SEGUIDORES', valor: String(perfil.seguidores) },
+              { rotulo: 'Posts', valor: String(perfil.total_posts) },
+              { rotulo: 'Seguidores', valor: String(perfil.seguidores) },
             ]} />
           </View>
           {perfil.dono ? (
@@ -162,19 +161,16 @@ const estilos = StyleSheet.create({
   centro: { alignItems: 'center', justifyContent: 'center', padding: 24, gap: 8 },
   flex: { flex: 1, minWidth: 0 },
   conteudo: { paddingBottom: 32 },
-  topo: { alignItems: 'center', paddingTop: 52, paddingHorizontal: 20, gap: 6, paddingBottom: 8 },
-  botaoVoltar: { position: 'absolute', left: 20, top: 52, width: 46, height: 46, borderRadius: 23, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', transform: [{ scaleX: -1 }] },
+  topo: { paddingTop: 4, paddingHorizontal: 20, gap: 10, paddingBottom: 8 },
   avatar: { width: 120, height: 120, borderRadius: 60, borderWidth: 4, borderColor: colors.white },
-  nome: { fontFamily: fontFamily.bold, fontSize: 30, letterSpacing: -0.8, color: colors.black, marginTop: 6 },
-  sub: { fontFamily: fontFamily.regular, fontSize: 14, color: colors.textMuted, textAlign: 'center' },
   bio: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: colors.black, textAlign: 'center', marginTop: 4 },
   numeros: { alignSelf: 'stretch', marginTop: 10 },
   botao: { alignSelf: 'stretch', marginTop: 12, gap: 8 },
-  privado: { fontFamily: fontFamily.semiBold, fontSize: 12, color: colors.primaryDeep, textAlign: 'center' },
-  edicao: { margin: 20, marginBottom: 0, backgroundColor: colors.surface, borderRadius: 22, padding: 16, gap: 12 },
+  privado: { fontFamily: fontFamily.semiBold, fontSize: 13, color: colors.primaryDeep, textAlign: 'center' },
+  edicao: { margin: 20, marginBottom: 0, backgroundColor: colors.surface, borderRadius: 24, padding: 16, gap: 12 },
   linha: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   linhaTitulo: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },
-  linhaSub: { fontFamily: fontFamily.regular, fontSize: 12, color: colors.textMuted },
+  linhaSub: { fontFamily: fontFamily.regular, fontSize: 13, color: colors.textMuted },
   campo: { fontFamily: fontFamily.regular, fontSize: 15, color: colors.black, backgroundColor: colors.background, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 12 },
   cancelar: { alignSelf: 'center', padding: 6 },
   cancelarTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.textMuted },

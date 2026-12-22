@@ -533,7 +533,7 @@ const estilos = StyleSheet.create({
   abaAtiva: { backgroundColor: colors.surface },
   abaTexto: { fontSize: 13, fontFamily: fontFamily.semiBold, color: colors.textMuted },
   abaTextoAtivo: { color: colors.black, fontFamily: fontFamily.extraBold },
-  grafico: { backgroundColor: colors.surface, borderRadius: 22, padding: 12 },
+  grafico: { backgroundColor: colors.surface, borderRadius: 24, padding: 12 },
   vazio: { ...typography.caption, color: colors.textMuted, textAlign: 'center', paddingVertical: 12 },
   fundoModal: { flex: 1, backgroundColor: colors.overlay, justifyContent: 'flex-end' },
   folha: {

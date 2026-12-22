@@ -54,7 +54,7 @@ export default function AcompanharChegada() {
   if (!c || c === 'indisponivel') {
     return (
       <View style={s.tela}>
-        <HeroiOnda subtitulo="SOS" titulo="Estou a caminho" />
+        <HeroiOnda icone="carro" tema="sos" subtitulo="SOS" titulo="Estou a caminho" />
         {c ? (
           <EstadoTela tipo="vazio" titulo="Aviso não encontrado" acao={{ titulo: 'Voltar ao SOS', onPress: () => router.replace('/sos') }} />
         ) : erroCarga ? (
@@ -92,7 +92,7 @@ export default function AcompanharChegada() {
 
   return (
     <View style={s.tela}>
-      <HeroiOnda subtitulo="SOS" titulo="Estou a caminho" />
+      <HeroiOnda icone="carro" tema="sos" subtitulo="SOS" titulo="Estou a caminho" />
       <ScrollView contentContainerStyle={s.conteudo} showsVerticalScrollIndicator={false}>
         <View style={[s.topo, semVaga && s.topoAlerta]}>
           <Text style={s.topoClinica}>{chegada.clinica.name} · no PetLive</Text>
@@ -160,7 +160,7 @@ const s = StyleSheet.create({
   topoClinica: { fontFamily: fontFamily.bold, fontSize: 14, color: 'rgba(255,255,255,0.85)' },
   topoTitulo: { fontFamily: fontFamily.bold, fontSize: 30, letterSpacing: -0.8, color: colors.white },
   topoTexto: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: 'rgba(255,255,255,0.85)' },
-  lista: { backgroundColor: colors.surface, borderRadius: 22, padding: 18 },
+  lista: { backgroundColor: colors.surface, borderRadius: 24, padding: 18 },
   passo: { flexDirection: 'row', gap: 14 },
   trilho: { alignItems: 'center', width: 26 },
   bolinha: { width: 26, height: 26, borderRadius: 13, borderWidth: 2, borderColor: colors.border, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
@@ -172,7 +172,7 @@ const s = StyleSheet.create({
   passoTitulo: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.text },
   passoPendente: { color: colors.textMuted, fontFamily: fontFamily.semiBold },
   texto: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 19, color: colors.textMuted },
-  recebeu: { backgroundColor: colors.surface, borderRadius: 22, padding: 16, gap: 2 },
+  recebeu: { backgroundColor: colors.surface, borderRadius: 24, padding: 16, gap: 2 },
   recebeuTitulo: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.text },
   cancelar: { alignSelf: 'center', paddingVertical: 4 },
   cancelarTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.textMuted, textDecorationLine: 'underline' },

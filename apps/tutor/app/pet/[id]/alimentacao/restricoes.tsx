@@ -82,7 +82,7 @@ export default function TelaRestricoes() {
   return (
     <KeyboardAvoidingView style={estilos.tela} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={estilos.conteudo} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-        <HeroiOnda titulo="Não pode comer" subtitulo={pet?.nome} />
+        <HeroiOnda icone="proibido" titulo="Não pode comer" subtitulo={pet?.nome} />
         <View style={estilos.corpo}>
           <AvisoOffline />
           {lista == null && !erro ? <ActivityIndicator color={colors.primaryDeep} style={estilos.centro} /> : null}
@@ -141,7 +141,7 @@ const estilos = StyleSheet.create({
   centro: { paddingVertical: 48 },
   corpo: { paddingHorizontal: 20, gap: 12 },
   erro: { fontFamily: fontFamily.medium, fontSize: 14, color: colors.danger, textAlign: 'center', paddingVertical: 40 },
-  secao: { fontFamily: fontFamily.bold, fontSize: 13, letterSpacing: 0.3, textTransform: 'uppercase', color: colors.textMuted, marginTop: 6, marginLeft: 4 },
+  secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black, marginTop: 8 },
   sub: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted },
   item: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.warningSurface, borderRadius: 20, paddingVertical: 12, paddingHorizontal: 16 },
   itemTitulo: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },
@@ -152,5 +152,5 @@ const estilos = StyleSheet.create({
   pillAtiva: { backgroundColor: colors.black, borderColor: colors.black },
   pillTexto: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.black },
   pillTextoAtivo: { color: colors.white },
-  aviso: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 18, color: colors.textMuted, marginTop: 4 },
+  aviso: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted, marginTop: 4 },
 })

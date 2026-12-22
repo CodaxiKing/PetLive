@@ -82,7 +82,7 @@ export default function TelaJornada() {
 
   return (
     <View style={estilos.tela}>
-      <HeroiOnda titulo={def?.nome ?? 'Jornada'} subtitulo={pet.nome} />
+      <HeroiOnda icone="bandeira" titulo={def?.nome ?? 'Jornada'} subtitulo={pet.nome} />
       <ScrollView contentContainerStyle={estilos.conteudo} showsVerticalScrollIndicator={false}>
         {!j && !erro ? <ActivityIndicator color={colors.primaryDeep} style={estilos.carregando} /> : null}
         {erro ? <Text style={estilos.erro}>{erro}</Text> : null}
@@ -161,12 +161,12 @@ const estilos = StyleSheet.create({
   resumoTexto: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.black },
   barra: { height: 8, borderRadius: 4, backgroundColor: colors.white, overflow: 'hidden' },
   barraCheia: { height: 8, borderRadius: 4, backgroundColor: colors.primaryDeep },
-  lista: { backgroundColor: colors.surface, borderRadius: 22, paddingHorizontal: 16, paddingVertical: 4 },
+  lista: { backgroundColor: colors.surface, borderRadius: 24, paddingHorizontal: 16, paddingVertical: 4 },
   etapa: { flexDirection: 'row', gap: 12, paddingVertical: 14 },
   divisoria: { borderTopWidth: 1, borderTopColor: colors.border },
   etapaTitulo: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },
   etapaFeita: { color: colors.textMuted, textDecorationLine: 'line-through' },
-  data: { fontFamily: fontFamily.medium, fontSize: 12, color: colors.textMuted, marginTop: 2 },
+  data: { fontFamily: fontFamily.medium, fontSize: 13, color: colors.textMuted, marginTop: 2 },
   atrasada: { fontFamily: fontFamily.bold, color: colors.warningText },
   agora: { fontFamily: fontFamily.bold, color: colors.primaryDeep },
   texto: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 19, color: colors.text, marginTop: 4 },
@@ -174,5 +174,5 @@ const estilos = StyleSheet.create({
   atalho: { fontFamily: fontFamily.bold, fontSize: 13, color: colors.primaryDeep },
   encerrar: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   encerrarTexto: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.textMuted },
-  aviso: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 18, color: colors.textMuted },
+  aviso: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted },
 })

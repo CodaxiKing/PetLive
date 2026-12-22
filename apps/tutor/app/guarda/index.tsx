@@ -122,7 +122,7 @@ export default function GuardaCompartilhada() {
 
   return (
     <View style={estilos.tela}>
-      <HeroiOnda subtitulo="Divida os cuidados dos seus pets" titulo="Guarda compartilhada" altura={196} />
+      <HeroiOnda icone="pessoas" subtitulo="Divida os cuidados dos seus pets" titulo="Guarda compartilhada" />
       <ScrollView contentContainerStyle={estilos.conteudo} showsVerticalScrollIndicator={false}>
         <View style={estilos.info}>
           <Text style={estilos.infoTexto}>
@@ -264,16 +264,16 @@ const estilos = StyleSheet.create({
   infoForte: { fontFamily: fontFamily.bold, color: colors.black },
   erro: { fontFamily: fontFamily.medium, fontSize: 13, color: colors.danger },
   carregando: { marginTop: 24 },
-  secao: { fontFamily: fontFamily.bold, fontSize: 13, letterSpacing: 0.3, textTransform: 'uppercase', color: colors.textMuted, marginTop: 6, marginLeft: 4 },
-  vazio: { fontFamily: fontFamily.regular, fontSize: 13, color: colors.textMuted, backgroundColor: colors.surface, borderRadius: 20, padding: 16 },
+  secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black, marginTop: 8 },
+  vazio: { fontFamily: fontFamily.regular, fontSize: 13, color: colors.textMuted, backgroundColor: colors.surface, borderRadius: 24, padding: 16 },
   cartao: { backgroundColor: colors.white, borderWidth: 1.5, borderColor: colors.border, borderRadius: 26, padding: 14, gap: 10 },
   cartaoConvite: { borderColor: colors.black },
   linha: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   inicial: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
   inicialTexto: { fontFamily: fontFamily.bold, fontSize: 18, color: colors.black },
   nome: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.black },
-  sub: { fontFamily: fontFamily.regular, fontSize: 12, color: colors.textMuted, marginTop: 1 },
-  etiqueta: { fontFamily: fontFamily.bold, fontSize: 11, borderRadius: 999, overflow: 'hidden', paddingHorizontal: 9, paddingVertical: 3 },
+  sub: { fontFamily: fontFamily.regular, fontSize: 13, color: colors.textMuted, marginTop: 1 },
+  etiqueta: { fontFamily: fontFamily.bold, fontSize: 13, borderRadius: 999, overflow: 'hidden', paddingHorizontal: 9, paddingVertical: 3 },
   etiquetaOk: { backgroundColor: colors.successSurface, color: colors.successText },
   etiquetaAtencao: { backgroundColor: colors.warningSurface, color: colors.warningText },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, flex: 1 },
@@ -281,9 +281,9 @@ const estilos = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', gap: 6, height: 30, paddingLeft: 3, paddingRight: 10,
     borderRadius: 999, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.white,
   },
-  chipTexto: { fontFamily: fontFamily.bold, fontSize: 12, color: colors.black },
+  chipTexto: { fontFamily: fontFamily.bold, fontSize: 13, color: colors.black },
   rodapeCartao: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  acaoPerigo: { fontFamily: fontFamily.bold, fontSize: 12, color: colors.healthText },
+  acaoPerigo: { fontFamily: fontFamily.bold, fontSize: 13, color: colors.healthText },
   fundoModal: { flex: 1, backgroundColor: colors.overlay, justifyContent: 'flex-end' },
   folha: { backgroundColor: colors.white, borderTopLeftRadius: 30, borderTopRightRadius: 30, padding: 24, paddingBottom: 36, gap: 12 },
   folhaTitulo: { fontFamily: fontFamily.bold, fontSize: 18, color: colors.black },
@@ -294,6 +294,6 @@ const estilos = StyleSheet.create({
   pilulaTextoAtiva: { color: colors.white },
   remover: { minHeight: 48, alignItems: 'center', justifyContent: 'center' },
   removerTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.healthText },
-  nota: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 17, color: colors.textMuted, paddingHorizontal: 4 },
+  nota: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted, paddingHorizontal: 4 },
   rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28 },
 });

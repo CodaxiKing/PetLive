@@ -65,7 +65,7 @@ export default function LojaVitrine() {
   return (
     <View style={estilos.tela}>
       <ScrollView contentContainerStyle={estilos.conteudo} showsVerticalScrollIndicator={false}>
-        <HeroiOnda titulo={loja.name} subtitulo={[loja.neighborhood, loja.city].filter(Boolean).join(', ') || loja.address || 'Loja'} />
+        <HeroiOnda icone="loja" titulo={loja.name} subtitulo={[loja.neighborhood, loja.city].filter(Boolean).join(', ') || loja.address || 'Loja'} />
         <View style={estilos.info}>
           <View style={estilos.selos}>
             <Etiqueta texto={loja.aberta ? 'Aberto agora' : 'Fechado agora'} tom={loja.aberta ? 'ok' : 'neutro'} />
@@ -79,7 +79,7 @@ export default function LojaVitrine() {
         {temProdutos && temServicos ? (
           <View style={estilos.abas}>
             {(['produtos', 'servicos'] as const).map((a) => (
-              <Tocavel key={a} accessibilityRole="tab" accessibilityState={{ selected: abaAtual === a }} onPress={() => setAba(a)} style={[estilos.aba, abaAtual === a && estilos.abaAtiva]}>
+              <Tocavel key={a} accessibilityRole="tab" accessibilityState={{ selected: abaAtual === a }} onPress={() => setAba(a)} estiloExterno={estilos.celula} style={[estilos.aba, abaAtual === a && estilos.abaAtiva]}>
                 <Text style={[estilos.abaTexto, abaAtual === a && estilos.textoClaro]}>{a === 'produtos' ? 'Produtos' : 'Serviços'}</Text>
               </Tocavel>
             ))}
@@ -103,7 +103,7 @@ export default function LojaVitrine() {
             {lista.length === 0 ? <Text style={estilos.vazio}>Nenhum produto na vitrine ainda.</Text> : null}
             <View style={estilos.grade}>
               {lista.map((p) => (
-                <Tocavel key={p.id} accessibilityRole="button" accessibilityLabel={p.name} onPress={() => router.push(`/loja/produto/${p.id}`)} style={estilos.cartao}>
+                <Tocavel key={p.id} accessibilityRole="button" accessibilityLabel={p.name} onPress={() => router.push(`/loja/produto/${p.id}`)} estiloExterno={estilos.metade} style={estilos.cartao}>
                   {p.photo_url ? <Image source={{ uri: p.photo_url }} style={estilos.foto} /> : <View style={[estilos.foto, estilos.semFoto]}><Icone nome="sacola" size={26} cor={colors.primaryDeep} /></View>}
                   {p.venda === 'local_com_receita' ? <Text style={estilos.receita}>Receita</Text> : !p.disponivel ? <Text style={estilos.esgotado}>Esgotado</Text> : null}
                   <Text style={estilos.produtoNome} numberOfLines={2}>{p.name}</Text>
@@ -114,7 +114,7 @@ export default function LojaVitrine() {
           </>
         ) : (
           <View style={estilos.servicos}>
-            <SecaoRotulo texto="SERVIÇOS" />
+            <SecaoRotulo texto="Serviços" />
             {servicos.length === 0 ? <Text style={estilos.vazio}>Nenhum serviço cadastrado ainda.</Text> : (
               <Lista>
                 {servicos.map((s) => {
@@ -175,7 +175,8 @@ const estilos = StyleSheet.create({
   sub: { fontFamily: fontFamily.regular, fontSize: 13, color: colors.textMuted },
   titulo: { fontFamily: fontFamily.bold, fontSize: 20, color: colors.black },
   abas: { flexDirection: 'row', gap: 8, paddingHorizontal: 20, marginTop: 16 },
-  aba: { flex: 1, height: 42, borderRadius: 21, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
+  celula: { flex: 1, minWidth: 0 },
+  aba: { height: 42, borderRadius: 21, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
   abaAtiva: { backgroundColor: colors.black },
   abaTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.black },
   textoClaro: { color: colors.white },
@@ -184,20 +185,21 @@ const estilos = StyleSheet.create({
   chipAtivo: { backgroundColor: colors.black, borderColor: colors.black },
   chipTexto: { fontFamily: fontFamily.semiBold, fontSize: 13, color: colors.black },
   grade: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 14, paddingTop: 12 },
-  cartao: { width: '50%', padding: 6, gap: 4 },
+  metade: { width: '50%' },
+  cartao: { padding: 6, gap: 4 },
   foto: { width: '100%', aspectRatio: 1, borderRadius: 22 },
   semFoto: { backgroundColor: colors.primarySurface, alignItems: 'center', justifyContent: 'center' },
-  receita: { position: 'absolute', top: 14, left: 14, fontFamily: fontFamily.bold, fontSize: 11, color: colors.healthText, backgroundColor: colors.healthSurface, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, overflow: 'hidden' },
-  esgotado: { position: 'absolute', top: 14, left: 14, fontFamily: fontFamily.bold, fontSize: 11, color: colors.textMuted, backgroundColor: colors.white, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, overflow: 'hidden' },
+  receita: { position: 'absolute', top: 14, left: 14, fontFamily: fontFamily.bold, fontSize: 13, color: colors.healthText, backgroundColor: colors.healthSurface, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, overflow: 'hidden' },
+  esgotado: { position: 'absolute', top: 14, left: 14, fontFamily: fontFamily.bold, fontSize: 13, color: colors.textMuted, backgroundColor: colors.white, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, overflow: 'hidden' },
   produtoNome: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.black },
   preco: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.black },
   servicos: { paddingHorizontal: 20, paddingTop: 16, gap: 10 },
-  nota: { fontFamily: fontFamily.regular, fontSize: 12, color: colors.textMuted },
+  nota: { fontFamily: fontFamily.regular, fontSize: 13, color: colors.textMuted },
   vazio: { fontFamily: fontFamily.regular, fontSize: 14, color: colors.textMuted, paddingHorizontal: 24, paddingTop: 16, textAlign: 'center' },
   voltar: { alignSelf: 'stretch', marginTop: 16 },
   rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28 },
   avaliacoes: { paddingHorizontal: 20, paddingTop: 20, gap: 10 },
-  listaAvaliacoes: { backgroundColor: colors.surface, borderRadius: 22, paddingHorizontal: 16 },
+  listaAvaliacoes: { backgroundColor: colors.surface, borderRadius: 24, paddingHorizontal: 16 },
   avaliacao: { paddingVertical: 12, gap: 2 },
   divisoria: { borderTopWidth: 1, borderTopColor: colors.border },
   resposta: { fontFamily: fontFamily.regular, fontSize: 13, color: colors.primaryDeep, marginTop: 4 },

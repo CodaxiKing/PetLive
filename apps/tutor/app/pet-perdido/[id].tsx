@@ -80,7 +80,7 @@ export default function AlertaDoTutor() {
   const ativo = alerta.status === 'ativo';
   return (
     <View style={estilos.tela}>
-      <HeroiOnda subtitulo={ativo ? `Alerta ativo · sumiu ${haQuanto(alerta.visto_em)}` : STATUS[alerta.status]} titulo={`Procurando o ${alerta.pet.nome}`} altura={196} />
+      <HeroiOnda icone="megafone" tema="sos" subtitulo={ativo ? `Alerta ativo · sumiu ${haQuanto(alerta.visto_em)}` : STATUS[alerta.status]} titulo={`Procurando o ${alerta.pet.nome}`} />
       <ScrollView contentContainerStyle={estilos.conteudo} showsVerticalScrollIndicator={false}>
         <View style={estilos.resumo}>
           <Text style={estilos.resumoTexto}>
@@ -113,13 +113,13 @@ export default function AlertaDoTutor() {
         <View style={estilos.rodape}>
           <BotaoPrimario titulo="Encontrei / encerrar" carregando={agindo} onPress={encerrar} />
           <View style={estilos.acoes}>
-            <Tocavel accessibilityRole="button" disabled={agindo} onPress={() => agir(() => renovarAlerta(alerta.id), () => Alert.alert('Alerta renovado', 'Vale por mais 7 dias.'))} style={estilos.acao}>
+            <Tocavel accessibilityRole="button" disabled={agindo} onPress={() => agir(() => renovarAlerta(alerta.id), () => Alert.alert('Alerta renovado', 'Vale por mais 7 dias.'))} estiloExterno={estilos.celula} style={estilos.acao}>
               <Text style={estilos.acaoTexto}>Renovar 7 dias</Text>
             </Tocavel>
             <Tocavel
               accessibilityRole="button"
               onPress={() => Share.share({ message: `${alerta.pet.nome} sumiu ${haQuanto(alerta.visto_em)} perto daqui. Se vir, avise pelo PetLive ou pelo QR da coleira. ${linkMapa(alerta.lat, alerta.lng)}` })}
-              style={estilos.acao}
+              estiloExterno={estilos.celula} style={estilos.acao}
             >
               <Text style={estilos.acaoTexto}>Compartilhar</Text>
             </Tocavel>
@@ -143,18 +143,19 @@ const estilos = StyleSheet.create({
   resumoTexto: { fontFamily: fontFamily.bold, fontSize: 13, color: colors.healthText },
   recado: { fontFamily: fontFamily.semiBold, fontSize: 15, lineHeight: 21, color: colors.black },
   link: { fontFamily: fontFamily.bold, fontSize: 13, color: colors.primaryDeep, marginTop: 2 },
-  secao: { fontFamily: fontFamily.bold, fontSize: 13, letterSpacing: 0.3, textTransform: 'uppercase', color: colors.textMuted, marginTop: 6, marginLeft: 4 },
-  vazio: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 19, color: colors.textMuted, backgroundColor: colors.surface, borderRadius: 20, padding: 14 },
-  avistamento: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 22, padding: 12 },
+  secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black, marginTop: 8 },
+  vazio: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 19, color: colors.textMuted, backgroundColor: colors.surface, borderRadius: 24, padding: 14 },
+  avistamento: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 24, padding: 12 },
   comPessoa: { backgroundColor: colors.successSurface },
   foto: { width: 56, height: 56, borderRadius: 16 },
   avTitulo: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.black },
   avTexto: { fontFamily: fontFamily.regular, fontSize: 13, color: colors.black, marginTop: 2 },
-  avSub: { fontFamily: fontFamily.regular, fontSize: 11, color: colors.textMuted, marginTop: 2 },
-  nota: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 17, color: colors.textMuted, paddingHorizontal: 4 },
+  avSub: { fontFamily: fontFamily.regular, fontSize: 13, color: colors.textMuted, marginTop: 2 },
+  nota: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted, paddingHorizontal: 4 },
   erro: { fontFamily: fontFamily.medium, fontSize: 14, color: colors.danger, textAlign: 'center' },
   rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28, gap: 10 },
   acoes: { flexDirection: 'row', gap: 10 },
-  acao: { flex: 1, height: 48, borderRadius: 24, borderWidth: 1.5, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
+  celula: { flex: 1, minWidth: 0 },
+  acao: { height: 48, borderRadius: 24, borderWidth: 1.5, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
   acaoTexto: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.black },
 });

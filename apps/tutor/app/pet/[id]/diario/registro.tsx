@@ -261,7 +261,7 @@ export default function TelaRegistroDiario() {
 
   return (
     <KeyboardAvoidingView style={estilos.tela} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <HeroiOnda subtitulo={pet.nome} titulo={titulo} />
+      <HeroiOnda icone="diario" subtitulo={pet.nome} titulo={titulo} />
       {carregando ? (
         <View style={estilos.centro}>
           <ActivityIndicator color={colors.primaryDeep} />
@@ -422,10 +422,10 @@ const estilos = StyleSheet.create({
   centro: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   conteudo: { paddingHorizontal: 20, paddingBottom: 24, gap: 10 },
   intro: { fontFamily: fontFamily.medium, fontSize: 14, color: colors.textMuted, marginBottom: 2 },
-  card: { backgroundColor: colors.surface, borderRadius: 22, paddingVertical: 14, paddingHorizontal: 18, gap: 10 },
+  card: { backgroundColor: colors.surface, borderRadius: 24, paddingVertical: 14, paddingHorizontal: 18, gap: 10 },
   cardTopo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   cardRotulo: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.black },
-  cardAjuda: { flexShrink: 1, fontFamily: fontFamily.regular, fontSize: 12, color: colors.textMuted },
+  cardAjuda: { flexShrink: 1, fontFamily: fontFamily.regular, fontSize: 13, color: colors.textMuted },
   pilulas: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   pilula: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, borderRadius: 22, backgroundColor: colors.disabled },
   pilulaMarcada: { backgroundColor: colors.black },
@@ -439,7 +439,7 @@ const estilos = StyleSheet.create({
   linhaSintoma: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   adicionar: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.black, alignItems: 'center', justifyContent: 'center' },
   observacao: { backgroundColor: colors.surface, borderRadius: 22, padding: 16, minHeight: 90, textAlignVertical: 'top', fontFamily: fontFamily.medium, fontSize: 14, color: colors.black },
-  foto: { backgroundColor: colors.surface, borderRadius: 22, padding: 12, gap: 10 },
+  foto: { backgroundColor: colors.surface, borderRadius: 24, padding: 12, gap: 10 },
   fotoImagem: { width: '100%', height: 200, borderRadius: 16, backgroundColor: colors.disabled },
   fotoEspera: { alignItems: 'center', justifyContent: 'center' },
   fotoAcoes: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 6 },
@@ -447,7 +447,7 @@ const estilos = StyleSheet.create({
   fotoRemover: { color: colors.danger },
   adicionarFoto: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, height: 54, borderRadius: 27, backgroundColor: colors.surface },
   adicionarFotoTexto: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },
-  aviso: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 18, color: colors.textMuted, marginTop: 4 },
+  aviso: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted, marginTop: 4 },
   apagar: { alignSelf: 'center', paddingVertical: 10 },
   apagarTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.danger },
   rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28, gap: 8 },

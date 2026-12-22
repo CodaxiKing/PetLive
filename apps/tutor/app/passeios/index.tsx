@@ -77,7 +77,7 @@ function GravarPasseio({ tutorId }: { tutorId: string }) {
   const travado = estado.ocupado || atual?.status === 'gravando';
 
   return <View style={s.tela}>
-    <HeroiOnda titulo="Passeios" subtitulo={ultimo?.nomePet ?? pet?.nome ?? 'Com GPS'} />
+    <HeroiOnda icone="passeio" titulo="Passeios" subtitulo={ultimo?.nomePet ?? pet?.nome ?? 'Com GPS'} />
     <ScrollView style={s.tela} contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 4, paddingBottom: insets.bottom + spacing.xl, gap: 12 }}>
     {estado.erro ? <Aviso titulo="Algo não saiu como esperado" sub={estado.erro} tom="perigo" /> : null}
     {estado.carregando ? <>
@@ -94,8 +94,8 @@ function GravarPasseio({ tutorId }: { tutorId: string }) {
           />
         </View>
         <Numeros itens={[
-          { rotulo: 'TEMPO', valor: `${Math.floor(duracaoPasseio(ultimo, agora) / 60000)} min` },
-          { rotulo: 'DISTÂNCIA', valor: `${(ultimo.distanciaM / 1000).toFixed(2).replace('.', ',')} km`, sub: `${ultimo.pontos.length} pontos GPS` },
+          { rotulo: 'Tempo', valor: `${Math.floor(duracaoPasseio(ultimo, agora) / 60000)} min` },
+          { rotulo: 'Distância', valor: `${(ultimo.distanciaM / 1000).toFixed(2).replace('.', ',')} km`, sub: `${ultimo.pontos.length} pontos GPS` },
         ]} />
         {!ultimo.pontos.length ? <Text style={s.texto}>{ultimo.status === 'gravando' ? 'Aguardando GPS com precisão de até 35 m. Vá para um local aberto.' : 'Nenhum ponto GPS foi registrado.'}</Text> : null}
         <MapaPasseio pontos={ultimo.pontos} aoVivo={ultimo.status === 'gravando'} />
@@ -110,7 +110,7 @@ function GravarPasseio({ tutorId }: { tutorId: string }) {
           {estado.erro ? <Linha titulo="Tentar salvar os dados novamente" icone="alerta" tom="atencao" onPress={estado.ocupado ? undefined : () => { void gravador.pausar(); }} /> : null}
         </Lista>
       </> : carregandoPets ? <ActivityIndicator accessibilityLabel="Carregando pets" /> : meusPets.length ? <>
-        <SecaoRotulo texto="QUEM VAI PASSEAR?" />
+        <SecaoRotulo texto="Quem vai passear?" />
         <View style={s.opcoes}>{meusPets.map((p) => <Pressable key={p.id} accessibilityRole="radio" accessibilityState={{ checked: pet?.id === p.id, disabled: estado.ocupado }} disabled={estado.ocupado} onPress={() => setPetId(p.id)} style={[s.opcao, pet?.id === p.id && s.selecionado]}><Text style={[s.opcaoTexto, pet?.id === p.id && s.opcaoTextoAtivo]}>{p.nome}</Text></Pressable>)}</View>
         <BotaoPrimario titulo="Iniciar passeio" carregando={estado.ocupado} onPress={() => { if (pet) void gravador.iniciar(pet); }} />
       </> : <BotaoPrimario titulo="Cadastrar um pet" onPress={() => router.push('/pet/novo')} />}
@@ -129,7 +129,7 @@ function GravarPasseio({ tutorId }: { tutorId: string }) {
       </Lista>
       <Apoio texto={segundoPlano ? 'O passeio continua ao apagar a tela ou colocar o app em segundo plano. Sair desta tela, pausar ou finalizar encerra a gravação. Se o sistema encerrar o app, retome o passeio manualmente; o último registro fica salvo.' : 'Mantenha esta tela aberta: sair do app ou apagar a tela pausa a gravação. Grave sem internet; fotos ficam só neste aparelho.'} />
 
-      <SecaoRotulo texto="SEUS PASSEIOS NA NUVEM" />
+      <SecaoRotulo texto="Seus passeios na nuvem" />
       <Lista>
         <Linha titulo="Sincronizar trajetos e anotações" sub="Envia para a sua conta privada ou recupera de outro aparelho" icone="compartilhar" tom="azul" onPress={travado ? undefined : () => { void gravador.sincronizar(sincronizadorPasseios(tutorId)); }} direita={estado.ocupado ? <ActivityIndicator color={colors.primaryDeep} /> : undefined} />
         {estado.passeios.length > 0 ? <Linha titulo="Apagar passeios deste aparelho" sub="A cópia na nuvem volta ao sincronizar" icone="alerta" tom="perigo" onPress={travado ? undefined : () => Alert.alert('Apagar passeios deste aparelho?', 'Apaga os registros, fotos e anotações guardados pelo app nesta conta, incluindo o passeio pausado. Esta ação não pode ser desfeita.', [

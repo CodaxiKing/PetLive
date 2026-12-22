@@ -5,7 +5,7 @@ import * as Linking from 'expo-linking';
 import { useAuth } from '../../src/auth/AuthProvider';
 import { carregarInteressesOng, carregarPetsOng, confirmarDisponibilidadeOng, marcarAdotadoOng, prepararRespostaOng, type ContatoOng, type CursorOng, type PainelOng, type PetOng } from '../../src/adocao/ong';
 import { BotaoPrimario } from '../../src/components/BotaoPrimario';
-import { CabecalhoTela } from '../../src/components/CabecalhoTela';
+import { HeroiOnda } from '../../src/components/HeroiOnda';
 import { colors } from '../../src/theme/colors';
 import { typography } from '../../src/theme/typography';
 import { textoDeErro } from '../../src/lib/erros';
@@ -89,7 +89,7 @@ function PainelDaConta({ tutorId }: { tutorId: string }) {
     {erro ? <Text accessibilityRole="alert" style={s.erro}>{erro}</Text> : null}
     <BotaoPrimario titulo="Atualizar" carregando={carregando} desabilitado={acao} onPress={() => { void buscar(pet); }} />
   </View>;
-  return <View style={s.tela}><CabecalhoTela titulo="Modo ONG" />
+  return <View style={s.tela}><HeroiOnda icone="predio" titulo="Modo ONG" />
     {pet ? <FlatList data={contatos} key="contatos" keyExtractor={(i) => i.id} contentContainerStyle={s.lista} ListHeaderComponent={cabecalho}
       ListEmptyComponent={!carregando && !erro ? <Text style={s.texto}>Ainda não há interessados neste pet.</Text> : undefined}
       renderItem={({ item }) => <View style={s.card}><Text style={s.texto}>{new Date(item.criado_em).toLocaleDateString('pt-BR')}</Text><Text selectable style={s.texto}>{item.mensagem}</Text>

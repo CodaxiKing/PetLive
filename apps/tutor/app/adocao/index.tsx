@@ -6,7 +6,7 @@ import { FiltrosCatalogo } from '../../src/adocao/FiltrosCatalogo';
 import { FILTROS_ADOCAO, idadeAdocao, juntarPaginaAdocao, type CursorAdocao, type FiltrosAdocao, type PetAdocao } from '../../src/adocao/modelo';
 import { carregarPaginaAdocao, favoritarAdocao } from '../../src/adocao/repositorio';
 import { BotaoPrimario } from '../../src/components/BotaoPrimario';
-import { CabecalhoTela } from '../../src/components/CabecalhoTela';
+import { HeroiOnda } from '../../src/components/HeroiOnda';
 import { colors } from '../../src/theme/colors';
 import { typography } from '../../src/theme/typography';
 import { textoDeErro } from '../../src/lib/erros';
@@ -20,7 +20,7 @@ export default function Adocao() {
 function AdocaoDaConta({ tutorId }: { tutorId: string }) {
   const [filtros, setFiltros] = useState<FiltrosAdocao>({ ...FILTROS_ADOCAO }), [rascunho, setRascunho] = useState(filtros), [editando, setEditando] = useState(false);
   const painel = editando ? <FiltrosCatalogo valor={rascunho} alterar={setRascunho} aplicar={() => { setFiltros({ ...rascunho, cidade: rascunho.cidade.trim() }); setEditando(false); }} /> : null;
-  return <View style={s.tela}><CabecalhoTela titulo="Adoção" acao={editando ? 'Fechar filtros' : 'Filtros'} onAcao={() => { if (!editando) setRascunho({ ...filtros }); setEditando(!editando); }} />
+  return <View style={s.tela}><HeroiOnda icone="adotar" titulo="Adoção" acao={editando ? 'Fechar filtros' : 'Filtros'} onAcao={() => { if (!editando) setRascunho({ ...filtros }); setEditando(!editando); }} />
     <Pressable accessibilityRole="button" style={s.acao} onPress={() => router.push('/ong')}><Text style={s.filtro}>Sou responsável por uma ONG</Text></Pressable>
     <Catalogo key={JSON.stringify(filtros)} tutorId={tutorId} filtros={filtros} painel={painel} />
   </View>;

@@ -72,7 +72,7 @@ export default function TelaJornadas() {
 
   return (
     <View style={estilos.tela}>
-      <HeroiOnda titulo="Jornadas" subtitulo={pet.nome} />
+      <HeroiOnda icone="bandeira" titulo="Jornadas" subtitulo={pet.nome} />
       <ScrollView contentContainerStyle={estilos.conteudo} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <Text style={estilos.intro}>Roteiros com o passo a passo de cada fase. Quem divide a guarda acompanha o mesmo progresso.</Text>
         {lista == null && !erro ? <ActivityIndicator color={colors.primaryDeep} style={estilos.carregando} /> : null}
@@ -157,12 +157,12 @@ const estilos = StyleSheet.create({
   intro: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: colors.text },
   carregando: { marginTop: 24 },
   erro: { fontFamily: fontFamily.medium, fontSize: 14, color: colors.danger },
-  secao: { fontFamily: fontFamily.bold, fontSize: 13, letterSpacing: 0.3, textTransform: 'uppercase', color: colors.textMuted, marginTop: 6, marginLeft: 4 },
-  cartao: { backgroundColor: colors.surface, borderRadius: 22, padding: 16, gap: 8 },
+  secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black, marginTop: 8 },
+  cartao: { backgroundColor: colors.surface, borderRadius: 24, padding: 16, gap: 8 },
   cartaoAntigo: { opacity: 0.8 },
   linha: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   titulo: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.black },
-  selo: { fontFamily: fontFamily.semiBold, fontSize: 12, color: colors.primaryDeep },
+  selo: { fontFamily: fontFamily.semiBold, fontSize: 13, color: colors.primaryDeep },
   sub: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 19, color: colors.textMuted },
   barra: { height: 8, borderRadius: 4, backgroundColor: colors.border, overflow: 'hidden' },
   barraCheia: { height: 8, borderRadius: 4, backgroundColor: colors.primaryDeep },

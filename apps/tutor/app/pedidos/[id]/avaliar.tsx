@@ -40,7 +40,7 @@ export default function AvaliarPedido() {
 
   return (
     <KeyboardAvoidingView style={estilos.tela} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <HeroiOnda subtitulo={loja ?? 'Loja'} titulo="Avaliar loja e serviço" altura={180} />
+      <HeroiOnda icone="estrela" subtitulo={loja ?? 'Loja'} titulo="Avaliar loja e serviço" />
       <ScrollView contentContainerStyle={estilos.conteudo} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <Text style={estilos.secao}>Como foi o atendimento?</Text>
         <View style={estilos.estrelas} accessibilityRole="adjustable" accessibilityValue={{ min: 0, max: 5, now: nota }}>
@@ -84,7 +84,7 @@ export default function AvaliarPedido() {
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   conteudo: { paddingHorizontal: 20, paddingBottom: 24, gap: 12 },
-  secao: { fontFamily: fontFamily.bold, fontSize: 13, letterSpacing: 0.3, textTransform: 'uppercase', color: colors.textMuted, marginTop: 6, marginLeft: 4 },
+  secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black, marginTop: 8 },
   estrelas: { flexDirection: 'row', gap: 10, justifyContent: 'center' },
   estrela: { fontSize: 42, color: colors.border },
   estrelaCheia: { color: '#E5A823' },
@@ -94,12 +94,12 @@ const estilos = StyleSheet.create({
   chipAtivo: { backgroundColor: colors.black, borderColor: colors.black },
   chipTexto: { fontFamily: fontFamily.semiBold, fontSize: 13, color: colors.black },
   textoClaro: { color: colors.white },
-  campo: { backgroundColor: colors.surface, borderRadius: 22, padding: 14 },
+  campo: { backgroundColor: colors.surface, borderRadius: 24, padding: 14 },
   texto: { fontFamily: fontFamily.regular, fontSize: 15, color: colors.black, minHeight: 70, textAlignVertical: 'top' },
   foto: { flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.borderStrong, borderRadius: 22, padding: 12 },
   previa: { width: 48, height: 48, borderRadius: 14 },
   fotoTexto: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.black },
-  nota: { fontFamily: fontFamily.regular, fontSize: 12, color: colors.textMuted },
+  nota: { fontFamily: fontFamily.regular, fontSize: 13, color: colors.textMuted },
   erro: { fontFamily: fontFamily.medium, fontSize: 13, color: colors.danger },
   rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28 },
 })

@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft } from 'phosphor-react-native/src/icons/ArrowLeft';
 import {
   KeyboardAvoidingView,
   Modal,
@@ -25,6 +24,7 @@ import { supabase, supabaseConfigurado } from '../../src/lib/supabase';
 import { colors } from '../../src/theme/colors';
 import { spacing } from '../../src/theme/tokens';
 import { fontFamily, typography } from '../../src/theme/typography';
+import { HeroiOnda } from '../../src/components/HeroiOnda';
 import { textoDeErro } from '../../src/lib/erros';
 
 type Modo = 'criar' | 'entrar';
@@ -206,26 +206,13 @@ export default function CriarConta() {
       style={estilos.tela}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
-      <View style={estilos.heroi}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Voltar"
-          onPress={() => router.back()}
-          style={estilos.voltar}
-          hitSlop={8}
-        >
-          <ArrowLeft size={22} color={colors.black} />
-        </Pressable>
-
-      </View>
+      <HeroiOnda icone="pata" subtitulo="PetLive" titulo={criando ? 'Criar conta' : 'Entrar'} onVoltar={() => router.back()} />
 
       <ScrollView
         contentContainerStyle={estilos.conteudo}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <Text style={estilos.titulo}>{criando ? 'Criar conta' : 'Entrar'}</Text>
-
         <ControleSegmentado
           opcoes={['Criar conta', 'Entrar']}
           ativo={criando ? 0 : 1}
@@ -445,36 +432,14 @@ const estilos = StyleSheet.create({
   esqueci: { alignSelf: 'flex-end', marginTop: -4 },
   tela: {
     flex: 1,
-    backgroundColor: colors.white,
+    backgroundColor: colors.background,
   },
   // Versão 2: topo limpo, só o voltar (sem o azul e a onda).
-  heroi: {
-    height: 118,
-  },
-  voltar: {
-    position: 'absolute',
-    left: 24,
-    top: 56,
-    width: 46,
-    height: 46,
-    borderRadius: 23,
-    backgroundColor: colors.white,
-    alignItems: 'center',
-    justifyContent: 'center',
-    zIndex: 2,
-  },
   conteudo: {
-    paddingHorizontal: 24,
+    paddingHorizontal: 20,
     paddingTop: 4,
     paddingBottom: 28,
     gap: 14,
-  },
-  titulo: {
-    ...typography.h1,
-    fontSize: 34,
-    lineHeight: 38,
-    letterSpacing: -1.2,
-    color: colors.black,
   },
   aceite: {
     flexDirection: 'row',

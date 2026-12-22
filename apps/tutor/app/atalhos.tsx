@@ -34,7 +34,7 @@ export default function TodosAtalhos() {
 
   return (
     <View style={estilos.tela}>
-      <HeroiOnda titulo="Atalhos" />
+      <HeroiOnda icone="grade" titulo="Atalhos" />
       <ScrollView contentContainerStyle={estilos.grade} showsVerticalScrollIndicator={false}>
         {ATALHOS.filter((a) => !a.grupo).map((atalho) => <Cartao key={atalho.nome} atalho={atalho} indice={0} petId={petAtivo?.id ?? null} />)}
         {GRUPOS.map((grupo) => (
@@ -70,6 +70,6 @@ const estilos = StyleSheet.create({
     justifyContent: 'center',
   },
   nome: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },
-  descricao: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 16, color: colors.textMuted, marginTop: 2 },
+  descricao: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted, marginTop: 2 },
   textoClaro: { color: colors.white },
 });

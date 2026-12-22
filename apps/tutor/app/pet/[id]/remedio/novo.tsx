@@ -112,7 +112,7 @@ export default function NovoRemedio() {
   return (
     <KeyboardAvoidingView style={estilos.tela} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={estilos.conteudo} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-        <HeroiOnda titulo="Novo remédio" altura={210}>
+        <HeroiOnda icone="capsula" titulo="Novo remédio">
           {pet ? <Text style={estilos.paraPet}>Para {pet.sexo === 'femea' ? 'a' : 'o'} {pet.nome}</Text> : null}
         </HeroiOnda>
 
@@ -261,11 +261,10 @@ const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1, minWidth: 0 },
   conteudo: { paddingBottom: 130 },
-  paraPet: { marginTop: 10, marginLeft: 58, fontSize: 15, fontFamily: fontFamily.medium, color: colors.black },
-  capsula: { position: 'absolute', right: 24, top: 70 },
+  paraPet: { marginTop: 4, fontSize: 15, lineHeight: 21, fontFamily: fontFamily.semiBold, color: colors.primaryDeep },
   corpo: { paddingHorizontal: 20, gap: 12 },
   linha: { flexDirection: 'row', gap: 10 },
-  forma: { flex: 1, backgroundColor: colors.surface, borderRadius: 22, paddingHorizontal: 18, paddingVertical: 12 },
+  forma: { flex: 1, backgroundColor: colors.surface, borderRadius: 24, paddingHorizontal: 18, paddingVertical: 12 },
   formaRotulo: { fontSize: 13, fontFamily: fontFamily.medium, color: colors.primaryDeep },
   formaLinha: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 2 },
   formaValor: { fontSize: 17, fontFamily: fontFamily.medium, color: colors.black },
@@ -296,7 +295,7 @@ const estilos = StyleSheet.create({
     justifyContent: 'center',
   },
   horarioMaisTexto: { fontSize: 22, fontFamily: fontFamily.regular, color: colors.textMuted },
-  segmentado: { flexDirection: 'row', backgroundColor: colors.surface, borderRadius: 22, padding: 4 },
+  segmentado: { flexDirection: 'row', backgroundColor: colors.surface, borderRadius: 24, padding: 4 },
   segmento: { flex: 1, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   segmentoAtivo: { backgroundColor: colors.black },
   segmentoTexto: { fontSize: 14, fontFamily: fontFamily.semiBold, color: colors.textMuted },

@@ -16,7 +16,7 @@ const RESPIRO = 3
 const CURSO = TRILHO - KNOB - RESPIRO * 2
 
 /**
- * Interruptor (versão 2 do protótipo): pílula escura quando ligado, cinza
+ * Interruptor (versão 2 do protótipo): pílula verde quando ligado, cinza
  * quando desligado, sempre com a bolinha branca. A bolinha desliza com mola
  * e a cor do trilho muda junto.
  */
@@ -52,7 +52,7 @@ export function Interruptor({ ligado, onToggle, rotulo, desabilitado }: Props) {
       <Animated.View
         style={[
           estilos.trilho,
-          { backgroundColor: valor.interpolate({ inputRange: [0, 1], outputRange: ['#D5DAE2', colors.black] }) },
+          { backgroundColor: valor.interpolate({ inputRange: [0, 1], outputRange: ['#8A94A3', colors.successText] }) },
         ]}
       >
         <Animated.View

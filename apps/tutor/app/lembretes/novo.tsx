@@ -167,7 +167,7 @@ export default function NovoLembrete() {
     return (
       <View style={estilos.tela}>
         <ScrollView contentContainerStyle={estilos.conteudo} showsVerticalScrollIndicator={false}>
-          <HeroiOnda titulo="Novo lembrete" altura={230}>
+          <HeroiOnda icone="sino" titulo="Novo lembrete">
             <View style={estilos.petChipLugar}>
               <PetChip pet={pet} onPress={() => setEscolhendoPet(true)} />
             </View>
@@ -220,7 +220,7 @@ export default function NovoLembrete() {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <HeroiOnda titulo="Novo lembrete" altura={210}>
+        <HeroiOnda icone="sino" titulo="Novo lembrete">
         </HeroiOnda>
 
         <View style={estilos.corpo}>
@@ -451,7 +451,7 @@ const estilos = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  paraRotulo: { fontSize: 12, fontFamily: fontFamily.regular, color: colors.textMuted },
+  paraRotulo: { fontSize: 13, fontFamily: fontFamily.regular, color: colors.textMuted },
   paraNome: { fontSize: 17, fontFamily: fontFamily.bold, color: colors.black },
   linha: { flexDirection: 'row', gap: 10 },
   erro: { fontSize: 13, lineHeight: 18, fontFamily: fontFamily.medium, color: colors.danger },
@@ -487,7 +487,7 @@ const estilos = StyleSheet.create({
     gap: 8,
   },
   folhaTitulo: { fontSize: 18, fontFamily: fontFamily.bold, color: colors.black, marginBottom: 4 },
-  opcaoPet: { backgroundColor: colors.surface, borderRadius: 20, paddingVertical: 14, paddingHorizontal: 18 },
+  opcaoPet: { backgroundColor: colors.surface, borderRadius: 24, paddingVertical: 14, paddingHorizontal: 18 },
   opcaoPetAtiva: { backgroundColor: colors.primarySurface },
   opcaoPetTexto: { fontSize: 15, fontFamily: fontFamily.semiBold, color: colors.black },
 })

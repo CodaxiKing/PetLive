@@ -55,7 +55,7 @@ export default function Triagem() {
 
   return (
     <View style={estilos.tela}>
-      <HeroiOnda titulo="Ele precisa de clínica?" subtitulo="Marque o que você está vendo" />
+      <HeroiOnda icone="tarefas" tema="sos" titulo="Ele precisa de clínica?" subtitulo="Marque o que você está vendo" />
       <ScrollView contentContainerStyle={estilos.conteudo} showsVerticalScrollIndicator={false}>
         <View style={estilos.pills} accessibilityRole="radiogroup">
           {ESPECIES.map((e) => (
@@ -131,18 +131,18 @@ const estilos = StyleSheet.create({
   pillAtiva: { backgroundColor: colors.black, borderColor: colors.black },
   pillTexto: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.black },
   pillTextoAtivo: { color: colors.white },
-  dica: { fontFamily: fontFamily.medium, fontSize: 14, lineHeight: 20, color: colors.text, backgroundColor: colors.surface, borderRadius: 20, padding: 16 },
+  dica: { fontFamily: fontFamily.medium, fontSize: 14, lineHeight: 20, color: colors.text, backgroundColor: colors.surface, borderRadius: 24, padding: 16 },
   resultado: { borderRadius: 24, padding: 18, gap: 10 },
   resultadoTitulo: { fontFamily: fontFamily.bold, fontSize: 19, lineHeight: 24 },
   resultadoTexto: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: colors.text },
   atalho: { minHeight: 36, justifyContent: 'center' },
   atalhoTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.black, textDecorationLine: 'underline' },
-  bloco: { backgroundColor: colors.surface, borderRadius: 22, paddingHorizontal: 18, paddingVertical: 10 },
+  bloco: { backgroundColor: colors.surface, borderRadius: 24, paddingHorizontal: 18, paddingVertical: 10 },
   secao: { fontFamily: fontFamily.bold, fontSize: 15, paddingVertical: 6 },
   sinal: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, minHeight: 48 },
   divisoria: { borderTopWidth: 1, borderTopColor: colors.border },
   sinalTexto: { flex: 1, fontFamily: fontFamily.medium, fontSize: 14, lineHeight: 20, color: colors.black },
   limpar: { alignItems: 'center', minHeight: 40, justifyContent: 'center' },
   limparTexto: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.textMuted },
-  aviso: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 18, color: colors.textMuted },
+  aviso: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted },
 });

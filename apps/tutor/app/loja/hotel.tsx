@@ -72,7 +72,7 @@ export default function ReservarHotel() {
   const dentro = (d: Date) => entrada && saida && d.getTime() > entrada.getTime() && d.getTime() < saida.getTime()
   return (
     <KeyboardAvoidingView style={er.tela} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <HeroiOnda subtitulo={loja.name} titulo="Reservar hotelzinho" altura={176} />
+      <HeroiOnda icone="cama" subtitulo={loja.name} titulo="Reservar hotelzinho" />
       <ScrollView contentContainerStyle={er.conteudo} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         {pets.length > 1 ? (<><Text style={er.secao}>Pet</Text><EscolhaPet pets={pets} selecionado={petId} onEscolher={setPetId} /></>) : null}
         <Text style={er.sub}>{pet ? `${pet.nome} · ${TEXTO_PORTE[porte]}${pet.peso_atual ? ` (${pet.peso_atual} kg)` : ''}` : ''} · {noite ? `${reais(noite)} por noite` : 'o hotel não recebe este porte'}</Text>

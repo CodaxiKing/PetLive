@@ -117,7 +117,7 @@ export default function TelaAlergias() {
   return (
     <KeyboardAvoidingView style={estilos.tela} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={estilos.conteudo} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-        <HeroiOnda titulo="Alergias" subtitulo={pet?.nome} />
+        <HeroiOnda icone="alerta" titulo="Alergias" subtitulo={pet?.nome} />
         <View style={estilos.corpo}>
           <AvisoOffline />
           {perfil == null && !erro ? <ActivityIndicator color={colors.primaryDeep} style={estilos.centro} /> : null}
@@ -222,7 +222,7 @@ const estilos = StyleSheet.create({
   centro: { paddingVertical: 48 },
   corpo: { paddingHorizontal: 20, gap: 12 },
   erro: { fontFamily: fontFamily.medium, fontSize: 14, color: colors.danger, textAlign: 'center', paddingVertical: 16 },
-  secao: { fontFamily: fontFamily.bold, fontSize: 13, letterSpacing: 0.3, textTransform: 'uppercase', color: colors.textMuted, marginTop: 6, marginLeft: 4 },
+  secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black, marginTop: 8 },
   rotulo: { fontFamily: fontFamily.bold, fontSize: 13, color: colors.textMuted },
   sub: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted },
   item: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.warningSurface, borderRadius: 20, paddingVertical: 12, paddingHorizontal: 16 },
@@ -233,14 +233,14 @@ const estilos = StyleSheet.create({
   acao: { minHeight: 44, justifyContent: 'center' },
   acaoTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.primaryDeep },
   perigo: { color: colors.danger },
-  livre: { backgroundColor: colors.surface, borderRadius: 20, padding: 16, gap: 4 },
+  livre: { backgroundColor: colors.surface, borderRadius: 24, padding: 16, gap: 4 },
   livreTitulo: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.black },
   pills: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   pill: { minHeight: 44, justifyContent: 'center', borderRadius: 999, borderWidth: 1.5, borderColor: colors.border, paddingHorizontal: 16, backgroundColor: colors.white },
   pillAtiva: { backgroundColor: colors.black, borderColor: colors.black },
   pillTexto: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.black },
   pillTextoAtivo: { color: colors.white },
-  confirmada: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 20, paddingVertical: 12, paddingHorizontal: 16 },
+  confirmada: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 24, paddingVertical: 12, paddingHorizontal: 16 },
   cancelar: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-  aviso: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 18, color: colors.textMuted, marginTop: 4 },
+  aviso: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted, marginTop: 4 },
 })

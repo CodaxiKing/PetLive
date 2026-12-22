@@ -48,7 +48,7 @@ export default function TelaCupom() {
 
   return (
     <View style={s.tela}>
-      <HeroiOnda titulo="Cupom de desconto" />
+      <HeroiOnda icone="cupom" titulo="Cupom de desconto" />
       <ScrollView contentContainerStyle={s.conteudo} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <View style={s.campoLinha}>
           <TextInput
@@ -157,7 +157,7 @@ const s = StyleSheet.create({
   aplicado: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#DDF5EC', borderRadius: 22, padding: 14 },
   aplicadoTitulo: { fontFamily: fontFamily.bold, fontSize: 15, color: '#14614F' },
   tirar: { fontFamily: fontFamily.bold, fontSize: 14, color: '#14614F', textDecorationLine: 'underline' },
-  secao: { fontFamily: fontFamily.bold, fontSize: 13, letterSpacing: 0.3, textTransform: 'uppercase', color: colors.textMuted, marginTop: 6, marginLeft: 4 },
+  secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black, marginTop: 8 },
   lista: { backgroundColor: colors.surface, borderRadius: 22 },
   item: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingVertical: 14 },
   divisor: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
@@ -172,6 +172,6 @@ const s = StyleSheet.create({
   desconto: { color: '#1F8A70', fontFamily: fontFamily.semiBold },
   totalRotulo: { fontFamily: fontFamily.bold, fontSize: 17, color: colors.text },
   total: { fontFamily: fontFamily.bold, fontSize: 22, letterSpacing: -0.5, color: colors.text },
-  nota: { fontFamily: fontFamily.regular, fontSize: 12, color: colors.textMuted },
+  nota: { fontFamily: fontFamily.regular, fontSize: 13, color: colors.textMuted },
   rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28 },
 })

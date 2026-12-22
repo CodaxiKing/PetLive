@@ -1,7 +1,6 @@
 import { cloneElement, isValidElement, type ReactElement, type ReactNode } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 import { colors } from '../theme/colors';
-import { shadow } from '../theme/tokens';
 import { Tocavel } from './Animacoes';
 import { fontFamily, typography } from '../theme/typography';
 
@@ -19,7 +18,7 @@ type Props = {
   estilo?: ViewStyle;
   /** Cor da pílula: escura por padrão, vermelha nas ações de emergência. */
   fundo?: string;
-  /** Ação secundária: pílula branca com sombra e texto escuro. */
+  /** Ação secundária: pílula branca com borda e texto escuro. */
   claro?: boolean;
 };
 
@@ -81,7 +80,8 @@ const estilos = StyleSheet.create({
   },
   botaoClaro: {
     backgroundColor: colors.surface,
-    ...shadow.card,
+    borderWidth: 1,
+    borderColor: colors.borderStrong,
   },
   tituloClaro: {
     color: colors.black,

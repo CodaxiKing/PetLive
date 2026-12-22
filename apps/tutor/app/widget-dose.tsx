@@ -55,7 +55,7 @@ export default function ConfirmarDoseDoWidget() {
     finally { if (versao === ciclo.current) setOcupado(false); }
   }
   return <View style={s.tela}>
-    <HeroiOnda titulo="Confirmar dose" subtitulo="Widget PetLive" altura={210} />
+    <HeroiOnda icone="capsula" titulo="Confirmar dose" subtitulo="Widget PetLive" />
     <View style={s.corpo}>
       {carregando ? <ActivityIndicator /> : !valido ? <>
         <Text style={s.texto}>Este widget pertence a outra sessão ou precisa ser atualizado. Abra o PetLive com a conta correta.</Text>

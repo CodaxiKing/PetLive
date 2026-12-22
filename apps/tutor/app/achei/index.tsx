@@ -52,7 +52,7 @@ export default function AcheiUmPet() {
 
   return (
     <View style={estilos.tela}>
-      <HeroiOnda subtitulo="Achei um pet" titulo={candidatos ? 'Pode ser um destes' : 'Fotografe o rosto ou o focinho'} altura={196} />
+      <HeroiOnda icone="camera" tema="sos" subtitulo="Achei um pet" titulo={candidatos ? 'Pode ser um destes' : 'Fotografe o rosto ou o focinho'} />
       <ScrollView contentContainerStyle={estilos.conteudo} showsVerticalScrollIndicator={false}>
         {candidatos === null ? (
           <>
@@ -126,15 +126,15 @@ const estilos = StyleSheet.create({
   molduraTexto: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.primaryDeep },
   galeria: { alignSelf: 'center', paddingHorizontal: 16, paddingVertical: 8 },
   galeriaTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.primaryDeep },
-  nota: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 17, color: colors.textMuted, textAlign: 'center', paddingHorizontal: 8 },
-  vazio: { backgroundColor: colors.surface, borderRadius: 22, padding: 18, gap: 6 },
+  nota: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted, textAlign: 'center', paddingHorizontal: 8 },
+  vazio: { backgroundColor: colors.surface, borderRadius: 24, padding: 18, gap: 6 },
   vazioTitulo: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.black },
   vazioTexto: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: colors.textMuted },
-  candidato: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 22, padding: 12 },
+  candidato: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 24, padding: 12 },
   fotoCandidato: { width: 64, height: 64, borderRadius: 20 },
   nome: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.black },
-  nivel: { alignSelf: 'flex-start', fontFamily: fontFamily.bold, fontSize: 11, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, overflow: 'hidden' },
-  sub: { fontFamily: fontFamily.regular, fontSize: 12, color: colors.textMuted },
+  nivel: { alignSelf: 'flex-start', fontFamily: fontFamily.bold, fontSize: 13, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, overflow: 'hidden' },
+  sub: { fontFamily: fontFamily.regular, fontSize: 13, color: colors.textMuted },
   ver: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.primaryDeep },
   aviso: { backgroundColor: colors.warningSurface, borderRadius: 22, padding: 14, gap: 2 },
   avisoTitulo: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.warningText },

@@ -149,7 +149,7 @@ export default function Pets() {
 
           {cuidados.length ? (
             <Surgir indice={1} style={estilos.secao}>
-              <SecaoRotulo texto="PETS QUE VOCÊ CUIDA" />
+              <SecaoRotulo texto="Pets que você cuida" />
               <Lista>{cuidados.map(linhaDoPet)}</Lista>
             </Surgir>
           ) : null}
@@ -157,7 +157,7 @@ export default function Pets() {
           {/* Em memória (BUSINESS.md 5.39): fora da lista ativa, discreto. */}
           {petsMemoria.length ? (
             <Surgir indice={2} style={estilos.secao}>
-              <SecaoRotulo texto="EM MEMÓRIA" />
+              <SecaoRotulo texto="Em memória" />
               <Lista>
                 {petsMemoria.map((pet) => (
                   <Linha

@@ -57,7 +57,7 @@ export default function ReservarCreche() {
 
   return (
     <KeyboardAvoidingView style={er.tela} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <HeroiOnda subtitulo={loja.name} titulo="Reservar creche" altura={176} />
+      <HeroiOnda icone="sol" subtitulo={loja.name} titulo="Reservar creche" />
       <ScrollView contentContainerStyle={er.conteudo} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         {pets.length > 1 ? (<><Text style={er.secao}>Pet</Text><EscolhaPet pets={pets} selecionado={petId} onEscolher={setPetId} /></>) : null}
         <Text style={er.secao}>Período</Text>

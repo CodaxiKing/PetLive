@@ -56,7 +56,7 @@ export default function NovoPost() {
 
   return (
     <KeyboardAvoidingView style={estilos.tela} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <HeroiOnda subtitulo="Comunidade" titulo="Novo post" altura={170} />
+      <HeroiOnda icone="lapis" subtitulo="Comunidade" titulo="Novo post" />
       <ScrollView contentContainerStyle={estilos.conteudo} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         {pets.length > 1 ? (
           <View style={estilos.pets}>
@@ -111,10 +111,10 @@ const estilos = StyleSheet.create({
   molduraTexto: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.primaryDeep },
   camera: { alignSelf: 'center', paddingHorizontal: 16, paddingVertical: 6 },
   cameraTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.primaryDeep },
-  campo: { backgroundColor: colors.surface, borderRadius: 22, padding: 14, gap: 4 },
-  rotulo: { fontFamily: fontFamily.semiBold, fontSize: 12, color: colors.textMuted },
+  campo: { backgroundColor: colors.surface, borderRadius: 24, padding: 14, gap: 4 },
+  rotulo: { fontFamily: fontFamily.semiBold, fontSize: 13, color: colors.textMuted },
   texto: { fontFamily: fontFamily.regular, fontSize: 15, color: colors.black, minHeight: 60, textAlignVertical: 'top' },
-  nota: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 17, color: colors.textMuted, paddingHorizontal: 4 },
+  nota: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted, paddingHorizontal: 4 },
   erro: { fontFamily: fontFamily.medium, fontSize: 13, color: colors.danger },
   rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28 },
 });

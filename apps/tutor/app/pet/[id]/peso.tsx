@@ -87,7 +87,7 @@ export default function TelaPeso() {
       style={estilos.tela}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
-      <HeroiOnda subtitulo={pet?.nome ?? ''} titulo="Peso" />
+      <HeroiOnda icone="balanca" subtitulo={pet?.nome ?? ''} titulo="Peso" />
 
       <ScrollView
         style={estilos.flex}
@@ -103,7 +103,7 @@ export default function TelaPeso() {
           <>
             <Surgir>
               <Destaque
-                rotulo={atual ? `PESO EM ${dataParaExibicao(atual.medido_em)}` : 'PESO ATUAL'}
+                rotulo={atual ? `Peso em ${dataParaExibicao(atual.medido_em)}` : 'Peso atual'}
                 valor={atual ? `${formatarKg(atual.peso)} kg` : '—'}
                 sub={variacao && variacao.delta !== 0 ? variacao.texto : atual ? null : 'Registre o primeiro peso abaixo.'}
                 etiqueta={variacao && variacao.delta === 0 ? { texto: 'Estável', tom: 'ok' } : undefined}
@@ -127,7 +127,7 @@ export default function TelaPeso() {
 
             {maisRecentes.length > 0 ? (
               <View style={estilos.secao}>
-                <SecaoRotulo texto="HISTÓRICO" />
+                <SecaoRotulo texto="Histórico" />
                 <Lista>
                   {maisRecentes.map((r) => (
                     <Linha key={r.id} titulo={`${formatarKg(r.peso)} kg`} sub={dataParaExibicao(r.medido_em)} />
@@ -164,5 +164,5 @@ const estilos = StyleSheet.create({
   conteudo: { paddingHorizontal: 20, paddingTop: 4, gap: 14 },
   secao: { gap: 8 },
   centro: { paddingVertical: 48, alignItems: 'center' },
-  grafico: { backgroundColor: colors.surface, borderRadius: 22, padding: 12 },
+  grafico: { backgroundColor: colors.surface, borderRadius: 24, padding: 12 },
 })

@@ -129,7 +129,7 @@ export default function TelaAtividades() {
 
   return (
     <View style={estilos.tela}>
-      <HeroiOnda titulo="Atividades" subtitulo={pet.nome} />
+      <HeroiOnda icone="batimento" titulo="Atividades" subtitulo={pet.nome} />
       <ScrollView contentContainerStyle={estilos.conteudo} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         {limitantes.length ? (
           <Aviso
@@ -145,7 +145,7 @@ export default function TelaAtividades() {
           <View style={estilos.bloco}>
             <View style={estilos.linha}>
               <View style={estilos.flex}>
-                <Text style={estilos.rotulo}>HOJE</Text>
+                <Text style={estilos.rotulo}>Hoje</Text>
                 <Text style={estilos.valor}>
                   {resumo.minutos}
                   <Text style={estilos.valorDe}>{dados.meta ? ` de ${dados.meta.minutos_dia} min` : ' min'}</Text>
@@ -213,7 +213,7 @@ export default function TelaAtividades() {
 
         {deHoje.length ? (
           <View style={estilos.grupo}>
-            <SecaoRotulo texto="FEITAS HOJE" />
+            <SecaoRotulo texto="Feitas hoje" />
             <Lista>
               {deHoje.map((a) => (
                 <Pressable key={a.id} onLongPress={() => apagar(a)} accessibilityHint="Toque e segure para apagar">
@@ -234,12 +234,12 @@ const estilos = StyleSheet.create({
   conteudo: { paddingHorizontal: 20, paddingTop: 4, paddingBottom: 40, gap: 14 },
   flex: { flex: 1, minWidth: 0 },
   erro: { fontFamily: fontFamily.medium, fontSize: 14, color: colors.danger },
-  bloco: { backgroundColor: colors.surface, borderRadius: 22, padding: 16, gap: 10 },
+  bloco: { backgroundColor: colors.surface, borderRadius: 24, padding: 16, gap: 10 },
   linha: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   linhaAcoes: { flexDirection: 'row', justifyContent: 'space-between' },
-  secao: { fontFamily: fontFamily.bold, fontSize: 13, letterSpacing: 0.3, textTransform: 'uppercase', color: colors.textMuted, marginTop: 6, marginLeft: 4 },
+  secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black, marginTop: 8 },
   grupo: { gap: 8 },
-  rotulo: { fontFamily: fontFamily.bold, fontSize: 12, letterSpacing: 0.3, color: colors.successText },
+  rotulo: { fontFamily: fontFamily.bold, fontSize: 13, letterSpacing: 0.3, color: colors.successText },
   valor: { fontFamily: fontFamily.extraBold, fontSize: 34, lineHeight: 40, letterSpacing: -0.8, color: colors.black },
   valorDe: { fontFamily: fontFamily.semiBold, fontSize: 16, letterSpacing: 0, color: colors.textMuted },
   sub: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted },

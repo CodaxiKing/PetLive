@@ -135,7 +135,7 @@ export default function TelaMedicamentos() {
 
   return (
     <View style={estilos.tela}>
-      <HeroiOnda subtitulo={pet?.nome ?? ''} titulo="Remédios" />
+      <HeroiOnda icone="capsula" subtitulo={pet?.nome ?? ''} titulo="Remédios" />
 
       <ScrollView
         style={estilos.flex}
@@ -150,7 +150,7 @@ export default function TelaMedicamentos() {
           <>
             {dosesDoDia.length > 0 ? (
               <Surgir style={estilos.secao}>
-                <SecaoRotulo texto="DOSES DE HOJE" />
+                <SecaoRotulo texto="Doses de hoje" />
                 <Lista>
                   {dosesDoDia.map((d) => {
                     const remedio = porId.get(d.medication_id)
@@ -177,7 +177,7 @@ export default function TelaMedicamentos() {
 
             {emAndamento.length > 0 ? (
               <Surgir indice={1} style={estilos.secao}>
-                <SecaoRotulo texto="EM USO" />
+                <SecaoRotulo texto="Em uso" />
                 <Lista>
                   {emAndamento.map((m) => {
                     const { dia, total } = progressoDias(m)
@@ -216,7 +216,7 @@ export default function TelaMedicamentos() {
 
             {concluidos.length > 0 ? (
               <Surgir indice={2} style={estilos.secao}>
-                <SecaoRotulo texto="CONCLUÍDOS" />
+                <SecaoRotulo texto="Concluídos" />
                 <Lista>
                   {concluidos.map((m) => {
                     const { total } = progressoDias(m)

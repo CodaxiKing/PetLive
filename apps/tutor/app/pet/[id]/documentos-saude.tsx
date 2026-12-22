@@ -134,7 +134,7 @@ export default function DocumentosSaude() {
 
   return (
     <View style={estilos.tela}>
-      <HeroiOnda titulo="Exames e documentos" subtitulo={pet?.nome ?? 'Pet'} />
+      <HeroiOnda icone="documento" titulo="Exames e documentos" subtitulo={pet?.nome ?? 'Pet'} />
       <ScrollView contentContainerStyle={[estilos.conteudo, { paddingBottom: alturaRodape() + 12 }]} keyboardShouldPersistTaps="handled">
         {tiposSalvos.length > 1 ? (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={estilos.tipos}>
@@ -164,7 +164,7 @@ export default function DocumentosSaude() {
           </Lista>
         )}
 
-        <SecaoRotulo texto="NOVO DOCUMENTO" />
+        <SecaoRotulo texto="Novo documento" />
         <View style={estilos.tiposQuebra}>
           {(Object.keys(ROTULOS) as TipoDocumentoSaude[]).map((opcao) => (
             <Pressable key={opcao} accessibilityRole="radio" accessibilityState={{ selected: tipo === opcao }} onPress={() => setTipo(opcao)} style={[estilos.tipo, tipo === opcao && estilos.tipoAtivo]}>

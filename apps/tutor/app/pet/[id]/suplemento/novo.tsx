@@ -126,7 +126,7 @@ export default function NovoSuplemento() {
   return (
     <KeyboardAvoidingView style={estilos.tela} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={estilos.conteudo} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-        <HeroiOnda titulo="Novo suplemento" subtitulo={pet ? `Para ${pet.sexo === 'femea' ? 'a' : 'o'} ${pet.nome}` : undefined} />
+        <HeroiOnda icone="capsula" titulo="Novo suplemento" subtitulo={pet ? `Para ${pet.sexo === 'femea' ? 'a' : 'o'} ${pet.nome}` : undefined} />
 
         <View style={estilos.corpo}>
           <Pressable accessibilityRole="button" onPress={() => setLendo(true)} style={estilos.codigo}>
@@ -274,8 +274,8 @@ const estilos = StyleSheet.create({
   conteudo: { paddingBottom: 130 },
   corpo: { paddingHorizontal: 20, gap: 12 },
   linha: { flexDirection: 'row', gap: 10 },
-  secao: { fontFamily: fontFamily.bold, fontSize: 13, letterSpacing: 0.3, textTransform: 'uppercase', color: colors.textMuted, marginTop: 6, marginLeft: 4 },
-  ajuda: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 17, color: colors.textMuted },
+  secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black, marginTop: 8 },
+  ajuda: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted },
   pills: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   pill: { minHeight: 44, justifyContent: 'center', borderRadius: 999, borderWidth: 1.5, borderColor: colors.border, paddingHorizontal: 16, backgroundColor: colors.white },
   pillAtiva: { backgroundColor: colors.black, borderColor: colors.black },
@@ -286,14 +286,14 @@ const estilos = StyleSheet.create({
   horarioMais: { width: 48, height: 48, borderRadius: 24, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.borderStrong, alignItems: 'center', justifyContent: 'center' },
   horarioMaisTexto: { fontFamily: fontFamily.regular, fontSize: 22, color: colors.textMuted },
   estoqueTopo: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 6 },
-  foto: { backgroundColor: colors.surface, borderRadius: 22, padding: 12, gap: 10 },
+  foto: { backgroundColor: colors.surface, borderRadius: 24, padding: 12, gap: 10 },
   fotoImagem: { width: '100%', height: 180, borderRadius: 16, backgroundColor: colors.disabled },
   fotoAcoes: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 6 },
   fotoAcao: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.primaryDeep },
   fotoRemover: { color: colors.danger },
   adicionarFoto: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, height: 54, borderRadius: 27, backgroundColor: colors.surface },
   adicionarFotoTexto: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },
-  aviso: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 18, color: colors.textMuted, marginTop: 4 },
+  aviso: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted, marginTop: 4 },
   rodape: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 32, backgroundColor: colors.background },
   fundoModal: { flex: 1, backgroundColor: colors.overlay, justifyContent: 'flex-end' },
   folha: { backgroundColor: colors.surface, borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 20, paddingBottom: 36, gap: 12 },

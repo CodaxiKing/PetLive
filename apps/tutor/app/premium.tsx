@@ -116,7 +116,7 @@ export default function Premium() {
   }
 
   return <View style={s.tela}>
-    <HeroiOnda titulo="Premium" subtitulo="PetLive" />
+    <HeroiOnda icone="coroa" tema="roxo" titulo="Premium" subtitulo="PetLive" />
     <ScrollView style={s.tela} contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 4, paddingBottom: insets.bottom + 24, gap: 14 }}>
     {convite && naoAssinante ? <Aviso titulo={convite.titulo} sub={convite.texto} tom="roxo" /> : null}
     <View style={s.cartaoEscuro}>
@@ -135,7 +135,7 @@ export default function Premium() {
       </>}
     </View>
 
-    <SecaoRotulo texto="O QUE VEM NO PREMIUM" />
+    <SecaoRotulo texto="O que vem no Premium" />
     <Lista>
       {RECURSOS.map((r) => <Linha key={r} titulo={r} icone="check" tom="ok" />)}
     </Lista>
@@ -193,18 +193,18 @@ const s = StyleSheet.create({
   precoMes: { fontFamily: fontFamily.semiBold, fontSize: 16, letterSpacing: 0, color: '#C9D0DB' },
   textoClaro: { fontFamily: fontFamily.regular, color: '#C9D0DB', fontSize: 15, lineHeight: 22 },
   linkClaro: { fontFamily: fontFamily.bold, color: colors.primary, fontSize: 15, paddingVertical: 8 },
-  cartao: { padding: 18, backgroundColor: colors.surface, borderRadius: 22, gap: 8 },
+  cartao: { padding: 18, backgroundColor: colors.surface, borderRadius: 24, gap: 8 },
   subtitulo: { fontFamily: fontFamily.bold, color: colors.black, fontSize: 16 },
   texto: { fontFamily: fontFamily.regular, color: colors.textMuted, fontSize: 14, lineHeight: 21 },
   planos: { flexDirection: 'row', gap: 10 },
-  plano: { flex: 1, padding: 14, borderRadius: 20, backgroundColor: colors.surface, borderWidth: 2, borderColor: colors.border, gap: 2 },
+  plano: { flex: 1, padding: 14, borderRadius: 24, backgroundColor: colors.surface, borderWidth: 2, borderColor: colors.border, gap: 2 },
   planoEscolhido: { borderColor: colors.black },
   planoTopo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6 },
   planoNome: { fontFamily: fontFamily.bold, color: colors.black, fontSize: 15 },
-  economia: { fontFamily: fontFamily.bold, fontSize: 11, color: colors.successText, backgroundColor: colors.successSurface, borderRadius: 999, overflow: 'hidden', paddingHorizontal: 8, paddingVertical: 2 },
+  economia: { fontFamily: fontFamily.bold, fontSize: 13, color: colors.successText, backgroundColor: colors.successSurface, borderRadius: 999, overflow: 'hidden', paddingHorizontal: 8, paddingVertical: 2 },
   planoPreco: { fontFamily: fontFamily.bold, color: colors.text, fontSize: 14 },
-  planoSub: { fontFamily: fontFamily.regular, color: colors.textMuted, fontSize: 12, lineHeight: 16 },
-  nota: { fontFamily: fontFamily.regular, color: colors.textMuted, fontSize: 12, lineHeight: 18, marginHorizontal: 4, textAlign: 'center' },
+  planoSub: { fontFamily: fontFamily.regular, color: colors.textMuted, fontSize: 13, lineHeight: 18 },
+  nota: { fontFamily: fontFamily.regular, color: colors.textMuted, fontSize: 13, lineHeight: 18, marginHorizontal: 4, textAlign: 'center' },
   restaurar: { alignSelf: 'center', paddingVertical: 4 },
   restaurarTexto: { fontFamily: fontFamily.bold, color: colors.primaryDeep, fontSize: 14, textDecorationLine: 'underline' },
 });

@@ -84,7 +84,7 @@ export default function TelaConquistas() {
 
   return (
     <View style={estilos.tela}>
-      <HeroiOnda subtitulo={pet?.nome ?? 'Pet'} titulo="Conquistas e bordas" />
+      <HeroiOnda icone="trofeu" subtitulo={pet?.nome ?? 'Pet'} titulo="Conquistas e bordas" />
       <ScrollView contentContainerStyle={estilos.conteudo} showsVerticalScrollIndicator={false}>
         {erro ? (
           <Text style={estilos.aviso} accessibilityRole="alert">
@@ -189,9 +189,9 @@ const estilos = StyleSheet.create({
   nova: { backgroundColor: colors.black, borderRadius: 24, padding: 18, gap: 4 },
   novaTitulo: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.white },
   novaTexto: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: 'rgba(255,255,255,0.8)' },
-  previa: { alignItems: 'center', gap: 10, backgroundColor: colors.surface, borderRadius: 22, paddingVertical: 22 },
+  previa: { alignItems: 'center', gap: 10, backgroundColor: colors.surface, borderRadius: 24, paddingVertical: 22 },
   previaTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: '#566070' },
-  secao: { fontFamily: fontFamily.bold, fontSize: 13, letterSpacing: 0.3, textTransform: 'uppercase', color: colors.textMuted, marginTop: 6, marginLeft: 4 },
+  secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black, marginTop: 8 },
   grade: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 18 },
   celula: { width: '33.33%', alignItems: 'center', gap: 6, paddingHorizontal: 4 },
   amostraCaixa: { width: 84, height: 84, borderRadius: 42, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: 'transparent' },
@@ -201,11 +201,11 @@ const estilos = StyleSheet.create({
   circulo: { width: 84, height: 84, borderRadius: 42, alignItems: 'center', justifyContent: 'center' },
   rotulo: { fontFamily: fontFamily.bold, fontSize: 13, color: colors.black, textAlign: 'center' },
   rotuloApagado: { color: '#8A93A3' },
-  como: { fontFamily: fontFamily.regular, fontSize: 11, lineHeight: 14, color: '#8A93A3', textAlign: 'center', marginTop: -2 },
+  como: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: '#8A93A3', textAlign: 'center', marginTop: -2 },
   comoPremium: { fontFamily: fontFamily.bold, color: colors.premiumText },
-  libera: { fontFamily: fontFamily.bold, fontSize: 11, color: colors.primaryDeep, textAlign: 'center' },
+  libera: { fontFamily: fontFamily.bold, fontSize: 13, color: colors.primaryDeep, textAlign: 'center' },
   premium: { backgroundColor: colors.premiumSurface, borderRadius: 24, padding: 18, gap: 4 },
   premiumTitulo: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.premiumText },
   premiumTexto: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 19, color: colors.text },
-  nota: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: '#566070', backgroundColor: colors.surface, borderRadius: 22, overflow: 'hidden', padding: 18 },
+  nota: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: '#566070', backgroundColor: colors.surface, borderRadius: 24, overflow: 'hidden', padding: 18 },
 })

@@ -55,7 +55,7 @@ export default function PetAchado() {
 
   return (
     <View style={estilos.tela}>
-      <HeroiOnda subtitulo="QR da coleira" titulo={locais && locais.length === 0 ? `QR do ${pet?.nome ?? 'pet'}` : `Acharam o ${pet?.nome ?? 'pet'}`} altura={196} />
+      <HeroiOnda icone="local" subtitulo="QR da coleira" titulo={locais && locais.length === 0 ? `QR do ${pet?.nome ?? 'pet'}` : `Acharam o ${pet?.nome ?? 'pet'}`} />
       <ScrollView contentContainerStyle={estilos.conteudo} showsVerticalScrollIndicator={false}>
         {erro ? <Text style={estilos.erro} accessibilityRole="alert">{erro}</Text> : null}
         {!locais && !erro ? <ActivityIndicator color={colors.primaryDeep} style={estilos.carregando} /> : null}
@@ -105,16 +105,16 @@ const estilos = StyleSheet.create({
   conteudo: { paddingHorizontal: 20, paddingBottom: 32, gap: 12 },
   erro: { fontFamily: fontFamily.medium, fontSize: 13, color: colors.danger },
   carregando: { marginTop: 24 },
-  vazio: { fontFamily: fontFamily.regular, fontSize: 14, color: colors.textMuted, backgroundColor: colors.surface, borderRadius: 20, padding: 16 },
+  vazio: { fontFamily: fontFamily.regular, fontSize: 14, color: colors.textMuted, backgroundColor: colors.surface, borderRadius: 24, padding: 16 },
   destaque: { backgroundColor: colors.primarySurface, borderRadius: 26, padding: 18, gap: 8 },
   rotulo: { fontFamily: fontFamily.bold, fontSize: 13, color: colors.primaryDeep },
   recado: { fontFamily: fontFamily.semiBold, fontSize: 17, lineHeight: 23, color: colors.black },
-  sub: { fontFamily: fontFamily.regular, fontSize: 12, color: colors.textMuted },
+  sub: { fontFamily: fontFamily.regular, fontSize: 13, color: colors.textMuted },
   botao: { marginTop: 6, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 52, borderRadius: 26, backgroundColor: colors.black },
   botaoTexto: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.white },
-  secao: { fontFamily: fontFamily.bold, fontSize: 13, letterSpacing: 0.3, textTransform: 'uppercase', color: colors.textMuted, marginTop: 6, marginLeft: 4 },
-  leituras: { backgroundColor: colors.surface, borderRadius: 20, padding: 14, gap: 4 },
-  linha: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 20, padding: 14 },
+  secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black, marginTop: 8 },
+  leituras: { backgroundColor: colors.surface, borderRadius: 24, padding: 14, gap: 4 },
+  linha: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 24, padding: 14 },
   linhaTitulo: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.black },
-  nota: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 17, color: colors.textMuted, paddingHorizontal: 4 },
+  nota: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted, paddingHorizontal: 4 },
 });

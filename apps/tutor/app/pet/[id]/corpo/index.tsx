@@ -105,7 +105,7 @@ export default function TelaMapaCorporal() {
 
   return (
     <View style={estilos.tela}>
-      <HeroiOnda subtitulo={pet.nome} titulo="Mapa corporal" />
+      <HeroiOnda icone="cachorro" subtitulo={pet.nome} titulo="Mapa corporal" />
       <ScrollView contentContainerStyle={estilos.conteudo} showsVerticalScrollIndicator={false}>
         <AvisoOffline />
 
@@ -159,8 +159,8 @@ const estilos = StyleSheet.create({
   dica: { fontFamily: fontFamily.medium, fontSize: 13, lineHeight: 19, color: colors.textMuted },
   centro: { paddingVertical: 32, alignItems: 'center' },
   erro: { fontFamily: fontFamily.medium, fontSize: 14, color: colors.danger, textAlign: 'center', paddingVertical: 24 },
-  secao: { fontFamily: fontFamily.bold, fontSize: 13, letterSpacing: 0.3, textTransform: 'uppercase', color: colors.textMuted, marginTop: 6, marginLeft: 4 },
-  lista: { backgroundColor: colors.surface, borderRadius: 22, paddingHorizontal: 16 },
+  secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black, marginTop: 8 },
+  lista: { backgroundColor: colors.surface, borderRadius: 24, paddingHorizontal: 16 },
   item: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
   divisoria: { borderTopWidth: 1, borderTopColor: colors.border },
   numero: { width: 30, height: 30, borderRadius: 15, backgroundColor: colors.emergency, alignItems: 'center', justifyContent: 'center' },
@@ -168,5 +168,5 @@ const estilos = StyleSheet.create({
   numeroTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.white },
   itemTitulo: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },
   sub: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted },
-  aviso: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 18, color: colors.textMuted, marginTop: 4 },
+  aviso: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted, marginTop: 4 },
 })

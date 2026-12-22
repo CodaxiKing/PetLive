@@ -4,7 +4,7 @@ import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../../src/auth/AuthProvider';
 import { BotaoPrimario } from '../../src/components/BotaoPrimario';
-import { CabecalhoTela } from '../../src/components/CabecalhoTela';
+import { HeroiOnda } from '../../src/components/HeroiOnda';
 import { useEstadoPlano } from '../../src/lib/plano';
 import { gravadorPasseioLocal } from '../../src/passeios/sessaoLocal';
 import { passeiosVisiveis, formatarTempoPasseio } from '../../src/passeios/historico';
@@ -74,9 +74,9 @@ function EditorResumo({ passeio, gravador, ocupado, erro }: { passeio: Passeio; 
     try { const salvo = await gravador.salvarResumo(passeio.id, anotacao, foto); if (salvo && vivo.current) router.replace('/passeios/historico'); }
     finally { trava.current = false; }
   }
-  return <ScrollView style={s.tela} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: spacing.xl, paddingTop: insets.top, paddingBottom: insets.bottom + spacing.xl, gap: spacing.lg }}>
-    <CabecalhoTela titulo="Resumo do passeio" />
-    <Text accessibilityRole="header" style={s.titulo}>{passeio.nomePet}</Text>
+  return <View style={s.tela}>
+    <HeroiOnda icone="check" titulo="Resumo do passeio" subtitulo={passeio.nomePet} />
+    <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 4, paddingBottom: insets.bottom + spacing.xl, gap: spacing.lg }}>
     <Text style={s.texto}>{passeio.status === 'concluido' ? 'Passeio salvo. Você pode editar a foto e a anotação.' : 'O passeio está pausado. Confira o resumo antes de salvar.'}</Text>
     <View style={s.card}>
       <Text style={s.numero}>{(passeio.distanciaM / 1000).toFixed(2).replace('.', ',')} km</Text>
@@ -100,7 +100,8 @@ function EditorResumo({ passeio, gravador, ocupado, erro }: { passeio: Passeio; 
     {erro ? <Text accessibilityRole="alert" style={s.erro}>{erro}</Text> : null}
     <BotaoPrimario titulo="Salvar passeio" carregando={ocupado} desabilitado={bloqueado || erroImagem || passeio.status === 'gravando'} onPress={() => { void salvar(); }} />
     <Text style={s.texto}>Só salvamos foto e anotação ao tocar em Salvar passeio. Se sair agora, o trajeto pausado continua guardado.</Text>
-  </ScrollView>;
+  </ScrollView>
+  </View>;
 }
 const s = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background }, titulo: { ...typography.h3, color: colors.black },

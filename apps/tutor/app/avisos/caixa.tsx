@@ -104,21 +104,21 @@ export default function CaixaAvisos() {
 
   return (
     <View style={estilos.tela}>
-      <HeroiOnda
+      <HeroiOnda icone="sino"
         subtitulo={carregando ? 'Consultando avisos' : erro ? 'Consulta indisponível' : naoLidos === 0 ? 'Tudo lido' : naoLidos === 1 ? '1 novo' : `${naoLidos} novos`}
         titulo="Avisos"
-        altura={196}
-      >
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Escolher quais avisos receber"
-          onPress={() => router.push('/avisos')}
-          hitSlop={8}
-          style={({ pressed }) => [estilos.engrenagem, pressed && { opacity: 0.6 }]}
-        >
-          <Icone nome="engrenagem" size={22} espessura={1.9} />
-        </Pressable>
-      </HeroiOnda>
+        direita={
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Escolher quais avisos receber"
+            onPress={() => router.push('/avisos')}
+            hitSlop={8}
+            style={({ pressed }) => [estilos.engrenagem, pressed && { opacity: 0.6 }]}
+          >
+            <Icone nome="engrenagem" size={22} espessura={1.9} />
+          </Pressable>
+        }
+      />
 
       <ScrollView contentContainerStyle={estilos.conteudo} showsVerticalScrollIndicator={false}>
         {carregando ? (
@@ -130,7 +130,7 @@ export default function CaixaAvisos() {
         ) : (
           grupos.map((g) => (
             <View key={g.titulo} style={estilos.grupo}>
-              <SecaoRotulo texto={g.titulo.toUpperCase()} />
+              <SecaoRotulo texto={g.titulo} />
               <View style={estilos.listaGrupo}>
                 {g.itens.map((aviso, i) => <ItemAviso key={aviso.id} aviso={aviso} indice={i} abrindo={abrindo} onAbrir={handleAbrir} />)}
               </View>
@@ -168,9 +168,6 @@ const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1, minWidth: 0 },
   engrenagem: {
-    position: 'absolute',
-    right: 24,
-    top: 56,
     width: 46,
     height: 46,
     borderRadius: 23,
@@ -182,13 +179,13 @@ const estilos = StyleSheet.create({
   carregando: { marginTop: 32 },
   vazio: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 21, color: colors.textMuted, textAlign: 'center', marginTop: 24 },
   grupo: { gap: 8 },
-  listaGrupo: { backgroundColor: colors.surface, borderRadius: 22, paddingHorizontal: 14 },
+  listaGrupo: { backgroundColor: colors.surface, borderRadius: 24, paddingHorizontal: 14 },
   aviso: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
   divisor: { borderTopWidth: 1, borderTopColor: colors.border },
   icone: { width: 40, height: 40, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   titulo: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },
   corpo: { fontFamily: fontFamily.regular, fontSize: 13, color: colors.textMuted },
   lado: { alignItems: 'flex-end', gap: 8, alignSelf: 'stretch', justifyContent: 'center' },
-  hora: { fontFamily: fontFamily.medium, fontSize: 12, color: colors.textMuted },
+  hora: { fontFamily: fontFamily.medium, fontSize: 13, color: colors.textMuted },
   ponto: { width: 10, height: 10, borderRadius: 5, backgroundColor: '#D93B5A' },
 });

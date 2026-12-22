@@ -68,7 +68,7 @@ export default function RevisarVacinas() {
 
   return (
     <KeyboardAvoidingView style={estilos.tela} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <HeroiOnda subtitulo={pet ? `Cartão do ${pet.nome}` : 'Cartão de vacina'} titulo="Revisar vacinas lidas" altura={196} />
+      <HeroiOnda icone="vacina" subtitulo={pet ? `Cartão do ${pet.nome}` : 'Cartão de vacina'} titulo="Revisar vacinas lidas" />
       <ScrollView contentContainerStyle={estilos.conteudo} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         {!leitura ? (
           <Text style={estilos.texto}>A leitura não está mais disponível. Fotografe o cartão de novo.</Text>
@@ -190,16 +190,16 @@ const estilos = StyleSheet.create({
   checkMarcado: { backgroundColor: colors.black, borderColor: colors.black },
   nome: { flex: 1, fontFamily: fontFamily.bold, fontSize: 16, color: colors.black, paddingVertical: 4 },
   conferir: {
-    fontFamily: fontFamily.bold, fontSize: 11, color: colors.warningText, backgroundColor: colors.warningSurface,
+    fontFamily: fontFamily.bold, fontSize: 13, color: colors.warningText, backgroundColor: colors.warningSurface,
     borderRadius: 999, overflow: 'hidden', paddingHorizontal: 9, paddingVertical: 3,
   },
   campos: { flexDirection: 'row', gap: 8 },
   campo: { flex: 1, backgroundColor: colors.white, borderRadius: 16, paddingHorizontal: 10, paddingVertical: 6 },
-  rotulo: { fontFamily: fontFamily.semiBold, fontSize: 11, color: colors.healthText },
+  rotulo: { fontFamily: fontFamily.semiBold, fontSize: 13, color: colors.healthText },
   valor: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.black, paddingVertical: 2 },
-  nota: { fontFamily: fontFamily.regular, fontSize: 12, color: colors.textMuted, paddingHorizontal: 4 },
+  nota: { fontFamily: fontFamily.regular, fontSize: 13, color: colors.textMuted, paddingHorizontal: 4 },
   grupo: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black, marginTop: 4 },
-  jaCadastrada: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.surface, borderRadius: 18, paddingVertical: 12, paddingHorizontal: 14 },
+  jaCadastrada: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.surface, borderRadius: 24, paddingVertical: 12, paddingHorizontal: 14 },
   jaTexto: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.textMuted },
   erro: { fontFamily: fontFamily.medium, fontSize: 13, color: colors.danger },
   rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28 },

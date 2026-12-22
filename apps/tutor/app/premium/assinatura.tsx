@@ -44,7 +44,7 @@ function Consulta({ tutorId }: { tutorId: string }) {
   const resumo = contrato ? resumoAssinatura(contrato) : null;
   const premium = dados?.plano === 'premium';
   return <ScrollView style={s.tela} contentContainerStyle={s.rolagem}>
-    <HeroiOnda titulo="Minha assinatura" />
+    <HeroiOnda icone="coroa" tema="roxo" titulo="Minha assinatura" />
     <View style={s.corpo}>
       {erro ? <>
         <Text accessibilityRole="alert" style={s.texto}>Não foi possível consultar sua assinatura. Confira a conexão e tente novamente.</Text>

@@ -92,21 +92,21 @@ function Historico({ tutorId }: { tutorId: string }) {
     style={s.tela} contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: insets.bottom + spacing.xl, gap: spacing.md }}
     keyboardShouldPersistTaps="handled" data={carregando ? [] : lista} keyExtractor={(p) => p.id}
     ListHeaderComponent={<View style={s.cabecalho}>
-      <View style={s.cabecalhoLargo}><HeroiOnda titulo="Histórico" subtitulo="Passeios" /></View>
+      <View style={s.cabecalhoLargo}><HeroiOnda icone="relogio" titulo="Histórico" subtitulo="Passeios" /></View>
       <Text style={s.texto}>Passeios concluídos salvos ou recuperados neste aparelho. Para atualizar com a nuvem, use Sincronizar na tela Passeios. A semana começa na segunda-feira; as datas seguem o horário do aparelho.</Text>
       <Text style={s.texto}>{plano.carregando ? 'Consultando seu plano…' : premium ? 'Histórico completo disponível nesta conta Premium.' : 'Plano grátis: últimos 30 dias, incluindo hoje. Os passeios antigos continuam salvos; a lista e os totais respeitam esse limite.'}</Text>
       {plano.erro ? <Pressable accessibilityRole="button" onPress={plano.recarregar} style={s.acao}><Text style={s.link}>Não foi possível consultar o plano. Tentar novamente</Text></Pressable> : null}
       {estado.erro ? <Text accessibilityRole="alert" style={s.erro}>{estado.erro}</Text> : null}
       {estado.erro && estado.carregando ? <BotaoPrimario titulo="Tentar carregar histórico novamente" onPress={() => { void gravador.carregar(); }} /> : null}
       {carregando ? <ActivityIndicator accessibilityLabel="Carregando histórico" /> : <>
-        <SecaoRotulo texto="FILTRAR POR PET" />
+        <SecaoRotulo texto="Filtrar por pet" />
         <View style={s.opcoes}>
           <Pressable accessibilityRole="radio" accessibilityState={{ checked: filtroPet === null }} onPress={() => setPetId(null)} style={[s.opcao, filtroPet === null && s.selecionado]}><Text style={s.texto}>Todos os pets</Text></Pressable>
           {pets.map(([id, nome]) => <Pressable key={id} accessibilityRole="radio" accessibilityState={{ checked: filtroPet === id }} onPress={() => setPetId(id)} style={[s.opcao, filtroPet === id && s.selecionado]}><Text style={s.texto}>{nome}</Text></Pressable>)}
         </View>
         <Numeros itens={[
-          { rotulo: 'ESTA SEMANA', valor: `${km(semana.distanciaM)} km`, sub: `${formatarTempoPasseio(semana.duracaoMs)} · ${semana.quantidade} passeios` },
-          { rotulo: 'ESTE MÊS', valor: `${km(mes.distanciaM)} km`, sub: `${formatarTempoPasseio(mes.duracaoMs)} · ${mes.quantidade} passeios` },
+          { rotulo: 'Esta semana', valor: `${km(semana.distanciaM)} km`, sub: `${formatarTempoPasseio(semana.duracaoMs)} · ${semana.quantidade} passeios` },
+          { rotulo: 'Este mês', valor: `${km(mes.distanciaM)} km`, sub: `${formatarTempoPasseio(mes.duracaoMs)} · ${mes.quantidade} passeios` },
         ]} />
       </>}
       <View style={s.card}>
@@ -125,7 +125,7 @@ function Historico({ tutorId }: { tutorId: string }) {
         {erroMeta && carregandoMeta ? <Pressable accessibilityRole="button" onPress={() => setTentativaMeta((n) => n + 1)} style={s.acao}><Text style={s.link}>Tentar carregar meta novamente</Text></Pressable> : null}
         {avisoMeta ? <Text accessibilityLiveRegion="polite" style={s.link}>{avisoMeta}</Text> : null}
       </View>
-      <SecaoRotulo texto="PASSEIOS CONCLUÍDOS" />
+      <SecaoRotulo texto="Passeios concluídos" />
       <View style={s.opcoes}>{(['semana', 'mes', 'todos'] as PeriodoHistorico[]).map((valor) => <Pressable key={valor} accessibilityRole="radio" accessibilityState={{ checked: periodo === valor }} onPress={() => setPeriodo(valor)} style={[s.opcao, periodo === valor && s.selecionado]}><Text style={s.texto}>{valor === 'semana' ? 'Semana' : valor === 'mes' ? 'Mês' : 'Todos'}</Text></Pressable>)}</View>
     </View>}
     ListEmptyComponent={!carregando ? <Text style={s.texto}>Nenhum passeio concluído neste período e filtro.</Text> : undefined}
@@ -148,7 +148,7 @@ const s = StyleSheet.create({
   texto: { ...typography.small, color: colors.textMuted }, titulo: { fontFamily: typography.h3.fontFamily, fontSize: 16, color: colors.black },
   link: { ...typography.bodyMedium, color: colors.primaryDeep },
   erro: { ...typography.body, color: colors.danger }, acao: { minHeight: 48, justifyContent: 'center' },
-  card: { padding: 16, backgroundColor: colors.surface, borderRadius: 22, gap: spacing.sm },
+  card: { padding: 16, backgroundColor: colors.surface, borderRadius: 24, gap: spacing.sm },
   opcoes: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   opcao: { minHeight: 40, justifyContent: 'center', paddingHorizontal: 14, backgroundColor: colors.surface, borderRadius: radius.pill },
   selecionado: { backgroundColor: colors.primarySurface },

@@ -91,14 +91,14 @@ export default function AlertaPerdido() {
         <BotaoPrimario titulo="Vi este pet" onPress={() => router.push(`/alerta/${alerta.id}/visto`)} />
         <View style={estilos.acoes}>
           {telefone ? (
-            <Tocavel accessibilityRole="button" onPress={() => Linking.openURL(`tel:${telefone}`)} style={estilos.acao}>
+            <Tocavel accessibilityRole="button" onPress={() => Linking.openURL(`tel:${telefone}`)} estiloExterno={estilos.celula} style={estilos.acao}>
               <Text style={estilos.acaoTexto}>Ligar para o tutor</Text>
             </Tocavel>
           ) : null}
           <Tocavel
             accessibilityRole="button"
             onPress={() => Share.share({ message: `${alerta.pet.nome} está perdido e sumiu ${haQuanto(alerta.visto_em)} perto daqui. Se vir, avise pelo PetLive.` })}
-            style={estilos.acao}
+            estiloExterno={estilos.celula} style={estilos.acao}
           >
             <Text style={estilos.acaoTexto}>Compartilhar</Text>
           </Tocavel>
@@ -121,15 +121,16 @@ const estilos = StyleSheet.create({
   voltarTopo: { position: 'absolute', left: 24, top: 52, width: 46, height: 46, borderRadius: 23, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', transform: [{ scaleX: -1 }] },
   nome: { fontFamily: fontFamily.bold, fontSize: 34, letterSpacing: -1, color: colors.black, paddingHorizontal: 24, marginTop: 8 },
   sub: { fontFamily: fontFamily.regular, fontSize: 14, color: colors.textMuted, paddingHorizontal: 24 },
-  info: { marginHorizontal: 24, backgroundColor: colors.surface, borderRadius: 22, padding: 16, gap: 6, marginTop: 6 },
+  info: { marginHorizontal: 24, backgroundColor: colors.surface, borderRadius: 24, padding: 16, gap: 6, marginTop: 6 },
   infoForte: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },
   recado: { fontFamily: fontFamily.regular, fontSize: 15, lineHeight: 21, color: colors.black },
-  aviso: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 17, color: colors.textMuted, paddingHorizontal: 28, marginTop: 4 },
+  aviso: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted, paddingHorizontal: 28, marginTop: 4 },
   texto: { fontFamily: fontFamily.regular, fontSize: 14, color: colors.textMuted, textAlign: 'center' },
   fimTitulo: { fontFamily: fontFamily.bold, fontSize: 20, color: colors.black, textAlign: 'center' },
   voltar: { alignSelf: 'stretch', marginTop: 16 },
   rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28, gap: 10 },
   acoes: { flexDirection: 'row', gap: 10 },
-  acao: { flex: 1, height: 48, borderRadius: 24, borderWidth: 1.5, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
+  celula: { flex: 1, minWidth: 0 },
+  acao: { height: 48, borderRadius: 24, borderWidth: 1.5, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
   acaoTexto: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.black },
 });

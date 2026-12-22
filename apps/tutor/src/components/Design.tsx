@@ -1,12 +1,13 @@
-import { Children, Fragment, isValidElement, useId, useState, type ReactNode } from 'react';
+import { Children, Fragment, isValidElement, type ReactNode } from 'react';
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Defs, Ellipse, G, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { colors } from '../theme/colors';
+import { shadow } from '../theme/tokens';
 import { fontFamily } from '../theme/typography';
 import { Tocavel } from './Animacoes';
 import { BotaoPrimario } from './BotaoPrimario';
 import { Icone, type NomeIcone } from './Icone';
+import { OndaTopo } from './OndaTopo';
 
 /**
  * Kit do redesenho (canvas "Redesenho do app PetLive"): blocos de lista,
@@ -30,53 +31,14 @@ export const TONS = {
 export type Tom = keyof typeof TONS;
 
 /**
- * Topo azul da marca (Início e Pet): degradê nos tons do logo, uma pata
- * grande e suave à direita e duas ondas na base que se fundem com o fundo
- * da tela, como as do ícone do app.
+ * Topo azul da marca (abas e perfil do pet): a mesma faixa com ondas das
+ * outras telas, com o conteúdo livre.
  */
 export function HeroiMarca({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
-  const id = useId().replace(/:/g, '');
-  const [tam, setTam] = useState({ l: 0, a: 0 });
-  const { l, a } = tam;
-
+  const insets = useSafeAreaInsets();
   return (
-    <View
-      style={[estilos.heroi, style]}
-      onLayout={(e) => setTam({ l: e.nativeEvent.layout.width, a: e.nativeEvent.layout.height })}
-    >
-      {l > 0 ? (
-        <Svg width={l} height={a} style={StyleSheet.absoluteFill} pointerEvents="none" aria-hidden>
-          <Defs>
-            <LinearGradient id={`g${id}`} x1="0.2" y1="0" x2="0.8" y2="1">
-              <Stop offset="0" stopColor="#B9E3FC" />
-              <Stop offset="0.5" stopColor="#8FD0F8" />
-              <Stop offset="1" stopColor="#6CBFF3" />
-            </LinearGradient>
-            <RadialGradient id={`r${id}`} cx="0.12" cy="0" r="0.6">
-              <Stop offset="0" stopColor="#DDF2FF" stopOpacity={1} />
-              <Stop offset="1" stopColor="#DDF2FF" stopOpacity={0} />
-            </RadialGradient>
-          </Defs>
-          <Rect width={l} height={a} fill={`url(#g${id})`} />
-          <Rect width={l} height={a} fill={`url(#r${id})`} />
-          {/* Pata: 180 px a partir de 44 px do topo, saindo um pouco pela direita. */}
-          <G transform={`translate(${l - 140} 44) scale(7.5)`}>
-            <Ellipse cx={7} cy={8} rx={2} ry={2.6} fill={colors.white} fillOpacity={0.28} />
-            <Ellipse cx={12} cy={5.6} rx={2} ry={2.6} fill={colors.white} fillOpacity={0.28} />
-            <Ellipse cx={17} cy={8} rx={2} ry={2.6} fill={colors.white} fillOpacity={0.28} />
-            <Ellipse cx={4} cy={13} rx={1.8} ry={2.3} fill={colors.white} fillOpacity={0.28} />
-            <Path
-              d="M12 11c-3.4 0-6 3.6-6 6.2 0 2 1.6 2.8 3.2 2.8 1.2 0 1.8-.6 2.8-.6s1.6.6 2.8.6c1.6 0 3.2-.8 3.2-2.8C18 14.6 15.4 11 12 11z"
-              fill={colors.white}
-              fillOpacity={0.28}
-            />
-          </G>
-          <G transform={`translate(0 ${a - 40}) scale(${l / 390} 1)`}>
-            <Path d="M0 22C70 6 150 8 220 20S340 30 390 10V40H0Z" fill={colors.white} fillOpacity={0.35} />
-            <Path d="M0 30C60 18 130 18 200 28S330 38 390 22V40H0Z" fill={colors.background} />
-          </G>
-        </Svg>
-      ) : null}
+    <View style={[estilos.heroi, { paddingTop: Math.max(insets.top, 40) + 8 }, style]}>
+      <OndaTopo />
       {children}
     </View>
   );
@@ -91,9 +53,9 @@ export function Etiqueta({ texto, tom = 'neutro' }: { texto: string; tom?: Tom }
   );
 }
 
-/** Rótulo de seção em caixa alta ("PARA O THOR"). */
+/** Título de uma seção da tela ("Para o Thor"). */
 export function SecaoRotulo({ texto }: { texto: string }) {
-  return <Text style={estilos.secao} accessibilityRole="header">{texto.toUpperCase()}</Text>;
+  return <Text style={estilos.secao} accessibilityRole="header">{texto}</Text>;
 }
 
 /** Ícone num quadrado de canto arredondado, com o fundo do tom. */
@@ -144,7 +106,7 @@ export function Linha({ titulo, sub, icone, tom, marcado, direita, onPress, rotu
           {marcado ? <Icone nome="check" size={16} cor={colors.white} espessura={3} /> : null}
         </View>
       )}
-      {esquerda ?? (icone ? <IconeTom nome={icone} tom={tom} /> : null)}
+      {esquerda ?? (icone ? <Icone nome={icone} size={26} cor={TONS[tom ?? 'azul'].texto} /> : null)}
       <View style={estilos.flex}>
         <Text style={[estilos.linhaTitulo, marcado && estilos.linhaFeita]} numberOfLines={2}>{titulo}</Text>
         {sub ? <Text style={estilos.linhaSub} numberOfLines={2}>{sub}</Text> : null}
@@ -186,7 +148,18 @@ export function BotaoLinha({ texto, onPress, desabilitado }: { texto: string; on
   );
 }
 
-/** Aviso colorido com uma ação opcional ("Vermífugo atrasado · Resolver"). */
+const ICONE_AVISO: Record<Tom, NomeIcone> = {
+  saude: 'coracao',
+  dia: 'check',
+  azul: 'sino',
+  roxo: 'coroa',
+  atencao: 'alerta',
+  ok: 'check',
+  perigo: 'alerta',
+  neutro: 'cadeado',
+};
+
+/** Aviso colorido com ícone e uma ação opcional ("Vermífugo atrasado · Resolver"). */
 export function Aviso({
   titulo,
   sub,
@@ -201,7 +174,8 @@ export function Aviso({
   onAcao?: () => void;
 }) {
   return (
-    <View style={[estilos.aviso, { backgroundColor: TONS[tom].fundo }]}>
+    <View style={[estilos.aviso, { backgroundColor: tom === 'neutro' ? colors.disabled : TONS[tom].fundo }]}>
+      <Icone nome={ICONE_AVISO[tom]} size={24} cor={TONS[tom].texto} />
       <View style={estilos.flex}>
         <Text style={[estilos.avisoTitulo, { color: TONS[tom].texto }]}>{titulo}</Text>
         {sub ? <Text style={[estilos.avisoSub, { color: TONS[tom].texto }]}>{sub}</Text> : null}
@@ -232,7 +206,7 @@ export function Destaque({
 }) {
   const corpo = (
     <>
-      {rotulo ? <Text style={[estilos.destaqueRotulo, escuro && { color: colors.primary }]}>{rotulo.toUpperCase()}</Text> : null}
+      {rotulo ? <Text style={[estilos.destaqueRotulo, escuro && { color: colors.primary }]}>{rotulo}</Text> : null}
       <View style={estilos.destaqueLinha}>
         <Text style={[estilos.destaqueValor, escuro && { color: colors.white }]}>{valor}</Text>
         {etiqueta ? <Etiqueta texto={etiqueta.texto} tom={etiqueta.tom} /> : null}
@@ -277,11 +251,11 @@ export function Numeros({
           </>
         );
         return n.onPress ? (
-          <Tocavel key={n.rotulo} accessibilityRole="button" accessibilityLabel={`${n.rotulo}: ${n.valor}`} onPress={n.onPress} style={estilos.numero}>
+          <Tocavel key={n.rotulo} accessibilityRole="button" accessibilityLabel={`${n.rotulo}: ${n.valor}`} onPress={n.onPress} estiloExterno={estilos.numeroCelula} style={[estilos.numero, estilos.flex]}>
             {corpo}
           </Tocavel>
         ) : (
-          <View key={n.rotulo} style={estilos.numero}>{corpo}</View>
+          <View key={n.rotulo} style={[estilos.numeroCelula, estilos.numero]}>{corpo}</View>
         );
       })}
     </View>
@@ -378,61 +352,62 @@ export function Apoio({ texto }: { texto: string }) {
 
 const estilos = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
-  heroi: { overflow: 'hidden', paddingTop: 56, paddingHorizontal: 20, paddingBottom: 46 },
+  heroi: { overflow: 'hidden', paddingHorizontal: 20, paddingBottom: 54 },
   etiqueta: {
     alignSelf: 'center',
     fontFamily: fontFamily.bold,
-    fontSize: 12,
-    lineHeight: 16,
+    fontSize: 13,
+    lineHeight: 18,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 999,
     overflow: 'hidden',
   },
-  secao: { fontFamily: fontFamily.bold, fontSize: 13, letterSpacing: 0.3, color: colors.textMuted, marginTop: 6, marginLeft: 4 },
+  secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black, marginTop: 8 },
   iconeTom: { alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
-  lista: { backgroundColor: colors.surface, borderRadius: 22, paddingHorizontal: 16, paddingVertical: 4 },
+  lista: { backgroundColor: colors.surface, borderRadius: 24, paddingHorizontal: 16, paddingVertical: 4, ...shadow.card },
   divisoria: { height: 1, backgroundColor: colors.border },
-  linha: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 58, paddingVertical: 8 },
+  linha: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, paddingVertical: 12 },
   marca: {
     width: 28,
     height: 28,
     borderRadius: 14,
     borderWidth: 2,
-    borderColor: colors.borderStrong,
+    borderColor: '#6B7686',
     alignItems: 'center',
     justifyContent: 'center',
   },
   marcaFeita: { backgroundColor: colors.successText, borderColor: colors.successText },
-  linhaTitulo: { fontFamily: fontFamily.bold, fontSize: 15, lineHeight: 20, color: colors.black },
+  linhaTitulo: { fontFamily: fontFamily.bold, fontSize: 16, lineHeight: 22, color: colors.black },
   linhaFeita: { color: colors.textMuted, textDecorationLine: 'line-through' },
-  linhaSub: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted, marginTop: 1 },
-  textoFim: { fontFamily: fontFamily.bold, fontSize: 13, color: colors.textMuted },
-  botaoLinha: { height: 38, paddingHorizontal: 14, borderRadius: 19, backgroundColor: colors.black, justifyContent: 'center' },
-  botaoLinhaTexto: { fontFamily: fontFamily.bold, fontSize: 13, color: colors.white },
+  linhaSub: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: colors.textMuted, marginTop: 1 },
+  textoFim: { fontFamily: fontFamily.bold, fontSize: 15, lineHeight: 20, color: colors.black },
+  botaoLinha: { height: 44, paddingHorizontal: 16, borderRadius: 22, backgroundColor: colors.black, justifyContent: 'center' },
+  botaoLinhaTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.white },
   aviso: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 20, paddingVertical: 14, paddingHorizontal: 16 },
   avisoTitulo: { fontFamily: fontFamily.bold, fontSize: 15, lineHeight: 20 },
-  avisoSub: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, marginTop: 2 },
-  destaque: { backgroundColor: colors.surface, borderRadius: 24, padding: 18, gap: 10 },
-  destaqueRotulo: { fontFamily: fontFamily.bold, fontSize: 12, color: colors.primaryDeep, letterSpacing: 0.3 },
+  avisoSub: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, marginTop: 2 },
+  destaque: { backgroundColor: colors.primarySurface, borderRadius: 24, padding: 18, gap: 8 },
+  destaqueRotulo: { fontFamily: fontFamily.bold, fontSize: 14, lineHeight: 20, color: colors.primaryDeep },
   destaqueLinha: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
-  destaqueValor: { flex: 1, fontFamily: fontFamily.extraBold, fontSize: 22, lineHeight: 28, color: colors.black },
-  barra: { height: 10, borderRadius: 5, backgroundColor: colors.border, overflow: 'hidden' },
-  barraCheia: { height: 10, borderRadius: 5, backgroundColor: colors.black },
-  destaqueSub: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted },
+  destaqueValor: { flex: 1, fontFamily: fontFamily.extraBold, fontSize: 28, lineHeight: 34, letterSpacing: -0.6, color: colors.black },
+  barra: { height: 10, borderRadius: 5, backgroundColor: colors.white, overflow: 'hidden' },
+  barraCheia: { height: 10, borderRadius: 5, backgroundColor: colors.primaryDeep },
+  destaqueSub: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: colors.textMuted },
   numeros: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  numero: { flexBasis: '47%', flexGrow: 1, backgroundColor: colors.surface, borderRadius: 20, paddingVertical: 14, paddingHorizontal: 16, gap: 4 },
-  numeroRotulo: { fontFamily: fontFamily.semiBold, fontSize: 12, color: colors.textMuted },
-  numeroValor: { fontFamily: fontFamily.extraBold, fontSize: 20, color: colors.black },
-  numeroSub: { fontFamily: fontFamily.semiBold, fontSize: 12, color: colors.textMuted },
+  numeroCelula: { flexBasis: '46%', flexGrow: 1 },
+  numero: { backgroundColor: colors.surface, borderRadius: 24, padding: 16, gap: 2, ...shadow.card },
+  numeroRotulo: { fontFamily: fontFamily.semiBold, fontSize: 13, color: colors.textMuted },
+  numeroValor: { fontFamily: fontFamily.extraBold, fontSize: 22, lineHeight: 28, color: colors.black },
+  numeroSub: { fontFamily: fontFamily.semiBold, fontSize: 13, color: colors.textMuted },
   pilulasBloco: { gap: 8 },
-  campoRotulo: { fontFamily: fontFamily.bold, fontSize: 13, color: colors.textMuted },
+  campoRotulo: { fontFamily: fontFamily.bold, fontSize: 14, lineHeight: 20, color: colors.black },
   pilulas: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   pilula: {
     height: 44,
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
     borderRadius: 22,
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderColor: colors.borderStrong,
     backgroundColor: colors.surface,
     alignItems: 'center',
@@ -452,6 +427,6 @@ const estilos = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: colors.border,
   },
-  rodapeNota: { fontFamily: fontFamily.regular, fontSize: 12, color: colors.textMuted, textAlign: 'center' },
-  apoio: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 21, color: colors.textMuted },
+  rodapeNota: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted, textAlign: 'center' },
+  apoio: { fontFamily: fontFamily.regular, fontSize: 15, lineHeight: 22, color: colors.textMuted },
 });

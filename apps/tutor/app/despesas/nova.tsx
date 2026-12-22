@@ -133,7 +133,7 @@ export default function TelaNovaDespesa() {
 
   return (
     <KeyboardAvoidingView style={estilos.tela} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <HeroiOnda subtitulo="Despesas" titulo={id ? 'Editar despesa' : 'Nova despesa'} altura={200} />
+      <HeroiOnda icone="carteira" subtitulo="Despesas" titulo={id ? 'Editar despesa' : 'Nova despesa'} />
       <ScrollView style={estilos.flex} contentContainerStyle={estilos.conteudo} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <View style={estilos.chips}>
           {CATEGORIAS.map((c) => (
@@ -212,10 +212,10 @@ const estilos = StyleSheet.create({
   chip: { paddingVertical: 9, paddingHorizontal: 16, borderRadius: 999, borderWidth: 1.5, borderColor: '#E1E6EE', backgroundColor: colors.white },
   chipTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.black },
   chipTextoAtivo: { color: colors.white },
-  valor: { backgroundColor: colors.surface, borderRadius: 22, paddingVertical: 14, paddingHorizontal: 20 },
-  valorRotulo: { fontFamily: fontFamily.semiBold, fontSize: 12, color: '#566070' },
+  valor: { backgroundColor: colors.surface, borderRadius: 24, paddingVertical: 14, paddingHorizontal: 20 },
+  valorRotulo: { fontFamily: fontFamily.semiBold, fontSize: 13, color: '#566070' },
   valorTexto: { fontFamily: fontFamily.bold, fontSize: 40, letterSpacing: -1, color: colors.black, paddingVertical: 2 },
-  campoPets: { backgroundColor: colors.surface, borderRadius: 22, paddingVertical: 12, paddingHorizontal: 16, gap: 8 },
+  campoPets: { backgroundColor: colors.surface, borderRadius: 24, paddingVertical: 12, paddingHorizontal: 16, gap: 8 },
   chipPet: { paddingVertical: 8, paddingHorizontal: 14, borderRadius: 999, backgroundColor: colors.white },
   chipPetAtivo: { backgroundColor: colors.black },
   recibo: { flexDirection: 'row', alignItems: 'center', gap: 16 },

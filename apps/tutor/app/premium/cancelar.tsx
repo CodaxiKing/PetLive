@@ -51,7 +51,7 @@ export default function CancelarAssinatura() {
   if (feito) {
     return (
       <View style={s.tela}>
-        <HeroiOnda titulo="Cancelamento agendado" semVoltar />
+        <HeroiOnda icone="coroa" tema="roxo" titulo="Cancelamento agendado" semVoltar />
         <View style={s.conteudo}>
           <View style={s.cartaoEscuro}>
             <Text style={s.escuroRotulo}>Seu Premium continua até</Text>
@@ -69,7 +69,7 @@ export default function CancelarAssinatura() {
 
   return (
     <View style={s.tela}>
-      <HeroiOnda titulo="Cancelar assinatura" />
+      <HeroiOnda icone="coroa" tema="roxo" titulo="Cancelar assinatura" />
       {!dados ? (
         <View style={s.centro}>{erro ? <Text style={s.texto}>{erro}</Text> : <ActivityIndicator color={colors.primaryDeep} />}</View>
       ) : !podeCancelar(dados) ? (
@@ -132,7 +132,7 @@ const s = StyleSheet.create({
   escuroRotulo: { fontFamily: fontFamily.bold, fontSize: 14, color: '#F2C14E' },
   escuroData: { fontFamily: fontFamily.bold, fontSize: 30, letterSpacing: -0.8, color: colors.white },
   escuroTexto: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: 'rgba(255,255,255,0.75)' },
-  secao: { fontFamily: fontFamily.bold, fontSize: 13, letterSpacing: 0.3, textTransform: 'uppercase', color: colors.textMuted, marginTop: 6, marginLeft: 4 },
+  secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black, marginTop: 8 },
   lista: { backgroundColor: colors.surface, borderRadius: 22 },
   item: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingVertical: 14 },
   divisor: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },

@@ -7,7 +7,7 @@ import { File, Paths } from 'expo-file-system';
 import { useAuth } from '../../src/auth/AuthProvider';
 import { CADASTRO_ONG_VAZIO, dadosCadastroOng, enviarDocumentoOng, obterCadastroOng, salvarCadastroOng, TIPOS_DOCUMENTO, type CadastroOng, type DadosCadastroOng, type TipoDocumentoOng } from '../../src/adocao/cadastroOng';
 import { BotaoPrimario } from '../../src/components/BotaoPrimario';
-import { CabecalhoTela } from '../../src/components/CabecalhoTela';
+import { HeroiOnda } from '../../src/components/HeroiOnda';
 import { colors } from '../../src/theme/colors';
 import { typography } from '../../src/theme/typography';
 import { textoDeErro } from '../../src/lib/erros';
@@ -17,7 +17,7 @@ export default function CadastroDaOng(){
  const {user,carregando}=useAuth();const {id}=useLocalSearchParams<{id?:string}>();
  if(carregando)return <ActivityIndicator accessibilityLabel="Carregando conta"/>;
  if(!user)return <Redirect href="/welcome"/>;
- if(id!==undefined&&(typeof id!=='string'||!/^[0-9a-f-]{36}$/i.test(id)))return <View><CabecalhoTela titulo="Cadastro da ONG"/><Text>Link inválido. Volte aos cadastros.</Text></View>;
+ if(id!==undefined&&(typeof id!=='string'||!/^[0-9a-f-]{36}$/i.test(id)))return <View><HeroiOnda icone="predio" titulo="Cadastro da ONG"/><Text style={[s.texto,{paddingHorizontal:24}]}>Link inválido. Volte aos cadastros.</Text></View>;
  return <Formulario key={`${user.id}:${id??'novo'}`} tutor={user.id} inicial={id}/>;
 }
 function Formulario({tutor,inicial}:{tutor:string;inicial?:string}){
@@ -51,8 +51,8 @@ function Formulario({tutor,inicial}:{tutor:string;inicial?:string}){
   finally{try{if(uri&&uri.startsWith(Paths.cache.uri))new File(uri).delete();}catch{/* Cache será limpo pelo sistema. */}if(req===epoca.current){trava.current=false;setOcupado(false);}}
  }
  function campo(k:Exclude<keyof DadosCadastroOng,'documentos'>,rotulo:string,max:number){return <View style={s.grupo}><Text style={s.rotulo}>{rotulo}</Text><TextInput accessibilityLabel={rotulo} value={dados[k]} editable={!ocupado&&!enviado} maxLength={max} autoCapitalize={k==='cnpj'?'characters':k==='email'?'none':'words'} keyboardType={k==='email'?'email-address':k==='telefone'?'phone-pad':'default'} autoCorrect={false} onChangeText={v=>alterar(k,v)} style={s.campo}/></View>;}
- if(inicial&&!versao)return <View style={s.tela}><CabecalhoTela titulo="Cadastro da ONG"/><View style={s.conteudo}><Text accessibilityRole={erro?'alert':undefined} style={s.texto}>{erro??'Carregando cadastro…'}</Text><BotaoPrimario titulo="Atualizar" carregando={ocupado} onPress={()=>{void carregar();}}/></View></View>;
- return <KeyboardAvoidingView style={s.tela} behavior={Platform.OS==='ios'?'padding':undefined}><CabecalhoTela titulo="Cadastro da ONG"/><ScrollView contentContainerStyle={s.conteudo} keyboardShouldPersistTaps="handled">
+ if(inicial&&!versao)return <View style={s.tela}><HeroiOnda icone="predio" titulo="Cadastro da ONG"/><View style={s.conteudo}><Text accessibilityRole={erro?'alert':undefined} style={s.texto}>{erro??'Carregando cadastro…'}</Text><BotaoPrimario titulo="Atualizar" carregando={ocupado} onPress={()=>{void carregar();}}/></View></View>;
+ return <KeyboardAvoidingView style={s.tela} behavior={Platform.OS==='ios'?'padding':undefined}><HeroiOnda icone="predio" titulo="Cadastro da ONG"/><ScrollView contentContainerStyle={s.conteudo} keyboardShouldPersistTaps="handled">
   <Text style={s.texto}>{enviado?`Situação: ${nomes[registro?.ong_status??'pendente']??'Em análise'}. Dados e documentos enviados não podem ser alterados por este formulário.`:'Preencha os dados e salve um rascunho. Depois anexe os três documentos e envie para análise. Validar o CNPJ não confirma a existência ou aprovação da ONG.'}</Text>
   {registro?.correcao_motivo && !enviado ? <View style={s.grupo}><Text style={s.rotulo}>Correções solicitadas</Text><Text style={s.texto}>{registro.correcao_motivo}</Text><Text style={s.texto}>Revise os dados e documentos e envie novamente para análise. A ONG continua sem aprovação até a nova decisão.</Text></View> : null}
   {campo('cnpj','CNPJ (aceita letras e números)',18)}{campo('nome','Nome da organização',100)}{campo('cidade','Cidade',80)}{campo('bairro','Bairro',80)}{campo('responsavel_nome','Nome do responsável',100)}{campo('email','E-mail de contato',254)}{campo('telefone','Telefone com DDD',20)}

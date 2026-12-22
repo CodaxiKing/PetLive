@@ -37,7 +37,7 @@ export function SugestoesRaca({ especie, busca, onSelecionar }: {
 
 const estilos = StyleSheet.create({
   caixa: { marginBottom: 16, gap: 8 },
-  ajuda: { fontFamily: fontFamily.regular, color: colors.text, fontSize: 12 },
+  ajuda: { fontFamily: fontFamily.regular, color: colors.text, fontSize: 13 },
   lista: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { backgroundColor: colors.primarySurface, borderRadius: 22, minHeight: 44, paddingHorizontal: 14, paddingVertical: 12, justifyContent: 'center' },
   nome: { fontFamily: fontFamily.medium, fontSize: 13, color: colors.black },

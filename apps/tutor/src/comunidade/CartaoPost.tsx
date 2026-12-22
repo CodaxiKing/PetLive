@@ -31,7 +31,7 @@ export function CartaoPost({ post, foto, onCurtir, onMudou }: { post: Post; foto
   return (
     <View style={estilos.cartao}>
       <View style={estilos.topo}>
-        <Tocavel accessibilityRole="link" accessibilityLabel={`Perfil de ${post.pet}`} onPress={() => router.push(`/comunidade/pet/${post.pet_id}`)} style={estilos.autor}>
+        <Tocavel accessibilityRole="link" accessibilityLabel={`Perfil de ${post.pet}`} onPress={() => router.push(`/comunidade/pet/${post.pet_id}`)} estiloExterno={estilos.celula} style={estilos.autor}>
           <AvatarPet especie={post.especie} foto={post.pet_foto} size={38} />
           <View style={estilos.flex}>
             <Text style={estilos.pet} numberOfLines={1}>{post.pet}</Text>
@@ -60,12 +60,13 @@ export function CartaoPost({ post, foto, onCurtir, onMudou }: { post: Post; foto
 }
 
 const estilos = StyleSheet.create({
-  cartao: { backgroundColor: colors.surface, borderRadius: 22, padding: 12, gap: 10 },
+  cartao: { backgroundColor: colors.surface, borderRadius: 24, padding: 12, gap: 10 },
   topo: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  autor: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, minWidth: 0 },
+  celula: { flex: 1, minWidth: 0 },
+  autor: { flexDirection: 'row', alignItems: 'center', gap: 10, minWidth: 0 },
   flex: { flex: 1, minWidth: 0 },
   pet: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },
-  sub: { fontFamily: fontFamily.regular, fontSize: 12, color: colors.textMuted },
+  sub: { fontFamily: fontFamily.regular, fontSize: 13, color: colors.textMuted },
   mais: { paddingHorizontal: 8, paddingVertical: 4 },
   maisTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.textMuted, letterSpacing: 1 },
   foto: { width: '100%', aspectRatio: 1, borderRadius: 20 },

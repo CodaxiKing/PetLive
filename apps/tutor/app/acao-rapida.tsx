@@ -3,7 +3,7 @@ import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useAuth } from '../src/auth/AuthProvider';
 import { conferirAcao, guardarAcao, type AcaoRapida } from '../src/atalhos/acoes';
 import { BotaoPrimario } from '../src/components/BotaoPrimario';
-import { CabecalhoTela } from '../src/components/CabecalhoTela';
+import { HeroiOnda } from '../src/components/HeroiOnda';
 import { usePets } from '../src/pets/PetsProvider';
 import { colors } from '../src/theme/colors';
 import { typography } from '../src/theme/typography';
@@ -14,7 +14,7 @@ export default function TelaAcaoRapida() {
   const { user, carregando } = useAuth();
   if (carregando) return <ActivityIndicator accessibilityLabel="Carregando sua conta" />;
   if (!acao) return <Redirect href="/atalhos" />;
-  if (!user) return <View style={s.tela}><CabecalhoTela titulo="Atalho do PetLive" /><View style={s.conteudo}>
+  if (!user) return <View style={s.tela}><HeroiOnda icone="balanca" titulo="Atalho do PetLive" /><View style={s.conteudo}>
     <Text style={s.titulo}>Entre para continuar</Text><Text style={s.texto}>Acesse sua conta para {acao === 'sos' ? 'abrir o SOS' : acao === 'peso' ? 'registrar o peso do seu pet' : 'iniciar um passeio'}.</Text>
     <BotaoPrimario titulo="Entrar na minha conta" onPress={() => { guardarAcao(acao); router.push({ pathname: '/criar-conta', params: { modo: 'entrar' } }); }} />
   </View></View>;
@@ -25,7 +25,7 @@ function AcaoDaConta({ acao, tutorId }: { acao: AcaoRapida; tutorId: string }) {
   if (acao === 'sos') return <Redirect href="/sos" />;
   if (acao === 'passeio') return <Redirect href="/passeios" />;
   const meus = pets.filter((p) => p.tutor_id === tutorId && p.ativo && !p.em_memoria);
-  return <View style={s.tela}><CabecalhoTela titulo="Registrar peso" /><ScrollView contentContainerStyle={s.conteudo}>
+  return <View style={s.tela}><HeroiOnda icone="balanca" titulo="Registrar peso" /><ScrollView contentContainerStyle={s.conteudo}>
     <Text style={s.titulo}>Qual pet você vai pesar?</Text>
     {carregando ? <ActivityIndicator accessibilityLabel="Carregando pets" /> : erro ? <>
       <Text accessibilityRole="alert" style={s.texto}>{erro}</Text><BotaoPrimario titulo="Tentar carregar pets" onPress={() => { void recarregar(); }} />

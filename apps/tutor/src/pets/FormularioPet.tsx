@@ -1,7 +1,5 @@
 import type { ReactNode } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { router } from 'expo-router';
-import { ArrowLeft } from 'phosphor-react-native/src/icons/ArrowLeft';
 import { Camera } from 'phosphor-react-native/src/icons/Camera';
 import { Cat } from 'phosphor-react-native/src/icons/Cat';
 import { Dog } from 'phosphor-react-native/src/icons/Dog';
@@ -12,6 +10,7 @@ import { shadow } from '../theme/tokens';
 import { fontFamily } from '../theme/typography';
 import { pedirFoto, type AtivoFoto } from './CampoFoto';
 import type { Especie, PetForm } from './types';
+import { HeroiOnda } from '../components/HeroiOnda';
 import { SugestoesRaca } from './SugestoesRaca';
 
 const ESPECIES: { valor: Especie; rotulo: string }[] = [
@@ -83,30 +82,18 @@ export function FormularioPet({ form, onChange, titulo, passo, foto, onFoto, onV
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
     >
-      <View style={estilos.topo}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Voltar"
-          hitSlop={8}
-          onPress={onVoltar ?? (() => router.back())}
-          style={({ pressed }) => [estilos.voltar, pressed && { opacity: 0.7 }]}
-        >
-          <ArrowLeft size={22} color={colors.black} />
-        </Pressable>
+      <HeroiOnda icone="pata" titulo={titulo} onVoltar={onVoltar}>
         {passo ? (
-          <>
+          <View style={estilos.topo}>
             <View style={estilos.trilho} accessibilityLabel={`Passo ${passo} de 2`}>
               <View style={[estilos.progresso, { width: passo === 1 ? '50%' : '100%' }]} />
             </View>
             <Text style={estilos.passo}>{passo} de 2</Text>
-          </>
+          </View>
         ) : null}
-      </View>
+      </HeroiOnda>
 
       <View style={estilos.corpo}>
-        <Text style={estilos.titulo} accessibilityRole="header">
-          {titulo}
-        </Text>
         {subtitulo ? <Text style={estilos.subtitulo}>{subtitulo}</Text> : null}
 
         {mostrar1 && onFoto ? (
@@ -224,28 +211,12 @@ export function FormularioPet({ form, onChange, titulo, passo, foto, onFoto, onV
 const estilos = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   conteudo: { paddingBottom: 130 },
-  topo: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 24, paddingTop: 56, paddingBottom: 20 },
-  voltar: {
-    width: 46,
-    height: 46,
-    borderRadius: 23,
-    backgroundColor: colors.white,
-    alignItems: 'center',
-    justifyContent: 'center',
-    ...shadow.card,
-  },
-  trilho: { flex: 1, height: 6, borderRadius: 3, backgroundColor: colors.border, overflow: 'hidden' },
+  topo: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 14 },
+  trilho: { flex: 1, height: 6, borderRadius: 3, backgroundColor: colors.white, overflow: 'hidden' },
   progresso: { height: 6, borderRadius: 3, backgroundColor: colors.black },
-  passo: { fontSize: 14, fontFamily: fontFamily.bold, color: colors.textMuted },
-  corpo: { paddingHorizontal: 24, gap: 12 },
-  titulo: {
-    fontSize: 34,
-    lineHeight: 40,
-    letterSpacing: -1.2,
-    fontFamily: fontFamily.bold,
-    color: colors.black,
-  },
-  subtitulo: { fontSize: 15, lineHeight: 22, fontFamily: fontFamily.regular, color: colors.textMuted, marginTop: -6, marginBottom: 4 },
+  passo: { fontSize: 14, fontFamily: fontFamily.bold, color: colors.primaryDeep },
+  corpo: { paddingHorizontal: 20, paddingTop: 4, gap: 14 },
+  subtitulo: { fontSize: 15, lineHeight: 22, fontFamily: fontFamily.regular, color: colors.textMuted, marginBottom: 4 },
   fotoLinha: { flexDirection: 'row', alignItems: 'center', gap: 16, marginVertical: 4 },
   retrato: {
     width: 96,

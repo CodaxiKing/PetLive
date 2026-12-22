@@ -70,7 +70,7 @@ function EditorQr({ pet, nome }: { pet: string; nome: string }) {
   }
   const chaves = Object.keys(escolhas) as (keyof typeof escolhas)[];
   return <View style={s.tela}>
-    <HeroiOnda subtitulo={nome} titulo="QR da coleira" />
+    <HeroiOnda icone="qr" subtitulo={nome} titulo="QR da coleira" />
     <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 4, paddingBottom: insets.bottom + 24, gap: 14 }}>
       {carregando ? <ActivityIndicator color={colors.primaryDeep} /> : carregado ? <>
         {salvo?.active ? (
@@ -82,7 +82,7 @@ function EditorQr({ pet, nome }: { pet: string; nome: string }) {
         )}
 
         <View style={s.grupo}>
-          <SecaoRotulo texto="QUEM LER O QR VÊ" />
+          <SecaoRotulo texto="Quem ler o QR vê" />
           <Lista>
             <Linha titulo="Nome e espécie" sub="Sempre aparecem" icone="pata" tom="roxo" />
             {chaves.filter((k) => k !== 'active').map((k) => (

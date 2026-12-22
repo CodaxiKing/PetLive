@@ -5,13 +5,13 @@ import { useAuth } from '../../src/auth/AuthProvider';
 import { IconeSino } from '../../src/components/Layout';
 import { type NomeIcone } from '../../src/components/Icone';
 import { BotaoPrimario } from '../../src/components/BotaoPrimario';
-import { Etiqueta, HeroiMarca, Linha, Lista, SecaoRotulo, TextoFim } from '../../src/components/Design';
+import { Etiqueta, HeroiMarca, Linha, Lista, SecaoRotulo, TextoFim, TONS } from '../../src/components/Design';
 import { useArtigos } from '../../src/academy/dados';
 import { artigosParaOPet, idadeEmMeses } from '../../src/academy/regras';
 import { Surgir, Tocavel } from '../../src/components/Animacoes';
 import { AvisoOffline } from '../../src/components/AvisoOffline';
 import { itensEmAndamento, type ItemAndamento } from '../../src/inicio/emAndamento';
-import { CategoriasAtalhos } from '../../src/inicio/CategoriasAtalhos';
+import { AcoesRapidas } from '../../src/inicio/AcoesRapidas';
 import { PrimeirosPassos } from '../../src/inicio/CartaoPrimeirosPassos';
 import { SeletorPet } from '../../src/inicio/SeletorPet';
 import { primeirosPassos } from '../../src/inicio/primeirosPassos';
@@ -22,6 +22,7 @@ import { AVISO_SEM_SALVAR } from '../../src/lib/cacheOffline';
 import { useLembretes } from '../../src/lembretes/LembretesProvider';
 import type { Lembrete, TipoLembrete } from '../../src/lembretes/types';
 import { BotaoPerfil } from '../../src/perfil/BotaoPerfil';
+import { AvatarPet } from '../../src/pets/AvatarPet';
 import { usePets } from '../../src/pets/PetsProvider';
 import { contarNaoLidos } from '../../src/notificacoes/caixa';
 import { sincronizarDoses } from '../../src/notificacoes/doses';
@@ -37,6 +38,7 @@ import { useVacinas } from '../../src/saude/VacinasProvider';
 import { petsComRegistro } from '../../src/saude/diario';
 import { isoLocal } from '../../src/saude/diarioRegras';
 import { colors } from '../../src/theme/colors';
+import { shadow } from '../../src/theme/tokens';
 import { fontFamily } from '../../src/theme/typography';
 import { textoDeErro } from '../../src/lib/erros';
 
@@ -78,10 +80,10 @@ function quandoHoje(iso: string): string {
 }
 
 /**
- * Início (redesenho, canvas Início): topo azul da marca com o menu, os pets
- * e o sino; o título diz quantos cuidados há hoje. Abaixo, a lista do dia
- * (tocar marca como feito) com o diário, o pet num cartão e uma leitura da
- * Academy para ele. Os atalhos ficam numa tela própria.
+ * Início (redesenho, canvas "telas do app"): topo azul da marca com o menu, os
+ * pets e o sino, a foto do pet e uma frase dizendo quantos cuidados faltam.
+ * Abaixo, a lista do dia, com o próximo cuidado em destaque, as quatro ações
+ * mais usadas e uma leitura da Academy. Os outros atalhos ficam numa tela própria.
  */
 export default function Inicio() {
   const router = useRouter();
@@ -230,9 +232,16 @@ export default function Inicio() {
         1,
       )[0]
     : undefined;
-  const tituloHoje =
-    hoje.length === 0 ? 'Nada pendente hoje' : hoje.length === 1 ? '1 cuidado hoje' : `${hoje.length} cuidados hoje`;
   const pronome = petAtivo?.sexo === 'femea' ? 'a' : 'o';
+  const paraQuem = petAtivo ? ` para ${pronome} ${petAtivo.nome}` : '';
+  const tituloHoje =
+    hoje.length === 0
+      ? petAtivo
+        ? `${petAtivo.nome} está com tudo em dia`
+        : 'Nada pendente hoje'
+      : hoje.length === 1
+        ? `Falta 1 cuidado${paraQuem}`
+        : `Faltam ${hoje.length} cuidados${paraQuem}`;
 
   return (
     <ScrollView style={estilos.tela} contentContainerStyle={estilos.conteudo} showsVerticalScrollIndicator={false}>
@@ -252,11 +261,21 @@ export default function Inicio() {
             {naoLidos > 0 ? <View style={estilos.pontoSino} /> : null}
           </Tocavel>
         </View>
-        <Surgir style={estilos.titulos}>
-          <Text style={estilos.data} numberOfLines={1}>
-            {nomeTutor ? `${ola}, ${nomeTutor} · ${dataTexto}` : dataTexto}
-          </Text>
-          <Text style={estilos.titulo} accessibilityRole="header">{tituloHoje}</Text>
+        <Surgir style={estilos.saudacao}>
+          <View style={estilos.flex}>
+            <Text style={estilos.data} numberOfLines={1}>{nomeTutor ? `${ola}, ${nomeTutor}` : ola}</Text>
+            <Text style={estilos.titulo} accessibilityRole="header">{tituloHoje}</Text>
+          </View>
+          {petAtivo ? (
+            <Tocavel
+              accessibilityRole="button"
+              accessibilityLabel={`Abrir o perfil ${petAtivo.sexo === 'femea' ? 'da' : 'do'} ${petAtivo.nome}`}
+              onPress={() => router.push({ pathname: '/pet/[id]', params: { id: petAtivo.id } })}
+              style={estilos.retrato}
+            >
+              <AvatarPet especie={petAtivo.especie} foto={petAtivo.foto_url} size={104} borda={petAtivo.borda} />
+            </Tocavel>
+          ) : null}
         </Surgir>
       </HeroiMarca>
 
@@ -265,6 +284,15 @@ export default function Inicio() {
 
         <Surgir indice={0}>
           <View style={estilos.cartao}>
+            <View style={estilos.cabecaHoje}>
+              <View style={estilos.flex}>
+                <Text style={estilos.hoje} accessibilityRole="header">Hoje</Text>
+                <Text style={estilos.dataHoje}>{dataTexto}</Text>
+              </View>
+              <Pressable accessibilityRole="button" onPress={() => router.push('/lembretes')} style={estilos.verTudo}>
+                <Text style={estilos.verTudoTexto}>Ver todos</Text>
+              </Pressable>
+            </View>
             {hoje.length === 0 ? (
               <Linha
                 titulo="Nada para hoje"
@@ -279,7 +307,7 @@ export default function Inicio() {
                 const quando = quandoHoje(item.quando);
                 const atrasado = quando.startsWith('atrasado');
                 return (
-                  <View key={item.chave} style={i > 0 ? estilos.divisoria : null}>
+                  <View key={item.chave} style={i === 0 ? estilos.proximo : i > 1 ? estilos.divisoria : null}>
                     <Linha
                       titulo={item.titulo}
                       sub={pet && pets.length > 1 ? `${pet.nome} · ${quando}` : quando}
@@ -290,25 +318,18 @@ export default function Inicio() {
                         atrasado ? <Etiqueta texto="Atrasado" tom="atencao" /> : <TextoFim texto={quando.replace('hoje, ', '')} />
                       }
                     />
+                    {/* O próximo da lista ganha um botão grande: é o que fazer agora. */}
+                    {i === 0 ? (
+                      <BotaoPrimario
+                        titulo={item.tipo === 'dose' ? 'Já dei o remédio' : 'Já fiz'}
+                        carregando={concluindo === item.chave}
+                        onPress={() => feito(item)}
+                      />
+                    ) : null}
                   </View>
                 );
               })
             )}
-            <Pressable accessibilityRole="button" hitSlop={8} onPress={() => router.push('/lembretes')} style={estilos.verTudo}>
-              <Text style={estilos.verTudoTexto}>Ver todos os lembretes</Text>
-            </Pressable>
-            {petAtivo ? (
-              <BotaoPrimario
-                titulo={diarioHoje ? 'Ver o diário de hoje' : 'Registrar como foi o dia'}
-                onPress={() =>
-                  router.push(
-                    diarioHoje === false
-                      ? { pathname: '/pet/[id]/diario/registro', params: { id: petAtivo.id } }
-                      : { pathname: '/pet/[id]/diario', params: { id: petAtivo.id } },
-                  )
-                }
-              />
-            ) : null}
           </View>
         </Surgir>
 
@@ -340,7 +361,7 @@ export default function Inicio() {
         ) : null}
 
         <Surgir indice={1}>
-          <CategoriasAtalhos petId={petAtivo?.id ?? null} />
+          <AcoesRapidas petId={petAtivo?.id ?? null} diarioHoje={diarioHoje} />
         </Surgir>
 
         {sugestao && petAtivo ? (
@@ -390,13 +411,18 @@ const estilos = StyleSheet.create({
     borderWidth: 2,
     borderColor: colors.white,
   },
-  titulos: { marginTop: 18, gap: 4 },
-  data: { fontFamily: fontFamily.semiBold, fontSize: 15, color: colors.primaryDark },
+  saudacao: { flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 16 },
+  retrato: { borderRadius: 58, borderWidth: 5, borderColor: colors.white },
+  data: { fontFamily: fontFamily.bold, fontSize: 15, lineHeight: 21, color: colors.primaryDark },
   titulo: { fontFamily: fontFamily.extraBold, fontSize: 28, lineHeight: 34, letterSpacing: -0.6, color: colors.black },
-  corpo: { paddingHorizontal: 20, gap: 14, marginTop: 2 },
-  cartao: { backgroundColor: colors.surface, borderRadius: 22, paddingHorizontal: 16, paddingTop: 6, paddingBottom: 16, gap: 8 },
+  corpo: { paddingHorizontal: 20, gap: 16, marginTop: 2 },
+  cartao: { backgroundColor: colors.surface, borderRadius: 24, padding: 16, gap: 4, ...shadow.card },
+  cabecaHoje: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 8 },
+  hoje: { fontFamily: fontFamily.extraBold, fontSize: 20, lineHeight: 26, letterSpacing: -0.3, color: colors.black },
+  dataHoje: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: colors.textMuted },
+  proximo: { backgroundColor: TONS.azul.fundo, borderRadius: 20, paddingHorizontal: 12, paddingBottom: 12, marginHorizontal: -4 },
   divisoria: { borderTopWidth: 1, borderTopColor: colors.border },
-  verTudo: { alignSelf: 'flex-start', paddingVertical: 4 },
-  verTudoTexto: { fontFamily: fontFamily.bold, fontSize: 13, color: colors.primaryDeep },
+  verTudo: { minHeight: 44, justifyContent: 'center' },
+  verTudoTexto: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.primaryDeep },
   respiro: { height: 110 },
 });

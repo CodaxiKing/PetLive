@@ -191,5 +191,5 @@ const estilos = StyleSheet.create({
   links: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 8, paddingVertical: 4 },
   link: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.primaryDeep, paddingVertical: 4 },
   ponto: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.textMuted },
-  termos: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 16, color: colors.textMuted, textAlign: 'center' },
+  termos: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted, textAlign: 'center' },
 });

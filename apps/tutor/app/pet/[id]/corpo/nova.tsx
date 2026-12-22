@@ -71,7 +71,7 @@ export default function NovaMarcacao() {
 
   return (
     <KeyboardAvoidingView style={estilos.tela} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <HeroiOnda subtitulo={pet.nome} titulo="Nova marcação" />
+      <HeroiOnda icone="cachorro" subtitulo={pet.nome} titulo="Nova marcação" />
       <ScrollView contentContainerStyle={estilos.conteudo} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <SilhuetaPet especie={especieDoMapa(pet.especie)} lado={lado} pontos={[]} destaque={ponto} onTocar={setPonto} descricao={`Ponto marcado: ${rotuloRegiao(regiao, lado)}`} />
         <Text style={estilos.regiao}>{rotuloRegiao(regiao, lado)}</Text>
@@ -115,13 +115,13 @@ const estilos = StyleSheet.create({
   conteudo: { paddingHorizontal: 20, paddingBottom: 24, gap: 10 },
   regiao: { fontFamily: fontFamily.bold, fontSize: 17, color: colors.black, marginTop: 2 },
   sub: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted },
-  secao: { fontFamily: fontFamily.bold, fontSize: 13, letterSpacing: 0.3, textTransform: 'uppercase', color: colors.textMuted, marginTop: 6, marginLeft: 4 },
+  secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black, marginTop: 8 },
   pilulas: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   pilula: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, borderRadius: 22, backgroundColor: colors.disabled },
   pilulaMarcada: { backgroundColor: colors.black },
   pilulaTexto: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.black },
   pilulaTextoMarcado: { color: colors.white },
   descricao: { height: 52, borderRadius: 20, paddingHorizontal: 16, backgroundColor: colors.surface, fontFamily: fontFamily.medium, fontSize: 14, color: colors.black },
-  aviso: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 18, color: colors.textMuted, marginTop: 4 },
+  aviso: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted, marginTop: 4 },
   rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28 },
 })

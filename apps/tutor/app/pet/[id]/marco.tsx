@@ -106,7 +106,7 @@ export default function TelaMarco() {
 
   return (
     <KeyboardAvoidingView style={estilos.tela} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <HeroiOnda subtitulo={pet ? `Linha do tempo de ${pet.nome}` : 'Linha do tempo'} titulo={marcoId ? 'Editar marco' : 'Novo marco'} altura={200} />
+      <HeroiOnda icone="estrela" subtitulo={pet ? `Linha do tempo de ${pet.nome}` : 'Linha do tempo'} titulo={marcoId ? 'Editar marco' : 'Novo marco'} />
       <ScrollView style={estilos.flex} contentContainerStyle={estilos.conteudo} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         {!marcoId ? (
           <View style={estilos.chips}>
@@ -160,7 +160,7 @@ const estilos = StyleSheet.create({
   fotoVazia: { backgroundColor: '#FFF0C9' },
   fotoImagem: { width: '100%', height: '100%' },
   fotoTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.black },
-  nota: { fontFamily: fontFamily.regular, fontSize: 12, color: '#566070' },
+  nota: { fontFamily: fontFamily.regular, fontSize: 13, color: '#566070' },
   apagar: { alignSelf: 'flex-start', paddingVertical: 8 },
   apagarTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: '#B3173A' },
   rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28 },

@@ -73,7 +73,7 @@ export default function AtualizacoesPet() {
 
   return (
     <View style={estilos.tela}>
-      <HeroiOnda subtitulo="Guarda compartilhada" titulo={`Atualizações do ${nomePet}`} altura={196} />
+      <HeroiOnda icone="sino" subtitulo="Guarda compartilhada" titulo={`Atualizações do ${nomePet}`} />
       <ScrollView contentContainerStyle={estilos.conteudo} showsVerticalScrollIndicator={false}>
         <View style={estilos.topo}>
           <Text style={estilos.quem} numberOfLines={1}>
@@ -142,10 +142,10 @@ const estilos = StyleSheet.create({
   quem: { flex: 1, fontFamily: fontFamily.semiBold, fontSize: 13, color: colors.black },
   vivo: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   ponto: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#2E9E62' },
-  vivoTexto: { fontFamily: fontFamily.bold, fontSize: 12, color: colors.successText },
+  vivoTexto: { fontFamily: fontFamily.bold, fontSize: 13, color: colors.successText },
   erro: { fontFamily: fontFamily.medium, fontSize: 13, color: colors.danger },
   carregando: { marginTop: 24 },
-  vazio: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 19, color: colors.textMuted, backgroundColor: colors.surface, borderRadius: 20, padding: 16 },
+  vazio: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 19, color: colors.textMuted, backgroundColor: colors.surface, borderRadius: 24, padding: 16 },
   grupo: { gap: 2, marginTop: 6 },
   dia: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black, marginBottom: 2 },
   item: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 },
@@ -157,7 +157,7 @@ const estilos = StyleSheet.create({
   },
   frase: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 19, color: colors.black },
   autor: { fontFamily: fontFamily.bold },
-  hora: { fontFamily: fontFamily.regular, fontSize: 12, color: colors.textMuted, marginTop: 1 },
+  hora: { fontFamily: fontFamily.regular, fontSize: 13, color: colors.textMuted, marginTop: 1 },
   rodape: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.background, borderRadius: 24, padding: 16, marginTop: 12 },
   rodapeTitulo: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.black },
   rodapeSub: { fontFamily: fontFamily.regular, fontSize: 13, color: colors.textMuted, marginTop: 1 },

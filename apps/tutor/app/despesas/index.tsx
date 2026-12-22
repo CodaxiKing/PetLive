@@ -104,7 +104,7 @@ function DespesasDaConta() {
 
   return (
     <View style={estilos.tela}>
-      <HeroiOnda subtitulo={pets.map((p) => p.nome).join(' e ') || 'Seus pets'} titulo="Despesas" />
+      <HeroiOnda icone="carteira" subtitulo={pets.map((p) => p.nome).join(' e ') || 'Seus pets'} titulo="Despesas" />
       {erroCarga ? <View style={estilos.conteudo}><Text accessibilityRole="alert" style={estilos.nota}>{erroCarga}</Text><BotaoPrimario titulo="Tentar carregar despesas" onPress={() => { setErroCarga(null); setDespesas(null); setTentativa((n) => n + 1) }} /></View> : despesas === null ? (
         <ActivityIndicator color={colors.primaryDeep} style={estilos.carregando} />
       ) : (
@@ -137,7 +137,7 @@ function DespesasDaConta() {
             </Pressable>
           </View>
 
-          <Destaque rotulo="GASTO NO MÊS" valor={reais(total)} sub={comparacao} />
+          <Destaque rotulo="Gasto no mês" valor={reais(total)} sub={comparacao} />
 
           <View style={estilos.grafico} accessibilityLabel="Gasto dos últimos 6 meses">
             {meses6.map((k) => {
@@ -175,7 +175,7 @@ function DespesasDaConta() {
 
           {doMes.length > 0 ? (
             <View style={estilos.grupo}>
-              <SecaoRotulo texto="DESPESAS DO MÊS" />
+              <SecaoRotulo texto="Despesas do mês" />
               <Lista>
                 {doMes.map((d) => (
                   <Linha
@@ -226,7 +226,7 @@ const estilos = StyleSheet.create({
   carregando: { marginTop: 40 },
   conteudo: { paddingHorizontal: 20, paddingTop: 4, gap: 14 },
   grupo: { gap: 8 },
-  cartao: { backgroundColor: colors.surface, borderRadius: 22, padding: 16 },
+  cartao: { backgroundColor: colors.surface, borderRadius: 24, padding: 16 },
   filtros: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   filtro: { paddingVertical: 7, paddingHorizontal: 14, borderRadius: 999, backgroundColor: colors.surface },
   filtroAtivo: { backgroundColor: colors.black },
@@ -242,7 +242,7 @@ const estilos = StyleSheet.create({
   barra: { width: '100%', borderRadius: 14, backgroundColor: colors.primary },
   barraAtual: { backgroundColor: colors.black },
   barraTravada: { backgroundColor: '#E1E6EE' },
-  mesCurto: { fontFamily: fontFamily.semiBold, fontSize: 12, color: '#566070' },
+  mesCurto: { fontFamily: fontFamily.semiBold, fontSize: 13, color: '#566070' },
   mesCurtoAtivo: { color: colors.black, fontFamily: fontFamily.bold },
   categorias: { gap: 8 },
   categoria: { flexDirection: 'row', alignItems: 'center', gap: 12 },
@@ -250,5 +250,5 @@ const estilos = StyleSheet.create({
   categoriaNome: { flex: 1, fontFamily: fontFamily.medium, fontSize: 15, color: colors.black },
   categoriaPct: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },
   itemIcone: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
-  nota: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 17, color: '#566070' },
+  nota: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: '#566070' },
 })

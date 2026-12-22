@@ -91,7 +91,7 @@ export function CamposAcompanhamento({ valor, onMudar }: { valor: FormAcompanham
 const estilos = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   linha: { flexDirection: 'row', gap: 10 },
-  card: { backgroundColor: colors.surface, borderRadius: 22, paddingVertical: 12, paddingHorizontal: 16, gap: 6 },
+  card: { backgroundColor: colors.surface, borderRadius: 24, paddingVertical: 12, paddingHorizontal: 16, gap: 6 },
   rotulo: { fontFamily: fontFamily.bold, fontSize: 13, color: colors.textMuted },
   entrada: { height: 40, padding: 0, fontFamily: fontFamily.bold, fontSize: 17, color: colors.black },
   observacao: { backgroundColor: colors.surface, borderRadius: 22, padding: 16, minHeight: 90, textAlignVertical: 'top', fontFamily: fontFamily.medium, fontSize: 14, color: colors.black },
