@@ -67,6 +67,24 @@ try {
   assert.equal((await db.query('select * from public.qr_leituras')).rows.length, 3);
   await assert.rejects(db.query(`select public.qr_destinos('${pet}')`), /permission denied/);
 
+  // O artigo acompanha o sexo do pet: QR, localização, avistamento e dose.
+  await db.exec('reset role');
+  await db.exec(`delete from public.notification_log where pet_id = '${pet}';
+    delete from public.qr_leituras where pet_id = '${pet}';
+    update public.pets set nome = 'Nina', sexo = 'femea' where id = '${pet}';
+    insert into public.lost_alerts(id, pet_id, tutor_id, lat, lng, raio_km, visto_em) values ('6e000000-0000-4000-8000-000000000001', '${pet}', '${tutor}', -22.9, -43.2, 2, now());
+    insert into public.medications(id, pet_id, nome, dose, frequencia, horarios, inicio) values ('7e000000-0000-4000-8000-000000000001', '${pet}', 'Antibiótico', '1', '1x ao dia', '{08:00}', current_date);
+    insert into public.medication_doses(medication_id, prevista_para) values ('7e000000-0000-4000-8000-000000000001', now());`);
+  await entrar(db, null, 'anon');
+  await db.query('select public.qr_pet_publico($1)', [codigo]);
+  await db.query('select public.qr_enviar_localizacao($1, -22.9, -43.2)', [codigo]);
+  await entrar(db, tutor);
+  await db.query(`select public.perdido_avistar('6e000000-0000-4000-8000-000000000001', -22.9, -43.2)`);
+  await db.exec('reset role');
+  await db.exec(`update public.medication_doses set confirmada_em = now() where medication_id = '7e000000-0000-4000-8000-000000000001'`);
+  const titulos = (await avisos()).map((a) => a.title);
+  for (const t of ['Leram o QR da coleira da Nina', 'Acharam a Nina', 'Alguém viu a Nina', 'Antibiótico da Nina dado']) assert.ok(titulos.includes(t), `${t} não está em ${titulos.join(' | ')}`);
+
   console.log('Tudo certo: aviso de leitura do QR');
 } finally {
   await db.close();

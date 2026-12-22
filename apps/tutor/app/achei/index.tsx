@@ -101,7 +101,7 @@ export default function AcheiUmPet() {
         {candidatos === null ? (
           <BotaoPrimario titulo="Buscar alertas parecidos" carregando={buscando} desabilitado={!foto} onPress={buscar} />
         ) : candidatos.length > 0 ? (
-          <BotaoPrimario titulo={`Ver o alerta do ${candidatos[0].nome}`} onPress={() => router.push(`/alerta/${candidatos[0].alert_id}`)} />
+          <BotaoPrimario titulo={`Ver o alerta de ${candidatos[0].nome}`} onPress={() => router.push(`/alerta/${candidatos[0].alert_id}`)} />
         ) : (
           <BotaoPrimario titulo="Tentar outra foto" onPress={() => { setCandidatos(null); setFoto(null); }} />
         )}

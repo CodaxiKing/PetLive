@@ -4,6 +4,7 @@
  * o plano serve por dia. Não calcula porção nem indica a troca.
  * Arquivo sem Supabase nem React Native.
  */
+import { doPet } from '../pets/artigo'
 import type { RefeicaoPlano } from './regras'
 
 const p2 = (n: number) => String(n).padStart(2, '0')
@@ -148,11 +149,11 @@ export function periodoFase(f: FaseTransicao): string {
 }
 
 /** Lembretes da troca: um no começo de cada fase que ainda não passou. */
-export function lembretesDaTransicao(t: Pick<Transicao, 'inicio' | 'dias' | 'para_nome'>, petNome: string, hoje: string, horario = '08:00'): { titulo: string; proxima_em: string }[] {
+export function lembretesDaTransicao(t: Pick<Transicao, 'inicio' | 'dias' | 'para_nome'>, pet: { nome: string; sexo?: string | null }, hoje: string, horario = '08:00'): { titulo: string; proxima_em: string }[] {
   return fasesDaTransicao(t.inicio, t.dias)
     .filter((f) => f.inicio >= hoje)
     .map((f) => ({
-      titulo: `Troca de ração do ${petNome}: ${f.nova >= 100 ? `só ${t.para_nome}` : `${f.nova}% de ${t.para_nome}`}`.slice(0, 120),
+      titulo: `Troca de ração ${doPet(pet)}: ${f.nova >= 100 ? `só ${t.para_nome}` : `${f.nova}% de ${t.para_nome}`}`.slice(0, 120),
       proxima_em: `${f.inicio}T${horario}:00`,
     }))
 }

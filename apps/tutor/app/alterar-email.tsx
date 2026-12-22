@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useAuth } from '../src/auth/AuthProvider';
-import { BotaoPrimario } from '../src/components/BotaoPrimario';
 import { Campo } from '../src/components/Campo';
+import { alturaRodape, Aviso, Linha, Lista, RodapeFixo } from '../src/components/Design';
 import { HeroiOnda } from '../src/components/HeroiOnda';
+import { Icone } from '../src/components/Icone';
 import { solicitarTrocaEmail, validarTrocaEmail } from '../src/perfil/email';
 import { colors } from '../src/theme/colors';
 import { fontFamily } from '../src/theme/typography';
@@ -58,23 +59,35 @@ function Formulario({ tutorId }: { tutorId: string }) {
   return (
     <KeyboardAvoidingView style={estilos.tela} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <HeroiOnda icone="envelope" subtitulo="Editar perfil" titulo="Alterar e-mail" />
-      <ScrollView contentContainerStyle={estilos.conteudo} keyboardShouldPersistTaps="handled">
-        <Text style={estilos.texto}>E-mail atual: {user?.email ?? '—'}</Text>
-        <Text style={estilos.texto}>A troca depende da confirmação por e-mail. Seu endereço atual continua válido enquanto a alteração estiver pendente.</Text>
-        <Campo rotulo="Novo e-mail" keyboardType="email-address" autoCapitalize="none" autoCorrect={false} autoComplete="email" maxLength={254} editable={!ocupado && !solicitado} value={novo} onChangeText={setNovo} />
-        <Campo rotulo="Repita o novo e-mail" keyboardType="email-address" autoCapitalize="none" autoCorrect={false} maxLength={254} editable={!ocupado && !solicitado} value={confirmacao} onChangeText={setConfirmacao} />
+      <ScrollView contentContainerStyle={[estilos.conteudo, { paddingBottom: alturaRodape(solicitado) + 12 }]} keyboardShouldPersistTaps="handled">
+        <Lista>
+          <Linha icone="envelope" titulo="E-mail atual" sub={user?.email ?? '—'} />
+        </Lista>
+        <Campo rotulo="Novo e-mail" placeholder="voce@email.com" icone={<Icone nome="envelope" size={20} />} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} autoComplete="email" maxLength={254} editable={!ocupado && !solicitado} value={novo} onChangeText={setNovo} />
+        <Campo rotulo="Repita o novo e-mail" placeholder="voce@email.com" icone={<Icone nome="envelope" size={20} />} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} maxLength={254} editable={!ocupado && !solicitado} value={confirmacao} onChangeText={setConfirmacao} />
         {erro ? <Text style={estilos.erro} accessibilityRole="alert">{erro}</Text> : null}
-        {mensagem ? <Text style={estilos.texto} accessibilityLiveRegion="polite">{mensagem}</Text> : null}
-        <BotaoPrimario titulo={solicitado ? 'Verificar confirmação' : 'Solicitar alteração'} carregando={ocupado} onPress={() => executar(solicitado)} />
-        {solicitado ? <BotaoPrimario titulo="Solicitar novamente" desabilitado={ocupado} onPress={() => { setSolicitado(false); setMensagem(''); }} /> : null}
+        <View accessibilityLiveRegion="polite">
+          <Aviso
+            tom="azul"
+            icone="envelope"
+            titulo={solicitado ? 'Confira seu e-mail' : 'Vamos enviar uma confirmação'}
+            sub={mensagem || 'O e-mail só muda depois que você tocar no link. Até lá, o atual continua valendo.'}
+          />
+        </View>
       </ScrollView>
+      <RodapeFixo
+        titulo={solicitado ? 'Verificar confirmação' : 'Enviar confirmação'}
+        carregando={ocupado}
+        onPress={() => executar(solicitado)}
+        secundario={solicitado && !ocupado ? 'Solicitar novamente' : undefined}
+        onSecundario={() => { setSolicitado(false); setMensagem(''); }}
+      />
     </KeyboardAvoidingView>
   );
 }
 
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
-  conteudo: { paddingHorizontal: 20, paddingBottom: 32, gap: 14 },
-  texto: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: colors.textMuted },
+  conteudo: { paddingHorizontal: 20, paddingTop: 4, gap: 14 },
   erro: { fontFamily: fontFamily.medium, fontSize: 13, color: colors.danger },
 });

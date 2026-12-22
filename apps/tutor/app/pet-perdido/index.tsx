@@ -10,6 +10,7 @@ import { Icone } from '../../src/components/Icone';
 import { Interruptor } from '../../src/components/Interruptor';
 import { alertaAtivoDoPet, alertar, posicaoAtual, RAIOS_PERDIDO } from '../../src/perdido/perdido';
 import { AvatarPet } from '../../src/pets/AvatarPet';
+import { doPet } from '../../src/pets/artigo';
 import { usePets } from '../../src/pets/PetsProvider';
 import { colors } from '../../src/theme/colors';
 import { fontFamily } from '../../src/theme/typography';
@@ -21,6 +22,8 @@ const QUANDO = [
   { rotulo: 'Há 1 h', min: 60 },
   { rotulo: 'Há 3 h', min: 180 },
 ];
+
+const minutosAtras = (min: number) => new Date(Date.now() - min * 60_000);
 
 /** Meu pet sumiu (protótipo PetPerdido, tela 60; BUSINESS.md 5.29). */
 export default function PetPerdido() {
@@ -64,7 +67,7 @@ export default function PetPerdido() {
     setEnviando(true);
     setErro(null);
     try {
-      const r = await alertar(pet.id, local.lat, local.lng, new Date(Date.now() - QUANDO[quando].min * 60000), raio, mensagem, telefone, reconhecimento && Boolean(pet.foto_url));
+      const r = await alertar(pet.id, local.lat, local.lng, minutosAtras(QUANDO[quando].min), raio, mensagem, telefone, reconhecimento && Boolean(pet.foto_url));
       Alert.alert(
         'Alerta enviado',
         r.avisados
@@ -151,7 +154,7 @@ export default function PetPerdido() {
         <Text style={estilos.nota}>O alerta vale 7 dias e você pode renovar. Só você encerra.</Text>
       </ScrollView>
       <View style={estilos.rodape}>
-        <BotaoPrimario fundo={colors.emergency} titulo={`Enviar alerta do ${pet?.nome ?? 'pet'}`} carregando={enviando} desabilitado={!pet} onPress={enviar} />
+        <BotaoPrimario fundo={colors.emergency} titulo={`Enviar alerta ${pet ? doPet(pet) : 'do pet'}`} carregando={enviando} desabilitado={!pet} onPress={enviar} />
       </View>
     </KeyboardAvoidingView>
   );

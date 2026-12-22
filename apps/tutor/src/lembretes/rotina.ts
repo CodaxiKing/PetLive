@@ -1,4 +1,5 @@
 import { diaNoMes } from '../lib/datas'
+import { doPet } from '../pets/artigo'
 import { supabase } from '../lib/supabase'
 import type { Pet } from '../pets/types'
 import type { Lembrete, Repeticao, TipoLembrete } from './types'
@@ -27,7 +28,7 @@ export const ITENS_ROTINA: Definicao[] = [
   {
     item: 'antipulgas',
     rotulo: () => 'Antipulgas e carrapatos',
-    titulo: (pet) => `Antipulgas e carrapatos do ${pet.nome}`,
+    titulo: (pet) => `Antipulgas e carrapatos ${doPet(pet)}`,
     tipo: 'outro',
     repetir: 'mensal',
     intervaloDias: null,
@@ -37,7 +38,7 @@ export const ITENS_ROTINA: Definicao[] = [
   {
     item: 'vermifugo',
     rotulo: () => 'Vermífugo',
-    titulo: (pet) => `Vermífugo do ${pet.nome}`,
+    titulo: (pet) => `Vermífugo ${doPet(pet)}`,
     tipo: 'vermifugo',
     repetir: 'customizado',
     intervaloDias: 90,
@@ -47,7 +48,7 @@ export const ITENS_ROTINA: Definicao[] = [
   {
     item: 'banho',
     rotulo: () => 'Banho',
-    titulo: (pet) => `Banho do ${pet.nome}`,
+    titulo: (pet) => `Banho ${doPet(pet)}`,
     tipo: 'banho_tosa',
     repetir: 'customizado',
     intervaloDias: 15,
@@ -57,7 +58,7 @@ export const ITENS_ROTINA: Definicao[] = [
   {
     item: 'dentes',
     rotulo: () => 'Escovar os dentes',
-    titulo: (pet) => `Escovar os dentes do ${pet.nome}`,
+    titulo: (pet) => `Escovar os dentes ${doPet(pet)}`,
     tipo: 'outro',
     repetir: 'customizado',
     intervaloDias: 2,
@@ -67,7 +68,7 @@ export const ITENS_ROTINA: Definicao[] = [
   {
     item: 'tosa',
     rotulo: () => 'Tosa',
-    titulo: (pet) => `Tosa do ${pet.nome}`,
+    titulo: (pet) => `Tosa ${doPet(pet)}`,
     tipo: 'banho_tosa',
     repetir: 'customizado',
     intervaloDias: 30,
@@ -77,7 +78,7 @@ export const ITENS_ROTINA: Definicao[] = [
   {
     item: 'unhas',
     rotulo: () => 'Cortar as unhas',
-    titulo: (pet) => `Cortar as unhas do ${pet.nome}`,
+    titulo: (pet) => `Cortar as unhas ${doPet(pet)}`,
     tipo: 'outro',
     repetir: 'customizado',
     intervaloDias: 30,
@@ -87,7 +88,7 @@ export const ITENS_ROTINA: Definicao[] = [
   {
     item: 'ouvidos',
     rotulo: () => 'Limpar os ouvidos',
-    titulo: (pet) => `Limpar os ouvidos do ${pet.nome}`,
+    titulo: (pet) => `Limpar os ouvidos ${doPet(pet)}`,
     tipo: 'outro',
     repetir: 'customizado',
     intervaloDias: 15,
@@ -97,7 +98,7 @@ export const ITENS_ROTINA: Definicao[] = [
   {
     item: 'escovacao',
     rotulo: () => 'Escovar os pelos',
-    titulo: (pet) => `Escovar os pelos do ${pet.nome}`,
+    titulo: (pet) => `Escovar os pelos ${doPet(pet)}`,
     tipo: 'outro',
     repetir: 'semanal',
     intervaloDias: null,
@@ -107,7 +108,7 @@ export const ITENS_ROTINA: Definicao[] = [
   {
     item: 'acessorios',
     rotulo: () => 'Higienizar os acessórios',
-    titulo: (pet) => `Higienizar os acessórios do ${pet.nome}`,
+    titulo: (pet) => `Higienizar os acessórios ${doPet(pet)}`,
     tipo: 'outro',
     repetir: 'customizado',
     intervaloDias: 15,
@@ -116,8 +117,8 @@ export const ITENS_ROTINA: Definicao[] = [
   },
   {
     item: 'aniversario',
-    rotulo: (pet) => `Aniversário do ${pet.nome}`,
-    titulo: (pet) => `Amanhã é aniversário do ${pet.nome}!`,
+    rotulo: (pet) => `Aniversário ${doPet(pet)}`,
+    titulo: (pet) => `Amanhã é aniversário ${doPet(pet)}!`,
     tipo: 'outro',
     repetir: 'anual',
     intervaloDias: null,

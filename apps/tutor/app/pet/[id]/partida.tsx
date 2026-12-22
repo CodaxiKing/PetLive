@@ -3,10 +3,12 @@ import { Alert, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, St
 import { router, useLocalSearchParams } from 'expo-router'
 import { BotaoPrimario } from '../../../src/components/BotaoPrimario'
 import { Campo } from '../../../src/components/Campo'
+import { Linha, Lista, SecaoRotulo } from '../../../src/components/Design'
 import { HeroiOnda } from '../../../src/components/HeroiOnda'
 import { Icone } from '../../../src/components/Icone'
 import { mensagemDeErro } from '../../../src/lib/cacheOffline'
 import { registrarPartida } from '../../../src/pets/memorial'
+import { doPet, oPet } from '../../../src/pets/artigo'
 import { usePets } from '../../../src/pets/PetsProvider'
 import { dataParaIso, hojeComoCampo } from '../../../src/saude/types'
 import { colors } from '../../../src/theme/colors'
@@ -29,7 +31,7 @@ export default function TelaPartida() {
 
   if (!pet) return <View style={estilos.tela} />
   const nome = pet.nome
-  const doPet = `${pet.sexo === 'femea' ? 'da' : 'do'} ${nome}`
+  const dono = doPet(pet)
 
   function continuar() {
     const iso = dataParaIso(data)
@@ -57,10 +59,9 @@ export default function TelaPartida() {
   }
 
   const muda = [
-    `Pausamos os lembretes e avisos ${doPet}`,
-    'A linha do tempo e as fotos ficam guardadas',
-    'Você pode baixar um álbum de lembranças',
-    'Se foi engano, dá para reativar',
+    { titulo: 'Lembretes e avisos param', sub: `Nada mais toca para ${oPet(pet)}` },
+    { titulo: 'As lembranças ficam', sub: 'Fotos e linha do tempo guardadas' },
+    { titulo: 'Álbum de lembranças', sub: 'Você pode baixar quando quiser' },
   ]
 
   return (
@@ -68,41 +69,38 @@ export default function TelaPartida() {
       <HeroiOnda icone="coracao" tema="roxo" subtitulo={nome} titulo="Registrar a partida" />
       <ScrollView style={estilos.flex} contentContainerStyle={estilos.conteudo} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <Text style={estilos.intro}>
-          Sentimos muito pela partida {doPet}. Quando quiser, registre aqui. Nada será apagado.
+          Sentimos muito pela partida {dono}. Quando quiser, registre aqui. Nada será apagado.
         </Text>
-        <Campo rotulo="Data" mascara="data" placeholder="DD/MM/AAAA" value={data} onChangeText={setData} maxLength={10} />
+        <Campo rotulo="Data" mascara="data" placeholder="DD/MM/AAAA" value={data} onChangeText={setData} maxLength={10} icone={<Icone nome="calendario" size={20} />} />
         <Campo
           rotulo="Uma mensagem para guardar (opcional)"
           placeholder={`Obrigado por tudo, ${nome}.`}
           value={mensagem}
           onChangeText={setMensagem}
           maxLength={300}
+          multiline
         />
-        <Text style={estilos.secao}>O que muda no app</Text>
-        {muda.map((item) => (
-          <View key={item} style={estilos.item}>
-            <View style={estilos.check}>
-              <Icone nome="check" size={16} cor={colors.primary} espessura={2.4} />
-            </View>
-            <Text style={estilos.itemTexto}>{item}</Text>
-          </View>
-        ))}
+        <SecaoRotulo texto="O que muda no app" />
+        <Lista>
+          {muda.map((item) => (
+            <Linha key={item.titulo} icone="check" tom="ok" titulo={item.titulo} sub={item.sub} />
+          ))}
+        </Lista>
+        <Text style={estilos.apoio}>Foi sem querer? Dá para reativar depois.</Text>
       </ScrollView>
 
       <View style={estilos.rodape}>
         <BotaoPrimario titulo="Continuar" onPress={continuar} />
-        <Pressable accessibilityRole="button" onPress={() => router.back()} hitSlop={10}>
-          <Text style={estilos.voltar}>Voltar</Text>
-        </Pressable>
+        <BotaoPrimario titulo="Voltar" claro onPress={() => router.back()} />
       </View>
 
       <Modal visible={confirmando} transparent animationType="slide" onRequestClose={() => setConfirmando(false)}>
         <Pressable style={estilos.fundoFolha} onPress={() => !salvando && setConfirmando(false)} accessibilityLabel="Fechar">
           <Pressable style={estilos.folha}>
             <View style={estilos.alca} />
-            <Text style={estilos.folhaTitulo}>Registrar a partida {doPet}?</Text>
+            <Text style={estilos.folhaTitulo}>Registrar a partida {dono}?</Text>
             <Text style={estilos.folhaTexto}>
-              Os lembretes e avisos {doPet} serão pausados, e os links e acessos de cuidador, encerrados. Nada é apagado.
+              Os lembretes e avisos {dono} serão pausados, e os links e acessos de cuidador, encerrados. Nada é apagado.
             </Text>
             <Text style={estilos.folhaNota}>
               Foi sem querer? Você pode <Text style={estilos.negrito}>desfazer a qualquer momento</Text> na tela Em memória.
@@ -123,12 +121,8 @@ const estilos = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   conteudo: { paddingHorizontal: 20, paddingBottom: 24, gap: 12 },
   intro: { fontFamily: fontFamily.regular, fontSize: 16, lineHeight: 24, color: '#566070' },
-  secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black, marginTop: 8 },
-  item: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  check: { width: 34, height: 34, borderRadius: 10, backgroundColor: colors.black, alignItems: 'center', justifyContent: 'center' },
-  itemTexto: { flex: 1, fontFamily: fontFamily.regular, fontSize: 15, color: colors.black },
-  rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 24, gap: 14 },
-  voltar: { fontFamily: fontFamily.bold, fontSize: 15, color: '#566070', textAlign: 'center' },
+  apoio: { fontFamily: fontFamily.regular, fontSize: 15, lineHeight: 23, color: colors.text },
+  rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 24, gap: 10 },
   fundoFolha: { flex: 1, backgroundColor: colors.overlay, justifyContent: 'flex-end' },
   folha: { backgroundColor: colors.white, borderTopLeftRadius: 32, borderTopRightRadius: 32, padding: 24, paddingBottom: 32, gap: 14 },
   alca: { alignSelf: 'center', width: 44, height: 5, borderRadius: 3, backgroundColor: '#D5DAE2' },

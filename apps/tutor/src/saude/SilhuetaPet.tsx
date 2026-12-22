@@ -4,8 +4,8 @@ import Svg, { Circle, Ellipse, G, Path, Rect, Text as TextoSvg } from 'react-nat
 import { colors } from '../theme/colors'
 import { MAPA, pontoDoToque, posicaoNoDesenho, silhueta, type EspecieMapa, type Forma, type Lado } from './corpoRegras'
 
-const CORPO = '#C9D3DF'
-const CORPO_ESCURO = '#AEBBCB'
+const CORPO = colors.primary
+const CORPO_ESCURO = '#74BEEB'
 
 function desenhar(f: Forma, i: number) {
   if (f.t === 'elipse') return <Ellipse key={i} cx={f.cx} cy={f.cy} rx={f.rx} ry={f.ry} fill={CORPO} />

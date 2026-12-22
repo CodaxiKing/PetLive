@@ -1,9 +1,10 @@
 import { useCallback, useState } from 'react'
 import { ActivityIndicator, Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
-import { Tocavel } from '../../../../../src/components/Animacoes'
 import { AvisoOffline } from '../../../../../src/components/AvisoOffline'
 import { BotaoPrimario } from '../../../../../src/components/BotaoPrimario'
+import { Aviso, SecaoRotulo } from '../../../../../src/components/Design'
+import { GraficoBarras } from '../../../../../src/components/GraficoBarras'
 import { HeroiOnda } from '../../../../../src/components/HeroiOnda'
 import { Icone } from '../../../../../src/components/Icone'
 import { mensagemDeErro } from '../../../../../src/lib/cacheOffline'
@@ -15,6 +16,7 @@ import { useLimitesPlano } from '../../../../../src/premium/useLimitesPlano'
 import { apagarMarcacao, apagarRegistro, carregarMarcacao, definirResolvida, urlsFotosCorpo } from '../../../../../src/saude/corpo'
 import {
   AVISO_MAPA,
+  barrasDeTamanho,
   especieDoMapa,
   evolucao,
   formatarTamanho,
@@ -28,6 +30,7 @@ import {
 import { isoLocal } from '../../../../../src/saude/diarioRegras'
 import { SilhuetaPet } from '../../../../../src/saude/SilhuetaPet'
 import { colors } from '../../../../../src/theme/colors'
+import { shadow } from '../../../../../src/theme/tokens'
 import { fontFamily } from '../../../../../src/theme/typography'
 
 /**
@@ -80,6 +83,7 @@ export default function TelaMarcacao() {
   const hoje = isoLocal(new Date())
   const e = evolucao(marcacao, registros, hoje)
   const comFoto = fotosDaMarcacao(registros)
+  const barras = barrasDeTamanho(registros)
   const doMaisNovo = [...registros].reverse()
 
   async function resolver(resolvida: boolean) {
@@ -130,13 +134,13 @@ export default function TelaMarcacao() {
 
   return (
     <View style={estilos.tela}>
-      <HeroiOnda icone="cachorro" subtitulo={pet.nome} titulo={rotuloTipo(marcacao.tipo)} />
+      <HeroiOnda icone="local" subtitulo={`${rotuloTipo(marcacao.tipo)} · ${pet.nome}`} titulo={rotuloRegiao(marcacao.regiao, marcacao.lado)} />
       <ScrollView contentContainerStyle={estilos.conteudo} showsVerticalScrollIndicator={false}>
         <AvisoOffline />
+        {barras.itens.length > 1 ? <GraficoBarras titulo={barras.titulo} itens={barras.itens} /> : null}
         <SilhuetaPet especie={especieDoMapa(pet.especie)} lado={marcacao.lado} pontos={[]} destaque={marcacao} descricao={`Local da marcação: ${rotuloRegiao(marcacao.regiao, marcacao.lado)}`} />
 
         <View style={estilos.resumo}>
-          <Text style={estilos.resumoTitulo}>{rotuloRegiao(marcacao.regiao, marcacao.lado)}</Text>
           {marcacao.descricao ? <Text style={estilos.texto}>{marcacao.descricao}</Text> : null}
           <Text style={estilos.sub}>
             Notada em {dataParaExibicao(marcacao.notada_em)}
@@ -145,15 +149,20 @@ export default function TelaMarcacao() {
           {e.medida ? <Text style={estilos.medida}>{e.medida}</Text> : e.ultimoTamanho != null ? <Text style={estilos.medida}>Medida: {formatarTamanho(e.ultimoTamanho)}</Text> : null}
         </View>
 
-        {comFoto.length >= 2 ? (
-          <Tocavel accessibilityRole="button" onPress={() => router.push({ pathname: '/pet/[id]/corpo/[marcacao]/comparar', params: { id: pet.id, marcacao: marcacao.id } })} style={estilos.comparar}>
-            <Text style={estilos.compararTexto}>Comparar fotos lado a lado</Text>
-            <Icone nome="seta" size={16} cor={colors.black} />
-          </Tocavel>
-        ) : null}
-
+        <View style={estilos.cabecalho}>
+          <SecaoRotulo texto="Acompanhamento" />
+          {comFoto.length >= 2 ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Comparar fotos lado a lado"
+              hitSlop={12}
+              onPress={() => router.push({ pathname: '/pet/[id]/corpo/[marcacao]/comparar', params: { id: pet.id, marcacao: marcacao.id } })}
+            >
+              <Text style={estilos.acao}>Comparar fotos</Text>
+            </Pressable>
+          ) : null}
+        </View>
         <View style={estilos.bloco}>
-          <Text style={estilos.secao}>Acompanhamento</Text>
           {registros.length === 0 ? <Text style={estilos.sub}>Nenhum acompanhamento ainda. Registre o tamanho e uma foto para ter como comparar depois.</Text> : null}
           {doMaisNovo.map((r, i) => {
             const foto = r.foto_path ? fotos[r.foto_path] : undefined
@@ -180,6 +189,7 @@ export default function TelaMarcacao() {
           {registros.length > 0 && !somenteLeitura ? <Text style={estilos.sub}>Segure um item para apagar.</Text> : null}
         </View>
 
+        <Aviso titulo="Cresceu, sangrou ou dói?" sub="Mostre ao veterinário." />
         <Text style={estilos.aviso}>{AVISO_MAPA}</Text>
 
         {somenteLeitura ? null : (
@@ -215,14 +225,11 @@ const estilos = StyleSheet.create({
   erro: { fontFamily: fontFamily.medium, fontSize: 14, color: colors.danger, textAlign: 'center' },
   conteudo: { paddingHorizontal: 20, paddingBottom: 24, gap: 12 },
   resumo: { backgroundColor: colors.healthSurface, borderRadius: 24, padding: 16, gap: 4 },
-  resumoTitulo: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.black },
   medida: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black, marginTop: 4 },
   texto: { fontFamily: fontFamily.medium, fontSize: 14, lineHeight: 20, color: colors.text },
   sub: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted },
-  comparar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: 54, paddingHorizontal: 18, borderRadius: 27, backgroundColor: colors.primarySurface },
-  compararTexto: { flexShrink: 1, fontFamily: fontFamily.bold, fontSize: 14, color: colors.black },
-  bloco: { backgroundColor: colors.surface, borderRadius: 24, paddingVertical: 14, paddingHorizontal: 18, gap: 8 },
-  secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black, marginTop: 8 },
+  cabecalho: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  bloco: { backgroundColor: colors.surface, borderRadius: 24, paddingVertical: 8, paddingHorizontal: 16, gap: 4, ...shadow.card },
   registro: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 },
   divisoria: { borderTopWidth: 1, borderTopColor: colors.border },
   registroData: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.black },

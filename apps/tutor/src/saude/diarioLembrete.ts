@@ -1,4 +1,5 @@
 import type { Lembrete } from '../lembretes/types'
+import { doPet } from '../pets/artigo'
 import { supabase } from '../lib/supabase'
 import { agendarUmLembrete, cancelarLembrete } from '../notificacoes/sincronizarLembretes'
 import type { Pet } from '../pets/types'
@@ -34,7 +35,7 @@ export async function definirLembreteDiario(pet: Pet, horario: string | null, ja
         origem: 'rotina',
         rotina_item: ITEM_LEMBRETE_DIARIO,
         tipo: 'outro',
-        titulo: `Diário de saúde do ${pet.nome}`,
+        titulo: `Diário de saúde ${doPet(pet)}`,
         proxima_em: proximoLembreteDiario(isoLocal(new Date()), agora(), horario ?? '19:00', jaRegistrouHoje),
         repetir: 'diario',
         intervalo_dias: null,

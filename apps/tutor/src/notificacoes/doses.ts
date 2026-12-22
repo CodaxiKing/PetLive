@@ -1,4 +1,5 @@
 import * as Notifications from 'expo-notifications'
+import { doPet } from '../pets/artigo'
 import { supabase } from '../lib/supabase'
 import { CANAL_PADRAO, cancelarLocal } from './notificacoes'
 import { preferenciasAvisos } from './prefs'
@@ -40,7 +41,7 @@ type RemedioComPet = {
   fim: string | null
   /** Ausente em banco sem a coluna: conta como remédio. */
   tipo?: 'remedio' | 'suplemento'
-  pets: { nome: string } | null
+  pets: { nome: string; sexo?: string | null } | null
 }
 
 /** Registra os botões da notificação. Chamar uma vez ao abrir o app. */
@@ -86,7 +87,7 @@ export async function sincronizarDoses(): Promise<number> {
   const { data, error } = await supabase
     .from('medications')
     // '*' traz `tipo` quando a coluna existe, sem quebrar onde ela ainda não existe.
-    .select('*, pets(nome)')
+    .select('*, pets(nome, sexo)')
     .eq('ativo', true)
     .lte('inicio', diaIso(new Date(Date.now() + DIAS_A_FRENTE * 86_400_000)))
     .or(`fim.is.null,fim.gte.${hoje}`)
@@ -128,11 +129,11 @@ export async function sincronizarDoses(): Promise<number> {
   for (const { quando, remedio } of doses) {
     if (total >= LIMITE_AGENDADAS) break
     if (dadas.has(`${remedio.id}@${quando.getTime()}`)) continue
-    const pet = remedio.pets?.nome ?? 'seu pet'
+    const pet = remedio.pets ? doPet(remedio.pets) : 'do seu pet'
     const hora = `${String(quando.getHours()).padStart(2, '0')}:${String(quando.getMinutes()).padStart(2, '0')}`
     await Notifications.scheduleNotificationAsync({
       identifier: `${PREFIXO}${remedio.id}-${quando.getTime()}`,
-      content: conteudo(`${remedio.tipo === 'suplemento' ? 'Suplemento' : 'Remédio'} do ${pet} às ${hora}`, `${remedio.nome} · ${remedio.dose}. Toque em Dei quando der.`, {
+      content: conteudo(`${remedio.tipo === 'suplemento' ? 'Suplemento' : 'Remédio'} ${pet} às ${hora}`, `${remedio.nome} · ${remedio.dose}. Toque em Dei quando der.`, {
         tipo: 'dose',
         medication_id: remedio.id,
         prevista_para: quando.toISOString(),

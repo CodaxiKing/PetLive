@@ -7,6 +7,7 @@ import { router, useLocalSearchParams } from 'expo-router'
 import { BookmarkSimple } from 'phosphor-react-native/src/icons/BookmarkSimple'
 import { HeroiOnda } from '../../src/components/HeroiOnda'
 import { condicoesAtivas, useArtigos, useSalvos } from '../../src/academy/dados'
+import { oPet } from '../../src/pets/artigo'
 import { AVISO_ACADEMY, CATEGORIAS, artigosParaOPet, buscarArtigos, idadeEmMeses, rotuloCategoria, type Artigo, type Categoria } from '../../src/academy/regras'
 import { usePets } from '../../src/pets/PetsProvider'
 import { colors } from '../../src/theme/colors'
@@ -92,7 +93,7 @@ export default function Academy() {
 
         {!filtrando && pet && paraOPet.length ? (
           <>
-            <Text style={estilos.secao}>Para o {pet.nome}</Text>
+            <Text style={estilos.secao}>Para {oPet(pet)}</Text>
             {paraOPet.map((a) => (
               <Cartao key={a.id} artigo={a} salvo={salvos.includes(a.id)} />
             ))}

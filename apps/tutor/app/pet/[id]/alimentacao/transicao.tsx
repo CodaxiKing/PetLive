@@ -109,7 +109,7 @@ export default function TelaTransicao() {
     if (!de || !para || !inicioIso) return
     setSalvando(true)
     try {
-      const itens = comLembretes ? lembretesDaTransicao({ inicio: inicioIso, dias, para_nome: para.nome }, pet.nome, hoje) : []
+      const itens = comLembretes ? lembretesDaTransicao({ inicio: inicioIso, dias, para_nome: para.nome }, pet, hoje) : []
       const r = await criarTransicao({ pet_id: pet.id, de, para, inicio: inicioIso, dias }, comLembretes ? { tutorId: user.id, itens } : null)
       await Promise.all(r.lembretesCriados.map((l) => agendarUmLembrete(l).catch(() => undefined)))
       if (r.lembretesCriados.length > 0) await recarregarLembretes().catch(() => undefined)

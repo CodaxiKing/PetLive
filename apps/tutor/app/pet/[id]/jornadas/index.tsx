@@ -1,13 +1,15 @@
 import { useCallback, useState } from 'react'
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { BotaoPrimario } from '../../../../src/components/BotaoPrimario'
 import { Campo } from '../../../../src/components/Campo'
 import { HeroiOnda } from '../../../../src/components/HeroiOnda'
-import { Icone } from '../../../../src/components/Icone'
+import { Tocavel } from '../../../../src/components/Animacoes'
+import { Etiqueta, Linha, Lista, SecaoRotulo, TONS, type Tom } from '../../../../src/components/Design'
+import { Icone, type NomeIcone } from '../../../../src/components/Icone'
 import { idadeEmMeses } from '../../../../src/academy/regras'
 import { carregarJornadas, comecarJornada, type JornadaPet } from '../../../../src/jornadas/dados'
-import { jornadaDe, jornadaSugerida, jornadasDoPet, progresso, type Jornada } from '../../../../src/jornadas/jornadas'
+import { jornadaDe, jornadaSugerida, jornadasDoPet, progresso, type Jornada, type TipoJornada } from '../../../../src/jornadas/jornadas'
 import { mensagemDeErro } from '../../../../src/lib/cacheOffline'
 import { textoDeErro } from '../../../../src/lib/erros'
 import { usePets } from '../../../../src/pets/PetsProvider'
@@ -15,6 +17,14 @@ import { useLimitesPlano } from '../../../../src/premium/useLimitesPlano'
 import { dataParaExibicao, dataParaIso, hojeComoCampo } from '../../../../src/saude/types'
 import { colors } from '../../../../src/theme/colors'
 import { fontFamily } from '../../../../src/theme/typography'
+
+const VISUAL: Record<TipoJornada, { icone: NomeIcone; tom: Tom }> = {
+  filhote: { icone: 'pata', tom: 'atencao' },
+  adotado: { icone: 'casa', tom: 'azul' },
+  adulto: { icone: 'bandeira', tom: 'dia' },
+  gestante: { icone: 'coracao', tom: 'saude' },
+  pos_operatorio: { icone: 'cruz', tom: 'roxo' },
+}
 
 /** Jornadas do pet: as em andamento, as disponíveis e as anteriores. */
 export default function TelaJornadas() {
@@ -78,73 +88,75 @@ export default function TelaJornadas() {
         {lista == null && !erro ? <ActivityIndicator color={colors.primaryDeep} style={estilos.carregando} /> : null}
         {erro ? <Text style={estilos.erro}>{erro}</Text> : null}
 
-        {ativas.length ? <Text style={estilos.secao}>Em andamento</Text> : null}
-        {ativas.map((j) => {
-          const def = jornadaDe(j.tipo)
-          if (!def) return null
-          const p = progresso(def, j.feitos)
-          return (
-            <Pressable key={j.id} accessibilityRole="button" onPress={() => abrir(j)} style={estilos.cartao}>
-              <View style={estilos.linha}>
-                <View style={estilos.flex}>
-                  <Text style={estilos.titulo}>{def.nome}</Text>
-                  <Text style={estilos.sub}>
-                    Desde {dataParaExibicao(j.inicio)} · {p.feitas} de {p.total} etapas
-                  </Text>
-                </View>
-                <Icone nome="seta" size={16} cor={colors.textMuted} />
-              </View>
-              <View style={estilos.barra}>
-                <View style={[estilos.barraCheia, { width: `${p.porcentagem}%` }]} />
-              </View>
-            </Pressable>
-          )
-        })}
+        {ativas.length ? <SecaoRotulo texto="Em andamento" /> : null}
+        {ativas.length ? (
+          <Lista>
+            {ativas.map((j) => {
+              const def = jornadaDe(j.tipo)
+              if (!def) return null
+              const p = progresso(def, j.feitos)
+              return <Linha key={j.id} icone="bandeira" tom="atencao" titulo={def.nome} sub={`${p.feitas} de ${p.total} passos · desde ${dataParaExibicao(j.inicio)}`} onPress={() => abrir(j)} />
+            })}
+          </Lista>
+        ) : null}
 
-        {!somenteLeitura && lista && disponiveis.length ? <Text style={estilos.secao}>Começar uma jornada</Text> : null}
-        {!somenteLeitura && lista
-          ? disponiveis.map((j) => (
-              <View key={j.tipo} style={estilos.cartao}>
-                <View style={estilos.linha}>
-                  <View style={estilos.flex}>
-                    <Text style={estilos.titulo}>
-                      {j.nome}
-                      {sugerida === j.tipo ? <Text style={estilos.selo}>  sugerida</Text> : null}
-                    </Text>
-                    <Text style={estilos.sub}>{j.resumo}</Text>
+        {!somenteLeitura && lista && disponiveis.length ? <SecaoRotulo texto="Começar uma jornada" /> : null}
+        {!somenteLeitura && lista && nova ? (
+          <View style={estilos.cartao}>
+            <Text style={estilos.titulo}>{nova.jornada.nome}</Text>
+            <Text style={estilos.sub}>{nova.jornada.resumo}</Text>
+            <Campo rotulo={nova.jornada.rotuloInicio} mascara="data" placeholder="DD/MM/AAAA" value={nova.inicio} onChangeText={(inicio) => setNova({ jornada: nova.jornada, inicio })} maxLength={10} icone={<Icone nome="calendario" size={20} />} />
+            <BotaoPrimario titulo="Começar" carregando={salvando} onPress={comecar} />
+            <BotaoPrimario titulo="Escolher outra" claro desabilitado={salvando} onPress={() => setNova(null)} />
+          </View>
+        ) : null}
+        {!somenteLeitura && lista && !nova ? (
+          <View style={estilos.grade}>
+            {disponiveis.map((j) => {
+              const v = VISUAL[j.tipo]
+              const passos = `${j.etapas.length} passos`
+              return (
+                <Tocavel
+                  key={j.tipo}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Começar a jornada ${j.nome}, ${passos}. ${j.resumo}`}
+                  onPress={() => setNova({ jornada: j, inicio: hojeComoCampo() })}
+                  estiloExterno={estilos.celula}
+                  style={[estilos.bloco, { backgroundColor: TONS[v.tom].fundo }]}
+                >
+                  <Icone nome={v.icone} size={28} cor={TONS[v.tom].texto} espessura={2.2} />
+                  <View>
+                    <Text style={estilos.titulo}>{j.nome}</Text>
+                    <Text style={estilos.blocoSub}>{sugerida === j.tipo ? `${passos} · sugerida` : passos}</Text>
                   </View>
-                </View>
-                {nova?.jornada.tipo === j.tipo ? (
-                  <View style={estilos.form}>
-                    <Campo rotulo={j.rotuloInicio} mascara="data" placeholder="DD/MM/AAAA" value={nova.inicio} onChangeText={(inicio) => setNova({ jornada: j, inicio })} maxLength={10} />
-                    <BotaoPrimario titulo="Começar" carregando={salvando} onPress={comecar} />
-                    <Pressable accessibilityRole="button" onPress={() => setNova(null)} hitSlop={8}>
-                      <Text style={estilos.cancelar}>Cancelar</Text>
-                    </Pressable>
-                  </View>
-                ) : (
-                  <Pressable accessibilityRole="button" onPress={() => setNova({ jornada: j, inicio: hojeComoCampo() })} style={estilos.acao} hitSlop={6}>
-                    <Text style={estilos.acaoTexto}>Começar esta jornada</Text>
-                  </Pressable>
-                )}
-              </View>
-            ))
-          : null}
+                </Tocavel>
+              )
+            })}
+          </View>
+        ) : null}
 
-        {anteriores.length ? <Text style={estilos.secao}>Anteriores</Text> : null}
-        {anteriores.map((j) => {
-          const def = jornadaDe(j.tipo)
-          if (!def) return null
-          const p = progresso(def, j.feitos)
-          return (
-            <Pressable key={j.id} accessibilityRole="button" onPress={() => abrir(j)} style={[estilos.cartao, estilos.cartaoAntigo]}>
-              <Text style={estilos.titulo}>{def.nome}</Text>
-              <Text style={estilos.sub}>
-                {j.status === 'concluida' ? 'Concluída' : 'Encerrada'} · {p.feitas} de {p.total} etapas · começou em {dataParaExibicao(j.inicio)}
-              </Text>
-            </Pressable>
-          )
-        })}
+        {anteriores.length ? <SecaoRotulo texto="Anteriores" /> : null}
+        {anteriores.length ? (
+          <Lista>
+            {anteriores.map((j) => {
+              const def = jornadaDe(j.tipo)
+              if (!def) return null
+              const p = progresso(def, j.feitos)
+              const feita = j.status === 'concluida'
+              return (
+                <Linha
+                  key={j.id}
+                  icone={feita ? 'check' : 'bandeira'}
+                  tom={feita ? 'ok' : 'neutro'}
+                  titulo={def.nome}
+                  sub={`${p.feitas} de ${p.total} passos · começou em ${dataParaExibicao(j.inicio)}`}
+                  direita={<Etiqueta texto={feita ? 'Feita' : 'Encerrada'} tom={feita ? 'ok' : 'neutro'} />}
+                  onPress={() => abrir(j)}
+                />
+              )
+            })}
+          </Lista>
+        ) : null}
       </ScrollView>
     </View>
   )
@@ -153,21 +165,14 @@ export default function TelaJornadas() {
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   conteudo: { paddingHorizontal: 20, paddingBottom: 40, gap: 12 },
-  flex: { flex: 1, minWidth: 0 },
   intro: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: colors.text },
   carregando: { marginTop: 24 },
   erro: { fontFamily: fontFamily.medium, fontSize: 14, color: colors.danger },
-  secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black, marginTop: 8 },
-  cartao: { backgroundColor: colors.surface, borderRadius: 24, padding: 16, gap: 8 },
-  cartaoAntigo: { opacity: 0.8 },
-  linha: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  titulo: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.black },
-  selo: { fontFamily: fontFamily.semiBold, fontSize: 13, color: colors.primaryDeep },
-  sub: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 19, color: colors.textMuted },
-  barra: { height: 8, borderRadius: 4, backgroundColor: colors.border, overflow: 'hidden' },
-  barraCheia: { height: 8, borderRadius: 4, backgroundColor: colors.primaryDeep },
-  form: { gap: 10 },
-  acao: { minHeight: 36, justifyContent: 'center' },
-  acaoTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.primaryDeep },
-  cancelar: { fontFamily: fontFamily.medium, fontSize: 14, color: colors.textMuted, textAlign: 'center' },
+  cartao: { backgroundColor: colors.surface, borderRadius: 24, padding: 16, gap: 12 },
+  titulo: { fontFamily: fontFamily.bold, fontSize: 16, lineHeight: 21, color: colors.black },
+  sub: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: colors.textMuted },
+  grade: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+  celula: { flexBasis: '47%', flexGrow: 1, maxWidth: '48.5%' },
+  bloco: { minHeight: 118, borderRadius: 24, padding: 16, gap: 12, justifyContent: 'space-between' },
+  blocoSub: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.text, marginTop: 2 },
 })

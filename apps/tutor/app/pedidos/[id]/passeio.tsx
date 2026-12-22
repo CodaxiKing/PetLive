@@ -56,7 +56,7 @@ export default function PasseioLoja() {
   const terminou = walk && ['encerrado', 'avaliado'].includes(walk.status)
   const t = tempos(walk?.started_at ?? null, walk?.ended_at ?? null, dados.ends_at, agora)
   const faseAtual = walk ? FASES.findIndex((f) => f.valor === walk.fase) : -1
-  const titulo = !walk || walk.status === 'agendado' ? `Passeio de ${pet}` : walk.status === 'perdido' ? 'O passeio não começou' : terminou ? `Passeio com o ${pet}` : `${pet} está passeando`
+  const titulo = !walk || walk.status === 'agendado' ? `Passeio de ${pet}` : walk.status === 'perdido' ? 'O passeio não começou' : terminou ? `Passeio de ${pet}` : `${pet} está passeando`
 
   return (
     <View style={estilos.tela}>

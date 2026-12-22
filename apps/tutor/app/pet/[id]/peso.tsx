@@ -10,12 +10,13 @@ import {
 } from 'react-native'
 import { router, useLocalSearchParams } from 'expo-router'
 import { Surgir } from '../../../src/components/Animacoes'
-import { alturaRodape, Apoio, Destaque, Linha, Lista, RodapeFixo, SecaoRotulo } from '../../../src/components/Design'
+import { alturaRodape, Apoio, Destaque, Linha, Lista, RodapeFixo, SecaoRotulo, TextoFim } from '../../../src/components/Design'
 import { HeroiOnda } from '../../../src/components/HeroiOnda'
+import { GraficoBarras } from '../../../src/components/GraficoBarras'
 import { Campo } from '../../../src/components/Campo'
 import { usePets } from '../../../src/pets/PetsProvider'
-import { GraficoPeso } from '../../../src/saude/GraficoPeso'
 import {
+  barrasDePeso,
   carregarPesos,
   formatarKg,
   kgParaNumero,
@@ -58,6 +59,7 @@ export default function TelaPeso() {
 
   const atual = registros.length > 0 ? registros[registros.length - 1] : null
   const variacao = variacaoSeisMeses(registros)
+  const barras = barrasDePeso(registros)
   const maisRecentes = [...registros].reverse()
 
   async function salvar() {
@@ -111,9 +113,7 @@ export default function TelaPeso() {
             </Surgir>
 
             {registros.length > 1 ? (
-              <View style={estilos.grafico}>
-                <GraficoPeso registros={registros} />
-              </View>
+              <GraficoBarras titulo={barras.titulo} itens={barras.itens} />
             ) : null}
 
             <Campo
@@ -130,7 +130,7 @@ export default function TelaPeso() {
                 <SecaoRotulo texto="Histórico" />
                 <Lista>
                   {maisRecentes.map((r) => (
-                    <Linha key={r.id} titulo={`${formatarKg(r.peso)} kg`} sub={dataParaExibicao(r.medido_em)} />
+                    <Linha key={r.id} icone="balanca" titulo={dataParaExibicao(r.medido_em)} direita={<TextoFim texto={`${formatarKg(r.peso)} kg`} />} />
                   ))}
                 </Lista>
               </View>
@@ -164,5 +164,4 @@ const estilos = StyleSheet.create({
   conteudo: { paddingHorizontal: 20, paddingTop: 4, gap: 14 },
   secao: { gap: 8 },
   centro: { paddingVertical: 48, alignItems: 'center' },
-  grafico: { backgroundColor: colors.surface, borderRadius: 24, padding: 12 },
 })

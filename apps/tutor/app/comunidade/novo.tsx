@@ -11,6 +11,7 @@ import { HeroiOnda } from '../../src/components/HeroiOnda';
 import { configurarPerfil, publicar } from '../../src/comunidade/comunidade';
 import { AvatarPet } from '../../src/pets/AvatarPet';
 import { escolherFoto, type AtivoFoto } from '../../src/pets/CampoFoto';
+import { doPet } from '../../src/pets/artigo';
 import { usePets } from '../../src/pets/PetsProvider';
 import { colors } from '../../src/theme/colors';
 import { fontFamily } from '../../src/theme/typography';
@@ -38,7 +39,7 @@ export default function NovoPost() {
       const msg = textoDeErro(e);
       if (msg.includes('perfil público') && pet.tutor_id === user.id) {
         // Perfil desligado: pergunta antes de tornar o pet visível.
-        Alert.alert(`Ligar o perfil público do ${pet.nome}?`, 'Quem tem conta no PetLive passa a ver a foto, a raça, a idade e a cidade do pet, e os posts. Você pode desligar quando quiser.', [
+        Alert.alert(`Ligar o perfil público ${doPet(pet)}?`, 'Quem tem conta no PetLive passa a ver a foto, a raça, a idade e a cidade do pet, e os posts. Você pode desligar quando quiser.', [
           { text: 'Agora não', style: 'cancel' },
           {
             text: 'Ligar e publicar',

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useAuth } from '../../../src/auth/AuthProvider';
-import { Tocavel } from '../../../src/components/Animacoes';
+import { Aviso, Linha, Lista, SecaoRotulo, TextoFim } from '../../../src/components/Design';
 import { HeroiOnda } from '../../../src/components/HeroiOnda';
 import { Icone, type NomeIcone } from '../../../src/components/Icone';
 import {
@@ -16,6 +16,7 @@ import {
   type TipoAtividade,
 } from '../../../src/guarda/guarda';
 import { mensagemDeErro } from '../../../src/lib/cacheOffline';
+import { doPet } from '../../../src/pets/artigo';
 import { usePets } from '../../../src/pets/PetsProvider';
 import { colors } from '../../../src/theme/colors';
 import { fontFamily } from '../../../src/theme/typography';
@@ -68,24 +69,14 @@ export default function AtualizacoesPet() {
 
   // A lista fica ouvindo o Realtime enquanto a tela está aberta.
   const aoVivo = itens !== null;
-  const nomePet = pet?.nome ?? 'pet';
+  const dono = pet ? doPet(pet) : 'do pet';
   const pessoas = cuidadores ? [cuidadores.titular, ...cuidadores.pessoas] : [];
 
   return (
     <View style={estilos.tela}>
-      <HeroiOnda icone="sino" subtitulo="Guarda compartilhada" titulo={`Atualizações do ${nomePet}`} />
+      <HeroiOnda icone="sino" subtitulo="Guarda compartilhada" titulo={`Atualizações ${dono}`} />
       <ScrollView contentContainerStyle={estilos.conteudo} showsVerticalScrollIndicator={false}>
-        <View style={estilos.topo}>
-          <Text style={estilos.quem} numberOfLines={1}>
-            {pessoas.map((p) => (p.voce ? 'Você' : p.nome)).join(' e ') || ' '}
-          </Text>
-          {aoVivo ? (
-            <View style={estilos.vivo}>
-              <View style={estilos.ponto} />
-              <Text style={estilos.vivoTexto}>Atualizado agora</Text>
-            </View>
-          ) : null}
-        </View>
+        {aoVivo ? <Aviso tom="ok" titulo="Atualizado agora" sub={pessoas.length > 1 ? `Registros de ${pessoas.map((p) => (p.voce ? 'você' : p.nome)).join(' e ')}` : null} /> : null}
 
         {erro ? <Text style={estilos.erro} accessibilityRole="alert">{erro}</Text> : null}
         {!itens && !erro ? <ActivityIndicator color={colors.primaryDeep} style={estilos.carregando} /> : null}
@@ -95,40 +86,42 @@ export default function AtualizacoesPet() {
 
         {agruparPorDia(itens ?? []).map((grupo) => (
           <View key={grupo.dia} style={estilos.grupo}>
-            <Text style={estilos.dia}>{grupo.dia}</Text>
-            {grupo.itens.map((a) => {
-              const autor = nomeAutor(a.autor_id, user?.id, cuidadores);
-              return (
-                <View key={a.id} style={estilos.item}>
-                  <View>
-                    <View style={estilos.inicial}>
-                      <Text style={estilos.inicialTexto}>{autor.charAt(0).toUpperCase()}</Text>
-                    </View>
-                    <View style={estilos.selo}>
-                      <Icone nome={VISUAL[a.tipo]} size={11} cor={colors.healthText} espessura={2.6} />
-                    </View>
-                  </View>
-                  <View style={estilos.flex}>
-                    <Text style={estilos.frase}>
-                      <Text style={estilos.autor}>{autor}</Text> {a.resumo}
-                    </Text>
-                    <Text style={estilos.hora}>{hora(a.criado_em)}</Text>
-                  </View>
-                </View>
-              );
-            })}
+            <SecaoRotulo texto={grupo.dia} />
+            <Lista>
+              {grupo.itens.map((a) => {
+                const autor = nomeAutor(a.autor_id, user?.id, cuidadores);
+                return (
+                  <Linha
+                    key={a.id}
+                    titulo={autor}
+                    sub={a.resumo}
+                    linhasSub={3}
+                    direita={<TextoFim texto={hora(a.criado_em)} />}
+                    esquerda={
+                      <View>
+                        <View style={estilos.inicial}>
+                          <Text style={estilos.inicialTexto}>{autor.charAt(0).toUpperCase()}</Text>
+                        </View>
+                        <View style={estilos.selo}>
+                          <Icone nome={VISUAL[a.tipo]} size={11} cor={colors.healthText} espessura={2.6} />
+                        </View>
+                      </View>
+                    }
+                  />
+                );
+              })}
+            </Lista>
           </View>
         ))}
 
-        <Tocavel accessibilityRole="button" onPress={() => router.push('/guarda')} style={estilos.rodape}>
-          <View style={estilos.flex}>
-            <Text style={estilos.rodapeTitulo}>Quem cuida do {nomePet}</Text>
-            <Text style={estilos.rodapeSub} numberOfLines={2}>
-              {pessoas.map((p) => (p === cuidadores?.titular ? `${p.voce ? 'Você' : p.nome} (titular)` : p.voce ? 'Você' : p.nome)).join(' e ')}
-            </Text>
-          </View>
-          <Icone nome="seta" size={18} espessura={2} />
-        </Tocavel>
+        <Lista style={estilos.quemCuida}>
+          <Linha
+            icone="pessoas"
+            titulo={`Quem cuida ${dono}`}
+            sub={pessoas.map((p) => (p === cuidadores?.titular ? `${p.voce ? 'Você' : p.nome} (titular)` : p.voce ? 'Você' : p.nome)).join(' e ')}
+            onPress={() => router.push('/guarda')}
+          />
+        </Lista>
       </ScrollView>
     </View>
   );
@@ -136,29 +129,16 @@ export default function AtualizacoesPet() {
 
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
-  flex: { flex: 1, minWidth: 0 },
-  conteudo: { paddingHorizontal: 20, paddingBottom: 32, gap: 8 },
-  topo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  quem: { flex: 1, fontFamily: fontFamily.semiBold, fontSize: 13, color: colors.black },
-  vivo: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  ponto: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#2E9E62' },
-  vivoTexto: { fontFamily: fontFamily.bold, fontSize: 13, color: colors.successText },
+  conteudo: { paddingHorizontal: 20, paddingTop: 4, paddingBottom: 32, gap: 12 },
   erro: { fontFamily: fontFamily.medium, fontSize: 13, color: colors.danger },
   carregando: { marginTop: 24 },
   vazio: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 19, color: colors.textMuted, backgroundColor: colors.surface, borderRadius: 24, padding: 16 },
-  grupo: { gap: 2, marginTop: 6 },
-  dia: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black, marginBottom: 2 },
-  item: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 },
-  inicial: { width: 42, height: 42, borderRadius: 21, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
-  inicialTexto: { fontFamily: fontFamily.bold, fontSize: 17, color: colors.black },
+  grupo: { gap: 12 },
+  quemCuida: { marginTop: 8 },
+  inicial: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.primarySurface, alignItems: 'center', justifyContent: 'center' },
+  inicialTexto: { fontFamily: fontFamily.extraBold, fontSize: 16, color: colors.black },
   selo: {
     position: 'absolute', right: -4, bottom: -4, width: 22, height: 22, borderRadius: 11,
     backgroundColor: colors.healthSurface, borderWidth: 2, borderColor: colors.surface, alignItems: 'center', justifyContent: 'center',
   },
-  frase: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 19, color: colors.black },
-  autor: { fontFamily: fontFamily.bold },
-  hora: { fontFamily: fontFamily.regular, fontSize: 13, color: colors.textMuted, marginTop: 1 },
-  rodape: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.background, borderRadius: 24, padding: 16, marginTop: 12 },
-  rodapeTitulo: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.black },
-  rodapeSub: { fontFamily: fontFamily.regular, fontSize: 13, color: colors.textMuted, marginTop: 1 },
 });

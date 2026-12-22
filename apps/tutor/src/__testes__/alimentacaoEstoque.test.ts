@@ -67,12 +67,12 @@ describe('troca de ração', () => {
 
   it('cria lembretes só para as fases que ainda vão começar', () => {
     const t = { inicio: '2026-12-10', dias: 7, para_nome: 'Ração Nova' }
-    expect(lembretesDaTransicao(t, 'Thor', '2026-12-13')).toEqual([
+    expect(lembretesDaTransicao(t, { nome: 'Thor', sexo: 'macho' }, '2026-12-13')).toEqual([
       { titulo: 'Troca de ração do Thor: 75% de Ração Nova', proxima_em: '2026-12-14T08:00:00' },
       { titulo: 'Troca de ração do Thor: só Ração Nova', proxima_em: '2026-12-16T08:00:00' },
     ])
-    expect(lembretesDaTransicao(t, 'Thor', '2026-12-10')).toHaveLength(4)
-    expect(lembretesDaTransicao(t, 'Thor', '2026-12-20')).toEqual([])
+    expect(lembretesDaTransicao(t, { nome: 'Thor', sexo: 'macho' }, '2026-12-10')).toHaveLength(4)
+    expect(lembretesDaTransicao(t, { nome: 'Thor', sexo: 'macho' }, '2026-12-20')).toEqual([])
   })
 
   it('confere o começo da troca', () => {

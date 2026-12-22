@@ -90,7 +90,7 @@ export default function TelaJornada() {
           <>
             <View style={estilos.resumo}>
               <Text style={estilos.resumoTexto}>
-                {p.feitas} de {p.total} etapas · começou em {dataParaExibicao(j.inicio)}
+                {p.feitas} de {p.total} passos · começou em {dataParaExibicao(j.inicio)}
               </Text>
               <View style={estilos.barra}>
                 <View style={[estilos.barraCheia, { width: `${p.porcentagem}%` }]} />

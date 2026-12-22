@@ -7,6 +7,7 @@ import { Tocavel } from '../../../src/components/Animacoes';
 import { BotaoPrimario } from '../../../src/components/BotaoPrimario';
 import { HeroiOnda } from '../../../src/components/HeroiOnda';
 import { mascaraData } from '../../../src/lib/mascaras';
+import { doPet } from '../../../src/pets/artigo';
 import { usePets } from '../../../src/pets/PetsProvider';
 import { supabase } from '../../../src/lib/supabase';
 import { esquecerLeitura, linhasDaLeitura, marcarJaCadastradas, pegarLeitura, salvarRevisao, validarRevisao, type LinhaRevisao } from '../../../src/saude/leituraCartao';
@@ -69,7 +70,7 @@ export default function RevisarVacinas() {
 
   return (
     <KeyboardAvoidingView style={estilos.tela} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <HeroiOnda icone="vacina" subtitulo={pet ? `Cartão do ${pet.nome}` : 'Cartão de vacina'} titulo="Revisar vacinas lidas" />
+      <HeroiOnda icone="vacina" subtitulo={pet ? `Cartão ${doPet(pet)}` : 'Cartão de vacina'} titulo="Revisar vacinas lidas" />
       <ScrollView contentContainerStyle={estilos.conteudo} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         {!leitura ? (
           <Text style={estilos.texto}>A leitura não está mais disponível. Fotografe o cartão de novo.</Text>

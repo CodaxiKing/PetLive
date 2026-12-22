@@ -218,6 +218,21 @@ export function evolucao(marcacao: Pick<Marcacao, 'notada_em' | 'resolvida_em'>,
   }
 }
 
+/** Barras do gráfico de tamanho: as 6 medidas mais recentes, todas na mesma unidade. */
+export function barrasDeTamanho(registros: RegistroMarcacao[]): { titulo: string; itens: { id: string; valor: number; texto: string; rotulo: string }[] } {
+  const medidos = emOrdem(registros).filter((r) => r.tamanho_mm != null).slice(-6)
+  const emCm = medidos.some((r) => r.tamanho_mm! >= 20)
+  return {
+    titulo: emCm ? 'Tamanho (cm)' : 'Tamanho (mm)',
+    itens: medidos.map((r) => ({
+      id: r.id,
+      valor: r.tamanho_mm!,
+      texto: String(Math.round((r.tamanho_mm! / (emCm ? 10 : 1)) * 10) / 10).replace('.', ','),
+      rotulo: r.data.split('-').slice(1).reverse().join('/'),
+    })),
+  }
+}
+
 /** "Notada hoje", "há 1 dia", "há 12 dias". */
 export function haQuantoTempo(dias: number): string {
   return dias === 0 ? 'hoje' : dias === 1 ? 'há 1 dia' : `há ${dias} dias`

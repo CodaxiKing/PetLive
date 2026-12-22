@@ -22,6 +22,26 @@ export function formatarKg(valor: number): string {
   return valor.toFixed(1).replace('.', ',')
 }
 
+const MESES = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez']
+
+/**
+ * Barras do gráfico (lista em ordem cronológica): a última pesagem de cada
+ * um dos 6 meses mais recentes com registro. Se tudo foi no mesmo mês, as 6
+ * últimas pesagens, com o dia.
+ */
+export function barrasDePeso(registros: RegistroPeso[]): { titulo: string; itens: { id: string; valor: number; texto: string; rotulo: string }[] } {
+  const porMes = new Map(registros.map((r) => [r.medido_em.slice(0, 7), r]))
+  const mensal = porMes.size > 1
+  const escolhidos = (mensal ? [...porMes.values()] : registros).slice(-6)
+  return {
+    titulo: mensal ? 'Peso por mês (kg)' : 'Últimas pesagens (kg)',
+    itens: escolhidos.map((r) => {
+      const [, mes, dia] = r.medido_em.split('-')
+      return { id: r.id, valor: r.peso, texto: formatarKg(r.peso), rotulo: mensal ? MESES[Number(mes) - 1] ?? '' : `${dia}/${mes}` }
+    }),
+  }
+}
+
 /** 'YYYY-MM-DD' de hoje no fuso local (evita o UTC do toISOString). */
 export function hojeIso(): string {
   const hoje = new Date()
