@@ -4,7 +4,7 @@ import { useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { BotaoPrimario } from '../../../src/components/BotaoPrimario'
 import { Campo } from '../../../src/components/Campo'
 import { HeroiOnda } from '../../../src/components/HeroiOnda'
-import { Apoio, Aviso, Linha, Lista, SecaoRotulo, TextoFim } from '../../../src/components/Design'
+import { Apoio, Aviso, Linha, Lista, SecaoRotulo, TextoFim, PILULA } from '../../../src/components/Design'
 import { condicoesAtivas } from '../../../src/academy/dados'
 import { apagarAtividade, apagarMeta, carregarAtividades, registrarAtividade, salvarMeta, type Atividade } from '../../../src/fitness/dados'
 import { INTENSIDADES, atividadesDaEspecie, limitacoesDoPet, minutosPorDia, resumoDoDia, rotuloAtividade, validarMeta, type Intensidade, type Meta, type TipoAtividade } from '../../../src/fitness/regras'
@@ -254,10 +254,10 @@ const estilos = StyleSheet.create({
   colunaHoje: { backgroundColor: colors.successText },
   colunaDia: { fontFamily: fontFamily.medium, fontSize: 10, color: colors.textMuted },
   pills: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  pill: { minHeight: 40, justifyContent: 'center', borderRadius: 999, borderWidth: 1.5, borderColor: colors.border, paddingHorizontal: 14, backgroundColor: colors.white },
-  pillAtiva: { backgroundColor: colors.black, borderColor: colors.black },
-  pillTexto: { fontFamily: fontFamily.semiBold, fontSize: 13, color: colors.black },
-  pillTextoAtivo: { color: colors.white },
+  pill: PILULA.base,
+  pillAtiva: PILULA.ativa,
+  pillTexto: PILULA.texto,
+  pillTextoAtivo: PILULA.textoAtivo,
   cancelar: { fontFamily: fontFamily.medium, fontSize: 14, color: colors.textMuted },
   apagar: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.danger },
 })

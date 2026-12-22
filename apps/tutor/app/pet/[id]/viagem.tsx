@@ -1,5 +1,7 @@
+import { PILULA, Aviso, Destaque, Etiqueta, Linha, Lista } from '../../../src/components/Design'
+import { Campo } from '../../../src/components/Campo'
 import { useCallback, useState } from 'react'
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { Tocavel } from '../../../src/components/Animacoes'
 import { BotaoPrimario } from '../../../src/components/BotaoPrimario'
@@ -23,7 +25,6 @@ import {
   type Modo,
 } from '../../../src/pets/viagem'
 import { dataParaExibicao, dataParaIso } from '../../../src/saude/types'
-import { mascaraData } from '../../../src/lib/mascaras'
 import { supabase } from '../../../src/lib/supabase'
 import type { Vacina } from '../../../src/saude/types'
 import { colors } from '../../../src/theme/colors'
@@ -130,18 +131,14 @@ export default function TelaViagem() {
 
   return (
     <KeyboardAvoidingView style={estilos.tela} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <HeroiOnda icone="aviao" subtitulo={`Viagem · ${pet.nome}`} titulo="Viagem com pet" />
+      <HeroiOnda icone="aviao" subtitulo={pet.nome} titulo="Viagem com pet" />
       <ScrollView contentContainerStyle={estilos.conteudo} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <ControleSegmentado opcoes={['Carro', 'Avião']} ativo={MODOS.indexOf(modo)} onSelecionar={(i) => setModo(MODOS[i])} />
 
-        <View style={estilos.destino}>
-          <Text style={estilos.rotulo}>Destino e data</Text>
-          <View style={estilos.linha}>
-            <TextInput value={destino} onChangeText={setDestino} placeholder="Cidade" placeholderTextColor={colors.textMuted} accessibilityLabel="Destino" maxLength={80} style={[estilos.entrada, estilos.flex]} />
-            <TextInput value={data} onChangeText={(t) => setData(mascaraData(t))} placeholder="DD/MM/AAAA" placeholderTextColor={colors.textMuted} accessibilityLabel="Data da viagem" keyboardType="number-pad" maxLength={10} style={[estilos.entrada, estilos.data]} />
-          </View>
+        <View style={estilos.linha}>
+          <View style={estilos.flex}><Campo rotulo="Destino" placeholder="Cidade" value={destino} onChangeText={setDestino} maxLength={80} /></View>
+          <View style={estilos.flex}><Campo rotulo="Data da viagem" mascara="data" placeholder="DD/MM/AAAA" value={data} onChangeText={setData} /></View>
         </View>
-
         {modo === 'aviao' && companhias.length > 0 ? (
           <View style={estilos.companhias}>
             {companhias.map((c) => (
@@ -155,18 +152,21 @@ export default function TelaViagem() {
         {itens === null ? (
           <ActivityIndicator color={colors.primaryDeep} />
         ) : (
-          lista.map((i) => {
-            const feito = feitos.has(i.id)
-            return (
-              <Pressable key={i.id} accessibilityRole="checkbox" accessibilityState={{ checked: feito }} onPress={() => alternar(i)} style={estilos.item}>
-                <View style={[estilos.caixa, feito && estilos.caixaFeita]}>{feito ? <Icone nome="check" size={16} cor={colors.primary} espessura={2.4} /> : null}</View>
-                <View style={estilos.flex}>
-                  <Text style={estilos.itemTitulo}>{i.titulo}</Text>
-                  {i.detalhe ? <Text style={estilos.itemSub}>{i.automatico && feito ? 'Em dia na carteirinha' : i.detalhe}</Text> : null}
-                </View>
-              </Pressable>
-            )
-          })
+          <>
+            <Destaque rotulo="Checklist" valor={`${lista.filter((i) => feitos.has(i.id)).length} de ${lista.length} prontos`} barra={lista.length ? (lista.filter((i) => feitos.has(i.id)).length / lista.length) * 100 : 0} />
+            {lista.length ? (
+              <Lista>
+                {lista.map((i) => {
+                  const feito = feitos.has(i.id)
+                  return (
+                    <Pressable key={i.id} accessibilityRole="checkbox" accessibilityLabel={i.titulo} accessibilityState={{ checked: feito }} onPress={() => alternar(i)}>
+                      <Linha marcado={feito} semRisco titulo={i.titulo} sub={i.detalhe ? (i.automatico && feito ? 'Em dia na carteirinha' : i.detalhe) : null} />
+                    </Pressable>
+                  )
+                })}
+              </Lista>
+            ) : null}
+          </>
         )}
 
         {companhia ? (
@@ -180,11 +180,10 @@ export default function TelaViagem() {
           </View>
         ) : null}
 
-        <Text style={estilos.aviso}>{modo === 'aviao' ? AVISO_REGRAS : 'Confira também as regras do destino, como hotéis e praias.'}</Text>
-        <Tocavel accessibilityRole="button" onPress={pdf} style={estilos.pdf}>
-          <Icone nome="documento" size={20} />
-          <Text style={estilos.pdfTexto}>Gerar PDF{plano === 'premium' ? '' : ' · Premium'}</Text>
-        </Tocavel>
+        <Aviso titulo="Confira as regras" sub={modo === 'aviao' ? AVISO_REGRAS : 'Hotéis e praias do destino também têm regras para pets.'} />
+        <Lista>
+          <Linha icone="documento" titulo="Salvar em PDF" direita={plano === 'premium' ? undefined : <Etiqueta texto="Premium" tom="roxo" />} onPress={pdf} />
+        </Lista>
       </ScrollView>
 
       <View style={estilos.rodape}>
@@ -198,28 +197,16 @@ const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1, minWidth: 0 },
   conteudo: { paddingHorizontal: 20, paddingBottom: 24, gap: 10 },
-  destino: { backgroundColor: colors.surface, borderRadius: 24, paddingVertical: 12, paddingHorizontal: 18, gap: 4 },
-  rotulo: { fontFamily: fontFamily.semiBold, fontSize: 13, color: '#566070' },
   linha: { flexDirection: 'row', gap: 10 },
-  entrada: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.black, paddingVertical: 2 },
-  data: { width: 120 },
   companhias: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { paddingVertical: 8, paddingHorizontal: 16, borderRadius: 999, borderWidth: 1.5, borderColor: '#E1E6EE' },
-  chipAtivo: { backgroundColor: colors.black, borderColor: colors.black },
-  chipTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.black },
-  chipTextoAtivo: { color: colors.white },
-  item: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.surface, borderRadius: 24, paddingVertical: 14, paddingHorizontal: 16 },
-  caixa: { width: 34, height: 34, borderRadius: 10, borderWidth: 2, borderColor: '#D5DAE2', alignItems: 'center', justifyContent: 'center', backgroundColor: colors.white },
-  caixaFeita: { backgroundColor: colors.black, borderColor: colors.black },
-  itemTitulo: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.black },
-  itemSub: { fontFamily: fontFamily.regular, fontSize: 13, color: '#566070' },
+  chip: PILULA.base,
+  chipAtivo: PILULA.ativa,
+  chipTexto: PILULA.texto,
+  chipTextoAtivo: PILULA.textoAtivo,
   regras: { backgroundColor: colors.primarySurface, borderRadius: 24, padding: 16, gap: 4 },
   regrasTitulo: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },
   regrasTexto: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: '#2B3A4A' },
   regrasData: { fontFamily: fontFamily.regular, fontSize: 13, color: colors.primaryDeep },
   regrasLink: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.primaryDeep, textDecorationLine: 'underline', marginTop: 2 },
-  aviso: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: '#8A6414', backgroundColor: '#FFF0C9', borderRadius: 22, overflow: 'hidden', padding: 16 },
-  pdf: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, height: 52, borderRadius: 26, backgroundColor: colors.disabled },
-  pdfTexto: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },
   rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28 },
 })

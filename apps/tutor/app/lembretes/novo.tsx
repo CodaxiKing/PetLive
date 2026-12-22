@@ -1,3 +1,4 @@
+import { PILULA, Aviso, Linha, Lista, RotuloCampo, SecaoRotulo } from '../../src/components/Design'
 import { useRef, useState } from 'react'
 import {
   Alert,
@@ -16,8 +17,6 @@ import { BotaoPrimario } from '../../src/components/BotaoPrimario'
 import { Campo } from '../../src/components/Campo'
 import { HeroiOnda } from '../../src/components/HeroiOnda'
 import { Icone, type NomeIcone } from '../../src/components/Icone'
-import { MarcaPata } from '../../src/components/MarcaPata'
-import { Mascote } from '../../src/components/Mascote'
 import { useAuth } from '../../src/auth/AuthProvider'
 import { EscolherResponsavel } from '../../src/guarda/EscolherResponsavel'
 import { podeDistribuir, rotuloResponsavel } from '../../src/guarda/permissoes'
@@ -27,7 +26,6 @@ import type { Repeticao, TipoLembrete } from '../../src/lembretes/types'
 import { LEMBRETE_FORM_VAZIO, PLACEHOLDER_TITULO, TIPOS } from '../../src/lembretes/types'
 import { ANTECEDENCIAS_MIN, textoAntecedencias } from '../../src/notificacoes/antecedencia'
 import { usePets } from '../../src/pets/PetsProvider'
-import type { Pet } from '../../src/pets/types'
 import { colors } from '../../src/theme/colors'
 import { fontFamily } from '../../src/theme/typography'
 
@@ -59,16 +57,6 @@ const REPETIR: { valor: Repeticao; rotulo: string; intervalo?: string }[] = [
   { valor: 'diario', rotulo: 'Todo dia' },
 ]
 
-function PetChip({ pet, onPress }: { pet: Pet | null; onPress: () => void }) {
-  return (
-    <Pressable accessibilityRole="button" accessibilityLabel="Escolher o pet" onPress={onPress} style={estilos.petChip}>
-      <View style={estilos.petAvatar}>
-        {pet ? <Mascote especie={pet.especie} size={30} recorte /> : <Icone nome="cruz" size={14} />}
-      </View>
-      <Text style={estilos.petChipTexto}>{pet ? `Para ${pet.sexo === 'femea' ? 'a' : 'o'} ${pet.nome}` : 'Todos os pets'} ⌄</Text>
-    </Pressable>
-  )
-}
 
 /**
  * Novo lembrete (protótipos NovoLembrete e Lembrete; board P0 "Novo
@@ -167,14 +155,13 @@ export default function NovoLembrete() {
     return (
       <View style={estilos.tela}>
         <ScrollView contentContainerStyle={estilos.conteudo} showsVerticalScrollIndicator={false}>
-          <HeroiOnda icone="sino" titulo="Novo lembrete">
-            <View style={estilos.petChipLugar}>
-              <PetChip pet={pet} onPress={() => setEscolhendoPet(true)} />
-            </View>
-          </HeroiOnda>
+          <HeroiOnda icone="sino" subtitulo="O que você quer lembrar?" titulo="Novo lembrete" />
 
           <View style={estilos.corpo}>
-            <Text style={estilos.pergunta}>O que você quer lembrar?</Text>
+            <Lista>
+              <Linha icone="pata" titulo={pet?.nome ?? 'Todos os pets'} sub="Para quem é" onPress={() => setEscolhendoPet(true)} />
+            </Lista>
+            <SecaoRotulo texto="Tipo de lembrete" />
             <View style={estilos.grade}>
               {ESCOLHAS.map((item) => {
                 const ativo = escolha?.chave === item.chave
@@ -220,11 +207,11 @@ export default function NovoLembrete() {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <HeroiOnda icone="sino" titulo="Novo lembrete">
-        </HeroiOnda>
+        <HeroiOnda icone="sino" subtitulo="O que você quer lembrar?" titulo="Novo lembrete" />
 
         <View style={estilos.corpo}>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={estilos.pills}>
+          <RotuloCampo texto="Tipo" />
+          <View style={estilos.pillsQuebra}>
             {TIPOS.map((tipo) => {
               const ativa = form.tipo === tipo.valor
               return (
@@ -239,55 +226,26 @@ export default function NovoLembrete() {
                 </Pressable>
               )
             })}
-          </ScrollView>
+          </View>
 
           <Campo
             rotulo="Título"
-            variante="roxo"
             placeholder={PLACEHOLDER_TITULO[form.tipo]}
             value={form.titulo}
             onChangeText={(v) => alterar('titulo', v)}
           />
 
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`Lembrete para ${pet?.nome ?? 'todos os pets'}`}
-            onPress={() => setEscolhendoPet(true)}
-            style={({ pressed }) => [estilos.cartaoPet, pressed && { opacity: 0.7 }]}
-          >
-            <View style={estilos.petAvatarGrande}>
-              {pet ? <Mascote especie={pet.especie} size={46} recorte /> : <MarcaPata size={26} cor={colors.black} />}
-            </View>
-            <View style={estilos.flex}>
-              <Text style={estilos.paraRotulo}>Para</Text>
-              <Text style={estilos.paraNome}>{pet?.nome ?? 'Todos os pets'}</Text>
-            </View>
-            <Icone nome="seta" size={18} />
-          </Pressable>
-
-          {pet && podeDistribuir(cuidadores) ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`Quem faz: ${rotuloResponsavel(form.responsavel_id, user?.id, cuidadores) ?? 'ninguém em especial'}`}
-              onPress={() => setEscolhendoQuem(true)}
-              style={({ pressed }) => [estilos.cartaoPet, pressed && { opacity: 0.7 }]}
-            >
-              <View style={estilos.petAvatarGrande}>
-                <Icone nome="pessoas" size={22} />
-              </View>
-              <View style={estilos.flex}>
-                <Text style={estilos.paraRotulo}>Quem faz</Text>
-                <Text style={estilos.paraNome}>{rotuloResponsavel(form.responsavel_id, user?.id, cuidadores) ?? 'Ninguém em especial'}</Text>
-              </View>
-              <Icone nome="seta" size={18} />
-            </Pressable>
-          ) : null}
+          <Lista>
+            <Linha icone="pata" titulo={pet?.nome ?? 'Todos os pets'} sub="Para quem é" onPress={() => setEscolhendoPet(true)} rotuloAcessivel={`Lembrete para ${pet?.nome ?? 'todos os pets'}`} />
+            {pet && podeDistribuir(cuidadores) ? (
+              <Linha icone="pessoas" titulo={rotuloResponsavel(form.responsavel_id, user?.id, cuidadores) ?? 'Ninguém em especial'} sub="Quem faz" onPress={() => setEscolhendoQuem(true)} />
+            ) : null}
+          </Lista>
 
           <View style={estilos.linha}>
             <View style={estilos.flex}>
               <Campo
                 rotulo="Data"
-                variante="amarelo"
                 mascara="data"
                 placeholder="dd/mm/aaaa"
                 value={form.data}
@@ -297,7 +255,6 @@ export default function NovoLembrete() {
             <View style={estilos.flex}>
               <Campo
                 rotulo="Hora"
-                variante="azul"
                 mascara="hora"
                 placeholder="09:00"
                 value={form.hora}
@@ -309,7 +266,7 @@ export default function NovoLembrete() {
             </View>
           </View>
 
-          <Text style={estilos.pergunta}>Repetir</Text>
+          <RotuloCampo texto="Repetir" />
           <View style={estilos.pillsQuebra}>
             {REPETIR.map((opcao) => {
               const ativa =
@@ -331,12 +288,7 @@ export default function NovoLembrete() {
             })}
           </View>
 
-          <View style={estilos.aviso}>
-            <View style={estilos.flex}>
-              <Text style={estilos.avisoTitulo}>Aviso: {textoAntecedencias(ANTECEDENCIAS_MIN[form.tipo]).toLowerCase()}</Text>
-              <Text style={estilos.avisoTexto}>{form.responsavel_id && form.responsavel_id !== user?.id ? 'A pessoa escolhida recebe uma notificação no celular.' : 'Você recebe uma notificação no celular.'}</Text>
-            </View>
-          </View>
+          <Aviso tom="azul" icone="sino" titulo={`Aviso: ${textoAntecedencias(ANTECEDENCIAS_MIN[form.tipo]).toLowerCase()}`} sub={form.responsavel_id && form.responsavel_id !== user?.id ? 'A pessoa escolhida recebe uma notificação no celular.' : 'Você recebe uma notificação no celular.'} />
           {tentou && erro ? <Text style={estilos.erro} accessibilityRole="alert">{erro}</Text> : null}
         </View>
       </ScrollView>
@@ -365,31 +317,7 @@ const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1, minWidth: 0 },
   conteudo: { paddingBottom: 130 },
-  pata: { position: 'absolute', right: 24, top: 56 },
-  sino: { position: 'absolute', right: 30, top: 44 },
-  petChipLugar: { marginTop: 12, marginLeft: 58, alignSelf: 'flex-start' },
-  petChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    backgroundColor: colors.white,
-    borderRadius: 999,
-    paddingLeft: 4,
-    paddingRight: 14,
-    paddingVertical: 4,
-  },
-  petAvatar: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    overflow: 'hidden',
-    backgroundColor: colors.primarySurface,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  petChipTexto: { fontSize: 14, fontFamily: fontFamily.semiBold, color: colors.black },
   corpo: { paddingHorizontal: 20, gap: 12 },
-  pergunta: { fontSize: 16, fontFamily: fontFamily.bold, color: colors.black },
   grade: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   cartaoTipoLugar: { width: '48%', flexGrow: 1 },
   cartaoTipo: {
@@ -420,52 +348,13 @@ const estilos = StyleSheet.create({
     justifyContent: 'center',
   },
   outroTexto: { fontSize: 14, fontFamily: fontFamily.medium, color: colors.textMuted },
-  pills: { gap: 8 },
   pillsQuebra: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  pill: {
-    borderRadius: 999,
-    borderWidth: 1.5,
-    borderColor: colors.border,
-    paddingHorizontal: 16,
-    paddingVertical: 9,
-    backgroundColor: colors.white,
-  },
-  pillAtiva: { backgroundColor: colors.black, borderColor: colors.black },
-  pillTexto: { fontSize: 14, fontFamily: fontFamily.semiBold, color: colors.black },
-  pillTextoAtivo: { color: colors.white },
-  cartaoPet: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    backgroundColor: colors.surface,
-    borderRadius: 26,
-    padding: 10,
-    paddingRight: 18,
-  },
-  petAvatarGrande: {
-    width: 46,
-    height: 46,
-    borderRadius: 23,
-    overflow: 'hidden',
-    backgroundColor: colors.primarySurface,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  paraRotulo: { fontSize: 13, fontFamily: fontFamily.regular, color: colors.textMuted },
-  paraNome: { fontSize: 17, fontFamily: fontFamily.bold, color: colors.black },
+  pill: PILULA.base,
+  pillAtiva: PILULA.ativa,
+  pillTexto: PILULA.texto,
+  pillTextoAtivo: PILULA.textoAtivo,
   linha: { flexDirection: 'row', gap: 10 },
   erro: { fontSize: 13, lineHeight: 18, fontFamily: fontFamily.medium, color: colors.danger },
-  aviso: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    backgroundColor: colors.surface,
-    borderRadius: 24,
-    paddingVertical: 14,
-    paddingHorizontal: 18,
-  },
-  avisoTitulo: { fontSize: 16, fontFamily: fontFamily.semiBold, color: colors.black },
-  avisoTexto: { fontSize: 13, fontFamily: fontFamily.regular, color: colors.textMuted },
   check: { fontSize: 20, fontFamily: fontFamily.bold, color: colors.black },
   rodape: {
     position: 'absolute',

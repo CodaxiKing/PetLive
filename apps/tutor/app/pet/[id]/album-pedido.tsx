@@ -1,5 +1,7 @@
+import { Linha, Lista, TextoFim, Marca } from '../../../src/components/Design'
+import { Campo } from '../../../src/components/Campo'
 import { useEffect, useState } from 'react'
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { router, useLocalSearchParams } from 'expo-router'
 import { BookOpen } from 'phosphor-react-native/src/icons/BookOpen'
 import { PixLogo } from 'phosphor-react-native/src/icons/PixLogo'
@@ -107,7 +109,7 @@ export default function PedidoAlbum() {
 
   return (
     <KeyboardAvoidingView style={s.tela} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <HeroiOnda icone="sacola" titulo="Pedido do álbum" />
+      <HeroiOnda icone="livro" subtitulo={`${pet.nome} · ${ano}`} titulo="Pedido do álbum" />
       <ScrollView contentContainerStyle={s.conteudo} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <Text style={s.secao}>Resumo do pedido</Text>
         {formatos === null ? (
@@ -125,7 +127,7 @@ export default function PedidoAlbum() {
                     <Text style={s.itemTitulo}>Álbum do ano {pet.especie === 'gato' ? 'da' : 'do'} {pet.nome}</Text>
                     <Text style={s.texto}>{f.paginas} páginas · {f.nome}</Text>
                   </View>
-                  <View style={[s.radio, ativo && s.radioAtivo]}>{ativo ? <View style={s.radioMiolo} /> : null}</View>
+                  <Marca marcado={ativo} />
                 </Pressable>
               )
             })}
@@ -159,21 +161,6 @@ export default function PedidoAlbum() {
               ) : null}
             </View>
           ) : null}
-          {novo ? (
-            <View style={[s.novo, s.divisor]}>
-              <TextInput value={novo.cep} onChangeText={(cep) => setNovo({ ...novo, cep: mascararCep(cep) })} placeholder="CEP" keyboardType="number-pad" maxLength={9} placeholderTextColor={colors.textMuted} style={s.campo} accessibilityLabel="CEP" />
-              <TextInput value={novo.street} onChangeText={(street) => setNovo({ ...novo, street })} placeholder="Rua" placeholderTextColor={colors.textMuted} style={s.campo} accessibilityLabel="Rua" />
-              <View style={s.linha}>
-                <TextInput value={novo.number} onChangeText={(number) => setNovo({ ...novo, number })} placeholder="Número" placeholderTextColor={colors.textMuted} style={[s.campo, s.flex]} accessibilityLabel="Número" />
-                <TextInput value={novo.complement} onChangeText={(complement) => setNovo({ ...novo, complement })} placeholder="Complemento" placeholderTextColor={colors.textMuted} style={[s.campo, s.flex]} accessibilityLabel="Complemento" />
-              </View>
-              <View style={s.linha}>
-                <TextInput value={novo.neighborhood} onChangeText={(neighborhood) => setNovo({ ...novo, neighborhood })} placeholder="Bairro" placeholderTextColor={colors.textMuted} style={[s.campo, s.flex]} accessibilityLabel="Bairro" />
-                <TextInput value={novo.city} onChangeText={(city) => setNovo({ ...novo, city })} placeholder="Cidade" placeholderTextColor={colors.textMuted} style={[s.campo, s.flex]} accessibilityLabel="Cidade" />
-              </View>
-              <BotaoPrimario titulo="Salvar endereço" claro onPress={guardarEndereco} />
-            </View>
-          ) : null}
           {escolhido ? (
             <View style={[s.item, s.divisor]}>
               <View style={s.flex}>
@@ -184,21 +171,27 @@ export default function PedidoAlbum() {
           ) : null}
         </View>
 
-        {escolhido ? (
-          <View style={s.totais}>
-            <View style={s.linhaTotal}>
-              <Text style={s.texto}>Álbum</Text>
-              <Text style={s.texto}>{reais(escolhido.preco_cents)}</Text>
+        {novo ? (
+          <View style={s.novo}>
+            <Campo rotulo="CEP" placeholder="00000-000" value={novo.cep} onChangeText={(cep) => setNovo({ ...novo, cep: mascararCep(cep) })} keyboardType="number-pad" maxLength={9} />
+            <Campo rotulo="Rua" placeholder="Nome da rua" value={novo.street} onChangeText={(street) => setNovo({ ...novo, street })} />
+            <View style={s.linha}>
+              <View style={s.flex}><Campo rotulo="Número" placeholder="123" value={novo.number} onChangeText={(number) => setNovo({ ...novo, number })} /></View>
+              <View style={s.flex}><Campo rotulo="Complemento" placeholder="Apto 101" value={novo.complement} onChangeText={(complement) => setNovo({ ...novo, complement })} /></View>
             </View>
-            <View style={s.linhaTotal}>
-              <Text style={s.texto}>Frete</Text>
-              <Text style={s.texto}>{escolhido.frete_cents ? reais(escolhido.frete_cents) : 'Grátis'}</Text>
+            <View style={s.linha}>
+              <View style={s.flex}><Campo rotulo="Bairro" placeholder="Seu bairro" value={novo.neighborhood} onChangeText={(neighborhood) => setNovo({ ...novo, neighborhood })} /></View>
+              <View style={s.flex}><Campo rotulo="Cidade" placeholder="Sua cidade" value={novo.city} onChangeText={(city) => setNovo({ ...novo, city })} /></View>
             </View>
-            <View style={s.linhaTotal}>
-              <Text style={s.totalRotulo}>Total</Text>
-              <Text style={s.total}>{reais(escolhido.total_cents)}</Text>
-            </View>
+            <BotaoPrimario titulo="Salvar endereço" claro onPress={guardarEndereco} />
           </View>
+        ) : null}
+        {escolhido ? (
+          <Lista>
+            <Linha titulo="Álbum impresso" direita={<TextoFim texto={reais(escolhido.preco_cents)} />} />
+            <Linha titulo="Frete" direita={<TextoFim texto={escolhido.frete_cents ? reais(escolhido.frete_cents) : 'Grátis'} />} />
+            <Linha titulo="Total" direita={<TextoFim texto={reais(escolhido.total_cents)} />} />
+          </Lista>
         ) : null}
         <Text style={s.nota}>Impresso e enviado por uma gráfica parceira. Você acompanha o pedido por aqui. {itens.length} lembranças, uma por página.</Text>
         {erro ? <Text style={s.erro} accessibilityRole="alert">{erro}</Text> : null}
@@ -225,17 +218,9 @@ const s = StyleSheet.create({
   rotulo: { fontFamily: fontFamily.semiBold, fontSize: 13, color: colors.textMuted },
   texto: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: colors.textMuted },
   trocar: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.primaryDeep },
-  radio: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
-  radioAtivo: { borderColor: colors.black },
-  radioMiolo: { width: 12, height: 12, borderRadius: 6, backgroundColor: colors.black },
   opcaoEndereco: { paddingHorizontal: 16, paddingVertical: 12, gap: 2 },
   novo: { padding: 14, gap: 8 },
   linha: { flexDirection: 'row', gap: 8 },
-  campo: { height: 48, borderRadius: 16, backgroundColor: colors.background, paddingHorizontal: 14, fontFamily: fontFamily.regular, fontSize: 15, color: colors.text },
-  totais: { gap: 6, paddingHorizontal: 4 },
-  linhaTotal: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  totalRotulo: { fontFamily: fontFamily.bold, fontSize: 17, color: colors.text },
-  total: { fontFamily: fontFamily.bold, fontSize: 22, letterSpacing: -0.5, color: colors.text },
   nota: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 19, color: colors.textMuted, paddingHorizontal: 4 },
   erro: { fontFamily: fontFamily.medium, fontSize: 13, color: colors.danger, paddingHorizontal: 4 },
   rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28 },

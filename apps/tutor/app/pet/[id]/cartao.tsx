@@ -1,3 +1,4 @@
+import { RotuloCampo } from '../../../src/components/Design';
 import { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, Image, PixelRatio, Platform, Pressable, ScrollView, Share, StyleSheet, Text, useWindowDimensions, View, type ViewInstance } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
@@ -100,11 +101,11 @@ export default function CartaoPet() {
     />
     <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 4, paddingBottom: insets.bottom + spacing.xl, gap: spacing.lg }}>
     {carregando ? <ActivityIndicator accessibilityLabel="Carregando pet" /> : !dados ? <Text style={estilos.texto}>Pet não encontrado. Volte à lista de pets.</Text> : <>
-      <Text accessibilityRole="header" style={estilos.secao}>Formato</Text>
+      <RotuloCampo texto="Formato" />
       <View style={estilos.opcoes}>
         {(Object.keys(FORMATOS_CARTAO) as FormatoCartao[]).map((opcao) => <Pressable key={opcao} accessibilityRole="radio" accessibilityState={{ checked: formato === opcao, disabled: gerando }} disabled={gerando} onPress={() => setFormato(opcao)} style={[estilos.opcao, formato === opcao && estilos.selecionado]}><Text style={estilos.link}>{FORMATOS_CARTAO[opcao].nome} · {opcao === 'post' ? '1:1' : '9:16'}</Text></Pressable>)}
       </View>
-      <Text accessibilityRole="header" style={estilos.secao}>Tema de cor</Text>
+      <RotuloCampo texto="Tema de cor" />
       <View style={estilos.opcoes}>
         {TEMAS_CARTAO.map((opcao, indice) => {
           const bloqueado = indice > 0 && !premium;
@@ -149,12 +150,10 @@ export default function CartaoPet() {
 const estilos = StyleSheet.create({
   // Versão 2: voltar e título na mesma linha.
   tela: { flex: 1, backgroundColor: colors.background },
-  titulo: { ...typography.h2, color: colors.black },
   texto: { ...typography.body, color: colors.textMuted },
   link: { ...typography.bodyMedium, color: colors.primaryDeep },
   acao: { minHeight: 44, justifyContent: 'center' },
   cartao: { padding: spacing.xl, borderRadius: radius.xl, backgroundColor: '#E0F1FA', gap: spacing.md },
-  secao: { ...typography.bodyMedium, color: colors.black },
   opcoes: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   opcao: { minHeight: 44, justifyContent: 'center', borderWidth: 2, borderColor: 'transparent', borderRadius: radius.pill, paddingHorizontal: spacing.md },
   selecionado: { borderColor: colors.primaryDeep },

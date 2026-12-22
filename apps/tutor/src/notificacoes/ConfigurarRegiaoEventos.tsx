@@ -1,3 +1,4 @@
+import { PILULA } from '../components/Design';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useAuth } from '../auth/AuthProvider';
@@ -56,6 +57,6 @@ const s = StyleSheet.create({
   card: { backgroundColor: colors.surface, padding: 18, borderRadius: 24, gap: 14 },
   titulo: { ...typography.h3, color: colors.black }, texto: { ...typography.body, color: colors.textMuted },
   erro: { ...typography.body, color: colors.danger }, opcoes: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  opcao: { minHeight: 48, paddingHorizontal: 14, justifyContent: 'center', borderRadius: 24, borderWidth: 2, borderColor: colors.border },
-  selecionado: { borderColor: colors.primaryDeep, backgroundColor: colors.hero }, acao: { minHeight: 48, justifyContent: 'center' },
+  opcao: PILULA.base,
+  selecionado: PILULA.ativa, acao: { minHeight: 48, justifyContent: 'center' },
 });

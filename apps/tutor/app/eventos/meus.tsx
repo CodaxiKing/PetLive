@@ -1,9 +1,10 @@
+import { Linha, Lista, Etiqueta } from '../../src/components/Design';
 import { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, router } from 'expo-router';
 import { cancelarEvento, dataHoraEvento, meusEventos, STATUS_EVENTO, TIPO_EVENTO, type EventoMeu } from '../../src/mapa/eventos';
 import { colors } from '../../src/theme/colors';
-import { radius, spacing } from '../../src/theme/tokens';
+import { radius, spacing, shadow } from '../../src/theme/tokens';
 import { fontFamily, typography } from '../../src/theme/typography';
 import { HeroiOnda } from '../../src/components/HeroiOnda';
 import { textoDeErro } from '../../src/lib/erros';
@@ -52,8 +53,7 @@ export default function MeusEventos() {
         onVoltar={() => (router.canGoBack() ? router.back() : router.replace('/(app)/perfil'))}
       />
       <View style={estilos.topo}>
-        <Text style={estilos.subtitulo}>Acompanhe a análise, as presenças e os eventos encerrados.</Text>
-        <Pressable accessibilityRole="button" disabled={cancelando !== null} onPress={() => router.push('/eventos/novo')} style={estilos.editar}><Text style={estilos.link}>Criar evento</Text></Pressable>
+        <Lista><Linha icone="calendario" titulo="Criar evento" sub="Acompanhe aqui a análise e as presenças" onPress={() => { if (cancelando === null) router.push('/eventos/novo'); }} /></Lista>
       </View>
       {concluido ? <Text accessibilityLiveRegion="polite" style={estilos.subtitulo}>{concluido}</Text> : null}
       {carregando ? <ActivityIndicator style={{ marginTop: 40 }} color={colors.primaryDeep} /> : erroCarga ? <View style={estilos.vazio}><Text accessibilityRole="alert" style={estilos.motivo}>{erroCarga}</Text><Pressable accessibilityRole="button" onPress={() => void carregar()} style={estilos.editar}><Text style={estilos.link}>Tentar novamente</Text></Pressable></View> : eventos.length === 0 ? (
@@ -63,7 +63,7 @@ export default function MeusEventos() {
           const podeCancelar = ['em_analise','publicado','ajuste_solicitado'].includes(evento.status) && new Date(evento.fim_em) > new Date();
           const podeEditar = podeCancelar && new Date(evento.inicio_em) > new Date();
           return <View key={evento.id} style={estilos.card}>
-            <View style={estilos.linha}><Text style={estilos.tipo}>{TIPO_EVENTO[evento.tipo]}</Text><Text style={[estilos.status, evento.status === 'publicado' && estilos.statusPublicado]}>{STATUS_EVENTO[evento.status]}</Text></View>
+            <View style={estilos.linha}><Text style={estilos.tipo}>{TIPO_EVENTO[evento.tipo]}</Text><Etiqueta texto={STATUS_EVENTO[evento.status]} tom={evento.status === 'publicado' ? 'ok' : evento.status === 'em_analise' || evento.status === 'ajuste_solicitado' ? 'atencao' : 'neutro'} /></View>
             <Text style={estilos.nome}>{evento.titulo}</Text>
             <Text style={estilos.dado}>{dataHoraEvento(evento.inicio_em, evento.fim_em)}</Text>
             <Text style={estilos.dado}>{evento.local_nome}</Text>
@@ -82,22 +82,18 @@ const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   // Versão 2: voltar e título na mesma linha.
   topo: { paddingHorizontal: 20, paddingTop: 4, paddingBottom: spacing.sm, gap: 4 },
-  voltar: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.lg },
   link: { ...typography.captionMedium, color: colors.primaryDeep },
-  titulo: { ...typography.h1, fontFamily: fontFamily.bold, fontSize: 32, lineHeight: 38, letterSpacing: -1.1, color: colors.black },
   subtitulo: { ...typography.body, color: colors.textMuted, marginTop: spacing.xs },
-  lista: { paddingHorizontal: spacing.xl, paddingBottom: 48, gap: spacing.md },
-  card: { backgroundColor: colors.surface, padding: spacing.lg, borderRadius: radius.xl, gap: spacing.sm },
+  lista: { paddingHorizontal: 20, paddingBottom: 48, gap: spacing.md },
+  card: { backgroundColor: colors.surface, padding: spacing.lg, borderRadius: 24, gap: 6, ...shadow.card },
   linha: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.sm },
   tipo: { ...typography.captionMedium, color: colors.primaryDeep },
-  status: { ...typography.captionMedium, color: colors.warningText },
-  statusPublicado: { color: colors.successText },
-  nome: { ...typography.bodyMedium, fontFamily: fontFamily.bold, color: colors.black },
+  nome: { ...typography.bodyMedium, fontSize: 17, lineHeight: 24, fontFamily: fontFamily.bold, color: colors.black },
   dado: { ...typography.caption, color: colors.textMuted },
   motivo: { ...typography.caption, color: colors.danger, backgroundColor: colors.dangerSurface, padding: spacing.sm, borderRadius: radius.sm },
-  cancelar: { alignSelf: 'flex-start', marginTop: spacing.xs },
+  cancelar: { minHeight: 44, justifyContent: 'center' },
   cancelarTexto: { ...typography.captionMedium, color: colors.danger },
-  editar: { alignSelf: 'flex-start', marginTop: spacing.xs },
+  editar: { minHeight: 44, justifyContent: 'center' },
   editarTexto: { ...typography.captionMedium, color: colors.primaryDeep },
   vazio: { margin: spacing.xl, padding: spacing.xl, borderRadius: radius.xl, backgroundColor: colors.surface, gap: spacing.sm },
   vazioTitulo: { ...typography.bodyMedium, fontFamily: fontFamily.bold, color: colors.black },

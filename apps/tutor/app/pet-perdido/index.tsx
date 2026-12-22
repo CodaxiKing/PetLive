@@ -1,5 +1,7 @@
+import { PILULA, Linha, Lista, RotuloCampo } from '../../src/components/Design';
+import { Campo } from '../../src/components/Campo';
 import { useEffect, useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Tocavel } from '../../src/components/Animacoes';
 import { BotaoPrimario } from '../../src/components/BotaoPrimario';
@@ -79,9 +81,11 @@ export default function PetPerdido() {
 
   return (
     <KeyboardAvoidingView style={estilos.tela} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <HeroiOnda icone="megafone" tema="sos" subtitulo="Alerta para quem está perto" titulo="Meu pet sumiu" />
+      <HeroiOnda icone="alerta" tema="sos" subtitulo="Alerta para quem está perto" titulo="Meu pet sumiu" />
       <ScrollView contentContainerStyle={estilos.conteudo} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         {pets.length > 1 ? (
+          <View style={estilos.grupo}>
+          <RotuloCampo texto="Quem sumiu?" />
           <View style={estilos.pets}>
             {pets.map((p) => (
               <Tocavel key={p.id} accessibilityRole="radio" accessibilityState={{ selected: p.id === petId }} onPress={() => setPetId(p.id)} style={[estilos.pet, p.id === petId && estilos.petAtivo]}>
@@ -90,9 +94,10 @@ export default function PetPerdido() {
               </Tocavel>
             ))}
           </View>
+          </View>
         ) : null}
 
-        <Text style={estilos.secao}>Onde foi visto pela última vez</Text>
+        <RotuloCampo texto="Onde foi visto pela última vez" />
         <Tocavel accessibilityRole="button" onPress={usarLocal} disabled={localizando} style={[estilos.local, local && estilos.localOk]}>
           <Icone nome="local" size={20} cor={local ? colors.successText : colors.primaryDeep} espessura={2} />
           <View style={estilos.flex}>
@@ -101,7 +106,7 @@ export default function PetPerdido() {
           </View>
         </Tocavel>
 
-        <Text style={estilos.secao}>Quando</Text>
+        <RotuloCampo texto="Quando" />
         <View style={estilos.chips}>
           {QUANDO.map((q, i) => (
             <Tocavel key={q.rotulo} accessibilityRole="radio" accessibilityState={{ selected: i === quando }} onPress={() => setQuando(i)} style={[estilos.chip, i === quando && estilos.chipAtivo]}>
@@ -110,7 +115,7 @@ export default function PetPerdido() {
           ))}
         </View>
 
-        <Text style={estilos.secao}>Avisar quem está a até</Text>
+        <RotuloCampo texto="Avisar quem está a até" />
         <View style={estilos.chips}>
           {RAIOS_PERDIDO.map((r) => (
             <Tocavel key={r} accessibilityRole="radio" accessibilityState={{ selected: r === raio }} onPress={() => setRaio(r)} style={[estilos.chip, r === raio && estilos.chipAtivo]}>
@@ -119,68 +124,57 @@ export default function PetPerdido() {
           ))}
         </View>
 
-        <View style={estilos.campo}>
-          <Text style={estilos.rotulo}>Recado para quem encontrar</Text>
-          <TextInput
+        <Campo
+            rotulo="Recado para quem encontrar"
             value={mensagem}
             onChangeText={setMensagem}
             placeholder="Ex.: assustado, não corra atrás. Coleira vermelha."
-            placeholderTextColor={colors.textMuted}
             multiline
             maxLength={300}
-            style={estilos.texto}
+        />
+        <Lista>
+          <Linha
+            titulo="Mostrar meu telefone"
+            sub="Quem vir o alerta pode ligar. Sem isso, a pessoa avisa pelo app."
+            direita={<Interruptor ligado={telefone} rotulo="Mostrar meu telefone" onToggle={() => setTelefone((v) => !v)} />}
           />
-        </View>
-        <View style={estilos.linha}>
-          <View style={estilos.flex}>
-            <Text style={estilos.linhaTitulo}>Mostrar meu telefone</Text>
-            <Text style={estilos.linhaSub}>Quem vir o alerta pode ligar para você. Sem isso, a pessoa avisa pelo app.</Text>
-          </View>
-          <Interruptor ligado={telefone} rotulo="Mostrar meu telefone" onToggle={() => setTelefone((v) => !v)} />
-        </View>
-        {pet?.foto_url ? (
-          <View style={estilos.linha}>
-            <View style={estilos.flex}>
-              <Text style={estilos.linhaTitulo}>Busca por foto</Text>
-              <Text style={estilos.linhaSub}>Quem achar um pet pode comparar a foto dele com a foto do {pet.nome}. O app só sugere; ninguém vê seus dados por isso.</Text>
-            </View>
-            <Interruptor ligado={reconhecimento} rotulo="Permitir busca por foto" onToggle={() => setReconhecimento((v) => !v)} />
-          </View>
-        ) : null}
+          {pet?.foto_url ? (
+            <Linha
+              titulo="Busca por foto"
+              sub={`Quem achar um pet pode comparar com a foto de ${pet.nome}. O app só sugere; seus dados não aparecem.`}
+              linhasSub={3}
+              direita={<Interruptor ligado={reconhecimento} rotulo="Permitir busca por foto" onToggle={() => setReconhecimento((v) => !v)} />}
+            />
+          ) : null}
+        </Lista>
         {erro ? <Text style={estilos.erro} accessibilityRole="alert">{erro}</Text> : null}
         <Text style={estilos.nota}>O alerta vale 7 dias e você pode renovar. Só você encerra.</Text>
       </ScrollView>
       <View style={estilos.rodape}>
-        <BotaoPrimario titulo={`Enviar alerta do ${pet?.nome ?? 'pet'}`} carregando={enviando} desabilitado={!pet} onPress={enviar} />
+        <BotaoPrimario fundo={colors.emergency} titulo={`Enviar alerta do ${pet?.nome ?? 'pet'}`} carregando={enviando} desabilitado={!pet} onPress={enviar} />
       </View>
     </KeyboardAvoidingView>
   );
 }
 
 const estilos = StyleSheet.create({
+  grupo: { gap: 8 },
   tela: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1, minWidth: 0 },
   conteudo: { paddingHorizontal: 20, paddingBottom: 24, gap: 10 },
   pets: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  pet: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 4, paddingRight: 14, height: 42, borderRadius: 21, backgroundColor: colors.surface },
-  petAtivo: { backgroundColor: colors.black },
-  petNome: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.black },
-  textoClaro: { color: colors.white },
-  secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black, marginTop: 8 },
+  pet: { ...PILULA.base, paddingLeft: 5, gap: 8 },
+  petAtivo: PILULA.ativa,
+  petNome: PILULA.texto,
+  textoClaro: PILULA.textoAtivo,
   local: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.primarySurface, borderRadius: 22, padding: 14 },
   localOk: { backgroundColor: colors.successSurface },
   localTitulo: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },
   localSub: { fontFamily: fontFamily.regular, fontSize: 13, color: colors.textMuted },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  chip: { height: 38, paddingHorizontal: 14, borderRadius: 19, backgroundColor: colors.surface, justifyContent: 'center' },
-  chipAtivo: { backgroundColor: colors.black, borderColor: colors.black },
-  chipTexto: { fontFamily: fontFamily.semiBold, fontSize: 13, color: colors.black },
-  campo: { backgroundColor: colors.surface, borderRadius: 24, padding: 14, gap: 4, marginTop: 6 },
-  rotulo: { fontFamily: fontFamily.semiBold, fontSize: 13, color: colors.textMuted },
-  texto: { fontFamily: fontFamily.regular, fontSize: 15, color: colors.black, minHeight: 60, textAlignVertical: 'top' },
-  linha: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 24, padding: 14 },
-  linhaTitulo: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },
-  linhaSub: { fontFamily: fontFamily.regular, fontSize: 13, color: colors.textMuted },
+  chip: PILULA.base,
+  chipAtivo: PILULA.ativa,
+  chipTexto: PILULA.texto,
   erro: { fontFamily: fontFamily.medium, fontSize: 13, color: colors.danger },
   nota: { fontFamily: fontFamily.regular, fontSize: 13, color: colors.textMuted, paddingHorizontal: 4 },
   rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28 },

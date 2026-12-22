@@ -1,3 +1,5 @@
+import { shadow } from '../../src/theme/tokens';
+import { Linha, Lista } from '../../src/components/Design';
 import { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Redirect, router, useFocusEffect } from 'expo-router';
@@ -80,31 +82,39 @@ function PainelDaConta({ tutorId }: { tutorId: string }) {
   const cabecalho = <View style={s.grupo}>
     <Text style={s.titulo}>{pet ? `Interessados em ${pet.nome}` : 'Pets e interessados'}</Text>
     {pet ? <Pressable accessibilityRole="button" disabled={acao} style={s.voltar} onPress={() => selecionar(null)}><Text style={s.texto}>← Voltar aos pets da ONG</Text></Pressable> : <>
-      <Text style={s.texto}>Gerencie os pets das organizações pelas quais você é responsável. O cadastro e a aprovação de ONGs são feitos separadamente.</Text>
-      <BotaoPrimario titulo="Cadastro da ONG" desabilitado={acao || carregando} onPress={() => router.push('/ong/cadastros')} />
+      
+      <Lista><Linha icone="documento" titulo="Cadastro da ONG" sub="Dados, documentos e aprovação" onPress={() => { if (!acao && !carregando) router.push('/ong/cadastros'); }} /></Lista>
       {painel?.ongs.map((g, i) => <View key={g.id ?? i} style={s.grupo}><Text style={s.texto}>{g.nome} · {status[g.status]}</Text>{g.status === 'aprovada' && g.id ? <BotaoPrimario titulo="Novo pet para adoção" desabilitado={acao || carregando} onPress={() => router.push({ pathname: '/ong/pet', params: { ong: g.id } })} /> : null}</View>)}
       {painel?.ongs.length === 0 ? <Text style={s.texto}>Sua conta ainda não está vinculada a uma ONG. Abra Cadastro da ONG para enviar os dados e documentos para análise.</Text> : null}
     </>}
     {pet ? <Text style={s.texto}>Responder abre seu aplicativo de e-mail. Revise e envie por lá; o PetLive não envia a mensagem nem confirma a entrega.</Text> : null}
     {erro ? <Text accessibilityRole="alert" style={s.erro}>{erro}</Text> : null}
-    <BotaoPrimario titulo="Atualizar" carregando={carregando} desabilitado={acao} onPress={() => { void buscar(pet); }} />
+    <BotaoPrimario claro titulo="Atualizar" carregando={carregando} desabilitado={acao} onPress={() => { void buscar(pet); }} />
   </View>;
   return <View style={s.tela}><HeroiOnda icone="predio" titulo="Modo ONG" />
     {pet ? <FlatList data={contatos} key="contatos" keyExtractor={(i) => i.id} contentContainerStyle={s.lista} ListHeaderComponent={cabecalho}
       ListEmptyComponent={!carregando && !erro ? <Text style={s.texto}>Ainda não há interessados neste pet.</Text> : undefined}
       renderItem={({ item }) => <View style={s.card}><Text style={s.texto}>{new Date(item.criado_em).toLocaleDateString('pt-BR')}</Text><Text selectable style={s.texto}>{item.mensagem}</Text>
         {item.email_resposta ? <><Text selectable style={s.texto}>{item.email_resposta}</Text><BotaoPrimario titulo="Responder por e-mail" desabilitado={acao || carregando} onPress={() => { void responder(item); }} /></> : <Text style={s.texto}>Contato antigo sem e-mail para resposta.</Text>}</View>}
-      ListFooterComponent={mais ? <BotaoPrimario titulo="Mais interessados" carregando={carregando} desabilitado={acao} onPress={() => { void buscar(pet, true); }} /> : undefined} />
+      ListFooterComponent={mais ? <BotaoPrimario claro titulo="Mais interessados" carregando={carregando} desabilitado={acao} onPress={() => { void buscar(pet, true); }} /> : undefined} />
       : <FlatList data={painel?.itens ?? []} key="pets" keyExtractor={(i) => i.id} contentContainerStyle={s.lista} ListHeaderComponent={cabecalho}
         ListEmptyComponent={!carregando && (painel?.ongs.length ?? 0) > 0 && !erro ? <Text style={s.texto}>Esta organização ainda não tem pets cadastrados.</Text> : undefined}
         renderItem={({ item }) => <View style={s.card}><Text style={s.titulo}>{item.nome}</Text><Text style={s.texto}>{item.ong_nome} · {status[item.status]} · {item.interesses} interesse(s)</Text>
           <Text style={s.texto}>Última confirmação: {new Date(item.confirmado_em).toLocaleDateString('pt-BR')}. Pets publicados sem confirmação há 60 dias ficam fora do catálogo.</Text>
           {item.moderacao_motivo ? <Text style={s.texto}>Última moderação: {item.moderacao_motivo}</Text> : null}
           {item.ong_status === 'aprovada' ? <><BotaoPrimario titulo="Ver interessados" desabilitado={acao || carregando} onPress={() => selecionar(item)} />
-            {['rascunho', 'publicado'].includes(item.status) ? <BotaoPrimario titulo="Editar dados e fotos" desabilitado={acao || carregando} onPress={() => router.push({ pathname: '/ong/pet', params: { pet: item.id } })} /> : null}
-            {item.status === 'publicado' ? <><BotaoPrimario titulo="Confirmar disponível" desabilitado={acao || carregando} onPress={() => confirmarDisponivel(item)} /><BotaoPrimario titulo="Marcar como adotado" desabilitado={acao || carregando} onPress={() => confirmarAdocao(item)} /></> : null}</> : <Text style={s.texto}>As ações ficam disponíveis quando a ONG está aprovada.</Text>}</View>}
-        ListFooterComponent={mais ? <BotaoPrimario titulo="Mais pets" carregando={carregando} desabilitado={acao} onPress={() => { void buscar(null, true); }} /> : undefined} />}
+            {['rascunho', 'publicado'].includes(item.status) ? <BotaoPrimario claro titulo="Editar dados e fotos" desabilitado={acao || carregando} onPress={() => router.push({ pathname: '/ong/pet', params: { pet: item.id } })} /> : null}
+            {item.status === 'publicado' ? <><BotaoPrimario claro titulo="Confirmar disponível" desabilitado={acao || carregando} onPress={() => confirmarDisponivel(item)} /><BotaoPrimario claro titulo="Marcar como adotado" desabilitado={acao || carregando} onPress={() => confirmarAdocao(item)} /></> : null}</> : <Text style={s.texto}>As ações ficam disponíveis quando a ONG está aprovada.</Text>}</View>}
+        ListFooterComponent={mais ? <BotaoPrimario claro titulo="Mais pets" carregando={carregando} desabilitado={acao} onPress={() => { void buscar(null, true); }} /> : undefined} />}
   </View>;
 }
-const s = StyleSheet.create({ tela: { flex: 1, backgroundColor: colors.background }, lista: { paddingHorizontal: 24, paddingBottom: 48, gap: 18 }, grupo: { gap: 14 },
-  card: { padding: 18, borderRadius: 24, backgroundColor: colors.surface, gap: 14 }, titulo: { ...typography.h3, color: colors.black }, texto: { ...typography.body, color: colors.textMuted }, erro: { ...typography.body, color: colors.danger }, voltar: { minHeight: 48, justifyContent: 'center' } });
+const s = StyleSheet.create({
+  tela: { flex: 1, backgroundColor: colors.background },
+  lista: { paddingHorizontal: 20, paddingBottom: 48, gap: 16 },
+  grupo: { gap: 14 },
+  card: { padding: 16, borderRadius: 24, backgroundColor: colors.surface, gap: 12, ...shadow.card },
+  titulo: { ...typography.h3, color: colors.black },
+  texto: { ...typography.body, color: colors.textMuted },
+  erro: { ...typography.body, color: colors.danger },
+  voltar: { minHeight: 48, justifyContent: 'center' },
+});

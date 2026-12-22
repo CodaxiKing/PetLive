@@ -1,10 +1,10 @@
+import { Aviso, Marca, SecaoRotulo } from '../../../../src/components/Design'
 import { useEffect, useState } from 'react'
-import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
+import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { router, useLocalSearchParams } from 'expo-router'
 import { BotaoPrimario } from '../../../../src/components/BotaoPrimario'
 import { Campo } from '../../../../src/components/Campo'
 import { HeroiOnda } from '../../../../src/components/HeroiOnda'
-import { Icone } from '../../../../src/components/Icone'
 import { mensagemDeErro } from '../../../../src/lib/cacheOffline'
 import { textoDeErro } from '../../../../src/lib/erros'
 import { usePets } from '../../../../src/pets/PetsProvider'
@@ -75,7 +75,7 @@ export default function NovaCondicao() {
     <KeyboardAvoidingView style={estilos.tela} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <HeroiOnda icone="coracao" subtitulo={pet.nome} titulo="Nova condição" />
       <ScrollView contentContainerStyle={estilos.conteudo} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-        <Text style={estilos.intro}>Qual condição o veterinário diagnosticou?</Text>
+        <SecaoRotulo texto="O que o veterinário diagnosticou?" />
 
         <View style={estilos.lista} accessibilityRole="radiogroup">
           {catalogo.map((c, i) => {
@@ -91,7 +91,7 @@ export default function NovaCondicao() {
                 onPress={() => setTipo(c.tipo)}
                 style={({ pressed }) => [estilos.item, i > 0 && estilos.divisoria, pressed && { opacity: 0.7 }]}
               >
-                <View style={[estilos.marca, marcada && estilos.marcaAtiva]}>{marcada ? <Icone nome="check" size={14} cor={colors.white} espessura={2.6} /> : null}</View>
+                <Marca marcado={marcada} />
                 <View style={estilos.flex}>
                   <Text style={[estilos.itemNome, jaTem && estilos.apagado]}>{c.nome}</Text>
                   <Text style={estilos.itemSub}>{jaTem ? 'Já em acompanhamento' : c.descricao}</Text>
@@ -101,20 +101,18 @@ export default function NovaCondicao() {
           })}
         </View>
 
-        <Campo rotulo="Data do diagnóstico (opcional)" variante="rosa" mascara="data" placeholder="DD/MM/AAAA" keyboardType="number-pad" value={data} onChangeText={setData} />
+        <Campo
+        rotulo="Data do diagnóstico (opcional)" mascara="data"
+        placeholder="DD/MM/AAAA" keyboardType="number-pad" value={data} onChangeText={setData} />
         <Campo rotulo="Veterinário que acompanha (opcional)" placeholder="Ex.: Dra. Ana" value={veterinario} onChangeText={setVeterinario} maxLength={80} />
-        <TextInput
+        <Campo rotulo="Orientações do veterinário (opcional)" placeholder="O que ele pediu"
           value={observacao}
           onChangeText={setObservacao}
-          placeholder="Orientações do veterinário (opcional)"
-          placeholderTextColor={colors.textMuted}
-          accessibilityLabel="Orientações do veterinário"
           multiline
           maxLength={LIMITE_OBSERVACAO_CONDICAO}
-          style={estilos.observacao}
         />
 
-        <Text style={estilos.aviso}>{AVISO_CONDICAO}</Text>
+        <Aviso tom="azul" icone="estetoscopio" titulo={AVISO_CONDICAO} />
       </ScrollView>
 
       <View style={estilos.rodape}>
@@ -128,16 +126,11 @@ const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1, minWidth: 0 },
   conteudo: { paddingHorizontal: 20, paddingBottom: 24, gap: 12 },
-  intro: { fontFamily: fontFamily.medium, fontSize: 14, color: colors.textMuted },
   lista: { backgroundColor: colors.surface, borderRadius: 24, paddingHorizontal: 16 },
   item: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, minHeight: 56 },
   divisoria: { borderTopWidth: 1, borderTopColor: colors.border },
-  marca: { width: 24, height: 24, borderRadius: 12, borderWidth: 1.5, borderColor: colors.borderStrong, alignItems: 'center', justifyContent: 'center' },
-  marcaAtiva: { backgroundColor: colors.black, borderColor: colors.black },
   itemNome: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },
   itemSub: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted },
   apagado: { color: colors.textMuted },
-  observacao: { backgroundColor: colors.surface, borderRadius: 22, padding: 16, minHeight: 90, textAlignVertical: 'top', fontFamily: fontFamily.medium, fontSize: 14, color: colors.black },
-  aviso: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted, marginTop: 4 },
   rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28 },
 })

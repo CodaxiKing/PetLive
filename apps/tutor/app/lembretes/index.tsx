@@ -1,3 +1,4 @@
+import { Linha, Lista, Marca } from '../../src/components/Design'
 import { useCallback, useEffect, useState } from 'react'
 import { HeroiOnda } from '../../src/components/HeroiOnda'
 import {
@@ -12,9 +13,7 @@ import {
   View,
 } from 'react-native'
 import { router, useFocusEffect } from 'expo-router'
-import { animarLista, Flutuar, Surgir, Tocavel } from '../../src/components/Animacoes'
-import { Icone } from '../../src/components/Icone'
-import { LinhaIcone } from '../../src/components/LinhaIcone'
+import { animarLista, Flutuar } from '../../src/components/Animacoes'
 import { Mascote } from '../../src/components/Mascote'
 import { supabase } from '../../src/lib/supabase'
 import { AVISO_SEM_SALVAR, mensagemDeErro } from '../../src/lib/cacheOffline'
@@ -27,7 +26,7 @@ import { useLimitesPlano } from '../../src/premium/useLimitesPlano'
 import { useLembretes } from '../../src/lembretes/LembretesProvider'
 import type { Lembrete } from '../../src/lembretes/types'
 import { permissaoConcedida, pedirPermissao } from '../../src/notificacoes/notificacoes'
-import { coresDoPet, type CoresPet } from '../../src/pets/coresPet'
+import { coresDoPet } from '../../src/pets/coresPet'
 import { usePets } from '../../src/pets/PetsProvider'
 import type { Especie } from '../../src/pets/types'
 import { progressoDias } from '../../src/remedios/doses'
@@ -37,7 +36,6 @@ import { fontFamily, typography } from '../../src/theme/typography'
 
 const DIAS_SEMANA = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom']
 const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro']
-const AMARELO: CoresPet = { fundo: '#FFF0C9', borda: '#F5DE9A', texto: '#8A6414' }
 
 type RemedioDoTutor = Remedio & { pets: { nome: string; especie: Especie } | null }
 
@@ -272,98 +270,67 @@ export default function Lembretes() {
           return (
             <View key={secao.titulo} style={estilos.secao}>
               <Text style={estilos.secaoTitulo}>{secao.titulo}</Text>
-              {secao.itens.map((lembrete, i) => {
-                const dono = petDe(lembrete.pet_id)
-                const cores = dono?.cores ?? coresDoPet({ cor_etiqueta: null }, i)
-                const quemCuida = lembrete.pet_id ? cuidadores[lembrete.pet_id] : undefined
-                const soVer = lembrete.pet_id != null && limites?.dados?.petsSomenteLeitura.includes(lembrete.pet_id) === true
-                const distribuir = !soVer && podeDistribuir(quemCuida)
-                return (
-                  <Surgir key={lembrete.id} indice={i}>
-                    <Tocavel
-                      accessibilityRole="button"
-                      accessibilityHint={soVer ? undefined : distribuir ? 'Toque para escolher quem faz. Segure para apagar' : 'Segure para apagar'}
-                      onPress={distribuir ? () => setDistribuindo(lembrete) : undefined}
-                      onLongPress={soVer ? undefined : () => confirmarRemocao(lembrete)}
-                      escala={0.98}
-                      style={[estilos.cartao, { backgroundColor: cores.fundo, borderColor: cores.borda }]}
-                    >
-                      <View style={estilos.avatar}>
-                        {dono ? <Mascote especie={dono.pet.especie} size={58} recorte /> : <Icone nome="sino" size={22} />}
-                      </View>
-                      <View style={estilos.flex}>
-                        <Text style={estilos.cartaoTitulo} numberOfLines={1}>
-                          {lembrete.titulo}
-                        </Text>
-                        <Text style={[estilos.cartaoSub, { color: cores.texto }]} numberOfLines={1}>
-                          {[dono?.pet.nome, dataPorExtenso(lembrete.proxima_em), rotuloResponsavel(lembrete.responsavel_id, user?.id, quemCuida)].filter(Boolean).join(' · ')}
-                        </Text>
-                      </View>
-                      {soVer ? null : <Pressable
-                        accessibilityRole="button"
-                        accessibilityLabel={`Marcar ${lembrete.titulo} como feito`}
-                        hitSlop={6}
-                        onPress={() => {
-                          animarLista()
-                          concluirLembrete(lembrete).then((ok) => {
-                            if (!ok) Alert.alert('Não deu para salvar', AVISO_SEM_SALVAR)
-                          })
-                        }}
-                        style={estilos.feito}
-                      >
-                        <Text style={estilos.feitoSinal}>✓</Text>
-                      </Pressable>}
-                    </Tocavel>
-                  </Surgir>
-                )
-              })}
-              {comRemedios
-                ? remedios.map((remedio, i) => {
-                    const { dia, total } = progressoDias(remedio)
-                    const vezes = remedio.horarios.length
-                    return (
-                      <Surgir key={remedio.id} indice={secao.itens.length + i}>
+              <Lista>
+                {secao.itens.map((lembrete) => {
+                  const dono = petDe(lembrete.pet_id)
+                  const quemCuida = lembrete.pet_id ? cuidadores[lembrete.pet_id] : undefined
+                  const soVer = lembrete.pet_id != null && limites?.dados?.petsSomenteLeitura.includes(lembrete.pet_id) === true
+                  const distribuir = !soVer && podeDistribuir(quemCuida)
+                  return (
+                    <View key={lembrete.id} style={estilos.item}>
+                      {soVer ? null : (
                         <Pressable
                           accessibilityRole="button"
-                          accessibilityHint="Abre as doses do remédio"
-                          onPress={() =>
-                            router.push({ pathname: '/pet/[id]/medicamentos', params: { id: remedio.pet_id } })
-                          }
-                          style={[estilos.cartao, { backgroundColor: AMARELO.fundo, borderColor: AMARELO.borda }]}
+                          accessibilityLabel={`Marcar ${lembrete.titulo} como feito`}
+                          onPress={() => {
+                            animarLista()
+                            concluirLembrete(lembrete).then((ok) => {
+                              if (!ok) Alert.alert('Não deu para salvar', AVISO_SEM_SALVAR)
+                            })
+                          }}
+                          style={estilos.marcar}
                         >
-                          <View style={estilos.avatar}>
-                            <Icone nome="capsula" size={22} />
-                          </View>
-                          <View style={estilos.flex}>
-                            <Text style={estilos.cartaoTitulo} numberOfLines={1}>
-                              {remedio.nome}
-                              {vezes ? `, ${vezes}× ao dia` : ''}
-                            </Text>
-                            <Text style={[estilos.cartaoSub, { color: AMARELO.texto }]} numberOfLines={1}>
-                              {[remedio.pets?.nome, total ? `dia ${dia} de ${total}` : `dia ${dia}`].filter(Boolean).join(' · ')}
-                            </Text>
-                          </View>
-                          <View style={estilos.feito}>
-                            <Icone nome="seta" size={16} />
-                          </View>
+                          <Marca marcado={false} />
                         </Pressable>
-                      </Surgir>
-                    )
-                  })
-                : null}
+                      )}
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityHint={soVer ? undefined : distribuir ? 'Toque para escolher quem faz. Segure para apagar' : 'Segure para apagar'}
+                        onPress={distribuir ? () => setDistribuindo(lembrete) : undefined}
+                        onLongPress={soVer ? undefined : () => confirmarRemocao(lembrete)}
+                        style={({ pressed }) => [estilos.itemTexto, pressed && { opacity: 0.7 }]}
+                      >
+                        <Text style={estilos.cartaoTitulo} numberOfLines={2}>{lembrete.titulo}</Text>
+                        <Text style={[estilos.cartaoSub, s === 0 && !diaEscolhido && secao.titulo === 'Atrasados' && estilos.atrasado]} numberOfLines={2}>
+                          {[dono?.pet.nome, dataPorExtenso(lembrete.proxima_em), rotuloResponsavel(lembrete.responsavel_id, user?.id, quemCuida)].filter(Boolean).join(' · ')}
+                        </Text>
+                      </Pressable>
+                    </View>
+                  )
+                })}
+                {comRemedios
+                  ? remedios.map((remedio) => {
+                      const { dia, total } = progressoDias(remedio)
+                      const vezes = remedio.horarios.length
+                      return (
+                        <Linha
+                          key={remedio.id}
+                          icone="capsula"
+                          tom="saude"
+                          titulo={`${remedio.nome}${vezes ? `, ${vezes}× ao dia` : ''}`}
+                          sub={[remedio.pets?.nome, total ? `dia ${dia} de ${total}` : `dia ${dia}`].filter(Boolean).join(' · ')}
+                          onPress={() => router.push({ pathname: '/pet/[id]/medicamentos', params: { id: remedio.pet_id } })}
+                        />
+                      )
+                    })
+                  : null}
+              </Lista>
             </View>
           )
         })}
-
-        <View style={estilos.secao}>
-          <LinhaIcone
-            icone={<Icone nome="relogio" />}
-            rotulo="Rotina de cuidados"
-            valor="Antipulgas, vermífugo, banho e mais"
-            onPress={() => router.push('/lembretes/rotina')}
-            direita={<Icone nome="seta" size={16} cor={colors.textMuted} />}
-          />
-        </View>
+        <Lista>
+          <Linha icone="repetir" tom="roxo" titulo="Rotina de cuidados" sub="Antipulgas, vermífugo, banho e mais" onPress={() => router.push('/lembretes/rotina')} />
+        </Lista>
       </ScrollView>
       <EscolherResponsavel
         visivel={distribuindo !== null}
@@ -380,8 +347,11 @@ export default function Lembretes() {
 }
 
 const estilos = StyleSheet.create({
+  item: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  marcar: { width: 44, height: 52, marginLeft: -8, alignItems: 'center', justifyContent: 'center' },
+  itemTexto: { flex: 1, minWidth: 0, minHeight: 60, justifyContent: 'center', gap: 2, paddingVertical: 10 },
+  atrasado: { color: colors.danger },
   tela: { flex: 1, backgroundColor: colors.background },
-  flex: { flex: 1, minWidth: 0 },
   // Versão 2: voltar, título e o + na mesma linha; a semana em blocos brancos.
   botaoPreto: {
     width: 46,
@@ -410,33 +380,6 @@ const estilos = StyleSheet.create({
   vazioTexto: { ...typography.caption, color: colors.textMuted, textAlign: 'center' },
   secao: { gap: 10 },
   secaoTitulo: { fontSize: 18, lineHeight: 24, letterSpacing: -0.2, fontFamily: fontFamily.extraBold, color: colors.black },
-  cartao: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    borderRadius: 24,
-    borderWidth: 1,
-    padding: 12,
-    paddingRight: 14,
-  },
-  avatar: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
-    backgroundColor: colors.white,
-    overflow: 'hidden',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   cartaoTitulo: { fontSize: 16, fontFamily: fontFamily.bold, color: colors.black },
-  cartaoSub: { fontSize: 14, fontFamily: fontFamily.medium },
-  feito: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: colors.white,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  feitoSinal: { fontSize: 16, fontFamily: fontFamily.bold, color: colors.black },
+  cartaoSub: { fontSize: 14, lineHeight: 20, fontFamily: fontFamily.regular, color: colors.textMuted },
 })

@@ -1,10 +1,9 @@
+import { CaixaFoto } from '../components/CaixaFoto';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert } from 'react-native';
 import { useAuth } from '../auth/AuthProvider';
 import { mensagemDeErro } from '../lib/cacheOffline';
 import { escolherFoto } from '../pets/CampoFoto';
-import { colors } from '../theme/colors';
-import { fontFamily } from '../theme/typography';
 import { enviarFotoLugar, meuEnvio, type EnvioFoto } from './fotoLugar';
 
 /** Cartão da ficha: enviar a foto do local e acompanhar a análise. */
@@ -57,35 +56,5 @@ export function EnviarFotoLugar({ lugarId, temFoto }: { lugarId: string; temFoto
     );
   }
 
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ disabled: emAnalise || enviando, busy: enviando }}
-      disabled={emAnalise || enviando}
-      onPress={perguntar}
-      style={estilos.cartao}
-    >
-      <View style={estilos.textos}>
-        <Text style={estilos.titulo}>{enviando ? 'Enviando a foto…' : titulo}</Text>
-        <Text style={estilos.apoio}>{apoio}</Text>
-      </View>
-      {enviando ? <ActivityIndicator color={colors.black} /> : emAnalise ? null : <Text style={estilos.seta}>›</Text>}
-    </Pressable>
-  );
+  return <CaixaFoto titulo={enviando ? 'Enviando a foto…' : titulo} sub={apoio} carregando={enviando} desabilitado={emAnalise} onPress={perguntar} />;
 }
-
-const estilos = StyleSheet.create({
-  cartao: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 14,
-    backgroundColor: colors.primarySurface,
-    borderRadius: 28,
-    paddingVertical: 14,
-    paddingHorizontal: 20,
-  },
-  textos: { flex: 1, minWidth: 0 },
-  titulo: { fontFamily: fontFamily.bold, fontSize: 16, lineHeight: 21, color: colors.black },
-  apoio: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted },
-  seta: { fontFamily: fontFamily.bold, fontSize: 24, color: colors.black },
-});

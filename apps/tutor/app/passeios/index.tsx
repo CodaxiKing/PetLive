@@ -4,7 +4,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../../src/auth/AuthProvider';
 import { BotaoPrimario } from '../../src/components/BotaoPrimario';
-import { Apoio, Aviso, Etiqueta, Linha, Lista, Numeros, SecaoRotulo } from '../../src/components/Design';
+import { Apoio, Aviso, Etiqueta, Linha, Lista, Numeros, SecaoRotulo, PILULA } from '../../src/components/Design';
 import { HeroiOnda } from '../../src/components/HeroiOnda';
 import { Interruptor } from '../../src/components/Interruptor';
 import { usePets } from '../../src/pets/PetsProvider';
@@ -15,7 +15,7 @@ import { MapaPasseio } from '../../src/passeios/MapaPasseio';
 import { duracaoPasseio } from '../../src/passeios/passeio';
 import { apagarPasseiosNuvem, limparControlePasseios, sincronizadorPasseios } from '../../src/passeios/nuvem';
 import { colors } from '../../src/theme/colors';
-import { spacing, radius } from '../../src/theme/tokens';
+import { spacing } from '../../src/theme/tokens';
 import { typography } from '../../src/theme/typography';
 
 export default function Passeios() {
@@ -153,8 +153,8 @@ const s = StyleSheet.create({
   card: { gap: 12 },
   topoCard: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 4 },
   opcoes: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  opcao: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, borderRadius: radius.pill, backgroundColor: colors.surface },
-  selecionado: { backgroundColor: colors.black },
-  opcaoTexto: { fontFamily: typography.bodyMedium.fontFamily, fontSize: 14, color: colors.black },
-  opcaoTextoAtivo: { color: colors.white },
+  opcao: PILULA.base,
+  selecionado: PILULA.ativa,
+  opcaoTexto: PILULA.texto,
+  opcaoTextoAtivo: PILULA.textoAtivo,
 });

@@ -1,3 +1,4 @@
+import { PILULA } from '../../../src/components/Design'
 import { useEffect, useState } from 'react'
 import { ActivityIndicator, Alert, Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { router, useLocalSearchParams } from 'expo-router'
@@ -152,10 +153,10 @@ const estilos = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   conteudo: { paddingHorizontal: 20, paddingBottom: 24, gap: 12 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { paddingVertical: 8, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1.5, borderColor: '#E1E6EE' },
-  chipAtivo: { backgroundColor: colors.black, borderColor: colors.black },
-  chipTexto: { fontFamily: fontFamily.bold, fontSize: 13, color: colors.black },
-  chipTextoAtivo: { color: colors.white },
+  chip: PILULA.base,
+  chipAtivo: PILULA.ativa,
+  chipTexto: PILULA.texto,
+  chipTextoAtivo: PILULA.textoAtivo,
   foto: { height: 190, borderRadius: 28, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', gap: 8 },
   fotoVazia: { backgroundColor: '#FFF0C9' },
   fotoImagem: { width: '100%', height: '100%' },

@@ -1,11 +1,11 @@
+import { Aviso, Destaque, Etiqueta, Linha, Lista, SecaoRotulo } from '../../../src/components/Design'
+import { Campo } from '../../../src/components/Campo'
 import { useCallback, useState } from 'react'
-import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { useFocusEffect, useLocalSearchParams } from 'expo-router'
-import { Tocavel } from '../../../src/components/Animacoes'
 import { BotaoPrimario } from '../../../src/components/BotaoPrimario'
 import { convidarPremium } from '../../../src/premium/convite'
 import { HeroiOnda } from '../../../src/components/HeroiOnda'
-import { Icone } from '../../../src/components/Icone'
 import { mensagemDeErro } from '../../../src/lib/cacheOffline'
 import { abrirPdf } from '../../../src/lib/pdf'
 import { usePlano } from '../../../src/lib/plano'
@@ -117,26 +117,20 @@ export default function TelaQualidadeVida() {
           <Barra key={i.chave} rotulo={i.rotulo} ajuda={i.pergunta} valor={notas[i.chave]} onMudar={(v) => setNotas((n) => ({ ...n, [i.chave]: v }))} />
         ))}
 
-        <View style={estilos.total}>
-          <Text style={estilos.totalRotulo}>Pontuação de hoje</Text>
-          <Text style={estilos.totalValor}>{total} de 70</Text>
-          <Text style={estilos.totalAviso}>{AVISO_ESCALA}</Text>
-        </View>
-
-        <TextInput
+        <Destaque rotulo="Pontuação de hoje" valor={`${total} de 70`} barra={(total / 70) * 100} />
+        <Aviso tom="azul" icone="estetoscopio" titulo={AVISO_ESCALA} />
+        <Campo
+          rotulo="Observação"
+          placeholder="Opcional: o que mudou desde a última vez?"
           value={observacao}
           onChangeText={setObservacao}
-          placeholder="Observação (opcional): o que mudou desde a última vez?"
-          placeholderTextColor={colors.textMuted}
-          accessibilityLabel="Observação"
           multiline
           maxLength={300}
-          style={estilos.observacao}
         />
 
         {historico.length > 0 ? (
           <>
-            <Text style={estilos.secao}>Respostas anteriores</Text>
+            <SecaoRotulo texto="Respostas anteriores" />
             {historico.slice(0, 12).map((r) => (
               <View key={r.id} style={estilos.registro}>
                 <Text style={estilos.registroData}>{`${r.data.slice(8, 10)}/${r.data.slice(5, 7)}/${r.data.slice(2, 4)}`}</Text>
@@ -149,10 +143,9 @@ export default function TelaQualidadeVida() {
           </>
         ) : null}
 
-        <Tocavel accessibilityRole="button" onPress={resumo} style={estilos.resumo}>
-          <Icone nome="documento" size={20} />
-          <Text style={estilos.resumoTexto}>Gerar resumo para o veterinário{plano === 'premium' ? '' : ' · Premium'}</Text>
-        </Tocavel>
+        <Lista>
+          <Linha icone="documento" titulo="Gerar resumo para o veterinário" direita={plano === 'premium' ? undefined : <Etiqueta texto="Premium" tom="roxo" />} onPress={resumo} />
+        </Lista>
       </ScrollView>
 
       <View style={estilos.rodape}>
@@ -172,18 +165,10 @@ const estilos = StyleSheet.create({
   trilho: { height: 14, borderRadius: 7, backgroundColor: '#E1E6EE', overflow: 'hidden', justifyContent: 'center' },
   preenchido: { height: 14, borderRadius: 7, backgroundColor: colors.primary },
   ajuda: { fontFamily: fontFamily.regular, fontSize: 13, color: '#566070' },
-  total: { backgroundColor: colors.primarySurface, borderRadius: 28, paddingVertical: 18, paddingHorizontal: 22, gap: 2 },
-  totalRotulo: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.primaryDeep },
-  totalValor: { fontFamily: fontFamily.bold, fontSize: 38, letterSpacing: -1, color: colors.black },
-  totalAviso: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 19, color: colors.primaryDeep },
-  observacao: { backgroundColor: colors.surface, borderRadius: 22, padding: 16, minHeight: 70, fontFamily: fontFamily.medium, fontSize: 14, color: colors.black },
-  secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black, marginTop: 8 },
   registro: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   registroData: { width: 70, fontFamily: fontFamily.semiBold, fontSize: 13, color: '#566070' },
   registroTrilho: { flex: 1, height: 10, borderRadius: 5, backgroundColor: '#E1E6EE', overflow: 'hidden' },
   registroBarra: { height: 10, borderRadius: 5, backgroundColor: colors.premiumText },
   registroTotal: { width: 28, textAlign: 'right', fontFamily: fontFamily.bold, fontSize: 14, color: colors.black },
-  resumo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, height: 54, borderRadius: 27, backgroundColor: colors.disabled, marginTop: 6 },
-  resumoTexto: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },
   rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28 },
 })

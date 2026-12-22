@@ -1,16 +1,6 @@
+import { PILULA, RotuloCampo } from '../../../../src/components/Design'
 import { useState } from 'react'
-import {
-  Alert,
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native'
+import { Alert, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { router, useLocalSearchParams } from 'expo-router'
 import { BotaoPrimario } from '../../../../src/components/BotaoPrimario'
 import { Campo } from '../../../../src/components/Campo'
@@ -112,16 +102,18 @@ export default function NovoRemedio() {
   return (
     <KeyboardAvoidingView style={estilos.tela} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={estilos.conteudo} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-        <HeroiOnda icone="capsula" titulo="Novo remédio">
-          {pet ? <Text style={estilos.paraPet}>Para {pet.sexo === 'femea' ? 'a' : 'o'} {pet.nome}</Text> : null}
-        </HeroiOnda>
+        <HeroiOnda icone="capsula" subtitulo={pet?.nome} titulo="Novo remédio" />
 
         <View style={estilos.corpo}>
-          <Campo rotulo="Nome do remédio" variante="amarelo" placeholder="Ex.: Antibiótico" value={nome} onChangeText={setNome} />
+          <Campo
+
+          rotulo="Nome do remédio"
+
+          placeholder="Ex.: Antibiótico" value={nome} onChangeText={setNome} />
 
           <View style={estilos.linha}>
             <View style={estilos.flex}>
-              <Campo rotulo="Dose" variante="roxo" placeholder="1" value={dose} onChangeText={setDose} />
+              <Campo rotulo="Dose" placeholder="1" value={dose} onChangeText={setDose} />
             </View>
             <Pressable
               accessibilityRole="button"
@@ -129,7 +121,7 @@ export default function NovoRemedio() {
               onPress={() => setEscolhendoForma(true)}
               style={estilos.forma}
             >
-              <Text style={estilos.formaRotulo}>Forma</Text>
+              <RotuloCampo texto="Forma" />
               <View style={estilos.formaLinha}>
                 <Text style={estilos.formaValor}>{forma}</Text>
                 <Text style={estilos.formaSeta}>⌄</Text>
@@ -137,7 +129,7 @@ export default function NovoRemedio() {
             </Pressable>
           </View>
 
-          <Text style={estilos.secao}>Frequência</Text>
+          <RotuloCampo texto="Frequência" />
           <View style={estilos.pills}>
             {FREQUENCIAS.map((opcao) => {
               const ativa = opcao.rotulo === frequencia.rotulo
@@ -155,7 +147,7 @@ export default function NovoRemedio() {
             })}
           </View>
 
-          <Text style={estilos.secao}>Horários</Text>
+          <RotuloCampo texto="Horários" />
           <View style={estilos.pills}>
             {horarios.map((hora) => (
               <Pressable
@@ -178,8 +170,8 @@ export default function NovoRemedio() {
             </Pressable>
           </View>
 
-          <Text style={estilos.secao}>Duração</Text>
-          <View style={estilos.segmentado}>
+          <RotuloCampo texto="Duração" />
+          <View style={estilos.pills}>
             {DURACOES.map((opcao) => {
               const ativa = opcao.rotulo === duracao.rotulo
               return (
@@ -188,9 +180,9 @@ export default function NovoRemedio() {
                   accessibilityRole="radio"
                   accessibilityState={{ checked: ativa }}
                   onPress={() => setDuracao(opcao)}
-                  style={[estilos.segmento, ativa && estilos.segmentoAtivo]}
+                  style={[estilos.pill, ativa && estilos.pillAtiva]}
                 >
-                  <Text style={[estilos.segmentoTexto, ativa && estilos.segmentoTextoAtivo]}>{opcao.rotulo}</Text>
+                  <Text style={[estilos.pillTexto, ativa && estilos.pillTextoAtivo]}>{opcao.rotulo}</Text>
                 </Pressable>
               )
             })}
@@ -235,16 +227,14 @@ export default function NovoRemedio() {
         <View style={estilos.fundoModal}>
           <View style={estilos.folha}>
             <Text style={estilos.folhaTitulo}>Novo horário</Text>
-            <TextInput
+            <Campo
+              rotulo="Horário"
               value={novoHorario ?? ''}
               onChangeText={(t) => setNovoHorario(mascaraHora(t))}
               maxLength={5}
               placeholder="HH:MM"
-              placeholderTextColor={colors.textMuted}
               keyboardType="number-pad"
               autoFocus
-              style={estilos.entradaHorario}
-              accessibilityLabel="Horário"
             />
             <BotaoPrimario titulo="Adicionar" onPress={adicionarHorario} />
             <Pressable accessibilityRole="button" onPress={() => setNovoHorario(null)} hitSlop={8}>
@@ -261,27 +251,17 @@ const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1, minWidth: 0 },
   conteudo: { paddingBottom: 130 },
-  paraPet: { marginTop: 4, fontSize: 15, lineHeight: 21, fontFamily: fontFamily.semiBold, color: colors.primaryDeep },
   corpo: { paddingHorizontal: 20, gap: 12 },
   linha: { flexDirection: 'row', gap: 10 },
-  forma: { flex: 1, backgroundColor: colors.surface, borderRadius: 24, paddingHorizontal: 18, paddingVertical: 12 },
-  formaRotulo: { fontSize: 13, fontFamily: fontFamily.medium, color: colors.primaryDeep },
-  formaLinha: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 2 },
+  forma: { flex: 1, gap: 8 },
+  formaLinha: { height: 54, borderRadius: 16, borderWidth: 1, borderColor: colors.borderStrong, backgroundColor: colors.surface, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   formaValor: { fontSize: 17, fontFamily: fontFamily.medium, color: colors.black },
   formaSeta: { fontSize: 16, fontFamily: fontFamily.bold, color: colors.black },
-  secao: { fontSize: 16, fontFamily: fontFamily.bold, color: colors.black, marginTop: 4 },
   pills: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  pill: {
-    borderRadius: 999,
-    borderWidth: 1.5,
-    borderColor: colors.border,
-    paddingHorizontal: 16,
-    paddingVertical: 9,
-    backgroundColor: colors.white,
-  },
-  pillAtiva: { backgroundColor: colors.black, borderColor: colors.black },
-  pillTexto: { fontSize: 14, fontFamily: fontFamily.semiBold, color: colors.black },
-  pillTextoAtivo: { color: colors.white },
+  pill: PILULA.base,
+  pillAtiva: PILULA.ativa,
+  pillTexto: PILULA.texto,
+  pillTextoAtivo: PILULA.textoAtivo,
   horario: { borderRadius: 999, backgroundColor: colors.primary, paddingHorizontal: 22, paddingVertical: 12 },
   horarioTexto: { fontSize: 17, fontFamily: fontFamily.bold, color: colors.black },
   horarioMais: {
@@ -295,11 +275,6 @@ const estilos = StyleSheet.create({
     justifyContent: 'center',
   },
   horarioMaisTexto: { fontSize: 22, fontFamily: fontFamily.regular, color: colors.textMuted },
-  segmentado: { flexDirection: 'row', backgroundColor: colors.surface, borderRadius: 24, padding: 4 },
-  segmento: { flex: 1, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
-  segmentoAtivo: { backgroundColor: colors.black },
-  segmentoTexto: { fontSize: 14, fontFamily: fontFamily.semiBold, color: colors.textMuted },
-  segmentoTextoAtivo: { color: colors.white },
   check: { fontSize: 20, fontFamily: fontFamily.bold, color: colors.black },
   rodape: {
     position: 'absolute',
@@ -321,14 +296,5 @@ const estilos = StyleSheet.create({
     gap: 12,
   },
   folhaTitulo: { fontSize: 18, fontFamily: fontFamily.bold, color: colors.black },
-  entradaHorario: {
-    fontSize: 24,
-    fontFamily: fontFamily.semiBold,
-    color: colors.black,
-    backgroundColor: colors.background,
-    borderRadius: 20,
-    paddingHorizontal: 18,
-    paddingVertical: 12,
-  },
   cancelar: { fontSize: 14, fontFamily: fontFamily.medium, color: colors.textMuted, textAlign: 'center' },
 })

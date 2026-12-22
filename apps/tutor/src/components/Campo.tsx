@@ -11,33 +11,35 @@ type Props = TextInputProps & {
   rotulo: string;
   variante?: Variante;
   icone?: ReactNode;
+  /** Conteúdo à direita da caixa (ex.: o botão de limpar). */
+  direita?: ReactNode;
   /** Data (DD/MM/AAAA), telefone ((21) 99876-5432) ou hora (09:30): os separadores entram sozinhos. */
   mascara?: Mascara;
 };
 
 /**
  * Campo do redesenho: rótulo acima e caixa branca com borda, com ícone à
- * esquerda. A `variante` fica por compatibilidade: a cor no
+ * direita. Com `multiline`, a caixa cresce para textos longos. A `variante` fica por compatibilidade: a cor no
  * rótulo de cada campo competia com as cores que têm significado (canvas,
  * "cor só quando tem significado").
  */
-export function Campo({ rotulo, variante, icone, mascara, ...props }: Props) {
+export function Campo({ rotulo, variante, icone, direita, mascara, ...props }: Props) {
   return (
     <View style={estilos.bloco}>
       <Text style={estilos.rotulo}>{rotulo}</Text>
-      <View style={estilos.campo}>
-        {icone ? <View style={estilos.icone}>{icone}</View> : null}
+      <View style={[estilos.campo, props.multiline && estilos.campoLongo]}>
         <TextInput
           // O leitor de tela anuncia o rótulo (sem isso, só o placeholder).
           accessibilityLabel={rotulo}
           placeholderTextColor={colors.textMuted}
-          style={estilos.texto}
+          style={[estilos.texto, props.multiline && estilos.textoLongo]}
           {...(mascara
             ? { keyboardType: mascara === 'telefone' ? 'phone-pad' : 'number-pad', maxLength: TAMANHO_MASCARA[mascara] }
             : null)}
           {...props}
           onChangeText={mascara ? (texto) => props.onChangeText?.(aplicarMascara(mascara, texto)) : props.onChangeText}
         />
+        {direita ?? (icone ? <View style={estilos.icone}>{icone}</View> : null)}
       </View>
     </View>
   );
@@ -57,6 +59,8 @@ const estilos = StyleSheet.create({
     borderColor: '#8A94A3',
     backgroundColor: colors.surface,
   },
+  campoLongo: { minHeight: 104, alignItems: 'flex-start' },
   icone: { flexShrink: 0 },
   texto: { flex: 1, minWidth: 0, paddingVertical: 12, fontFamily: fontFamily.medium, fontSize: 16, color: colors.text },
+  textoLongo: { minHeight: 100, textAlignVertical: 'top' },
 });

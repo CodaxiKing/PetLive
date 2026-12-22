@@ -1,5 +1,6 @@
+import { Campo } from '../../../src/components/Campo'
 import { useCallback, useState } from 'react'
-import { ActivityIndicator, Alert, Image, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
+import { ActivityIndicator, Alert, Image, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { BarraProgresso, Surgir } from '../../../src/components/Animacoes'
 import { alturaRodape, Apoio, BotaoLinha, Etiqueta, Linha, Lista, RodapeFixo, SecaoRotulo, TextoFim } from '../../../src/components/Design'
@@ -293,16 +294,14 @@ export default function TelaSuplementos() {
               Quanto entrou no estoque, em {repondo?.estoque_unidade ?? 'unidades'}? O valor é somado ao que ainda tem
               {repondo?.estoque_atual != null ? ` (${formatarQuantidade(repondo.estoque_atual)})` : ''}.
             </Text>
-            <TextInput
+            <Campo
+              rotulo="Quantidade"
               value={quantidade}
               onChangeText={setQuantidade}
               placeholder="Ex.: 60"
-              placeholderTextColor={colors.textMuted}
-              accessibilityLabel="Quantidade que entrou no estoque"
               keyboardType="decimal-pad"
               maxLength={9}
               autoFocus
-              style={estilos.entrada}
             />
             <BotaoPrimario titulo="Somar ao estoque" carregando={salvandoEstoque} onPress={repor} />
             <Pressable accessibilityRole="button" onPress={() => setRepondo(null)} hitSlop={8}>
@@ -329,6 +328,5 @@ const estilos = StyleSheet.create({
   folha: { backgroundColor: colors.surface, borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 20, paddingBottom: 36, gap: 12 },
   folhaLista: { backgroundColor: colors.background },
   folhaTitulo: { fontFamily: fontFamily.bold, fontSize: 18, color: colors.black },
-  entrada: { fontFamily: fontFamily.semiBold, fontSize: 24, color: colors.black, backgroundColor: colors.primarySurface, borderRadius: 20, paddingHorizontal: 18, paddingVertical: 12 },
   cancelar: { fontFamily: fontFamily.medium, fontSize: 14, color: colors.textMuted, textAlign: 'center' },
 })

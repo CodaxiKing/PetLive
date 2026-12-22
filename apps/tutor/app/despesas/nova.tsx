@@ -1,12 +1,13 @@
+import { CaixaFoto } from '../../src/components/CaixaFoto'
+import { PILULA, Pilulas, RotuloCampo } from '../../src/components/Design'
 import { useEffect, useState } from 'react'
-import { ActivityIndicator, Alert, Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { router, useLocalSearchParams } from 'expo-router'
 import { useAuth } from '../../src/auth/AuthProvider'
 import { Tocavel } from '../../src/components/Animacoes'
 import { BotaoPrimario } from '../../src/components/BotaoPrimario'
 import { Campo } from '../../src/components/Campo'
 import { HeroiOnda } from '../../src/components/HeroiOnda'
-import { Icone } from '../../src/components/Icone'
 import {
   apagarDespesa,
   carregarDespesa,
@@ -135,37 +136,21 @@ export default function TelaNovaDespesa() {
     <KeyboardAvoidingView style={estilos.tela} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <HeroiOnda icone="carteira" subtitulo="Despesas" titulo={id ? 'Editar despesa' : 'Nova despesa'} />
       <ScrollView style={estilos.flex} contentContainerStyle={estilos.conteudo} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-        <View style={estilos.chips}>
-          {CATEGORIAS.map((c) => (
-            <Tocavel
-              key={c.valor}
-              accessibilityRole="radio"
-              accessibilityState={{ selected: categoria === c.valor }}
-              onPress={() => setCategoria(c.valor)}
-              style={[estilos.chip, categoria === c.valor && { backgroundColor: c.cor, borderColor: c.cor }]}
-            >
-              <Text style={estilos.chipTexto}>{c.rotulo}</Text>
-            </Tocavel>
-          ))}
-        </View>
 
-        <View style={estilos.valor}>
-          <Text style={estilos.valorRotulo}>Valor</Text>
-          <TextInput
+
+        <Campo
+            rotulo="Valor"
             value={centavos ? reais(centavos) : ''}
             onChangeText={(t) => setCentavos(centavosDe(t))}
             placeholder="R$ 0,00"
-            placeholderTextColor={colors.textMuted}
             keyboardType="number-pad"
-            accessibilityLabel="Valor da despesa"
-            style={estilos.valorTexto}
-          />
-        </View>
+        />
+        <Pilulas rotulo="Categoria" opcoes={CATEGORIAS.map((c) => ({ valor: c.valor, texto: c.rotulo }))} valor={categoria} onMudar={setCategoria} />
 
         <Campo rotulo="Data" mascara="data" placeholder="DD/MM/AAAA" value={data} onChangeText={setData} maxLength={10} />
 
         <View style={estilos.campoPets}>
-          <Text style={estilos.valorRotulo}>Pet</Text>
+          <RotuloCampo texto="Pet" />
           <View style={estilos.chips}>
             {pets.length > 1 ? (
               <Tocavel accessibilityRole="radio" accessibilityState={{ selected: petId === null }} onPress={() => setPetId(null)} style={[estilos.chipPet, petId === null && estilos.chipPetAtivo]}>
@@ -182,13 +167,7 @@ export default function TelaNovaDespesa() {
 
         <Campo rotulo="Anotação" placeholder="Ex.: ração adulto 10 kg" value={anotacao} onChangeText={setAnotacao} maxLength={200} />
 
-        <Tocavel accessibilityRole="button" onPress={pedirRecibo} style={estilos.recibo}>
-          <View style={estilos.reciboIcone}>
-            {fotoMostrada ? <Image source={{ uri: fotoMostrada }} style={estilos.reciboFoto} /> : <Icone nome="documento" size={22} />}
-          </View>
-          <Text style={estilos.reciboTexto}>{fotoMostrada ? 'Trocar a foto do recibo' : 'Foto do recibo (opcional)'}</Text>
-        </Tocavel>
-
+        <CaixaFoto titulo="Foto do recibo" uri={fotoMostrada} onPress={pedirRecibo} />
         {original ? (
           <Tocavel accessibilityRole="button" onPress={apagar} style={estilos.apagar}>
             <Text style={estilos.apagarTexto}>Apagar despesa</Text>
@@ -209,19 +188,11 @@ const estilos = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   conteudo: { paddingHorizontal: 20, paddingBottom: 24, gap: 12 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { paddingVertical: 9, paddingHorizontal: 16, borderRadius: 999, borderWidth: 1.5, borderColor: '#E1E6EE', backgroundColor: colors.white },
-  chipTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.black },
-  chipTextoAtivo: { color: colors.white },
-  valor: { backgroundColor: colors.surface, borderRadius: 24, paddingVertical: 14, paddingHorizontal: 20 },
-  valorRotulo: { fontFamily: fontFamily.semiBold, fontSize: 13, color: '#566070' },
-  valorTexto: { fontFamily: fontFamily.bold, fontSize: 40, letterSpacing: -1, color: colors.black, paddingVertical: 2 },
-  campoPets: { backgroundColor: colors.surface, borderRadius: 24, paddingVertical: 12, paddingHorizontal: 16, gap: 8 },
-  chipPet: { paddingVertical: 8, paddingHorizontal: 14, borderRadius: 999, backgroundColor: colors.white },
-  chipPetAtivo: { backgroundColor: colors.black },
-  recibo: { flexDirection: 'row', alignItems: 'center', gap: 16 },
-  reciboIcone: { width: 64, height: 64, borderRadius: 22, backgroundColor: colors.primarySurface, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-  reciboFoto: { width: 64, height: 64 },
-  reciboTexto: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },
+  chipTexto: PILULA.texto,
+  chipTextoAtivo: PILULA.textoAtivo,
+  campoPets: { gap: 8 },
+  chipPet: PILULA.base,
+  chipPetAtivo: PILULA.ativa,
   apagar: { alignSelf: 'flex-start', paddingVertical: 8 },
   apagarTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: '#B3173A' },
   rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28 },

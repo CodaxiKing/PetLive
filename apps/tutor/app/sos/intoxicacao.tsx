@@ -1,5 +1,7 @@
+import { Icone } from '../../src/components/Icone';
+import { Campo } from '../../src/components/Campo';
 import { useEffect, useMemo, useState, type ComponentType } from 'react';
-import { LayoutAnimation, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { LayoutAnimation, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Avocado } from 'phosphor-react-native/src/icons/Avocado';
 import { Bone } from 'phosphor-react-native/src/icons/Bone';
@@ -10,7 +12,6 @@ import { Cookie } from 'phosphor-react-native/src/icons/Cookie';
 import { Cube } from 'phosphor-react-native/src/icons/Cube';
 import { FlowerLotus } from 'phosphor-react-native/src/icons/FlowerLotus';
 import { Leaf } from 'phosphor-react-native/src/icons/Leaf';
-import { MagnifyingGlass } from 'phosphor-react-native/src/icons/MagnifyingGlass';
 import { Nut } from 'phosphor-react-native/src/icons/Nut';
 import { Phone } from 'phosphor-react-native/src/icons/Phone';
 import { Pill } from 'phosphor-react-native/src/icons/Pill';
@@ -87,26 +88,21 @@ export default function Intoxicacao() {
 
   return (
     <View style={estilos.tela}>
-      <HeroiOnda icone="frasco" tema="sos" titulo="O que intoxica" />
+      <HeroiOnda icone="frasco" tema="sos" subtitulo="Busque e veja o que fazer" titulo="O que intoxica" />
 
       <ScrollView
         contentContainerStyle={estilos.conteudo}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
-        <View style={estilos.busca}>
-          <MagnifyingGlass size={20} color={colors.black} />
-          <TextInput
+        <Campo
+            rotulo="Buscar" icone={<Icone nome="busca" size={22} />}
             value={busca}
             onChangeText={setBusca}
-            placeholder="Buscar alimento ou produto"
-            placeholderTextColor={colors.textMuted}
-            style={estilos.buscaCampo}
+            placeholder="Ex.: chocolate, lírio, remédio"
             autoCorrect={false}
             returnKeyType="search"
-            accessibilityLabel="Buscar alimento ou produto"
           />
-        </View>
 
         {itens.length > 0 ? (
           <View style={estilos.lista}>
@@ -178,22 +174,6 @@ const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1, minWidth: 0 },
   conteudo: { paddingHorizontal: 20, paddingBottom: spacing.lg, gap: 14 },
-  busca: {
-    height: 52,
-    borderRadius: 26,
-    backgroundColor: colors.surface,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    paddingHorizontal: 18,
-  },
-  buscaCampo: {
-    flex: 1,
-    fontSize: 15,
-    fontFamily: typography.caption.fontFamily,
-    color: colors.black,
-    paddingVertical: 0,
-  },
   lista: { backgroundColor: colors.surface, borderRadius: 22 },
   item: { paddingVertical: 14, paddingHorizontal: 16, gap: 10 },
   divisor: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },

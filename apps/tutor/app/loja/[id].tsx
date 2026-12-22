@@ -3,7 +3,7 @@ import { ActivityIndicator, Image, ScrollView, StyleSheet, Text, View } from 're
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { Tocavel } from '../../src/components/Animacoes'
 import { BotaoPrimario } from '../../src/components/BotaoPrimario'
-import { BotaoLinha, Etiqueta, Linha, Lista, SecaoRotulo } from '../../src/components/Design'
+import { BotaoLinha, Etiqueta, Linha, Lista, SecaoRotulo, PILULA } from '../../src/components/Design'
 import { HeroiOnda } from '../../src/components/HeroiOnda'
 import { Icone } from '../../src/components/Icone'
 import { reais } from '../../src/despesas/despesas'
@@ -67,13 +67,15 @@ export default function LojaVitrine() {
       <ScrollView contentContainerStyle={estilos.conteudo} showsVerticalScrollIndicator={false}>
         <HeroiOnda icone="loja" titulo={loja.name} subtitulo={[loja.neighborhood, loja.city].filter(Boolean).join(', ') || loja.address || 'Loja'} />
         <View style={estilos.info}>
-          <View style={estilos.selos}>
-            <Etiqueta texto={loja.aberta ? 'Aberto agora' : 'Fechado agora'} tom={loja.aberta ? 'ok' : 'neutro'} />
-            {loja.rating_count ? <Etiqueta texto={`★ ${String(loja.rating_avg).replace('.', ',')}`} tom="atencao" /> : null}
-          </View>
-          <Text style={estilos.sub}>
-            {[horario, loja.pickup_enabled ? 'Retirada' : null, loja.delivery_enabled ? `Entrega ${loja.delivery_eta_min}–${loja.delivery_eta_max} min` : null].filter(Boolean).join(' · ')}
-          </Text>
+          <Lista>
+            <Linha
+              icone="relogio"
+              tom={loja.aberta ? 'ok' : 'neutro'}
+              titulo={loja.aberta ? 'Aberto agora' : 'Fechado agora'}
+              sub={[horario, loja.pickup_enabled ? 'Retirada' : null, loja.delivery_enabled ? `Entrega ${loja.delivery_eta_min}–${loja.delivery_eta_max} min` : null].filter(Boolean).join(' · ')}
+              direita={loja.rating_count ? <Etiqueta texto={`★ ${String(loja.rating_avg).replace('.', ',')}`} tom="atencao" /> : undefined}
+            />
+          </Lista>
         </View>
 
         {temProdutos && temServicos ? (
@@ -168,10 +170,8 @@ export default function LojaVitrine() {
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   centro: { alignItems: 'center', justifyContent: 'center', padding: 24, gap: 8 },
-  flex: { flex: 1, minWidth: 0 },
   conteudo: { paddingBottom: 32 },
   info: { paddingHorizontal: 20, gap: 8 },
-  selos: { flexDirection: 'row', gap: 6 },
   sub: { fontFamily: fontFamily.regular, fontSize: 13, color: colors.textMuted },
   titulo: { fontFamily: fontFamily.bold, fontSize: 20, color: colors.black },
   abas: { flexDirection: 'row', gap: 8, paddingHorizontal: 20, marginTop: 16 },
@@ -179,11 +179,11 @@ const estilos = StyleSheet.create({
   aba: { height: 42, borderRadius: 21, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
   abaAtiva: { backgroundColor: colors.black },
   abaTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.black },
-  textoClaro: { color: colors.white },
+  textoClaro: PILULA.textoAtivo,
   chips: { gap: 6, paddingHorizontal: 20, paddingTop: 14 },
-  chip: { height: 36, paddingHorizontal: 14, borderRadius: 18, backgroundColor: colors.surface, justifyContent: 'center' },
-  chipAtivo: { backgroundColor: colors.black, borderColor: colors.black },
-  chipTexto: { fontFamily: fontFamily.semiBold, fontSize: 13, color: colors.black },
+  chip: PILULA.base,
+  chipAtivo: PILULA.ativa,
+  chipTexto: PILULA.texto,
   grade: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 14, paddingTop: 12 },
   metade: { width: '50%' },
   cartao: { padding: 6, gap: 4 },
@@ -194,7 +194,6 @@ const estilos = StyleSheet.create({
   produtoNome: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.black },
   preco: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.black },
   servicos: { paddingHorizontal: 20, paddingTop: 16, gap: 10 },
-  nota: { fontFamily: fontFamily.regular, fontSize: 13, color: colors.textMuted },
   vazio: { fontFamily: fontFamily.regular, fontSize: 14, color: colors.textMuted, paddingHorizontal: 24, paddingTop: 16, textAlign: 'center' },
   voltar: { alignSelf: 'stretch', marginTop: 16 },
   rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28 },

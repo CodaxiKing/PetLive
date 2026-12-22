@@ -1,5 +1,8 @@
+import { Interruptor } from '../../src/components/Interruptor';
+import { Campo } from '../../src/components/Campo';
+import { PILULA, Linha, Lista, RotuloCampo } from '../../src/components/Design';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Keyboard, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { BotaoPrimario } from '../../src/components/BotaoPrimario';
 import { ControleSegmentado } from '../../src/components/ControleSegmentado';
 import { HeroiOnda } from '../../src/components/HeroiOnda';
@@ -36,7 +39,7 @@ const ABA_PESO = 2;
 function Caixa({ rotulo, children, flex }: { rotulo: string; children: ReactNode; flex?: boolean }) {
   return (
     <View style={[estilos.caixa, flex && estilos.flex]}>
-      <Text style={estilos.caixaRotulo}>{rotulo}</Text>
+      <RotuloCampo texto={rotulo} />
       {children}
     </View>
   );
@@ -81,7 +84,6 @@ const ESPECIES = paraOpcoes<Especie>({ cao: 'Cão', gato: 'Gato' });
 const PORTES = paraOpcoes(ROTULO_PORTE);
 const FASES = paraOpcoes(ROTULO_FASE);
 const ATIVIDADES = paraOpcoes(ROTULO_ATIVIDADE);
-const SIM_NAO = paraOpcoes<'sim' | 'nao'>({ sim: 'Sim', nao: 'Não' });
 
 /**
  * Calculadoras (tela 50, protótipo Calculadoras; board P2 "Calculadora de
@@ -163,7 +165,7 @@ export default function Calculadoras() {
         <ControleSegmentado opcoes={ABAS} ativo={aba} onSelecionar={setAba} />
 
         <Caixa rotulo="Pet">
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={estilos.opcoes}>
+          <View style={estilos.opcoes}>
             {pets.map((p) => {
               const ativo = p.id === petId;
               return (
@@ -188,7 +190,7 @@ export default function Calculadoras() {
             >
               <Text style={[estilos.opcaoTexto, !pet && estilos.opcaoTextoAtiva]}>Outro pet</Text>
             </Pressable>
-          </ScrollView>
+          </View>
         </Caixa>
 
         {pet ? null : (
@@ -198,8 +200,10 @@ export default function Calculadoras() {
         )}
 
         <View style={estilos.linha}>
-          <Caixa rotulo="Peso (kg)" flex>
-            <TextInput
+          <View style={estilos.flex}>
+          <Campo
+            rotulo="Peso (kg)"
+              accessibilityLabel="Peso em quilos"
               value={pesoTexto}
               onChangeText={(texto) => {
                 setPesoTexto(texto);
@@ -208,13 +212,12 @@ export default function Calculadoras() {
               }}
               keyboardType="decimal-pad"
               placeholder="Ex.: 12"
-              placeholderTextColor={colors.textMuted}
-              style={estilos.entrada}
-              accessibilityLabel="Peso em quilos"
-            />
-          </Caixa>
-          <Caixa rotulo="Idade (anos)" flex>
-            <TextInput
+          />
+          </View>
+          <View style={estilos.flex}>
+          <Campo
+            rotulo="Idade (anos)"
+              accessibilityLabel="Idade em anos"
               value={anosTexto}
               onChangeText={(texto) => {
                 setAnosTexto(texto);
@@ -222,11 +225,8 @@ export default function Calculadoras() {
               }}
               keyboardType="decimal-pad"
               placeholder="Ex.: 3"
-              placeholderTextColor={colors.textMuted}
-              style={estilos.entrada}
-              accessibilityLabel="Idade em anos"
-            />
-          </Caixa>
+          />
+          </View>
         </View>
 
         {especie === 'cao' && aba !== ABA_RACAO ? (
@@ -243,28 +243,20 @@ export default function Calculadoras() {
             <Caixa rotulo="Atividade">
               <Opcoes opcoes={ATIVIDADES} valor={atividade} onEscolher={setAtividade} />
             </Caixa>
-            <Caixa rotulo="Castrado">
-              <Opcoes
-                opcoes={SIM_NAO}
-                valor={castrado ? 'sim' : 'nao'}
-                onEscolher={(v) => setCastrado(v === 'sim')}
-              />
-            </Caixa>
+            <Lista>
+              <Linha titulo="Castrado" direita={<Interruptor ligado={castrado} rotulo="Castrado" onToggle={() => setCastrado(!castrado)} />} />
+            </Lista>
           </>
         ) : null}
 
         {aba === ABA_PESO ? (
-          <Caixa rotulo="Raça (opcional)">
-            <TextInput
+          <Campo
+            rotulo="Raça (opcional)"
               value={raca}
               onChangeText={setRaca}
               placeholder="Ex.: Shih Tzu, SRD"
-              placeholderTextColor={colors.textMuted}
-              style={estilos.entrada}
               autoCapitalize="words"
-              accessibilityLabel="Raça"
-            />
-          </Caixa>
+          />
         ) : null}
 
         {calculado ? (
@@ -361,28 +353,16 @@ export default function Calculadoras() {
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1 },
-  conteudo: { paddingHorizontal: 20, paddingBottom: spacing.lg, gap: 10 },
-  linha: { flexDirection: 'row', gap: 8 },
-  caixa: { backgroundColor: '#F5F6FA', borderRadius: 20, paddingVertical: 9, paddingHorizontal: 16, gap: 4 },
-  caixaRotulo: { fontSize: 13, fontFamily: typography.h1.fontFamily, color: '#566070' },
-  entrada: {
-    fontSize: 14,
-    fontFamily: typography.label.fontFamily,
-    color: colors.black,
-    paddingVertical: 0,
-  },
-  opcoes: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  opcao: {
-    borderRadius: 999,
-    paddingHorizontal: 12,
-    paddingVertical: 5,
-    backgroundColor: colors.white,
-  },
-  opcaoAtiva: { backgroundColor: colors.black },
-  opcaoTexto: { fontSize: 13, fontFamily: typography.label.fontFamily, color: colors.black },
-  opcaoTextoAtiva: { color: colors.white },
-  resultado: { backgroundColor: '#D8F2E3', borderRadius: 26, paddingVertical: 16, paddingHorizontal: 18 },
-  resultadoRotulo: { fontSize: 13, fontFamily: typography.h1.fontFamily, color: '#1F6B45' },
+  conteudo: { paddingHorizontal: 20, paddingBottom: spacing.lg, gap: 14 },
+  linha: { flexDirection: 'row', gap: 10 },
+  caixa: { gap: 8 },
+  opcoes: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  opcao: PILULA.base,
+  opcaoAtiva: PILULA.ativa,
+  opcaoTexto: PILULA.texto,
+  opcaoTextoAtiva: PILULA.textoAtivo,
+  resultado: { backgroundColor: colors.successSurface, borderRadius: 24, paddingVertical: 16, paddingHorizontal: 18 },
+  resultadoRotulo: { fontSize: 14, fontFamily: typography.h1.fontFamily, color: '#1F6B45' },
   resultadoValor: {
     fontSize: 34,
     lineHeight: 40,
@@ -390,13 +370,13 @@ const estilos = StyleSheet.create({
     fontFamily: typography.bodyMedium.fontFamily,
     color: colors.black,
   },
-  resultadoDetalhe: { fontSize: 13, lineHeight: 18, fontFamily: typography.caption.fontFamily, color: '#1F6B45' },
+  resultadoDetalhe: { fontSize: 14, lineHeight: 20, fontFamily: typography.caption.fontFamily, color: '#1F6B45' },
   mini: { flex: 1, borderRadius: 20, paddingVertical: 10, paddingHorizontal: 14 },
   miniRotulo: { fontSize: 13, fontFamily: typography.h1.fontFamily },
   miniValor: { fontSize: 18, lineHeight: 24, fontFamily: typography.h1.fontFamily, color: colors.black },
   nota: {
     fontSize: 13,
-    lineHeight: 16,
+    lineHeight: 18,
     fontFamily: typography.small.fontFamily,
     color: '#566070',
     textAlign: 'center',

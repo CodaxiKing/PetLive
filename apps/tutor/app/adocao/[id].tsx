@@ -1,5 +1,9 @@
+import { Icone } from '../../src/components/Icone';
+import { shadow } from '../../src/theme/tokens';
+import { Aviso, Linha, Lista, Marca, Numeros, SecaoRotulo, TextoFim } from '../../src/components/Design';
+import { Campo } from '../../src/components/Campo';
 import { useCallback, useRef, useState } from 'react';
-import { ActivityIndicator, Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Redirect, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useAuth } from '../../src/auth/AuthProvider';
 import { idadeAdocao, type DetalheAdocao } from '../../src/adocao/modelo';
@@ -52,26 +56,29 @@ function FichaDaConta({ tutorId, petId }: { tutorId: string; petId: string }) {
   }
   const pet = detalhe?.pet;
   return <KeyboardAvoidingView style={s.tela} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-    <HeroiOnda icone="adotar" titulo="Pet para adoção" />
+    <HeroiOnda icone="adotar" subtitulo="Pet para adoção" titulo={pet?.nome ?? 'Adoção'} />
     <ScrollView contentContainerStyle={s.conteudo} keyboardShouldPersistTaps="handled">
       {carregando ? <ActivityIndicator accessibilityLabel="Carregando ficha de adoção" /> : null}
       {erro ? <Text accessibilityRole="alert" style={s.erro}>{erro}</Text> : null}
       {!carregando && !pet ? <><Text style={s.texto}>{erro ? 'Confira sua conexão e atualize a ficha.' : 'Este pet não está disponível. Ele pode ter sido adotado ou estar aguardando confirmação da ONG.'}</Text><BotaoPrimario titulo="Atualizar ficha" onPress={() => { void buscar(++epoca.current); }} /></> : null}
       {pet ? <>
-        <Text style={s.titulo}>{pet.nome}</Text>
-        <Text style={s.texto}>{pet.especie === 'cao' ? 'Cão' : 'Gato'} · {idadeAdocao(pet.nascimento)} · Porte {pet.porte} · {pet.sexo === 'femea' ? 'Fêmea' : pet.sexo === 'macho' ? 'Macho' : 'Sexo não informado'}</Text>
-        {pet.fotos.length ? pet.fotos.map((uri, i) => <Foto key={uri} uri={uri} rotulo={`Foto ${i + 1} de ${pet.nome}`} />) : <Text style={s.texto}>A ONG ainda não disponibilizou fotos.</Text>}
-        <View style={s.card}><Text style={s.subtitulo}>{pet.ong_nome} · ONG verificada</Text><Text style={s.texto}>{pet.bairro}, {pet.cidade}</Text><Text style={s.texto}>{pet.descricao}</Text>
-          <Text style={s.texto}>{[['Castrado', pet.castrado], ['Vacinado', pet.vacinado], ['Vermifugado', pet.vermifugado]].map(([rotulo, valor]) => `${rotulo}: ${valor === null ? 'não informado' : valor ? 'sim' : 'não'}`).join('\n')}</Text>
-          <Text style={s.texto}>Informações fornecidas pela ONG. Confirme os cuidados e os critérios de adoção com ela.</Text></View>
-        <BotaoPrimario titulo={pet.favorito ? 'Remover favorito' : 'Favoritar'} carregando={acao === 'favorito'} desabilitado={acao !== null} onPress={() => { void agir('favorito'); }} />
-        {detalhe?.contato ? <View style={s.card}><Text accessibilityRole="alert" style={s.subtitulo}>Interesse registrado</Text><Text style={s.texto}>Registrado em {new Date(detalhe.contato.criado_em).toLocaleDateString('pt-BR')}. A ONG responsável pode consultar sua mensagem e responder pelo e-mail informado. Isso não reserva o pet nem garante uma resposta ou a adoção.</Text></View>
+                {pet.fotos.length ? pet.fotos.map((uri, i) => <Foto key={uri} uri={uri} rotulo={`Foto ${i + 1} de ${pet.nome}`} />) : <View style={[s.foto, s.semFoto]}><Icone nome="pata" size={48} cor={colors.primaryDeep} /><Text style={s.texto}>A ONG ainda não enviou fotos</Text></View>}
+        <Numeros itens={[{ rotulo: 'Idade', valor: idadeAdocao(pet.nascimento) }, { rotulo: 'Porte', valor: PORTE[pet.porte] ?? pet.porte }, { rotulo: 'Sexo', valor: pet.sexo === 'femea' ? 'Fêmea' : pet.sexo === 'macho' ? 'Macho' : '–' }]} />
+        <SecaoRotulo texto={`Sobre ${pet.nome}`} />
+        <Text style={s.texto}>{pet.descricao}</Text>
+        <Lista>
+          {([['Castrado', pet.castrado], ['Vacinado', pet.vacinado], ['Vermifugado', pet.vermifugado]] as const).map(([rotulo, valor]) => <Linha key={rotulo} icone={rotulo === 'Vacinado' ? 'vacina' : rotulo === 'Castrado' ? 'check' : 'capsula'} tom={valor ? 'ok' : 'neutro'} titulo={rotulo} direita={<TextoFim texto={valor === null ? 'Não informado' : valor ? 'Sim' : 'Não'} />} />)}
+          <Linha icone="predio" titulo={pet.ong_nome} sub={`ONG verificada · ${pet.bairro}, ${pet.cidade}`} />
+        </Lista>
+        <Aviso tom="azul" titulo="Informações dadas pela ONG" sub="Confirme os cuidados e os critérios de adoção com ela." />
+        <BotaoPrimario claro titulo={pet.favorito ? 'Remover dos favoritos' : 'Salvar nos favoritos'} carregando={acao === 'favorito'} desabilitado={acao !== null} onPress={() => { void agir('favorito'); }} />
+        {detalhe?.contato ? <Aviso tom="ok" icone="check" titulo={`Interesse registrado em ${new Date(detalhe.contato.criado_em).toLocaleDateString('pt-BR')}`} sub="A ONG responsável pode consultar sua mensagem e responder pelo e-mail informado. Isso não reserva o pet nem garante uma resposta ou a adoção." />
           : !formulario ? <BotaoPrimario titulo="Tenho interesse" desabilitado={acao !== null} onPress={() => setFormulario(true)} />
             : <View style={s.card}><Text style={s.subtitulo}>Conte um pouco sobre você</Text>
               <Text style={s.texto}>Sua mensagem e o e-mail abaixo serão compartilhados com {pet.ong_nome}, responsável por este pet. O PetLive registra o interesse; a ONG conduz a adoção e responde pelo e-mail informado.</Text>
-              <Text style={s.subtitulo}>E-mail para resposta</Text><TextInput accessibilityLabel="E-mail para resposta da ONG" style={s.campo} value={email} onChangeText={setEmail} editable={acao === null} maxLength={254} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} />
-              <Text style={s.subtitulo}>Mensagem</Text><TextInput accessibilityLabel="Mensagem de interesse na adoção" style={[s.campo, s.mensagem]} value={mensagem} onChangeText={setMensagem} editable={acao === null} multiline maxLength={1000} textAlignVertical="top" placeholder="Como seria a rotina deste pet com você?" placeholderTextColor={colors.textMuted} /><Text style={s.texto}>{mensagem.trim().length}/1000 · mínimo de 10 caracteres</Text>
-              <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: concordo, disabled: acao !== null }} disabled={acao !== null} style={s.consentimento} onPress={() => setConcordo(!concordo)}><Text style={s.texto}>{concordo ? '☑' : '☐'} Concordo em compartilhar esta mensagem e meu e-mail com a ONG responsável.</Text></Pressable>
+              <Campo rotulo="E-mail para resposta" value={email} onChangeText={setEmail} editable={acao === null} maxLength={254} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} />
+              <Campo rotulo="Mensagem" value={mensagem} onChangeText={setMensagem} editable={acao === null} multiline maxLength={1000} placeholder="Como seria a rotina deste pet com você?" /><Text style={s.texto}>{mensagem.trim().length}/1000 · mínimo de 10 caracteres</Text>
+              <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: concordo, disabled: acao !== null }} disabled={acao !== null} style={s.consentimento} onPress={() => setConcordo(!concordo)}><Marca marcado={concordo} /><Text style={[s.texto, s.flex]}>Concordo em compartilhar esta mensagem e meu e-mail com a ONG responsável.</Text></Pressable>
               {erro ? <Text accessibilityRole="alert" style={s.erro}>{erro}</Text> : null}
               <BotaoPrimario titulo="Enviar interesse" desabilitado={!concordo || acao !== null} carregando={acao === 'envio'} onPress={() => { void agir('envio'); }} />
               <Pressable accessibilityRole="button" disabled={acao !== null} onPress={() => { setFormulario(false); setConcordo(false); }} style={s.consentimento}><Text style={s.texto}>Cancelar</Text></Pressable>
@@ -85,7 +92,16 @@ function Foto({ uri, rotulo }: { uri: string; rotulo: string }) {
   const [falhou, setFalhou] = useState(false);
   return falhou ? <View style={[s.foto, s.semFoto]}><Text style={s.texto}>Foto não disponível</Text></View> : <Image source={{ uri }} accessibilityLabel={rotulo} style={s.foto} resizeMode="cover" onError={() => setFalhou(true)} />;
 }
-const s = StyleSheet.create({ tela: { flex: 1, backgroundColor: colors.background }, conteudo: { paddingHorizontal: 24, paddingBottom: 48, gap: 18 },
-  titulo: { ...typography.h2, color: colors.black }, subtitulo: { ...typography.h3, color: colors.black }, texto: { ...typography.body, color: colors.textMuted }, erro: { ...typography.body, color: colors.danger },
-  card: { padding: 18, borderRadius: 24, backgroundColor: colors.surface, gap: 14 }, foto: { width: '100%', height: 280, borderRadius: 24, backgroundColor: colors.hero }, semFoto: { alignItems: 'center', justifyContent: 'center' },
-  campo: { ...typography.body, color: colors.black, minHeight: 48, padding: 14, borderRadius: 16, borderWidth: 1, borderColor: colors.border }, mensagem: { minHeight: 130 }, consentimento: { minHeight: 48, justifyContent: 'center', paddingVertical: 10 } });
+const PORTE: Record<string, string> = { mini: 'Mini', pequeno: 'Pequeno', medio: 'Médio', grande: 'Grande', gigante: 'Gigante' };
+const s = StyleSheet.create({
+  tela: { flex: 1, backgroundColor: colors.background },
+  flex: { flex: 1 },
+  conteudo: { paddingHorizontal: 20, paddingBottom: 48, gap: 16 },
+  subtitulo: { ...typography.h3, color: colors.black },
+  texto: { ...typography.body, color: colors.textMuted },
+  erro: { ...typography.body, color: colors.danger },
+  card: { padding: 18, borderRadius: 24, backgroundColor: colors.surface, gap: 14, ...shadow.card },
+  foto: { width: '100%', height: 280, borderRadius: 24, backgroundColor: colors.primarySurface },
+  semFoto: { alignItems: 'center', justifyContent: 'center' },
+  consentimento: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 },
+});

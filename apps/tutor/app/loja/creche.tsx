@@ -1,5 +1,6 @@
+import { Campo } from '../../src/components/Campo'
 import { useEffect, useState } from 'react'
-import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } from 'react-native'
+import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native'
 import { router, useLocalSearchParams } from 'expo-router'
 import { Tocavel } from '../../src/components/Animacoes'
 import { BotaoPrimario } from '../../src/components/BotaoPrimario'
@@ -104,9 +105,7 @@ export default function ReservarCreche() {
             {pacote && total === null ? <Text style={er.sub}>Escolha o mesmo número de dias do pacote.</Text> : null}
           </>
         ) : null}
-        <View style={er.campo}>
-          <TextInput value={mensagem} onChangeText={setMensagem} placeholder="Recado para a creche (opcional)" placeholderTextColor={colors.textMuted} multiline maxLength={500} style={er.texto} />
-        </View>
+        <Campo rotulo="Recado para a creche" placeholder="Opcional" value={mensagem} onChangeText={setMensagem} multiline maxLength={500} />
         {erro ? <Text style={er.erro} accessibilityRole="alert">{erro}</Text> : null}
       </ScrollView>
       <View style={er.rodape}>

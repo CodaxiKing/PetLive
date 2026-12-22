@@ -1,8 +1,9 @@
+import { Campo } from '../components/Campo';
 import { useEffect, useRef, useState } from 'react';
-import { Alert, Pressable, Text, TextInput, View } from 'react-native';
+import { Alert, Pressable, Text, View } from 'react-native';
 import { denunciarEvento } from './eventos';
 import { colors } from '../theme/colors';
-import { components, spacing } from '../theme/tokens';
+import { spacing } from '../theme/tokens';
 import { typography } from '../theme/typography';
 import { textoDeErro } from '../lib/erros';
 
@@ -43,7 +44,7 @@ export function DenunciaEvento({ eventoId, onConcluido }: { eventoId: string; on
     {aberto ? <View>
       <Text style={typography.body}>Selecione o motivo</Text>
       {MOTIVOS.map(([valor, rotulo]) => <Pressable key={valor} accessibilityRole="radio" accessibilityState={{ checked: motivo === valor, disabled: enviando }} disabled={enviando} onPress={() => setMotivo(valor)}><Text style={texto}>{motivo === valor ? '● ' : '○ '}{rotulo}</Text></Pressable>)}
-      <TextInput accessibilityLabel="Detalhes da denúncia, opcional" value={detalhe} onChangeText={setDetalhe} maxLength={500} multiline editable={!enviando} style={[components.input, { minHeight: 80 }]} placeholder="Explique o que aconteceu (opcional)" />
+      <Campo rotulo="Detalhes" placeholder="Explique o que aconteceu (opcional)" value={detalhe} onChangeText={setDetalhe} maxLength={500} multiline editable={!enviando} />
       {erro ? <Text accessibilityRole="alert" style={typography.body}>{erro}</Text> : null}
       <Pressable accessibilityRole="button" accessibilityState={{ disabled: !motivo || enviando, busy: enviando }} disabled={!motivo || enviando} onPress={confirmar}><Text style={[texto, (!motivo || enviando) && { opacity: 0.5 }]}>{enviando ? 'Enviando…' : 'Enviar denúncia'}</Text></Pressable>
     </View> : null}

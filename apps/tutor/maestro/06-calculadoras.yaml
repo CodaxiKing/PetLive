@@ -20,7 +20,6 @@ name: 06 calculadoras
 - eraseText
 - inputText: "3"
 - tapOn: "Normal"
-- tapOn: "Sim"
 - hideKeyboard
 - tapOn: "Calcular"
 - assertVisible: "Porção diária estimada"

@@ -1,5 +1,7 @@
+import { PILULA, Linha, Lista, RotuloCampo, SecaoRotulo } from '../../../src/components/Design'
+import { Campo } from '../../../src/components/Campo'
 import { useCallback, useState } from 'react'
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native'
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, Share, StyleSheet, Text, View } from 'react-native'
 import { useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { Tocavel } from '../../../src/components/Animacoes'
 import { BotaoPrimario } from '../../../src/components/BotaoPrimario'
@@ -101,10 +103,10 @@ export default function TelaCuidador() {
 
   return (
     <KeyboardAvoidingView style={estilos.tela} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <HeroiOnda icone="relogio" titulo="Cuidador temporário" subtitulo="Compartilhar" />
+      <HeroiOnda icone="pessoas" titulo="Cuidador temporário" subtitulo="Acesso com prazo" />
       <ScrollView style={estilos.flex} contentContainerStyle={estilos.conteudo} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <View style={estilos.campo}>
-          <Text style={estilos.rotulo}>{pets.length > 1 ? 'Pets' : 'Pet'}</Text>
+          <RotuloCampo texto={pets.length > 1 ? 'Pets' : 'Pet'} />
           <View style={estilos.chips}>
             {pets.map((p) => {
               const ativo = escolhidos.has(p.id)
@@ -124,7 +126,7 @@ export default function TelaCuidador() {
         </View>
 
         <View style={estilos.campo}>
-          <Text style={estilos.rotulo}>Período do acesso · termina {quando(fimPrevisto)}</Text>
+          <RotuloCampo texto={`Até quando · termina ${quando(fimPrevisto)}`} />
           <View style={estilos.chips}>
             {DURACOES.map((d, i) => (
               <Tocavel
@@ -140,53 +142,50 @@ export default function TelaCuidador() {
           </View>
         </View>
 
-        <View style={estilos.campo}>
-          <Text style={estilos.rotulo}>Cuidador</Text>
-          <TextInput
+        <Campo
+            rotulo="Nome de quem vai cuidar"
             value={cuidador}
             onChangeText={setCuidador}
-            placeholder="Nome de quem vai cuidar"
-            placeholderTextColor={colors.textMuted}
-            accessibilityLabel="Nome do cuidador"
+            placeholder="Ex.: Júlia"
             maxLength={80}
-            style={estilos.entrada}
-          />
-        </View>
+        />
 
-        <Text style={estilos.secao}>O que o cuidador pode ver</Text>
-        {PERMISSOES.map((p) => (
-          <View key={p.chave} style={estilos.item}>
-            <View style={estilos.flex}>
-              <Text style={estilos.itemTitulo}>{p.titulo}</Text>
-              <Text style={estilos.itemSub}>{p.descricao}</Text>
-            </View>
-            <Interruptor ligado={ver[p.chave]} rotulo={p.titulo} onToggle={() => setVer((v) => ({ ...v, [p.chave]: !v[p.chave] }))} />
-          </View>
-        ))}
+        <SecaoRotulo texto="O que o cuidador vê" />
+        <Lista>
+          {PERMISSOES.map((p) => (
+            <Linha
+              key={p.chave}
+              titulo={p.titulo}
+              sub={p.descricao}
+              direita={<Interruptor ligado={ver[p.chave]} rotulo={p.titulo} onToggle={() => setVer((v) => ({ ...v, [p.chave]: !v[p.chave] }))} />}
+            />
+          ))}
+        </Lista>
 
         {acessos.length > 0 ? (
           <>
-            <Text style={estilos.secao}>Quem tem acesso agora</Text>
-            {acessos.map((a) => (
-              <View key={a.id} style={estilos.acesso}>
-                <View style={estilos.flex}>
-                  <Text style={estilos.acessoTitulo}>
-                    {a.cuidador} · até {quando(a.fim)}
-                  </Text>
-                  <Text style={estilos.acessoSub}>
-                    {a.aberturas === 0 ? 'Ainda não abriu o link' : `Abriu ${a.aberturas} ${a.aberturas === 1 ? 'vez' : 'vezes'}`}
-                  </Text>
-                  <Tocavel accessibilityRole="button" onPress={() => enviar(a.codigo, a.fim, a.pet_ids)}>
-                    <Text style={estilos.acessoLink}>Enviar o link de novo</Text>
+            <SecaoRotulo texto="Quem tem acesso agora" />
+            <Lista>
+              {acessos.map((a) => (
+                <View key={a.id} style={estilos.acesso}>
+                  <View style={estilos.flex}>
+                    <Text style={estilos.acessoTitulo}>{a.cuidador}</Text>
+                    <Text style={estilos.acessoSub}>
+                      Até {quando(a.fim)} · {a.aberturas === 0 ? 'ainda não abriu o link' : `abriu ${a.aberturas} ${a.aberturas === 1 ? 'vez' : 'vezes'}`}
+                    </Text>
+                    <Tocavel accessibilityRole="button" onPress={() => enviar(a.codigo, a.fim, a.pet_ids)} style={estilos.acessoAcao}>
+                      <Text style={estilos.acessoLink}>Enviar o link de novo</Text>
+                    </Tocavel>
+                  </View>
+                  <Tocavel accessibilityRole="button" accessibilityLabel={`Revogar o acesso de ${a.cuidador}`} onPress={() => revogar(a)} style={estilos.acessoAcao}>
+                    <Text style={estilos.revogar}>Revogar</Text>
                   </Tocavel>
                 </View>
-                <Tocavel accessibilityRole="button" accessibilityLabel={`Revogar o acesso de ${a.cuidador}`} onPress={() => revogar(a)}>
-                  <Text style={estilos.revogar}>Revogar</Text>
-                </Tocavel>
-              </View>
-            ))}
+              ))}
+            </Lista>
           </>
         ) : null}
+
         <Text style={estilos.nota}>
           O acesso termina sozinho e você é avisado um dia antes e a cada dose marcada. O cuidador não edita nada nem vê seus outros pets.
         </Text>
@@ -209,21 +208,16 @@ const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1, minWidth: 0 },
   conteudo: { paddingHorizontal: 20, paddingBottom: 24, gap: 10 },
-  campo: { backgroundColor: colors.surface, borderRadius: 24, paddingVertical: 12, paddingHorizontal: 16, gap: 8 },
-  rotulo: { fontFamily: fontFamily.semiBold, fontSize: 13, color: '#566070' },
+  campo: { gap: 8 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { paddingVertical: 8, paddingHorizontal: 14, borderRadius: 999, backgroundColor: colors.white },
-  chipAtivo: { backgroundColor: colors.black },
-  chipTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.black },
-  chipTextoAtivo: { color: colors.white },
-  entrada: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.black, paddingVertical: 2 },
-  secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black, marginTop: 8 },
-  item: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 24, paddingVertical: 12, paddingHorizontal: 16 },
-  itemTitulo: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.black },
-  itemSub: { fontFamily: fontFamily.regular, fontSize: 13, color: '#566070' },
-  acesso: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.primarySurface, borderRadius: 24, paddingVertical: 14, paddingHorizontal: 18 },
-  acessoTitulo: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },
-  acessoSub: { fontFamily: fontFamily.regular, fontSize: 13, color: colors.primaryDeep },
+  chip: PILULA.base,
+  chipAtivo: PILULA.ativa,
+  chipTexto: PILULA.texto,
+  chipTextoAtivo: PILULA.textoAtivo,
+  acesso: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
+  acessoAcao: { minHeight: 44, justifyContent: 'center' },
+  acessoTitulo: { fontFamily: fontFamily.bold, fontSize: 16, lineHeight: 22, color: colors.black },
+  acessoSub: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: colors.textMuted },
   acessoLink: { fontFamily: fontFamily.bold, fontSize: 13, color: colors.black, textDecorationLine: 'underline', marginTop: 4 },
   revogar: { fontFamily: fontFamily.bold, fontSize: 14, color: '#B3173A' },
   nota: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: '#566070', marginTop: 4 },

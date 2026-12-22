@@ -1,11 +1,13 @@
+import { CaixaFoto } from '../../../src/components/CaixaFoto';
+import { PILULA, Aviso, RotuloCampo } from '../../../src/components/Design';
+import { Campo } from '../../../src/components/Campo';
 import { useState } from 'react';
-import { Alert, Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useAuth } from '../../../src/auth/AuthProvider';
 import { Tocavel } from '../../../src/components/Animacoes';
 import { BotaoPrimario } from '../../../src/components/BotaoPrimario';
 import { HeroiOnda } from '../../../src/components/HeroiOnda';
-import { Icone } from '../../../src/components/Icone';
 import { Interruptor } from '../../../src/components/Interruptor';
 import { avistar, enviarFotoAvistamento, posicaoAtual } from '../../../src/perdido/perdido';
 import { escolherFoto, type AtivoFoto } from '../../../src/pets/CampoFoto';
@@ -50,13 +52,10 @@ export default function ViEstePet() {
 
   return (
     <KeyboardAvoidingView style={estilos.tela} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <HeroiOnda icone="olho" tema="sos" subtitulo="Pet perdido" titulo="Vi este pet" />
+      <HeroiOnda icone="local" tema="sos" subtitulo="Pet perdido" titulo="Vi este pet" />
       <ScrollView contentContainerStyle={estilos.conteudo} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-        <View style={estilos.local}>
-          <Icone nome="local" size={20} cor={colors.primaryDeep} espessura={2} />
-          <Text style={estilos.localTexto}>Sua localização de agora vai junto quando você tocar em Enviar.</Text>
-        </View>
-        <Text style={estilos.secao}>Quando você viu</Text>
+        <Aviso tom="azul" icone="local" titulo="Sua localização de agora" sub="Vai junto quando você tocar em Enviar." />
+        <RotuloCampo texto="Quando você viu" />
         <View style={estilos.chips}>
           {QUANDO.map((q, i) => (
             <Tocavel key={q.rotulo} accessibilityRole="radio" accessibilityState={{ selected: i === quando }} onPress={() => setQuando(i)} style={[estilos.chip, i === quando && estilos.chipAtivo]}>
@@ -64,18 +63,8 @@ export default function ViEstePet() {
             </Tocavel>
           ))}
         </View>
-        <View style={estilos.campo}>
-          <Text style={estilos.rotulo}>Mensagem para o tutor</Text>
-          <TextInput value={mensagem} onChangeText={setMensagem} placeholder="Ex.: correu para a rua de trás" placeholderTextColor={colors.textMuted} multiline maxLength={300} style={estilos.texto} />
-        </View>
-        <Tocavel
-          accessibilityRole="button"
-          onPress={() => escolherFoto('camera', false).then((f) => f && setFoto(f))}
-          style={estilos.fotoBotao}
-        >
-          {foto ? <Image source={{ uri: foto.uri }} style={estilos.fotoPrevia} /> : <Icone nome="camera" size={20} espessura={2} />}
-          <Text style={estilos.fotoTexto}>{foto ? 'Trocar a foto' : 'Tirar uma foto (opcional)'}</Text>
-        </Tocavel>
+        <Campo rotulo="Mensagem para o tutor" value={mensagem} onChangeText={setMensagem} placeholder="Ex.: correu para a rua de trás" multiline maxLength={300} />
+        <CaixaFoto titulo="Adicionar foto" uri={foto?.uri} onPress={() => escolherFoto('camera', false).then((f) => f && setFoto(f))} />
         <View style={estilos.linha}>
           <View style={estilos.flex}>
             <Text style={estilos.linhaTitulo}>O pet está comigo</Text>
@@ -87,7 +76,7 @@ export default function ViEstePet() {
         {erro ? <Text style={estilos.erro} accessibilityRole="alert">{erro}</Text> : null}
       </ScrollView>
       <View style={estilos.rodape}>
-        <BotaoPrimario titulo="Enviar" carregando={enviando} onPress={enviar} />
+        <BotaoPrimario fundo={colors.emergency} titulo="Enviar" carregando={enviando} onPress={enviar} />
       </View>
     </KeyboardAvoidingView>
   );
@@ -97,20 +86,11 @@ const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1, minWidth: 0 },
   conteudo: { paddingHorizontal: 20, paddingBottom: 24, gap: 10 },
-  local: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.primarySurface, borderRadius: 20, padding: 14 },
-  localTexto: { flex: 1, fontFamily: fontFamily.medium, fontSize: 13, color: colors.primaryDeep },
-  secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black, marginTop: 8 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  chip: { height: 38, paddingHorizontal: 14, borderRadius: 19, backgroundColor: colors.surface, justifyContent: 'center' },
-  chipAtivo: { backgroundColor: colors.black, borderColor: colors.black },
-  chipTexto: { fontFamily: fontFamily.semiBold, fontSize: 13, color: colors.black },
-  textoClaro: { color: colors.white },
-  campo: { backgroundColor: colors.surface, borderRadius: 24, padding: 14, gap: 4, marginTop: 6 },
-  rotulo: { fontFamily: fontFamily.semiBold, fontSize: 13, color: colors.textMuted },
-  texto: { fontFamily: fontFamily.regular, fontSize: 15, color: colors.black, minHeight: 60, textAlignVertical: 'top' },
-  fotoBotao: { flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.borderStrong, borderRadius: 22, padding: 12 },
-  fotoPrevia: { width: 48, height: 48, borderRadius: 14 },
-  fotoTexto: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.black },
+  chip: PILULA.base,
+  chipAtivo: PILULA.ativa,
+  chipTexto: PILULA.texto,
+  textoClaro: PILULA.textoAtivo,
   linha: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 24, padding: 14 },
   linhaTitulo: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },
   linhaSub: { fontFamily: fontFamily.regular, fontSize: 13, color: colors.textMuted },

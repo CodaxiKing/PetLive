@@ -1,5 +1,9 @@
+import { CaixaFoto } from '../../src/components/CaixaFoto';
+import { CampoDataHora } from '../../src/components/CampoDataHora';
+import { PILULA, Aviso, Linha, Lista, RotuloCampo } from '../../src/components/Design';
+import { Campo } from '../../src/components/Campo';
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
 import { useAuth } from '../../src/auth/AuthProvider';
@@ -8,8 +12,8 @@ import { enviarFotoEvento } from '../../src/mapa/fotoEvento';
 import { BotaoPrimario } from '../../src/components/BotaoPrimario';
 import { supabase } from '../../src/lib/supabase';
 import { colors } from '../../src/theme/colors';
-import { components, radius, spacing } from '../../src/theme/tokens';
-import { fontFamily, typography } from '../../src/theme/typography';
+import { spacing } from '../../src/theme/tokens';
+import { typography } from '../../src/theme/typography';
 import { atualizarEvento, carregarEventoEditavel, TIPO_EVENTO, type EventoMapa } from '../../src/mapa/eventos';
 
 import { isoLocal, validarFormularioEvento } from '../../src/mapa/formularioEvento';
@@ -131,60 +135,62 @@ export default function NovoEvento() {
     <KeyboardAvoidingView style={estilos.tela} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <HeroiOnda
         icone="calendario"
-        subtitulo="Eventos"
+        subtitulo="Passa por análise antes de aparecer"
         titulo={editando ? 'Editar evento' : 'Criar evento'}
         onVoltar={() => (router.canGoBack() ? router.back() : router.replace('/eventos/meus'))}
       />
       <ScrollView contentContainerStyle={estilos.conteudo} keyboardShouldPersistTaps="handled">
         <Text style={estilos.ajuda}>{editando ? 'Mudar data, horário ou local envia o evento novamente para análise.' : 'Você pode enviar até 3 eventos por mês. Organizadores verificados publicam direto; os demais passam por análise.'}</Text>
 
-        <Text style={estilos.rotulo}>Título</Text>
-        <TextInput style={estilos.campo} value={titulo} onChangeText={setTitulo} maxLength={100} placeholder="Ex.: Feira de adoção responsável" />
+        <Campo rotulo="Título" value={titulo} onChangeText={setTitulo} maxLength={100} placeholder="Ex.: Feira de adoção responsável" />
 
-        <Text style={estilos.rotulo}>Tipo de evento</Text>
+        <View style={estilos.grupo}>
+        <RotuloCampo texto="Tipo de evento" />
         <View style={estilos.opcoes}>{TIPOS.map((item) => (
           <Pressable key={item} accessibilityRole="button" accessibilityState={{ selected: tipo === item }} onPress={() => setTipo(item)} style={[estilos.opcao, tipo === item && estilos.opcaoAtiva]}>
             <Text style={[estilos.opcaoTexto, tipo === item && estilos.opcaoTextoAtiva]}>{TIPO_EVENTO[item]}</Text>
           </Pressable>
         ))}</View>
+        </View>
 
-        <Text style={estilos.rotulo}>Descrição</Text>
-        <TextInput style={[estilos.campo, estilos.multilinha]} value={descricao} onChangeText={setDescricao} maxLength={3000} multiline placeholder="Conte o que vai acontecer, para quem é e o que os participantes devem saber." />
+        <Campo rotulo="Descrição" value={descricao} onChangeText={setDescricao} maxLength={3000} multiline placeholder="Conte o que vai acontecer, para quem é e o que os participantes devem saber." />
 
-        <Text style={estilos.rotulo}>Início (data e hora)</Text>
-        <TextInput style={estilos.campo} value={inicio} onChangeText={setInicio} placeholder="AAAA-MM-DDTHH:mm" accessibilityLabel="Data e hora de início" />
-        <Text style={estilos.rotulo}>Fim (data e hora)</Text>
-        <TextInput style={estilos.campo} value={fim} onChangeText={setFim} placeholder="AAAA-MM-DDTHH:mm" accessibilityLabel="Data e hora de fim" />
-        <Text style={estilos.dica}>Formato: AAAA-MM-DDTHH:mm, por exemplo 2026-12-15T14:30.</Text>
+        <CampoDataHora rotuloData="Data de início" rotuloHora="Início" valor={inicio} onMudar={setInicio} />
+        <CampoDataHora rotuloData="Data do fim" rotuloHora="Fim" valor={fim} onMudar={setFim} />
 
-        <Text style={estilos.rotulo}>Local</Text>
-        <TextInput style={estilos.campo} value={local} onChangeText={setLocal} maxLength={160} placeholder="Nome do parque ou estabelecimento público" />
-        <Pressable accessibilityRole="button" disabled={enviando} onPress={() => setSeletorAberto(true)} style={estilos.opcao}>
-          <Text style={estilos.opcaoTexto}>{modoLocal === 'google' && placeId ? 'Lugar do Google selecionado · Alterar' : lat && lng ? 'Ponto marcado no mapa · Alterar' : 'Escolher local no mapa'}</Text>
-        </Pressable>
-        <Text style={estilos.dica}>O nome acima é a descrição do local que você deseja divulgar.</Text>
+        <Campo rotulo="Local" value={local} onChangeText={setLocal} maxLength={160} placeholder="Nome do parque ou estabelecimento público" />
+        <Lista>
+          <Linha
+            icone="local"
+            titulo={modoLocal === 'google' && placeId ? 'Lugar do Google selecionado' : lat && lng ? 'Ponto marcado no mapa' : 'Escolher local no mapa'}
+            sub={placeId || (lat && lng) ? 'Toque para alterar' : 'Marque o ponto de encontro'}
+            onPress={enviando ? undefined : () => setSeletorAberto(true)}
+          />
+        </Lista>
+        <CaixaFoto titulo="Foto de divulgação" sub="Opcional, até 5 MB" uri={foto?.uri ?? fotoAtual} desabilitado={enviando} onPress={() => void escolherFoto()} />
+        {foto || fotoAtual ? (
+          <Pressable accessibilityRole="button" disabled={enviando} onPress={() => { setFoto(null); setFotoAtual(null); }} style={estilos.remover}>
+            <Text style={estilos.voltarTexto}>Remover foto</Text>
+          </Pressable>
+        ) : null}
+        <Text style={estilos.dica}>A foto será pública. Evite documentos e dados pessoais.</Text>
 
-        <Text style={estilos.rotulo}>Foto de divulgação (opcional)</Text>
-        {foto?.uri || fotoAtual ? <Image source={{ uri: foto?.uri ?? fotoAtual! }} style={{ height: 190, width: '100%', borderRadius: radius.lg }} accessibilityLabel="Prévia da foto do evento" /> : null}
-        <Pressable accessibilityRole="button" disabled={enviando} onPress={() => void escolherFoto()} style={estilos.opcao}><Text style={estilos.opcaoTexto}>Escolher foto</Text></Pressable>
-        {foto || fotoAtual ? <Pressable accessibilityRole="button" disabled={enviando} onPress={() => { setFoto(null); setFotoAtual(null); }}><Text style={estilos.voltarTexto}>Remover foto</Text></Pressable> : null}
-        <Text style={estilos.dica}>JPEG, PNG ou WebP, até 5 MB. A foto de divulgação será pública. Evite documentos e dados pessoais.</Text>
-
-        <Text style={estilos.rotulo}>Entrada</Text>
+        <View style={estilos.grupo}>
+        <RotuloCampo texto="Entrada" />
         <View style={estilos.opcoes}>
           {[true, false].map((valor) => <Pressable key={String(valor)} accessibilityRole="button" accessibilityState={{ selected: gratuito === valor }} onPress={() => setGratuito(valor)} style={[estilos.opcao, gratuito === valor && estilos.opcaoAtiva]}>
             <Text style={[estilos.opcaoTexto, gratuito === valor && estilos.opcaoTextoAtiva]}>{valor ? 'Gratuita' : 'Paga (link externo)'}</Text>
           </Pressable>)}
         </View>
+        </View>
         {!gratuito ? <>
-          <TextInput style={estilos.campo} value={preco} onChangeText={setPreco} keyboardType="decimal-pad" placeholder="Preço em reais (ex.: 25,00)" accessibilityLabel="Preço do ingresso em reais" />
-          <TextInput style={estilos.campo} value={ingresso} onChangeText={setIngresso} keyboardType="url" autoCapitalize="none" placeholder="https://site-do-organizador.com/ingresso" accessibilityLabel="Link externo do ingresso" />
+          <Campo rotulo="Preço em reais" placeholder="Ex.: 25,00" value={preco} onChangeText={setPreco} keyboardType="decimal-pad" />
+          <Campo rotulo="Link do ingresso" placeholder="https://site-do-organizador.com" value={ingresso} onChangeText={setIngresso} keyboardType="url" autoCapitalize="none" />
         </> : null}
 
-        <Text style={estilos.rotulo}>Vagas (opcional)</Text>
-        <TextInput style={estilos.campo} value={vagas} onChangeText={setVagas} keyboardType="number-pad" placeholder="Sem limite" />
+        <Campo rotulo="Vagas (opcional)" value={vagas} onChangeText={setVagas} keyboardType="number-pad" placeholder="Sem limite" />
 
-        <View style={estilos.responsabilidade}><Text style={estilos.responsabilidadeTitulo}>Evento em local público</Text><Text style={estilos.dica}>O organizador é responsável pelo evento. Não divulgue telefone ou endereço residencial de pessoas.</Text></View>
+        <Aviso titulo="Evento em local público" sub="O organizador é responsável pelo evento. Não divulgue telefone ou endereço residencial de pessoas." />
         <BotaoPrimario titulo={editando ? 'Salvar alterações' : 'Enviar para análise'} onPress={enviar} carregando={enviando} estilo={estilos.botaoEnviar} />
       </ScrollView>
       {seletorAberto ? <SeletorLocalEvento inicial={lat && lng ? { lat: Number(lat), lng: Number(lng) } : null} onFechar={() => setSeletorAberto(false)} onEscolher={(escolha) => {
@@ -198,26 +204,19 @@ export default function NovoEvento() {
 }
 
 const estilos = StyleSheet.create({
+  grupo: { gap: 8 },
+  remover: { minHeight: 44, justifyContent: 'center', alignSelf: 'center' },
   // Versão 2: voltar e título na mesma linha.
   tela: { flex: 1, backgroundColor: colors.background },
   conteudo: { paddingHorizontal: 20, paddingTop: 4, paddingBottom: 48, gap: spacing.sm },
-  voltar: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.sm },
   semTopo: { paddingTop: 58 },
   voltarTexto: { ...typography.captionMedium, color: colors.primaryDeep },
-  tituloTela: { ...typography.h1, fontFamily: fontFamily.bold, fontSize: 32, lineHeight: 38, letterSpacing: -1.1, color: colors.black },
   ajuda: { ...typography.body, color: colors.textMuted, marginBottom: spacing.md },
-  rotulo: { ...typography.captionMedium, color: colors.text, fontFamily: fontFamily.bold, marginTop: spacing.sm },
-  campo: { ...components.input, minHeight: 50 },
-  multilinha: { minHeight: 116, textAlignVertical: 'top' },
   dica: { ...typography.caption, color: colors.textMuted },
   opcoes: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  opcao: { borderRadius: radius.pill, borderWidth: 1, borderColor: colors.border, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, backgroundColor: colors.surface },
-  opcaoAtiva: { backgroundColor: colors.black, borderColor: colors.black },
-  opcaoTexto: { ...typography.caption, color: colors.text },
-  opcaoTextoAtiva: { color: colors.white },
-  linhaCampos: { flexDirection: 'row', gap: spacing.sm },
-  campoMetade: { flex: 1 },
-  responsabilidade: { backgroundColor: colors.warningSurface, borderRadius: radius.lg, padding: spacing.lg, gap: spacing.xs, marginTop: spacing.md },
-  responsabilidadeTitulo: { ...typography.captionMedium, color: colors.warningText },
+  opcao: PILULA.base,
+  opcaoAtiva: PILULA.ativa,
+  opcaoTexto: PILULA.texto,
+  opcaoTextoAtiva: PILULA.textoAtivo,
   botaoEnviar: { marginTop: spacing.lg },
 });

@@ -1,3 +1,4 @@
+import { PILULA, Aviso, RotuloCampo, SecaoRotulo } from '../../src/components/Design';
 import { useCallback, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import * as Location from 'expo-location';
@@ -121,16 +122,12 @@ export default function IndicarLugar() {
 
   return (
     <KeyboardAvoidingView style={estilos.tela} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <HeroiOnda icone="local" subtitulo="Pet friendly" titulo="Indicar um lugar">
-      </HeroiOnda>
+      <HeroiOnda icone="local" subtitulo="Pet friendly" titulo="Indicar um lugar" />
 
       <ScrollView contentContainerStyle={estilos.conteudo} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         {enviado ? (
-          <Surgir style={estilos.obrigado}>
-            <Text style={estilos.obrigadoTitulo}>Obrigado pela indicação!</Text>
-            <Text style={estilos.obrigadoTexto}>
-              A equipe confere em até 1 dia útil. Depois disso, o lugar aparece no mapa para todos os tutores.
-            </Text>
+          <Surgir>
+            <Aviso tom="ok" icone="check" titulo="Obrigado pela indicação!" sub="A equipe confere em até 1 dia útil. Depois disso, o lugar aparece no mapa para todos os tutores." />
           </Surgir>
         ) : null}
 
@@ -140,7 +137,6 @@ export default function IndicarLugar() {
 
         <Campo
           rotulo="Nome do lugar"
-          variante="roxo"
           placeholder="Ex.: Café da Praça"
           autoCapitalize="words"
           maxLength={120}
@@ -148,7 +144,7 @@ export default function IndicarLugar() {
           onChangeText={setNome}
         />
 
-        <Text style={estilos.secao}>Que tipo de lugar?</Text>
+        <RotuloCampo texto="Que tipo de lugar?" />
         <View style={estilos.tipos}>
           {CATEGORIAS.map((c) => {
             const ativo = categoria === c.valor;
@@ -170,7 +166,7 @@ export default function IndicarLugar() {
           })}
         </View>
 
-        <Text style={estilos.secao}>Aceita</Text>
+        <RotuloCampo texto="Aceita" />
         <View style={estilos.chips}>
           {ACEITA.map((a) => {
             const ativo = aceita === a.valor;
@@ -190,7 +186,6 @@ export default function IndicarLugar() {
 
         <Campo
           rotulo="Onde fica"
-          variante="azul"
           placeholder="Rua, número e bairro"
           maxLength={200}
           value={endereco}
@@ -208,7 +203,6 @@ export default function IndicarLugar() {
 
         <Campo
           rotulo="Algo que ajude? (opcional)"
-          variante="amarelo"
           placeholder="Ex.: pets só na área externa"
           maxLength={300}
           value={observacao}
@@ -221,12 +215,12 @@ export default function IndicarLugar() {
           </Text>
         ) : null}
 
-        <Text style={estilos.nota}>A equipe confere cada indicação antes de mostrar no mapa.</Text>
+        <Aviso tom="azul" titulo="A equipe confere cada indicação antes de mostrar no mapa." />
         <BotaoPrimario titulo="Enviar indicação" onPress={enviar} carregando={enviando} icone={<Icone nome="pata" size={22} espessura={2} />} />
 
         {minhas.length > 0 ? (
           <View style={estilos.minhas}>
-            <Text style={estilos.secao}>Minhas indicações</Text>
+            <SecaoRotulo texto="Minhas indicações" />
             {minhas.map((s) => {
               const cor = COR_STATUS[s.status];
               return (
@@ -262,42 +256,37 @@ export default function IndicarLugar() {
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1, minWidth: 0 },
-  pata: { position: 'absolute', right: 30, top: 54 },
   conteudo: { paddingHorizontal: 20, paddingBottom: 40, gap: 12 },
   intro: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 21, color: colors.textMuted },
-  secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black, marginTop: 8 },
-  tipos: { flexDirection: 'row', gap: 8 },
-  tipoFora: { flex: 1 },
+  tipos: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  tipoFora: { flexBasis: '30%', flexGrow: 1 },
   tipo: {
     alignItems: 'center',
     gap: 6,
     paddingVertical: 10,
     borderRadius: 20,
     borderWidth: 1.5,
-    borderColor: colors.border,
+    borderColor: colors.borderStrong,
+    backgroundColor: colors.surface,
   },
   tipoAtivo: { borderColor: colors.black, backgroundColor: colors.surface },
   tipoFoto: { width: 44, height: 44, borderRadius: 14, overflow: 'hidden' },
-  tipoTexto: { fontFamily: fontFamily.semiBold, fontSize: 12, color: colors.textMuted },
+  tipoTexto: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.textMuted },
   tipoTextoAtivo: { color: colors.black, fontFamily: fontFamily.bold },
   chips: { flexDirection: 'row', gap: 8 },
-  chip: { height: 40, borderRadius: 20, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center' },
-  chipAtivo: { backgroundColor: colors.black },
+  chip: PILULA.base,
+  chipAtivo: PILULA.ativa,
   chipInativo: { backgroundColor: colors.surface },
-  chipTexto: { fontFamily: fontFamily.bold, fontSize: 13, color: colors.black },
-  chipTextoAtivo: { color: colors.white },
-  minhaPosicao: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: -4 },
-  minhaPosicaoTexto: { fontFamily: fontFamily.semiBold, fontSize: 13, color: colors.primaryDeep },
+  chipTexto: PILULA.texto,
+  chipTextoAtivo: PILULA.textoAtivo,
+  minhaPosicao: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, marginTop: -8 },
+  minhaPosicaoTexto: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.primaryDeep },
   erro: { fontFamily: fontFamily.medium, fontSize: 13, color: colors.danger },
-  nota: { fontFamily: fontFamily.regular, fontSize: 12, color: colors.textMuted, textAlign: 'center' },
-  obrigado: { backgroundColor: colors.successSurface, borderRadius: 22, padding: 16, gap: 4 },
-  obrigadoTitulo: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.successText },
-  obrigadoTexto: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 19, color: colors.successText },
   minhas: { gap: 8, marginTop: 8 },
-  minha: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.surface, borderRadius: 20, padding: 8 },
+  minha: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.surface, borderRadius: 24, padding: 12 },
   minhaFoto: { width: 40, height: 40, borderRadius: 12, overflow: 'hidden' },
-  minhaNome: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.black },
-  minhaSub: { fontFamily: fontFamily.regular, fontSize: 12, color: colors.textMuted },
+  minhaNome: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.black },
+  minhaSub: { fontFamily: fontFamily.regular, fontSize: 14, color: colors.textMuted },
   status: {
     fontFamily: fontFamily.bold,
     fontSize: 11,

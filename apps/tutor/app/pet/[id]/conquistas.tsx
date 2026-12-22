@@ -1,3 +1,4 @@
+import { Aviso, Destaque, SecaoRotulo } from '../../../src/components/Design'
 import { useCallback, useRef, useState } from 'react'
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { useFocusEffect, useLocalSearchParams } from 'expo-router'
@@ -93,24 +94,18 @@ export default function TelaConquistas() {
         ) : null}
 
         {estado?.novas.length ? (
-          <View style={estilos.nova} accessible accessibilityRole="alert">
-            <Text style={estilos.novaTitulo}>{estado.novas.length === 1 ? 'Nova conquista' : `${estado.novas.length} novas conquistas`}</Text>
-            <Text style={estilos.novaTexto}>
-              {CONQUISTAS.filter((c) => estado.novas.includes(c.chave)).map((c) => c.rotulo).join(' · ')}
-            </Text>
-          </View>
+          <Aviso tom="ok" icone="trofeu" titulo={estado.novas.length === 1 ? 'Nova conquista' : `${estado.novas.length} novas conquistas`} sub={CONQUISTAS.filter((c) => estado.novas.includes(c.chave)).map((c) => c.rotulo).join(' · ')} />
         ) : null}
 
+        {estado ? <Destaque rotulo="Conquistas" valor={`${conquistadas.size} de ${CONQUISTAS.length}`} barra={(conquistadas.size / CONQUISTAS.length) * 100} /> : null}
         {pet ? (
           <View style={estilos.previa}>
             <AvatarPet especie={pet.especie} foto={pet.foto_url} size={132} borda={bordaAtual} />
-            <Text style={estilos.previaTexto}>
-              {estado ? `${conquistadas.size} de ${CONQUISTAS.length} conquistas` : 'Conferindo as conquistas…'}
-            </Text>
+            
           </View>
         ) : null}
 
-        <Text accessibilityRole="header" style={estilos.secao}>Bordas da foto</Text>
+        <SecaoRotulo texto="Bordas da foto" />
         <View style={estilos.grade}>
           {BORDAS.map((b) => {
             const liberada = estado ? bordaLiberada(b, conquistadas, premium) : b.chave === bordaAtual
@@ -151,7 +146,7 @@ export default function TelaConquistas() {
           </Pressable>
         ) : null}
 
-        <Text accessibilityRole="header" style={estilos.secao}>Conquistas</Text>
+        <SecaoRotulo texto="Conquistas" />
         <View style={estilos.grade}>
           {CONQUISTAS.map((c, i) => {
             const em = estado?.conquistas.get(c.chave)
@@ -186,12 +181,7 @@ const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   conteudo: { paddingHorizontal: 20, paddingBottom: 32, gap: 18 },
   aviso: { fontFamily: fontFamily.medium, fontSize: 14, lineHeight: 20, color: colors.danger },
-  nova: { backgroundColor: colors.black, borderRadius: 24, padding: 18, gap: 4 },
-  novaTitulo: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.white },
-  novaTexto: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: 'rgba(255,255,255,0.8)' },
   previa: { alignItems: 'center', gap: 10, backgroundColor: colors.surface, borderRadius: 24, paddingVertical: 22 },
-  previaTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: '#566070' },
-  secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black, marginTop: 8 },
   grade: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 18 },
   celula: { width: '33.33%', alignItems: 'center', gap: 6, paddingHorizontal: 4 },
   amostraCaixa: { width: 84, height: 84, borderRadius: 42, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: 'transparent' },

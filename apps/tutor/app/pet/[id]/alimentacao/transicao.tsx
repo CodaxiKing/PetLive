@@ -1,3 +1,4 @@
+import { PILULA } from '../../../../src/components/Design'
 import { useCallback, useState } from 'react'
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { useFocusEffect, useLocalSearchParams } from 'expo-router'
@@ -301,10 +302,10 @@ const estilos = StyleSheet.create({
   perigo: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.danger },
   cancelar: { fontFamily: fontFamily.medium, fontSize: 14, color: colors.textMuted, textAlign: 'center' },
   pills: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  pill: { minHeight: 44, maxWidth: '100%', justifyContent: 'center', borderRadius: 999, borderWidth: 1.5, borderColor: colors.border, paddingHorizontal: 16, backgroundColor: colors.white },
-  pillAtiva: { backgroundColor: colors.black, borderColor: colors.black },
-  pillTexto: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.black },
-  pillTextoAtivo: { color: colors.white },
+  pill: PILULA.base,
+  pillAtiva: PILULA.ativa,
+  pillTexto: PILULA.texto,
+  pillTextoAtivo: PILULA.textoAtivo,
   interruptor: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   aviso: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted },
 })

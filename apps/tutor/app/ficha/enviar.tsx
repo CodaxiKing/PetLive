@@ -1,3 +1,4 @@
+import { PILULA } from '../../src/components/Design'
 import { useState } from 'react'
 import { ActivityIndicator, Alert, ScrollView, Share, StyleSheet, Text, View } from 'react-native'
 import { router, useLocalSearchParams } from 'expo-router'
@@ -176,10 +177,10 @@ const estilos = StyleSheet.create({
   alerta: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, backgroundColor: AMARELO, borderRadius: 20, padding: 14 },
   alertaTexto: { flex: 1, fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 19, color: '#8A6414' },
   pets: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  petChip: { paddingVertical: 8, paddingHorizontal: 16, borderRadius: 999, backgroundColor: colors.surface },
-  petChipAtivo: { backgroundColor: colors.black },
-  petChipTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.black },
-  petChipTextoAtivo: { color: colors.white },
+  petChip: PILULA.base,
+  petChipAtivo: PILULA.ativa,
+  petChipTexto: PILULA.texto,
+  petChipTextoAtivo: PILULA.textoAtivo,
   secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black, marginTop: 8 },
   balao: {
     fontFamily: fontFamily.regular,

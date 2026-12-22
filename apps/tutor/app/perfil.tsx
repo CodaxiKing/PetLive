@@ -112,17 +112,17 @@ export default function Perfil() {
     );
   }
 
-  const linhas: { rotulo: string; icone: NomeIcone; acao: () => void }[] = [
+  const linhas: { grupo?: 'Cuidar junto' | 'Mais'; rotulo: string; icone: NomeIcone; acao: () => void }[] = [
     { rotulo: 'Editar perfil', icone: 'pessoa', acao: () => router.push('/meus-dados') },
     { rotulo: 'Minha assinatura', icone: 'coroa', acao: () => router.push('/premium/assinatura') },
     { rotulo: 'Notificações', icone: 'sino', acao: () => router.push('/avisos') },
-    { rotulo: 'Guarda compartilhada', icone: 'pessoas', acao: () => router.push('/guarda') },
-    ...(comunidade ? [{ rotulo: 'Comunidade', icone: 'balao' as const, acao: () => router.push('/comunidade') }] : []),
-    ...(tem.pedidos ? [{ rotulo: 'Minhas solicitações', icone: 'sacola' as const, acao: () => router.push('/pedidos') }] : []),
-    ...(tem.eventos ? [{ rotulo: 'Meus eventos', icone: 'calendario' as const, acao: () => router.push('/eventos/meus') }] : []),
-    ...(tem.parceiros ? [{ rotulo: 'Plano e seguro pet', icone: 'escudo' as const, acao: () => router.push('/parceiros/seguro') }] : []),
+    { grupo: 'Cuidar junto', rotulo: 'Guarda compartilhada', icone: 'pessoas', acao: () => router.push('/guarda') },
+    ...(comunidade ? [{ grupo: 'Cuidar junto' as const, rotulo: 'Comunidade', icone: 'balao' as const, acao: () => router.push('/comunidade') }] : []),
+    ...(tem.pedidos ? [{ grupo: 'Mais' as const, rotulo: 'Minhas solicitações', icone: 'sacola' as const, acao: () => router.push('/pedidos') }] : []),
+    ...(tem.eventos ? [{ grupo: 'Mais' as const, rotulo: 'Meus eventos', icone: 'calendario' as const, acao: () => router.push('/eventos/meus') }] : []),
+    ...(tem.parceiros ? [{ grupo: 'Mais' as const, rotulo: 'Plano e seguro pet', icone: 'escudo' as const, acao: () => router.push('/parceiros/seguro') }] : []),
     { rotulo: 'Privacidade e dados', icone: 'cadeado', acao: () => router.push('/privacidade') },
-    ...(podeAvaliarNaLoja ? [{ rotulo: 'Avaliar o PetLive', icone: 'estrela' as const, acao: avaliar }] : []),
+    ...(podeAvaliarNaLoja ? [{ grupo: 'Mais' as const, rotulo: 'Avaliar o PetLive', icone: 'estrela' as const, acao: avaliar }] : []),
   ];
 
   const textoPlano = plano.carregando
@@ -183,14 +183,17 @@ export default function Perfil() {
             </Tocavel>
           </Surgir>
 
-          <SecaoRotulo texto="Conta" />
-          <Surgir indice={2}>
-            <Lista>
-              {linhas.map((linha) => (
-                <Linha key={linha.rotulo} titulo={linha.rotulo} icone={linha.icone} tom="azul" onPress={linha.acao} />
-              ))}
-            </Lista>
-          </Surgir>
+          {(['Conta', 'Cuidar junto', 'Mais'] as const).map((grupo, i) => {
+            const doGrupo = linhas.filter((l) => (l.grupo ?? 'Conta') === grupo);
+            return doGrupo.length ? (
+              <Surgir key={grupo} indice={i + 2} style={estilos.grupo}>
+                <SecaoRotulo texto={grupo} />
+                <Lista>
+                  {doGrupo.map((linha) => <Linha key={linha.rotulo} titulo={linha.rotulo} icone={linha.icone} tom="azul" onPress={linha.acao} />)}
+                </Lista>
+              </Surgir>
+            ) : null;
+          })}
 
           <Pressable
             accessibilityRole="button"
@@ -208,6 +211,7 @@ export default function Perfil() {
 }
 
 const estilos = StyleSheet.create({
+  grupo: { gap: 12 },
   tela: { flex: 1, backgroundColor: colors.background },
   conteudo: { paddingBottom: 48 },
   flex1: { flex: 1, minWidth: 0 },

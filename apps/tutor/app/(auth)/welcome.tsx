@@ -1,9 +1,12 @@
+import { Icone } from '../../src/components/Icone';
+import { BotaoPrimario } from '../../src/components/BotaoPrimario';
+import { HeroiOnda } from '../../src/components/HeroiOnda';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'expo-router';
 import * as AppleAuthentication from 'expo-apple-authentication';
-import { Image, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Platform, Pressable, StyleSheet, Text, ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
+import Svg, { Path } from 'react-native-svg';
 import { Surgir } from '../../src/components/Animacoes';
 import { appleDisponivel, entrarComApple } from '../../src/auth/apple';
 import { entrarComGoogle } from '../../src/auth/google';
@@ -13,7 +16,6 @@ import { colors } from '../../src/theme/colors';
 import { fontFamily } from '../../src/theme/typography';
 
 const FOTO = require('../../assets/fotos/boas-vindas.jpg');
-const LOGO = require('../../assets/logo-petlive.png');
 
 /** Sem detalhe interno: só diferencia falta de internet. */
 function mensagemDeErro(e: unknown): string {
@@ -35,9 +37,8 @@ function LogoGoogle() {
 }
 
 /**
- * Entrada (redesenho, canvas "Entrar"): a foto de ponta a ponta com o logo e
- * o título por cima, e uma folha branca com o login da conta que o tutor já
- * usa no celular. No iPhone o Apple vem primeiro; no Android, o Google, que
+ * Entrada (redesenho, canvas "Entrar"): o topo azul da marca com o título, uma
+ * foto e os botões para entrar com a conta que o tutor já usa no celular. No iPhone o Apple vem primeiro; no Android, o Google, que
  * abre a janela nativa de contas (src/auth/google.ts). O e-mail fica como
  * alternativa. A foto é do Pexels e mostra uma tutora, não um usuário.
  */
@@ -47,7 +48,6 @@ export default function Welcome() {
   const [comApple, setComApple] = useState(false);
   const [ocupado, setOcupado] = useState<'apple' | 'google' | null>(null);
   const [erro, setErro] = useState<string | null>(null);
-  const [tamanho, setTamanho] = useState({ l: 0, a: 0 });
 
   useEffect(() => {
     appleDisponivel().then(setComApple);
@@ -97,88 +97,34 @@ export default function Welcome() {
   ) : null;
 
   return (
-    <View style={estilos.tela}>
-      <View
-        style={estilos.topo}
-        onLayout={(e) => setTamanho({ l: e.nativeEvent.layout.width, a: e.nativeEvent.layout.height })}
-      >
-        <Image source={FOTO} resizeMode="cover" style={estilos.foto} accessibilityIgnoresInvertColors />
-        {tamanho.l > 0 ? (
-          <Svg width={tamanho.l} height={tamanho.a} style={StyleSheet.absoluteFill} pointerEvents="none" aria-hidden>
-            <Defs>
-              <LinearGradient id="sombra" x1="0" y1="0" x2="0" y2="1">
-                <Stop offset="0" stopColor={colors.black} stopOpacity={0.55} />
-                <Stop offset="0.38" stopColor={colors.black} stopOpacity={0} />
-                <Stop offset="0.55" stopColor={colors.black} stopOpacity={0} />
-                <Stop offset="1" stopColor={colors.black} stopOpacity={0.8} />
-              </LinearGradient>
-            </Defs>
-            <Rect width={tamanho.l} height={tamanho.a} fill="url(#sombra)" />
-          </Svg>
-        ) : null}
-        <View style={[estilos.marca, { top: insets.top + 16 }]}>
-          <Image source={LOGO} style={estilos.logo} accessibilityIgnoresInvertColors />
-          <Text style={estilos.marcaTexto}>PetLive</Text>
-        </View>
-        <Text style={estilos.titulo} accessibilityRole="header">
-          A saúde e a rotina do seu pet num lugar só
-        </Text>
-      </View>
-
+    <ScrollView style={estilos.tela} contentContainerStyle={estilos.conteudo} showsVerticalScrollIndicator={false}>
+      <HeroiOnda semVoltar icone="pata" subtitulo="PetLive" titulo="A saúde e a rotina do seu pet num lugar só" />
       <Surgir style={[estilos.folha, { paddingBottom: Math.max(insets.bottom, 16) + 12 }]}>
-        <Text style={estilos.convite}>Entre com a conta que você já usa no celular</Text>
+        <Image source={FOTO} resizeMode="cover" style={estilos.foto} accessibilityLabel="Tutora abraçada com um cachorro branco" />
         {Platform.OS === 'ios' ? [botaoApple, botaoGoogle] : [botaoGoogle, botaoApple]}
         {erro ? <Text style={estilos.erro}>{erro}</Text> : null}
-        <View style={estilos.links}>
-          <Pressable accessibilityRole="button" hitSlop={8} onPress={() => router.push('/criar-conta')}>
-            <Text style={estilos.link}>Usar e-mail</Text>
-          </Pressable>
-          <Text style={estilos.ponto}>·</Text>
-          <Pressable accessibilityRole="button" hitSlop={8} onPress={() => router.push('/criar-conta?modo=entrar')}>
-            <Text style={estilos.link}>Já tenho conta</Text>
-          </Pressable>
-        </View>
+        <BotaoPrimario claro titulo="Usar e-mail" icone={<Icone nome="envelope" size={20} />} onPress={() => router.push('/criar-conta')} />
+        <Pressable accessibilityRole="button" onPress={() => router.push('/criar-conta?modo=entrar')} style={estilos.entrar}>
+          <Text style={estilos.link}>Já tenho conta</Text>
+        </Pressable>
         <Text style={estilos.termos}>
           Ao continuar, você aceita os termos de uso e a política de privacidade do PetLive.
         </Text>
       </Surgir>
-    </View>
+    </ScrollView>
   );
 }
 
 const estilos = StyleSheet.create({
-  tela: { flex: 1, backgroundColor: colors.black },
-  topo: { flex: 1, overflow: 'hidden' },
-  foto: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, width: '100%', height: '100%' },
-  marca: { position: 'absolute', left: 24, flexDirection: 'row', alignItems: 'center', gap: 10 },
-  logo: { width: 44, height: 44, borderRadius: 12 },
-  marcaTexto: { fontFamily: fontFamily.extraBold, fontSize: 24, color: colors.white },
-  titulo: {
-    position: 'absolute',
-    left: 24,
-    right: 24,
-    bottom: 54,
-    fontFamily: fontFamily.extraBold,
-    fontSize: 32,
-    lineHeight: 36,
-    letterSpacing: -0.6,
-    color: colors.white,
-  },
-  folha: {
-    marginTop: -28,
-    backgroundColor: colors.surface,
-    borderTopLeftRadius: 32,
-    borderTopRightRadius: 32,
-    paddingHorizontal: 24,
-    paddingTop: 26,
-    gap: 12,
-  },
-  convite: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.textMuted, textAlign: 'center', marginBottom: 4 },
+  tela: { flex: 1, backgroundColor: colors.background },
+  conteudo: { flexGrow: 1 },
+  folha: { flexGrow: 1, paddingHorizontal: 20, paddingTop: 6, gap: 12 },
+  foto: { width: '100%', flexGrow: 1, height: 260, borderRadius: 24 },
   apple: { height: 56, width: '100%' },
   google: {
     height: 56,
     borderRadius: 28,
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderColor: colors.borderStrong,
     flexDirection: 'row',
     alignItems: 'center',
@@ -188,8 +134,7 @@ const estilos = StyleSheet.create({
   },
   googleTexto: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.black },
   erro: { fontFamily: fontFamily.semiBold, fontSize: 13, color: colors.emergency, textAlign: 'center' },
-  links: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 8, paddingVertical: 4 },
-  link: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.primaryDeep, paddingVertical: 4 },
-  ponto: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.textMuted },
+  entrar: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+  link: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.primaryDeep },
   termos: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted, textAlign: 'center' },
 });

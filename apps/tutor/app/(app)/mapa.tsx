@@ -1,5 +1,6 @@
+import { Linha, Lista } from '../../src/components/Design';
+import { HeroiOnda } from '../../src/components/HeroiOnda';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft } from 'phosphor-react-native/src/icons/ArrowLeft';
 import {
   ActivityIndicator,
   Alert,
@@ -15,10 +16,9 @@ import {
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Location from 'expo-location';
-import Svg, { Path } from 'react-native-svg';
 import { ligarPara } from '../../src/mapa/acoes';
 import { Deslizar } from '../../src/components/Animacoes';
-import { Icone } from '../../src/components/Icone';
+import { Icone, type NomeIcone } from '../../src/components/Icone';
 import { ehErroDeRede } from '../../src/lib/cacheOffline';
 import { useAuth } from '../../src/auth/AuthProvider';
 import { guardarMapa, lerMapa } from '../../src/mapa/cacheMapa';
@@ -65,6 +65,18 @@ const FILTROS: { valor: Filtro; rotulo: string }[] = [
   { valor: 'salvos', rotulo: 'Salvos' },
 ];
 
+const ICONE_CATEGORIA: Record<CategoriaLugar, NomeIcone> = {
+  clinica: 'cruz',
+  banho_tosa: 'gota',
+  petshop: 'loja',
+  creche: 'casa',
+  hotelzinho: 'cama',
+  parque: 'passeio',
+  praia: 'sol',
+  restaurante: 'tigela',
+  hotel: 'predio',
+};
+
 const FILTROS_DE_ATALHO: Filtro[] = [...FILTROS.map((f) => f.valor), 'pet_friendly'];
 
 /** Para o cartão "Nada por perto": "Não achamos creches perto de você." */
@@ -98,18 +110,16 @@ function haQuanto(data: Date): string {
 }
 
 /**
- * Mapa (board: [APP-CLIENTE] Mapa, P1): MapLibre com tiles gratuitos,
- * permissão de localização, busca e filtros, pins por categoria e o
- * card do lugar selecionado com ligar, rota e atalho para a ficha.
+ * Mapa (canvas "telas do app"): topo azul com busca e filtros, o mapa num
+ * cartão e, embaixo, a lista do mais perto. Tocar num pin ou numa linha abre
+ * o cartão do lugar com ligar, rota e atalho para a ficha.
  */
 export default function Mapa() {
   const { nomes: rotulosCategoria, plurais } = useCategoriasMapa();
   const { user } = useAuth();
   const insets = useSafeAreaInsets();
   const [alturaTopo, setAlturaTopo] = useState(200);
-  const [alturaTela, setAlturaTela] = useState(700);
   const rodape = Math.max(insets.bottom, 20) + 64 + 12;
-  const inicioEventos = Math.max(alturaTopo + 120, alturaTela * 0.48);
   // Atalhos do Início chegam como ?filtro=clinica|banho_tosa|petshop|24h; a escolha manual
   // dos chips passa a valer assim que o toque um.
   const parametros = useLocalSearchParams<{ filtro?: string; aba?: string; loja?: string; lat?: string; lng?: string; ts?: string }>();
@@ -369,67 +379,33 @@ export default function Mapa() {
   // "Petshop · Banho e tosa": todos os ramos do mesmo comércio.
   const ramos = lugar ? categoriasDoLugar(lugar).map((c) => rotulosCategoria[c]).join(' · ') : '';
   // Algum cartão de estado (sem internet, sem localização, sem resultados) na tela.
+  // A lista sob o mapa: os lugares da consulta, do mais perto ao mais longe.
+  const maisPerto = useMemo(() => [...lugares].sort((a, b) => (a.distancia_km ?? 999) - (b.distancia_km ?? 999)).slice(0, 20), [lugares]);
   const fotoLugar = useFotosLugares(lugar ? [lugar.id] : []);
   const comEstado = aba === 'lugares' && !lugar && (Boolean(erroLugares) || Boolean(semRede) || (!posicao && !regiao && !localizando && categoria !== 'salvos') || (!carregando && lugares.length === 0));
 
   return (
-    <View style={estilos.tela} onLayout={(e) => setAlturaTela(e.nativeEvent.layout.height)}>
-      <View style={aba === 'eventos' ? [estilos.mapaEventos, { height: inicioEventos }] : StyleSheet.absoluteFill}>
-        <MapaLugares ref={mapaRef} centro={centro} zoom={13}
-          pins={aba === 'lugares' ? pinsLugares : eventos.flatMap((e) => e.lat === null || e.lng === null ? [] : [{ id: e.id, lat: e.lat, lng: e.lng, categoria: 'parque' as const, evento: true }])}
-          selecionado={aba === 'lugares' ? lugar?.id : null} mostrarUsuario={permissao === 'concedida'} posicaoCredito={[estilos.creditoMapa, { top: alturaTopo + 2 }]}
-          creditoOsm={aba === 'lugares' && lugares.some((l) => l.fonte === 'osm' || l.fonte === 'overture')}
-          onPin={(id) => {
-            if (aba === 'eventos') { router.push({ pathname: '/eventos/[id]', params: { id } }); return; }
-            const escolhido = pinsLugares.find((l) => l.id === id);
-            if (escolhido) selecionar(escolhido);
-          }}
-          onToqueMapa={() => { if (!tocouPin.current) { setSegurarFoco(false); setSelecionado(null); } }}
-        />
-      </View>
-
-      {/* Topo: busca e filtros flutuando sobre o mapa (protótipo Mapa). */}
-      <View style={[estilos.topo, { paddingTop: insets.top + 12 }]} onLayout={(e) => setAlturaTopo(e.nativeEvent.layout.height)} pointerEvents="box-none">
-        <View style={estilos.linhaBusca}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Voltar"
-          hitSlop={8}
-          onPress={() => (router.canGoBack() ? router.back() : router.navigate('/inicio'))}
-          style={({ pressed }) => [estilos.voltar, pressed && { opacity: 0.6 }]}
-        >
-          <ArrowLeft size={22} color={colors.black} />
-        </Pressable>
-        <View style={estilos.busca}>
-          <Svg
-            width={18}
-            height={18}
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke={colors.textMuted}
-            strokeWidth={2}
-            strokeLinecap="round"
-            aria-hidden
-          >
-            <Path d="M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14z" />
-            <Path d="M16.5 16.5L21 21" />
-          </Svg>
-          <TextInput
-            style={estilos.buscaEntrada}
-            ref={campoBusca}
-            placeholder={modoRegiao || aba === 'eventos' ? 'Bairro ou região' : 'Buscar lugares pet'}
-            placeholderTextColor={colors.textMuted}
-            value={busca}
-            onChangeText={setBusca}
-            onSubmitEditing={(e) => aplicarBusca(e.nativeEvent.text)}
-            returnKeyType="search"
-            autoCapitalize="none"
-            autoCorrect={false}
-            accessibilityLabel="Buscar lugares no mapa"
-          />
-        </View>
-        </View>
-
+    <View style={estilos.tela}>
+      <View onLayout={(e) => setAlturaTopo(e.nativeEvent.layout.height)}>
+        {/* Com filtro ou loja escolhidos em outra tela, o voltar leva de volta a ela. */}
+        <HeroiOnda semVoltar={!filtro && !foco} icone="mapa" subtitulo={regiao ? 'Região escolhida' : 'Mapa'} titulo={aba === 'eventos' ? 'Eventos perto de você' : 'Lugares perto de você'} />
+        <View style={estilos.controles}>
+          <View style={estilos.busca}>
+            <TextInput
+              style={estilos.buscaEntrada}
+              ref={campoBusca}
+              placeholder={modoRegiao || aba === 'eventos' ? 'Bairro ou região' : 'Buscar lugares pet'}
+              placeholderTextColor={colors.textMuted}
+              value={busca}
+              onChangeText={setBusca}
+              onSubmitEditing={(e) => aplicarBusca(e.nativeEvent.text)}
+              returnKeyType="search"
+              autoCapitalize="none"
+              autoCorrect={false}
+              accessibilityLabel="Buscar lugares no mapa"
+            />
+            <Icone nome="busca" size={22} />
+          </View>
         <View style={estilos.linhaContexto}>
         <Pressable onPress={buscarPorRegiao} accessibilityRole="button" accessibilityLabel="Escolher bairro ou cidade" style={estilos.regiaoAtual}>
           <Icone nome="local" size={15} cor={colors.primaryDeep} />
@@ -492,10 +468,31 @@ export default function Mapa() {
             <Text style={[estilos.pilulaTexto, estilos.pilulaTextoSos]}>SOS</Text>
           </Pressable>
         </ScrollView> : null}
+        </View>
+      </View>
+
+      <View style={estilos.mapa}>
+        <MapaLugares ref={mapaRef} centro={centro} zoom={13}
+          pins={aba === 'lugares' ? pinsLugares : eventos.flatMap((e) => e.lat === null || e.lng === null ? [] : [{ id: e.id, lat: e.lat, lng: e.lng, categoria: 'parque' as const, evento: true }])}
+          selecionado={aba === 'lugares' ? lugar?.id : null} mostrarUsuario={permissao === 'concedida'} posicaoCredito={estilos.creditoMapa}
+          creditoOsm={aba === 'lugares' && lugares.some((l) => l.fonte === 'osm' || l.fonte === 'overture')}
+          onPin={(id) => {
+            if (aba === 'eventos') { router.push({ pathname: '/eventos/[id]', params: { id } }); return; }
+            const escolhido = pinsLugares.find((l) => l.id === id);
+            if (escolhido) selecionar(escolhido);
+          }}
+          onToqueMapa={() => { if (!tocouPin.current) { setSegurarFoco(false); setSelecionado(null); } }}
+        />
+        {/* Botão "meu local" (some enquanto o card do lugar está aberto). */}
+        {aba === 'lugares' && !lugar && !comEstado ? (
+          <Pressable style={estilos.fab} onPress={meuLocal} accessibilityRole="button" accessibilityLabel="Centralizar na minha localização">
+            <Icone nome="mira" size={24} espessura={2.2} />
+          </Pressable>
+        ) : null}
       </View>
 
       {aba === 'eventos' ? (
-        <View style={[estilos.listaEventos, { top: inicioEventos, bottom: rodape }]}>
+        <View style={[estilos.listaEventos, { marginBottom: rodape }]}>
           <View style={estilos.eventosCabecalho}>
             <View style={{ flex: 1 }}>
               <Text style={estilos.eventosTitulo}>Eventos por perto</Text>
@@ -652,33 +649,39 @@ export default function Mapa() {
         )
       ) : null}
 
-      {/* Botão "meu local" (some enquanto o card do lugar está aberto). */}
-      {aba === 'lugares' && !lugar && !comEstado && (
-        <Pressable
-          style={[estilos.fab, { bottom: rodape + 12 }]}
-          onPress={meuLocal}
-          accessibilityRole="button"
-          accessibilityLabel="Centralizar na minha localização"
-        >
-          <Svg
-            width={22}
-            height={22}
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke={colors.black}
-            strokeWidth={2}
-            strokeLinecap="round"
-            aria-hidden
-          >
-            <Path d="M12 3v3M12 18v3M3 12h3M18 12h3" />
-            <Path d="M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8z" />
-          </Svg>
-        </Pressable>
-      )}
+      {aba === 'lugares' && !lugar && !comEstado ? (
+        <View style={[estilos.lista, { marginBottom: rodape }]}>
+          <View style={estilos.listaTopo}>
+            <Text style={estilos.listaTitulo} accessibilityRole="header">Mais perto</Text>
+            <Pressable accessibilityRole="button" onPress={() => router.push('/mapa/pet-friendly')} style={estilos.listaLink}>
+              <Text style={estilos.listaLinkTexto}>Pet friendly</Text>
+            </Pressable>
+          </View>
+          <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={estilos.listaConteudo}>
+            {maisPerto.length ? (
+              <Lista>
+                {maisPerto.map((l) => (
+                  <Linha
+                    key={l.id}
+                    icone={ICONE_CATEGORIA[l.categoria]}
+                    tom={l.categoria === 'clinica' ? 'perigo' : 'azul'}
+                    titulo={l.nome}
+                    sub={[rotulosCategoria[l.categoria], formatarDistancia(l.distancia_km), l.aberto_24h ? 'Aberto 24h' : null].filter(Boolean).join(' · ')}
+                    onPress={() => selecionar(l)}
+                  />
+                ))}
+              </Lista>
+            ) : null}
+            <Lista>
+              <Linha icone="pata" titulo="Achei um pet" sub="Avise quem está procurando" onPress={() => router.push('/achei')} />
+            </Lista>
+          </ScrollView>
+        </View>
+      ) : null}
 
       {/* Card do lugar selecionado: resumo + ligar, rota e ficha. */}
       {lugar && (
-        <Deslizar key={lugar.id} style={[estilos.ficha, { bottom: rodape }]}>
+        <Deslizar key={lugar.id} style={[estilos.ficha, { marginBottom: rodape }]}>
           <Pressable
             onPress={() =>
               lugar.id.startsWith('loja:')
@@ -735,19 +738,7 @@ export default function Mapa() {
                 accessibilityLabel={`Ligar para ${lugar.nome}`}
                 style={estilos.ligar}
               >
-                <Svg
-                  width={22}
-                  height={22}
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke={colors.black}
-                  strokeWidth={1.9}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden
-                >
-                  <Path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z" />
-                </Svg>
+                <Icone nome="telefone" size={24} espessura={2.2} />
               </Pressable>
             )}
 
@@ -757,21 +748,7 @@ export default function Mapa() {
               accessibilityLabel={`Traçar rota até ${lugar.nome}`}
               style={estilos.rota}
             >
-              <View style={estilos.rotaCirculo}>
-                <Svg
-                  width={20}
-                  height={20}
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke={colors.black}
-                  strokeWidth={2}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden
-                >
-                  <Path d="M21 3L10 21l-1.5-7.5L1 12l20-9z" />
-                </Svg>
-              </View>
+              <Icone nome="rota" size={20} cor={colors.white} espessura={2.2} />
               <Text style={estilos.rotaTexto}>Traçar rota</Text>
             </Pressable>
           </View>
@@ -799,36 +776,35 @@ const estilos = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.background,
   },
-  mapaEventos: { position: 'absolute', top: 0, left: 0, right: 0 },
+  mapa: { flex: 1.2, minHeight: 140, marginHorizontal: 20, marginTop: 4, borderRadius: 24, overflow: 'hidden', backgroundColor: colors.primarySurface },
+  controles: { paddingHorizontal: 20, gap: 2 },
+  lista: { flex: 1, minHeight: 0, paddingHorizontal: 20, paddingTop: 6 },
+  listaTopo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  listaTitulo: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black },
+  listaLink: { minHeight: 44, justifyContent: 'center' },
+  listaLinkTexto: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.primaryDeep },
+  listaConteudo: { gap: 12, paddingBottom: 16 },
   abasMapa: {
     flexDirection: 'row',
     marginTop: 0,
     alignSelf: 'center',
     padding: 4,
     borderRadius: radius.pill,
-    backgroundColor: colors.background,
+    backgroundColor: colors.surface,
   },
-  abaMapa: { paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderRadius: radius.pill },
+  abaMapa: { paddingHorizontal: spacing.md, minHeight: 40, justifyContent: 'center', borderRadius: radius.pill },
   linhaContexto: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
   regiaoAtual: { flexDirection: 'row', alignItems: 'center', gap: 4, flex: 1, minWidth: 0, minHeight: 44 },
   regiaoTexto: { ...typography.captionMedium, color: colors.textMuted, flexShrink: 1 },
   abaMapaAtiva: { backgroundColor: colors.black },
   abaMapaTexto: { ...typography.captionMedium, color: colors.textMuted },
   abaMapaTextoAtiva: { color: colors.white },
-  listaEventos: {
-    position: 'absolute',
-    top: '53%',
-    bottom: 96,
-    left: spacing.lg,
-    right: spacing.lg,
-    backgroundColor: colors.background,
-    borderRadius: radius.xl, padding: spacing.sm,
-  },
-  filtrosEvento: { gap: spacing.sm, paddingBottom: spacing.md },
-  filtroEvento: { borderRadius: radius.pill, backgroundColor: colors.surface, paddingHorizontal: spacing.md, paddingVertical: spacing.xs },
-  filtroEventoAtivo: { backgroundColor: colors.primarySurface },
-  filtroEventoTexto: { ...typography.caption, color: colors.textMuted },
-  filtroEventoTextoAtivo: { color: colors.primaryDeep, fontFamily: fontFamily.bold },
+  listaEventos: { flex: 2, minHeight: 0, paddingHorizontal: 20, paddingTop: 12 },
+  filtrosEvento: { alignItems: 'center', gap: spacing.sm, paddingBottom: spacing.md },
+  filtroEvento: { minHeight: 44, justifyContent: 'center', borderRadius: radius.pill, borderWidth: 1, borderColor: colors.borderStrong, backgroundColor: colors.surface, paddingHorizontal: 16 },
+  filtroEventoAtivo: { backgroundColor: colors.black, borderColor: colors.black },
+  filtroEventoTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.black },
+  filtroEventoTextoAtivo: { color: colors.white },
   separadorFiltro: { width: 1, height: 24, backgroundColor: colors.border, marginHorizontal: spacing.xs },
   eventosCabecalho: {
     flexDirection: 'row',
@@ -838,10 +814,10 @@ const estilos = StyleSheet.create({
   },
   eventosTitulo: { ...typography.h3, fontFamily: fontFamily.bold, color: colors.black },
   eventosSub: { ...typography.caption, color: colors.textMuted },
-  criarEvento: { backgroundColor: colors.black, borderRadius: radius.pill, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm },
+  criarEvento: { backgroundColor: colors.black, borderRadius: radius.pill, paddingHorizontal: spacing.lg, minHeight: 44, justifyContent: 'center' },
   criarEventoTexto: { ...typography.captionMedium, color: colors.white },
   acoesEventosTopo: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  meusEventosBotao: { borderWidth: 1, borderColor: colors.borderStrong, borderRadius: radius.pill, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
+  meusEventosBotao: { borderWidth: 1, borderColor: colors.borderStrong, borderRadius: radius.pill, paddingHorizontal: spacing.md, minHeight: 44, justifyContent: 'center', backgroundColor: colors.surface },
   meusEventosTexto: { ...typography.captionMedium, color: colors.text },
   eventosVazio: { backgroundColor: colors.surface, padding: spacing.xl, borderRadius: radius.xl, gap: spacing.sm, ...shadow.card },
   eventosVazioTitulo: { ...typography.bodyMedium, fontFamily: fontFamily.bold, color: colors.black },
@@ -858,55 +834,19 @@ const estilos = StyleSheet.create({
   eventoDescricao: { ...typography.caption, color: colors.text },
   eventoRodape: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm, marginTop: spacing.xs },
   eventoConfirmados: { ...typography.caption, color: colors.textMuted, flex: 1 },
-  presencaBotao: { backgroundColor: colors.black, borderRadius: radius.pill, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm },
-  presencaBotaoAtivo: { backgroundColor: colors.successSurface },
-  presencaBotaoDesativado: { backgroundColor: colors.disabled },
+  presencaBotao: { backgroundColor: colors.black, borderRadius: radius.pill, paddingHorizontal: spacing.lg, minHeight: 44, justifyContent: 'center' },
   presencaTexto: { ...typography.captionMedium, color: colors.white },
-  presencaTextoAtivo: { color: colors.successText },
-  ingressoLink: { ...typography.captionMedium, color: colors.primaryDeep, paddingTop: spacing.xs },
-  denunciarEvento: { alignSelf: 'flex-start', paddingTop: spacing.xs },
-  denunciarEventoTexto: { ...typography.caption, color: colors.danger },
-  topo: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    paddingHorizontal: spacing.lg,
-    paddingBottom: 8,
-    backgroundColor: colors.surface,
-    borderBottomLeftRadius: radius.xl,
-    borderBottomRightRadius: radius.xl,
-    ...shadow.card,
-    gap: 6,
-  },
-  creditoMapa: {
-    right: 10,
-    top: 168,
-  },
-  linhaBusca: {
+  creditoMapa: { right: 8, top: 8 },
+  busca: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-  },
-  voltar: {
-    width: 54,
-    height: 54,
-    borderRadius: 27,
+    minHeight: 52,
+    paddingHorizontal: 14,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: '#8A94A3',
     backgroundColor: colors.surface,
-    alignItems: 'center',
-    justifyContent: 'center',
-    ...shadow.card,
-  },
-  busca: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    backgroundColor: colors.surface,
-    borderRadius: radius.pill,
-    paddingHorizontal: spacing.lg,
-    height: 54,
-    ...shadow.card,
   },
   buscaEntrada: {
     flex: 1,
@@ -919,12 +859,12 @@ const estilos = StyleSheet.create({
     maxHeight: 52,
     flexGrow: 0,
     flexShrink: 0,
-    marginHorizontal: -spacing.lg,
+    marginHorizontal: -20,
   },
   filtros: {
     gap: spacing.sm,
     alignItems: 'center',
-    paddingHorizontal: spacing.lg,
+    paddingHorizontal: 20,
   },
   pilula: {
     flexDirection: 'row',
@@ -933,10 +873,9 @@ const estilos = StyleSheet.create({
     alignSelf: 'center',
     gap: 5,
     minHeight: 44,
-    paddingHorizontal: spacing.md,
-    paddingVertical: 10,
+    paddingHorizontal: 16,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.borderStrong,
     borderRadius: radius.pill,
     backgroundColor: colors.surface,
   },
@@ -983,81 +922,31 @@ const estilos = StyleSheet.create({
   },
   atalhoSosIcone: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
   atalhoSosTitulo: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },
-  atalhoSosSub: { fontFamily: fontFamily.regular, fontSize: 12, color: colors.healthText },
-  permissaoCartao: {
-    position: 'absolute',
-    top: 190,
-    left: spacing.xxl,
-    right: spacing.xxl,
-    backgroundColor: colors.surface,
-    borderRadius: radius.xl,
-    padding: spacing.lg,
-    gap: spacing.sm,
-    ...shadow.card,
-  },
-  permissaoTitulo: {
-    ...typography.bodyMedium,
-    fontFamily: fontFamily.bold,
-    color: colors.black,
-  },
-  permissaoTexto: {
-    ...typography.caption,
-    color: colors.textMuted,
-    marginBottom: spacing.xs,
-  },
-  permissaoRepetir: {
-    ...typography.captionMedium,
-    color: colors.primaryDeep,
-    textAlign: 'center',
-    paddingVertical: spacing.xs,
-  },
+  atalhoSosSub: { fontFamily: fontFamily.regular, fontSize: 13, color: colors.healthText },
   indicador: {
     position: 'absolute',
     top: '45%',
     alignSelf: 'center',
   },
-  vazio: {
-    position: 'absolute',
-    top: '40%',
-    alignSelf: 'center',
-    alignItems: 'center',
-    gap: spacing.xs,
-    backgroundColor: colors.surface,
-    borderRadius: radius.xl,
-    paddingVertical: spacing.lg,
-    paddingHorizontal: spacing.xl,
-    ...shadow.card,
-  },
-  vazioTitulo: {
-    ...typography.bodyMedium,
-    fontFamily: fontFamily.bold,
-    color: colors.black,
-  },
-  vazioTexto: {
-    ...typography.caption,
-    color: colors.textMuted,
-  },
   fab: {
     position: 'absolute',
-    right: spacing.xxl,
-    bottom: 100,
-    width: 52,
-    height: 52,
-    borderRadius: 26,
+    right: 12,
+    bottom: 12,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
     backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
     ...shadow.card,
   },
   ficha: {
-    position: 'absolute',
-    left: spacing.xl,
-    right: spacing.xl,
-    bottom: 100,
+    marginHorizontal: 20,
+    marginTop: 12,
     backgroundColor: colors.surface,
-    borderRadius: 32,
-    padding: spacing.lg,
-    gap: spacing.md,
+    borderRadius: 24,
+    padding: 16,
+    gap: 12,
     ...shadow.card,
   },
   fichaTopo: {
@@ -1106,7 +995,7 @@ const estilos = StyleSheet.create({
   },
   selinhaTexto: {
     ...typography.captionMedium,
-    fontSize: 12,
+    fontSize: 13,
   },
   fichaAcoes: {
     flexDirection: 'row',
@@ -1126,26 +1015,15 @@ const estilos = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: spacing.sm,
     backgroundColor: colors.black,
     borderRadius: radius.pill,
     height: 56,
-    paddingLeft: 6,
-  },
-  rotaCirculo: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   rotaTexto: {
     ...typography.bodyMedium,
     fontFamily: fontFamily.bold,
     color: colors.white,
-    flex: 1,
-    textAlign: 'center',
-    marginRight: 50,
   },
 });

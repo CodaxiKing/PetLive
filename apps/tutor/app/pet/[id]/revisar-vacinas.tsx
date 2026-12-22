@@ -1,10 +1,11 @@
+import { shadow } from '../../../src/theme/tokens';
+import { Etiqueta, Linha, Lista, Marca, SecaoRotulo } from '../../../src/components/Design';
 import { useEffect, useState } from 'react';
 import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Tocavel } from '../../../src/components/Animacoes';
 import { BotaoPrimario } from '../../../src/components/BotaoPrimario';
 import { HeroiOnda } from '../../../src/components/HeroiOnda';
-import { Icone } from '../../../src/components/Icone';
 import { mascaraData } from '../../../src/lib/mascaras';
 import { usePets } from '../../../src/pets/PetsProvider';
 import { supabase } from '../../../src/lib/supabase';
@@ -81,7 +82,7 @@ export default function RevisarVacinas() {
                 ? `${pet?.nome ?? 'O pet'} já tem todas estas vacinas. Não há nada novo para salvar.`
                 : `${novas.length} ${novas.length === 1 ? 'nova' : 'novas'}${jaTem ? ` · ${jaTem} já ${jaTem === 1 ? 'cadastrada' : 'cadastradas'}` : ''}. Confira nome, datas e lote. As marcadas com “Confira” tinham letra difícil ou data faltando.`}
             </Text>
-            {novas.length ? <Text style={estilos.grupo}>Novas para adicionar</Text> : null}
+            {novas.length ? <SecaoRotulo texto="Novas para adicionar" /> : null}
             {linhas.map((l, i) => (l.jaCadastrada ? null : (
               <View key={i} style={[estilos.cartao, !l.incluir && estilos.cartaoFora]}>
                 <View style={estilos.linhaTopo}>
@@ -90,10 +91,10 @@ export default function RevisarVacinas() {
                     accessibilityState={{ checked: l.incluir }}
                     accessibilityLabel={`Incluir ${l.nome}`}
                     onPress={() => mudar(i, 'incluir', !l.incluir)}
-                    style={[estilos.check, l.incluir && estilos.checkMarcado]}
-                  >
-                    {l.incluir ? <Icone nome="check" size={14} cor={colors.white} espessura={3} /> : null}
-                  </Tocavel>
+                    style={estilos.check}
+                >
+                  <Marca marcado={l.incluir} />
+                </Tocavel>
                   <TextInput
                     value={l.nome}
                     onChangeText={(v) => mudar(i, 'nome', v)}
@@ -101,7 +102,7 @@ export default function RevisarVacinas() {
                     style={estilos.nome}
                     maxLength={80}
                   />
-                  {l.conferir ? <Text style={estilos.conferir}>Confira</Text> : null}
+                  {l.conferir ? <Etiqueta texto="Confira" tom="atencao" /> : null}
                 </View>
                 <View style={estilos.campos}>
                   <View style={estilos.campo}>
@@ -145,13 +146,10 @@ export default function RevisarVacinas() {
             )))}
             {jaTem ? (
               <>
-                <Text style={estilos.grupo}>Já cadastradas</Text>
-                {linhas.filter((l) => l.jaCadastrada).map((l, i) => (
-                  <View key={`ja-${i}`} style={estilos.jaCadastrada}>
-                    <Icone nome="check" size={16} cor={colors.successText} espessura={2.4} />
-                    <Text style={estilos.jaTexto}>{l.nome} · {l.aplicada}</Text>
-                  </View>
-                ))}
+                <SecaoRotulo texto="Já cadastradas" />
+                <Lista>
+                  {linhas.filter((l) => l.jaCadastrada).map((l, i) => <Linha key={`ja-${i}`} marcado semRisco titulo={l.nome} sub={l.aplicada} />)}
+                </Lista>
               </>
             ) : null}
             <Text style={estilos.nota}>
@@ -183,24 +181,16 @@ const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   conteudo: { paddingHorizontal: 20, paddingBottom: 24, gap: 12 },
   texto: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: colors.textMuted },
-  cartao: { backgroundColor: colors.healthSurface, borderRadius: 24, padding: 14, gap: 10 },
+  cartao: { backgroundColor: colors.surface, borderRadius: 24, padding: 16, gap: 12, ...shadow.card },
   cartaoFora: { backgroundColor: colors.surface, opacity: 0.7 },
   linhaTopo: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  check: { width: 28, height: 28, borderRadius: 14, borderWidth: 2, borderColor: colors.borderStrong, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.white },
-  checkMarcado: { backgroundColor: colors.black, borderColor: colors.black },
+  check: { width: 44, height: 44, marginLeft: -8, alignItems: 'center', justifyContent: 'center' },
   nome: { flex: 1, fontFamily: fontFamily.bold, fontSize: 16, color: colors.black, paddingVertical: 4 },
-  conferir: {
-    fontFamily: fontFamily.bold, fontSize: 13, color: colors.warningText, backgroundColor: colors.warningSurface,
-    borderRadius: 999, overflow: 'hidden', paddingHorizontal: 9, paddingVertical: 3,
-  },
-  campos: { flexDirection: 'row', gap: 8 },
-  campo: { flex: 1, backgroundColor: colors.white, borderRadius: 16, paddingHorizontal: 10, paddingVertical: 6 },
-  rotulo: { fontFamily: fontFamily.semiBold, fontSize: 13, color: colors.healthText },
-  valor: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.black, paddingVertical: 2 },
+  campos: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  campo: { flexGrow: 1, flexBasis: '45%', gap: 8 },
+  rotulo: { fontFamily: fontFamily.bold, fontSize: 14, lineHeight: 20, color: colors.black },
+  valor: { height: 52, borderRadius: 16, borderWidth: 1, borderColor: colors.borderStrong, paddingHorizontal: 14, paddingVertical: 0, fontFamily: fontFamily.medium, fontSize: 16, color: colors.black },
   nota: { fontFamily: fontFamily.regular, fontSize: 13, color: colors.textMuted, paddingHorizontal: 4 },
-  grupo: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black, marginTop: 4 },
-  jaCadastrada: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.surface, borderRadius: 24, paddingVertical: 12, paddingHorizontal: 14 },
-  jaTexto: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.textMuted },
   erro: { fontFamily: fontFamily.medium, fontSize: 13, color: colors.danger },
   rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28 },
 });

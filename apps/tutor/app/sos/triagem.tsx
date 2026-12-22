@@ -1,8 +1,7 @@
+import { PILULA, Aviso, Lista, Marca } from '../../src/components/Design';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { CheckSquare } from 'phosphor-react-native/src/icons/CheckSquare';
-import { Square } from 'phosphor-react-native/src/icons/Square';
 import { BotaoPrimario } from '../../src/components/BotaoPrimario';
 import { HeroiOnda } from '../../src/components/HeroiOnda';
 import { PACOTE_EMBUTIDO, textoRevisao } from '../../src/sos/conteudo';
@@ -89,24 +88,26 @@ export default function Triagem() {
             ) : null}
           </View>
         ) : (
-          <Text style={estilos.dica}>Marque tudo o que está acontecendo. Se ele não está respirando bem ou não responde, não espere: vá à clínica.</Text>
+          <Aviso titulo="Não respira bem ou não responde?" sub="Não espere: vá à clínica. Nos outros casos, marque tudo o que está acontecendo." />
         )}
 
         {GRUPOS.map((g) => {
           const lista = visiveis.filter((s) => s.urgencia === g.urgencia);
           if (lista.length === 0) return null;
           return (
-            <View key={g.urgencia} style={estilos.bloco}>
+            <View key={g.urgencia} style={estilos.grupo}>
               <Text style={[estilos.secao, { color: COR[g.urgencia].texto }]}>{g.titulo}</Text>
-              {lista.map((s, i) => {
+              <Lista>
+              {lista.map((s) => {
                 const marcado = marcados.includes(s.id);
                 return (
-                  <Pressable key={s.id} accessibilityRole="checkbox" accessibilityState={{ checked: marcado }} onPress={() => alternar(s.id)} style={[estilos.sinal, i > 0 && estilos.divisoria]}>
-                    {marcado ? <CheckSquare size={24} weight="fill" color={COR[g.urgencia].texto} /> : <Square size={24} color={colors.textMuted} />}
+                  <Pressable key={s.id} accessibilityRole="checkbox" accessibilityState={{ checked: marcado }} onPress={() => alternar(s.id)} style={estilos.sinal}>
+                    <Marca marcado={marcado} />
                     <Text style={estilos.sinalTexto}>{s.texto}</Text>
                   </Pressable>
                 );
-              })}
+              })}              </Lista>
+
             </View>
           );
         })}
@@ -116,7 +117,7 @@ export default function Triagem() {
             <Text style={estilos.limparTexto}>Desmarcar tudo</Text>
           </Pressable>
         ) : null}
-        <Text style={estilos.aviso}>{AVISO_TRIAGEM}</Text>
+        <Aviso tom="azul" icone="estetoscopio" titulo={AVISO_TRIAGEM} />
         <Text style={estilos.aviso}>{textoRevisao(pacote)}</Text>
       </ScrollView>
     </View>
@@ -124,24 +125,22 @@ export default function Triagem() {
 }
 
 const estilos = StyleSheet.create({
+  grupo: { gap: 12 },
   tela: { flex: 1, backgroundColor: colors.background },
   conteudo: { paddingHorizontal: 20, paddingBottom: 40, gap: 12 },
   pills: { flexDirection: 'row', gap: 8 },
-  pill: { minHeight: 40, justifyContent: 'center', borderRadius: 999, borderWidth: 1.5, borderColor: colors.border, paddingHorizontal: 16, backgroundColor: colors.white },
-  pillAtiva: { backgroundColor: colors.black, borderColor: colors.black },
-  pillTexto: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.black },
-  pillTextoAtivo: { color: colors.white },
-  dica: { fontFamily: fontFamily.medium, fontSize: 14, lineHeight: 20, color: colors.text, backgroundColor: colors.surface, borderRadius: 24, padding: 16 },
+  pill: PILULA.base,
+  pillAtiva: PILULA.ativa,
+  pillTexto: PILULA.texto,
+  pillTextoAtivo: PILULA.textoAtivo,
   resultado: { borderRadius: 24, padding: 18, gap: 10 },
   resultadoTitulo: { fontFamily: fontFamily.bold, fontSize: 19, lineHeight: 24 },
   resultadoTexto: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: colors.text },
   atalho: { minHeight: 36, justifyContent: 'center' },
   atalhoTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.black, textDecorationLine: 'underline' },
-  bloco: { backgroundColor: colors.surface, borderRadius: 24, paddingHorizontal: 18, paddingVertical: 10 },
-  secao: { fontFamily: fontFamily.bold, fontSize: 15, paddingVertical: 6 },
-  sinal: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, minHeight: 48 },
-  divisoria: { borderTopWidth: 1, borderTopColor: colors.border },
-  sinalTexto: { flex: 1, fontFamily: fontFamily.medium, fontSize: 14, lineHeight: 20, color: colors.black },
+  secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2 },
+  sinal: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 56, paddingVertical: 10 },
+  sinalTexto: { flex: 1, fontFamily: fontFamily.bold, fontSize: 16, lineHeight: 22, color: colors.black },
   limpar: { alignItems: 'center', minHeight: 40, justifyContent: 'center' },
   limparTexto: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.textMuted },
   aviso: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted },

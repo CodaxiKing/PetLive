@@ -3,7 +3,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { Tocavel } from '../../src/components/Animacoes'
 import { BotaoPrimario } from '../../src/components/BotaoPrimario'
-import { alturaRodape, Apoio, Destaque, Linha, Lista, RodapeFixo, SecaoRotulo, TextoFim } from '../../src/components/Design'
+import { alturaRodape, Apoio, Destaque, Linha, Lista, RodapeFixo, SecaoRotulo, TextoFim, PILULA } from '../../src/components/Design'
 import { HeroiOnda } from '../../src/components/HeroiOnda'
 import { Icone } from '../../src/components/Icone'
 import { carregarDespesas, CATEGORIAS, chaveMes, reais, ROTULO_CATEGORIA, type Despesa } from '../../src/despesas/despesas'
@@ -228,10 +228,10 @@ const estilos = StyleSheet.create({
   grupo: { gap: 8 },
   cartao: { backgroundColor: colors.surface, borderRadius: 24, padding: 16 },
   filtros: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  filtro: { paddingVertical: 7, paddingHorizontal: 14, borderRadius: 999, backgroundColor: colors.surface },
-  filtroAtivo: { backgroundColor: colors.black },
-  filtroTexto: { fontFamily: fontFamily.bold, fontSize: 13, color: colors.black },
-  filtroTextoAtivo: { color: colors.white },
+  filtro: PILULA.base,
+  filtroAtivo: PILULA.ativa,
+  filtroTexto: PILULA.texto,
+  filtroTextoAtivo: PILULA.textoAtivo,
   navMes: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   seta: { fontFamily: fontFamily.bold, fontSize: 28, color: colors.black, paddingHorizontal: 4 },
   setaInativa: { color: '#C9D0DB' },
@@ -240,7 +240,7 @@ const estilos = StyleSheet.create({
   colunaGrafico: { flex: 1, alignItems: 'center', gap: 6, height: '100%' },
   areaBarra: { flex: 1, width: '100%', justifyContent: 'flex-end' },
   barra: { width: '100%', borderRadius: 14, backgroundColor: colors.primary },
-  barraAtual: { backgroundColor: colors.black },
+  barraAtual: { backgroundColor: colors.primaryDeep },
   barraTravada: { backgroundColor: '#E1E6EE' },
   mesCurto: { fontFamily: fontFamily.semiBold, fontSize: 13, color: '#566070' },
   mesCurtoAtivo: { color: colors.black, fontFamily: fontFamily.bold },

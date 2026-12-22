@@ -1,3 +1,4 @@
+import { PILULA } from '../../../../src/components/Design'
 import { useCallback, useState } from 'react'
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
@@ -214,12 +215,12 @@ const estilos = StyleSheet.create({
   secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black, marginTop: 8 },
   sub: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted },
   pills: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  pill: { minHeight: 44, justifyContent: 'center', borderRadius: 999, borderWidth: 1.5, borderColor: colors.border, paddingHorizontal: 16, backgroundColor: colors.white },
-  pillAtiva: { backgroundColor: colors.black, borderColor: colors.black },
-  pillTexto: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.black },
-  pillTextoAtivo: { color: colors.white },
-  sugestao: { minHeight: 36, justifyContent: 'center', borderRadius: 999, paddingHorizontal: 12, backgroundColor: colors.disabled },
-  sugestaoTexto: { fontFamily: fontFamily.medium, fontSize: 13, color: colors.text },
+  pill: PILULA.base,
+  pillAtiva: PILULA.ativa,
+  pillTexto: PILULA.texto,
+  pillTextoAtivo: PILULA.textoAtivo,
+  sugestao: PILULA.base,
+  sugestaoTexto: PILULA.texto,
   link: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   apagarTexto: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.danger },
   bloco: { backgroundColor: colors.surface, borderRadius: 24, paddingVertical: 14, paddingHorizontal: 18, gap: 4, marginTop: 8 },

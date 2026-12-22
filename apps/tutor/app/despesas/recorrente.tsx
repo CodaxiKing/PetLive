@@ -1,5 +1,6 @@
+import { PILULA, Pilulas, RotuloCampo, Aviso } from '../../src/components/Design'
 import { useEffect, useState } from 'react'
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { router, useLocalSearchParams } from 'expo-router'
 import { Tocavel } from '../../src/components/Animacoes'
 import { BotaoPrimario } from '../../src/components/BotaoPrimario'
@@ -105,37 +106,24 @@ export default function TelaRecorrente() {
     <KeyboardAvoidingView style={estilos.tela} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <HeroiOnda icone="repetir" subtitulo="Despesas recorrentes" titulo={id ? 'Editar recorrente' : 'Nova recorrente'} />
       <ScrollView style={estilos.flex} contentContainerStyle={estilos.conteudo} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-        <Campo rotulo="Nome" placeholder="Ex.: plano de saúde" value={descricao} onChangeText={setDescricao} maxLength={80} />
+        <Campo
 
-        <View style={estilos.chips}>
-          {CATEGORIAS.map((c) => (
-            <Tocavel
-              key={c.valor}
-              accessibilityRole="radio"
-              accessibilityState={{ selected: categoria === c.valor }}
-              onPress={() => setCategoria(c.valor)}
-              style={[estilos.chip, categoria === c.valor && { backgroundColor: c.cor, borderColor: c.cor }]}
-            >
-              <Text style={estilos.chipTexto}>{c.rotulo}</Text>
-            </Tocavel>
-          ))}
-        </View>
+        rotulo="Nome"
 
-        <View style={estilos.valor}>
-          <Text style={estilos.rotulo}>Valor de cada vez</Text>
-          <TextInput
+        placeholder="Ex.: plano de saúde" value={descricao} onChangeText={setDescricao} maxLength={80} />
+
+
+
+        <Campo rotulo="Valor de cada vez"
             value={centavos ? reais(centavos) : ''}
             onChangeText={(t) => setCentavos(centavosDe(t))}
             placeholder="R$ 0,00"
-            placeholderTextColor={colors.textMuted}
             keyboardType="number-pad"
-            accessibilityLabel="Valor de cada vez"
-            style={estilos.valorTexto}
-          />
-        </View>
+        />
+        <Pilulas rotulo="Categoria" opcoes={CATEGORIAS.map((c) => ({ valor: c.valor, texto: c.rotulo }))} valor={categoria} onMudar={setCategoria} />
 
         <View style={estilos.bloco}>
-          <Text style={estilos.rotulo}>Repete</Text>
+          <RotuloCampo texto="Repete" />
           <View style={estilos.chips}>
             {INTERVALOS.map((i) => (
               <Tocavel
@@ -154,7 +142,7 @@ export default function TelaRecorrente() {
         <Campo rotulo="Próximo vencimento" mascara="data" placeholder="DD/MM/AAAA" value={proxima} onChangeText={setProxima} maxLength={10} />
 
         <View style={estilos.bloco}>
-          <Text style={estilos.rotulo}>Pet</Text>
+          <RotuloCampo texto="Pet" />
           <View style={estilos.chips}>
             {pets.length > 1 ? (
               <Tocavel accessibilityRole="radio" accessibilityState={{ selected: petId === null }} onPress={() => setPetId(null)} style={[estilos.chipClaro, petId === null && estilos.chipAtivo]}>
@@ -169,8 +157,7 @@ export default function TelaRecorrente() {
           </View>
         </View>
 
-        <Text style={estilos.nota}>Só registro: o PetLive não paga nem cobra. Você lança cada despesa quando ela acontecer.</Text>
-
+        <Aviso tom="azul" icone="recibo" titulo="Só registro" sub="O PetLive não paga nem cobra. Você lança cada despesa quando ela acontecer." />
         {original ? (
           <Tocavel accessibilityRole="button" onPress={apagar} style={estilos.apagar}>
             <Text style={estilos.apagarTexto}>Apagar recorrente</Text>
@@ -191,16 +178,11 @@ const estilos = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   conteudo: { paddingHorizontal: 20, paddingBottom: 24, gap: 12 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { paddingVertical: 9, paddingHorizontal: 16, borderRadius: 999, borderWidth: 1.5, borderColor: '#E1E6EE', backgroundColor: colors.white },
-  chipClaro: { paddingVertical: 8, paddingHorizontal: 14, borderRadius: 999, backgroundColor: colors.white },
-  chipAtivo: { backgroundColor: colors.black },
-  chipTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.black },
-  chipTextoAtivo: { color: colors.white },
-  valor: { backgroundColor: colors.surface, borderRadius: 24, paddingVertical: 14, paddingHorizontal: 20 },
-  rotulo: { fontFamily: fontFamily.semiBold, fontSize: 13, color: '#566070' },
-  valorTexto: { fontFamily: fontFamily.bold, fontSize: 40, letterSpacing: -1, color: colors.black, paddingVertical: 2 },
-  bloco: { backgroundColor: colors.surface, borderRadius: 24, paddingVertical: 12, paddingHorizontal: 16, gap: 8 },
-  nota: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: '#566070' },
+  chipClaro: PILULA.base,
+  chipAtivo: PILULA.ativa,
+  chipTexto: PILULA.texto,
+  chipTextoAtivo: PILULA.textoAtivo,
+  bloco: { gap: 8 },
   apagar: { alignSelf: 'flex-start', paddingVertical: 8 },
   apagarTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: '#B3173A' },
   rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28 },

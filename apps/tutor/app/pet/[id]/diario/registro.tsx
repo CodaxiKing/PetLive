@@ -1,3 +1,7 @@
+import { shadow } from '../../../../src/theme/tokens'
+import { CaixaFoto } from '../../../../src/components/CaixaFoto'
+import { PILULA, Aviso } from '../../../../src/components/Design'
+import { Campo } from '../../../../src/components/Campo'
 import { useEffect, useState } from 'react'
 import {
   ActivityIndicator,
@@ -282,27 +286,23 @@ export default function TelaRegistroDiario() {
                 ))}
               </View>
               {indicador.chave === 'sono' ? (
-                <TextInput
+                <Campo
+                  rotulo="Horas de sono"
+                  placeholder="Opcional, ex.: 12"
                   value={sonoHoras}
                   onChangeText={setSonoHoras}
-                  placeholder="Horas de sono (opcional), ex.: 12"
-                  placeholderTextColor={colors.textMuted}
-                  accessibilityLabel="Horas de sono"
                   keyboardType="decimal-pad"
                   maxLength={4}
-                  style={estilos.campo}
                 />
               ) : null}
               {indicador.chave === 'fezes' ? (
-                <TextInput
+                <Campo
+                  rotulo="Quantas vezes fez cocô"
+                  placeholder="Opcional"
                   value={fezesVezes}
                   onChangeText={setFezesVezes}
-                  placeholder="Quantas vezes fez cocô (opcional)"
-                  placeholderTextColor={colors.textMuted}
-                  accessibilityLabel="Quantas vezes fez cocô"
                   keyboardType="number-pad"
                   maxLength={2}
-                  style={estilos.campo}
                 />
               ) : null}
             </View>
@@ -347,8 +347,10 @@ export default function TelaRegistroDiario() {
               <Text style={estilos.cardAjuda}>Ajuda a achar o que piora crises</Text>
             </View>
             <View style={estilos.linhaSintoma}>
-              <TextInput value={temperatura} onChangeText={setTemperatura} placeholder="Temperatura °C" placeholderTextColor={colors.textMuted} accessibilityLabel="Temperatura em graus" keyboardType="numbers-and-punctuation" maxLength={5} style={[estilos.campo, estilos.flex]} />
-              <TextInput value={umidade} onChangeText={setUmidade} placeholder="Umidade %" placeholderTextColor={colors.textMuted} accessibilityLabel="Umidade em porcentagem" keyboardType="number-pad" maxLength={3} style={[estilos.campo, estilos.flex]} />
+              <View style={estilos.flex}><Campo
+              rotulo="Temperatura °C"
+              placeholder="Ex.: 28" value={temperatura} onChangeText={setTemperatura} keyboardType="numbers-and-punctuation" maxLength={5} /></View>
+              <View style={estilos.flex}><Campo rotulo="Umidade %" placeholder="Ex.: 60" value={umidade} onChangeText={setUmidade} keyboardType="number-pad" maxLength={3} /></View>
             </View>
             <View style={estilos.pilulas}>
               {DESENCADEADORES.map((d) => (
@@ -362,15 +364,13 @@ export default function TelaRegistroDiario() {
             </View>
           </View>
 
-          <TextInput
+          <Campo
+            rotulo="Anotação"
+            placeholder="Opcional: o que aconteceu, o que comeu, onde esteve"
             value={dados.observacao ?? ''}
             onChangeText={(observacao) => mudar({ observacao })}
-            placeholder="Anotação (opcional): o que aconteceu, o que comeu, onde esteve"
-            placeholderTextColor={colors.textMuted}
-            accessibilityLabel="Anotação do dia"
             multiline
             maxLength={LIMITE_OBSERVACAO}
-            style={estilos.observacao}
           />
 
           {temFoto ? (
@@ -392,13 +392,10 @@ export default function TelaRegistroDiario() {
               </View>
             </View>
           ) : (
-            <Tocavel accessibilityRole="button" onPress={pedirFoto} style={estilos.adicionarFoto}>
-              <Icone nome="camera" size={20} />
-              <Text style={estilos.adicionarFotoTexto}>Adicionar foto</Text>
-            </Tocavel>
+            <CaixaFoto titulo="Adicionar foto" onPress={pedirFoto} />
           )}
 
-          <Text style={estilos.aviso}>{AVISO_DIARIO}</Text>
+          <Aviso tom="azul" icone="estetoscopio" titulo={AVISO_DIARIO} />
 
           {existente && !somenteLeitura ? (
             <Pressable accessibilityRole="button" hitSlop={8} onPress={confirmarApagar} style={estilos.apagar}>
@@ -422,15 +419,15 @@ const estilos = StyleSheet.create({
   centro: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   conteudo: { paddingHorizontal: 20, paddingBottom: 24, gap: 10 },
   intro: { fontFamily: fontFamily.medium, fontSize: 14, color: colors.textMuted, marginBottom: 2 },
-  card: { backgroundColor: colors.surface, borderRadius: 24, paddingVertical: 14, paddingHorizontal: 18, gap: 10 },
+  card: { backgroundColor: colors.surface, borderRadius: 24, padding: 16, gap: 12, ...shadow.card },
   cardTopo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
-  cardRotulo: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.black },
-  cardAjuda: { flexShrink: 1, fontFamily: fontFamily.regular, fontSize: 13, color: colors.textMuted },
+  cardRotulo: { fontFamily: fontFamily.bold, fontSize: 16, lineHeight: 22, color: colors.black },
+  cardAjuda: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: colors.textMuted },
   pilulas: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  pilula: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, borderRadius: 22, backgroundColor: colors.disabled },
-  pilulaMarcada: { backgroundColor: colors.black },
-  pilulaTexto: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.black },
-  pilulaTextoMarcado: { color: colors.white },
+  pilula: PILULA.base,
+  pilulaMarcada: PILULA.ativa,
+  pilulaTexto: PILULA.texto,
+  pilulaTextoMarcado: PILULA.textoAtivo,
   campo: { height: 48, borderRadius: 18, paddingHorizontal: 16, backgroundColor: colors.background, fontFamily: fontFamily.medium, fontSize: 14, color: colors.black },
   limpar: { fontFamily: fontFamily.semiBold, fontSize: 13, color: colors.primaryDeep },
   trilho: { height: 16, borderRadius: 8, backgroundColor: '#E1E6EE', overflow: 'hidden', justifyContent: 'center' },
@@ -438,16 +435,12 @@ const estilos = StyleSheet.create({
   pontas: { flexDirection: 'row', justifyContent: 'space-between' },
   linhaSintoma: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   adicionar: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.black, alignItems: 'center', justifyContent: 'center' },
-  observacao: { backgroundColor: colors.surface, borderRadius: 22, padding: 16, minHeight: 90, textAlignVertical: 'top', fontFamily: fontFamily.medium, fontSize: 14, color: colors.black },
   foto: { backgroundColor: colors.surface, borderRadius: 24, padding: 12, gap: 10 },
   fotoImagem: { width: '100%', height: 200, borderRadius: 16, backgroundColor: colors.disabled },
   fotoEspera: { alignItems: 'center', justifyContent: 'center' },
   fotoAcoes: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 6 },
   fotoAcao: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.primaryDeep },
   fotoRemover: { color: colors.danger },
-  adicionarFoto: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, height: 54, borderRadius: 27, backgroundColor: colors.surface },
-  adicionarFotoTexto: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },
-  aviso: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted, marginTop: 4 },
   apagar: { alignSelf: 'center', paddingVertical: 10 },
   apagarTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.danger },
   rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28, gap: 8 },

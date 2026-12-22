@@ -3,7 +3,7 @@ import { Keyboard, Pressable, StyleSheet, Text, useWindowDimensions, View } from
 import { useIsFocused } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ArrowLeft } from 'phosphor-react-native/src/icons/ArrowLeft';
+import { CaretLeft } from 'phosphor-react-native/src/icons/CaretLeft';
 import { voltarOuInicio } from '../lib/voltar';
 import { colors } from '../theme/colors';
 import { fontFamily } from '../theme/typography';
@@ -87,7 +87,7 @@ export function HeroiOnda({
       onPress={onVoltar}
       style={({ pressed }) => [estilos.voltar, pressed && { opacity: 0.6 }]}
     >
-      <ArrowLeft size={22} color={colors.black} />
+      <CaretLeft size={22} color={colors.black} weight="bold" />
     </Pressable>
   );
 
@@ -131,7 +131,7 @@ export function HeroiOnda({
           (figura ??
           (icone ? (
             <View style={[estilos.disco, { backgroundColor: cores.disco }]} aria-hidden>
-              <Icone nome={icone} size={42} cor={cores.icone} />
+              <Icone nome={icone} size={42} cor={cores.icone} espessura={2.4} />
             </View>
           ) : null))
         )}

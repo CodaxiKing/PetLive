@@ -1,10 +1,11 @@
+import { shadow } from '../../../src/theme/tokens'
 import { useCallback, useEffect, useState } from 'react'
 import { ActivityIndicator, Alert, Linking, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { Tocavel } from '../../../src/components/Animacoes'
 import { BotaoPrimario } from '../../../src/components/BotaoPrimario'
 import { HeroiOnda } from '../../../src/components/HeroiOnda'
-import { Linha, Lista } from '../../../src/components/Design'
+import { Linha, Lista, Aviso, Marca } from '../../../src/components/Design'
 import { reais } from '../../../src/despesas/despesas'
 import { mensagemDeErro } from '../../../src/lib/cacheOffline'
 import { avaliacaoDoPedido } from '../../../src/loja/avaliacoes'
@@ -142,19 +143,15 @@ export default function AcompanharPedido() {
         ) : null}
 
         {fora ? (
-          <View style={estilos.aviso}>
-            <Text style={estilos.avisoTitulo}>{TEXTO_STATUS[s.status]}</Text>
-            {s.motivo ? <Text style={estilos.avisoTexto}>{s.motivo}</Text> : null}
-          </View>
+          <Aviso titulo={TEXTO_STATUS[s.status]} sub={s.motivo ?? undefined} />
         ) : (
           <View style={estilos.cartao}>
-            <Text style={estilos.secao}>Status</Text>
+            <Text style={estilos.secao}>Acompanhe</Text>
             {passos(s).map((p, i) => {
               const em = feitos.get(p)
               return (
-                <View key={p} style={estilos.passo}>
-                  <View style={[estilos.bolinha, em ? estilos.bolinhaFeita : null]} />
-                  {i < passos(s).length - 1 ? <View style={[estilos.traco, em ? estilos.tracoFeito : null]} /> : null}
+                <View key={p} style={estilos.passo} accessible accessibilityLabel={`${p === 'enviada' ? 'Solicitação enviada' : TEXTO_STATUS[p]}${em ? `, ${quando(em)}` : ', ainda não'}`}>
+                  {em ? <Marca marcado /> : <View style={estilos.bolinha}><Text style={estilos.bolinhaTexto}>{i + 1}</Text></View>}
                   <View style={estilos.flex}>
                     <Text style={[estilos.passoTexto, !em && estilos.passoPendente]}>{p === 'enviada' ? 'Solicitação enviada' : TEXTO_STATUS[p]}</Text>
                     {em ? <Text style={estilos.sub}>{quando(em)}</Text> : p === 'confirmada' && s.status === 'enviada' && s.expira_em ? <Text style={estilos.sub}>A loja responde até {quando(s.expira_em)}</Text> : null}
@@ -194,7 +191,7 @@ export default function AcompanharPedido() {
               onPress={() => router.push(`/pedidos/${s.id}/passeio`)}
             />
           ) : null}
-          <Linha titulo="Falar com a loja" sub="Conversa sobre esta solicitação" icone="pessoas" tom="azul" onPress={() => router.push(`/pedidos/${s.id}/conversa`)} />
+          <Linha titulo="Falar com a loja" sub="Conversa sobre esta solicitação" icone="balao" tom="azul" onPress={() => router.push(`/pedidos/${s.id}/conversa`)} />
           {s.loja.phone ? (
             <Linha titulo="Ligar para a loja" icone="telefone" tom="neutro" onPress={() => ligarPara(s.loja.phone as string).catch(() => undefined)} />
           ) : null}
@@ -235,21 +232,16 @@ const estilos = StyleSheet.create({
   codigo: { backgroundColor: colors.successSurface, borderRadius: 22, padding: 16, alignItems: 'center', gap: 2 },
   codigoRotulo: { fontFamily: fontFamily.bold, fontSize: 13, color: colors.successText },
   codigoValor: { fontFamily: fontFamily.extraBold, fontSize: 36, letterSpacing: 8, color: colors.black },
-  aviso: { backgroundColor: colors.surface, borderRadius: 24, padding: 16, gap: 4 },
-  avisoTitulo: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.black },
-  avisoTexto: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: colors.textMuted },
-  cartao: { backgroundColor: colors.surface, borderRadius: 24, padding: 16, gap: 8 },
-  secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black, marginTop: 8 },
-  passo: { flexDirection: 'row', gap: 12, minHeight: 44 },
-  bolinha: { width: 16, height: 16, borderRadius: 8, borderWidth: 2, borderColor: colors.borderStrong, backgroundColor: colors.surface, marginTop: 2 },
-  bolinhaFeita: { backgroundColor: colors.primaryDeep, borderColor: colors.primaryDeep },
-  traco: { position: 'absolute', left: 7, top: 20, bottom: -4, width: 2, backgroundColor: colors.border },
-  tracoFeito: { backgroundColor: colors.primaryDeep },
-  passoTexto: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.black },
+  cartao: { backgroundColor: colors.surface, borderRadius: 24, padding: 16, gap: 8, ...shadow.card },
+  secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black },
+  passo: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48 },
+  bolinha: { width: 24, height: 24, borderRadius: 12, backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center' },
+  bolinhaTexto: { fontFamily: fontFamily.bold, fontSize: 13, color: colors.textMuted },
+  passoTexto: { fontFamily: fontFamily.bold, fontSize: 16, lineHeight: 22, color: colors.black },
   passoPendente: { color: colors.textMuted },
   linha: { flexDirection: 'row', gap: 8 },
-  sub: { fontFamily: fontFamily.regular, fontSize: 13, color: colors.textMuted },
-  total: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },
+  sub: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: colors.textMuted },
+  total: { fontFamily: fontFamily.extraBold, fontSize: 18, color: colors.black },
   recado: { fontFamily: fontFamily.regular, fontSize: 14, color: colors.black },
   celula: { flex: 1, minWidth: 0 },
   acao: { height: 44, borderRadius: 22, backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center' },
@@ -257,12 +249,12 @@ const estilos = StyleSheet.create({
   rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28, gap: 10 },
   desistir: { alignSelf: 'center', paddingVertical: 4 },
   desistirTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.textMuted, textDecorationLine: 'underline' },
-  ticket: { backgroundColor: colors.surface, borderRadius: 24, padding: 16, gap: 4 },
+  ticket: { backgroundColor: colors.surface, borderRadius: 24, padding: 16, gap: 4, ...shadow.card },
   ticketServico: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.primaryDeep },
   ticketData: { fontFamily: fontFamily.medium, fontSize: 22, color: colors.black, textTransform: 'capitalize' },
   ticketHora: { fontFamily: fontFamily.bold, fontSize: 18, color: colors.black },
   ticketAcoes: { flexDirection: 'row', gap: 10, marginTop: 8 },
-  entrega: { backgroundColor: colors.surface, borderRadius: 24, padding: 16, gap: 4 },
+  entrega: { backgroundColor: colors.surface, borderRadius: 24, padding: 16, gap: 4, ...shadow.card },
   entregaStatus: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.primaryDeep },
   entregaPrazo: { fontFamily: fontFamily.medium, fontSize: 22, color: colors.black },
   link: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.primaryDeep, marginTop: 4 },

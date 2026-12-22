@@ -1,3 +1,4 @@
+import { PILULA, Aviso, Linha, Lista, RotuloCampo, SecaoRotulo } from '../../../../src/components/Design'
 import { useCallback, useState } from 'react'
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { useFocusEffect, useLocalSearchParams } from 'expo-router'
@@ -91,27 +92,29 @@ export default function TelaRestricoes() {
           {lista ? (
             <>
               {lista.length === 0 ? <Text style={estilos.sub}>Nenhuma restrição cadastrada.</Text> : null}
-              {lista.map((r) => (
-                <View key={r.id} style={estilos.item}>
-                  <View style={estilos.flex}>
-                    <Text style={estilos.itemTitulo}>{r.alimento}</Text>
-                    <Text style={estilos.sub}>
-                      {rotuloMotivo(r.motivo)}
-                      {r.observacao ? ` · ${r.observacao}` : ''}
-                    </Text>
-                  </View>
-                  {somenteLeitura ? null : (
-                    <Pressable accessibilityRole="button" accessibilityLabel={`Tirar ${r.alimento} das restrições`} hitSlop={10} onPress={() => apagar(r)} style={estilos.tirar}>
-                      <Text style={estilos.tirarTexto}>Tirar</Text>
-                    </Pressable>
-                  )}
-                </View>
-              ))}
-
+              {lista.length ? (
+                <Lista>
+                  {lista.map((r) => (
+                    <Linha
+                      key={r.id}
+                      icone="proibido"
+                      tom="saude"
+                      titulo={r.alimento}
+                      sub={`${rotuloMotivo(r.motivo)}${r.observacao ? ` · ${r.observacao}` : ''}`}
+                      direita={somenteLeitura ? undefined : (
+                        <Pressable accessibilityRole="button" accessibilityLabel={`Tirar ${r.alimento} das restrições`} onPress={() => apagar(r)} style={estilos.tirar}>
+                          <Text style={estilos.tirarTexto}>Tirar</Text>
+                        </Pressable>
+                      )}
+                    />
+                  ))}
+                </Lista>
+              ) : null}
               {somenteLeitura ? null : (
                 <>
-                  <Text style={estilos.secao}>Adicionar</Text>
-                  <Campo rotulo="Alimento ou ingrediente" variante="amarelo" placeholder="Ex.: frango" value={alimento} onChangeText={setAlimento} maxLength={80} />
+                  <SecaoRotulo texto="Adicionar" />
+                  <Campo rotulo="Alimento ou ingrediente" placeholder="Ex.: frango" value={alimento} onChangeText={setAlimento} maxLength={80} />
+                  <RotuloCampo texto="Motivo" />
                   <View style={estilos.pills} accessibilityRole="radiogroup" accessibilityLabel="Motivo">
                     {MOTIVOS_RESTRICAO.map((m) => (
                       <Pressable key={m.valor} accessibilityRole="radio" accessibilityState={{ checked: motivo === m.valor }} onPress={() => setMotivo(m.valor)} style={[estilos.pill, motivo === m.valor && estilos.pillAtiva]}>
@@ -123,9 +126,7 @@ export default function TelaRestricoes() {
                   <BotaoPrimario titulo="Adicionar restrição" carregando={salvando} onPress={adicionar} />
                 </>
               )}
-              <Text style={estilos.aviso}>
-                Esta lista aparece para quem divide a guarda e no link do cuidador temporário. Ela guarda o que você e o veterinário já sabem; o PetLive não avalia se um alimento é seguro.
-              </Text>
+              <Aviso tom="azul" titulo="Quem cuida também vê" sub="Esta lista aparece para quem divide a guarda e no link do cuidador temporário. O PetLive não avalia se um alimento é seguro." />
             </>
           ) : null}
         </View>
@@ -136,21 +137,16 @@ export default function TelaRestricoes() {
 
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
-  flex: { flex: 1, minWidth: 0 },
   conteudo: { paddingBottom: 48 },
   centro: { paddingVertical: 48 },
   corpo: { paddingHorizontal: 20, gap: 12 },
   erro: { fontFamily: fontFamily.medium, fontSize: 14, color: colors.danger, textAlign: 'center', paddingVertical: 40 },
-  secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black, marginTop: 8 },
   sub: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted },
-  item: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.warningSurface, borderRadius: 20, paddingVertical: 12, paddingHorizontal: 16 },
-  itemTitulo: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },
-  tirar: { minHeight: 44, justifyContent: 'center' },
+  tirar: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 4 },
   tirarTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.danger },
   pills: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  pill: { minHeight: 44, justifyContent: 'center', borderRadius: 999, borderWidth: 1.5, borderColor: colors.border, paddingHorizontal: 16, backgroundColor: colors.white },
-  pillAtiva: { backgroundColor: colors.black, borderColor: colors.black },
-  pillTexto: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.black },
-  pillTextoAtivo: { color: colors.white },
-  aviso: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted, marginTop: 4 },
+  pill: PILULA.base,
+  pillAtiva: PILULA.ativa,
+  pillTexto: PILULA.texto,
+  pillTextoAtivo: PILULA.textoAtivo,
 })

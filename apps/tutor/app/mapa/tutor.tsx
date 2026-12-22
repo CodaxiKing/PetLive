@@ -1,3 +1,4 @@
+import { HeroiOnda } from '../../src/components/HeroiOnda';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import * as Location from 'expo-location';
@@ -87,6 +88,8 @@ export default function MapaTutor() {
 
   return (
     <View style={estilos.tela}>
+      <HeroiOnda icone="local" subtitulo="Mapa" titulo="Onde você está" />
+      <View style={estilos.mapa}>
       <MapView
         ref={mapa}
         provider={PROVIDER_GOOGLE}
@@ -113,6 +116,7 @@ export default function MapaTutor() {
           </Marker>
         )}
       </MapView>
+      </View>
 
       {carregando && (
         <View style={estilos.overlayCentro}>
@@ -158,6 +162,7 @@ const estilos = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.background,
   },
+  mapa: { flex: 1, margin: 20, marginTop: 4, borderRadius: 24, overflow: 'hidden', backgroundColor: colors.primarySurface },
   overlayCentro: {
     position: 'absolute',
     top: 0,

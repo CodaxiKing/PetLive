@@ -1,3 +1,4 @@
+import { shadow } from '../../src/theme/tokens';
 import { ReactNode, useCallback, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
@@ -52,7 +53,7 @@ function Consulta({ tutorId }: { tutorId: string }) {
       </> : !dados ? <ActivityIndicator accessibilityLabel="Consultando assinatura" /> : <>
         <View style={s.plano}>
           <View style={s.planoTopo}>
-            <View style={s.coroa}><CrownSimple size={22} color="#F2C14E" weight="fill" /></View>
+            <View style={s.coroa}><CrownSimple size={22} color={colors.premiumText} weight="fill" /></View>
             <Text style={[s.selo, premium ? s.seloAtivo : s.seloGratis]}>{resumo ? resumo.status : premium ? 'Liberado' : 'Grátis'}</Text>
           </View>
           <Text style={s.planoTitulo}>{contrato ? `Premium ${contrato.ciclo}` : premium ? 'Premium' : 'Plano Grátis'}</Text>
@@ -113,16 +114,16 @@ function Linha({ icone, titulo, texto, onPress, ultima }: { icone: ReactNode; ti
 const s = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background }, rolagem: { paddingBottom: 40 },
   corpo: { paddingHorizontal: 20, gap: 14 },
-  // Versão 2: cartão escuro do plano com a coroa e o selo de estado.
-  plano: { backgroundColor: colors.black, borderRadius: 28, padding: 22, gap: 6 },
+  // Cartão lilás do plano com a coroa e o selo de estado.
+  plano: { backgroundColor: colors.premiumSurface, borderRadius: 24, padding: 20, gap: 6 },
   planoTopo: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 },
-  coroa: { width: 44, height: 44, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' },
+  coroa: { width: 44, height: 44, borderRadius: 14, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
   selo: { fontFamily: fontFamily.bold, fontSize: 13, borderRadius: 999, overflow: 'hidden', paddingHorizontal: 12, paddingVertical: 5 },
   seloAtivo: { color: colors.successText, backgroundColor: colors.successSurface },
-  seloGratis: { color: colors.white, backgroundColor: 'rgba(255,255,255,0.14)' },
-  planoTitulo: { fontFamily: fontFamily.bold, fontSize: 24, letterSpacing: -0.6, color: colors.white },
-  planoTexto: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: 'rgba(255,255,255,0.75)' },
-  lista: { backgroundColor: colors.surface, borderRadius: 22 },
+  seloGratis: { color: colors.premiumText, backgroundColor: colors.white },
+  planoTitulo: { fontFamily: fontFamily.bold, fontSize: 24, letterSpacing: -0.6, color: colors.black },
+  planoTexto: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: colors.premiumText },
+  lista: { backgroundColor: colors.surface, borderRadius: 24, ...shadow.card },
   linha: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingVertical: 14 },
   divisor: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   icone: { width: 42, height: 42, borderRadius: 14, backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center' },

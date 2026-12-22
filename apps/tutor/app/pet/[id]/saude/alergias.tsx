@@ -1,3 +1,4 @@
+import { PILULA, Aviso, Etiqueta, Linha, Lista, RotuloCampo, SecaoRotulo } from '../../../../src/components/Design'
 import { useCallback, useState } from 'react'
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
@@ -126,33 +127,34 @@ export default function TelaAlergias() {
           {perfil ? (
             <>
               {vazio ? <Text style={estilos.sub}>Nenhuma alergia cadastrada.</Text> : null}
-              {ordenarAlergias(perfil.alergias).map((a) => (
-                <View key={a.id} style={[estilos.item, a.gravidade === 'grave' && estilos.grave]}>
-                  <View style={estilos.flex}>
-                    <Text style={estilos.itemTitulo}>{a.nome}</Text>
-                    <Text style={estilos.itemSub}>{detalheAlergia(a)}</Text>
-                    {a.reacao ? <Text style={estilos.itemSub}>Reação: {a.reacao}</Text> : null}
-                  </View>
-                  {somenteLeitura ? null : (
-                    <View style={estilos.acoes}>
-                      <Pressable accessibilityRole="button" accessibilityLabel={`Editar ${a.nome}`} onPress={() => editar(a)} style={estilos.acao}>
-                        <Text style={estilos.acaoTexto}>Editar</Text>
-                      </Pressable>
-                      <Pressable accessibilityRole="button" accessibilityLabel={`Tirar ${a.nome}`} onPress={() => apagar(a)} style={estilos.acao}>
-                        <Text style={[estilos.acaoTexto, estilos.perigo]}>Tirar</Text>
-                      </Pressable>
+              {!vazio ? (
+                <Lista>
+                  {ordenarAlergias(perfil.alergias).map((a) => (
+                    <View key={a.id} style={estilos.item}>
+                      <View style={estilos.flex}>
+                        <View style={estilos.nomeLinha}>
+                          <Text style={estilos.itemTitulo}>{a.nome}</Text>
+                          {a.gravidade === 'grave' ? <Etiqueta texto="Grave" tom="perigo" /> : null}
+                        </View>
+                        <Text style={estilos.itemSub}>{detalheAlergia(a)}</Text>
+                        {a.reacao ? <Text style={estilos.itemSub}>Reação: {a.reacao}</Text> : null}
+                        {somenteLeitura ? null : (
+                          <View style={estilos.acoes}>
+                            <Pressable accessibilityRole="button" accessibilityLabel={`Editar ${a.nome}`} onPress={() => editar(a)} style={estilos.acao}>
+                              <Text style={estilos.acaoTexto}>Editar</Text>
+                            </Pressable>
+                            <Pressable accessibilityRole="button" accessibilityLabel={`Tirar ${a.nome}`} onPress={() => apagar(a)} style={estilos.acao}>
+                              <Text style={[estilos.acaoTexto, estilos.perigo]}>Tirar</Text>
+                            </Pressable>
+                          </View>
+                        )}
+                      </View>
                     </View>
-                  )}
-                </View>
-              ))}
-
-              {restricoes.length > 0 ? (
-                <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/pet/[id]/alimentacao/restricoes', params: { id } })} style={estilos.item}>
-                  <View style={estilos.flex}>
-                    <Text style={estilos.itemTitulo}>{restricoes.map((r) => r.alimento).join(', ')}</Text>
-                    <Text style={estilos.itemSub}>Marcado como alergia em Restrições alimentares. Já entra na ficha; toque para abrir.</Text>
-                  </View>
-                </Pressable>
+                  ))}
+                  {restricoes.length > 0 ? (
+                    <Linha icone="proibido" tom="saude" titulo={restricoes.map((r) => r.alimento).join(', ')} sub="Marcado em Restrições alimentares. Já entra na ficha." onPress={() => router.push({ pathname: '/pet/[id]/alimentacao/restricoes', params: { id } })} />
+                  ) : null}
+                </Lista>
               ) : null}
               {pet?.alergias?.trim() ? (
                 <View style={estilos.livre}>
@@ -166,9 +168,9 @@ export default function TelaAlergias() {
                 <Text style={estilos.sub}>{motivoSomenteLeitura(limites?.dados, id)}</Text>
               ) : (
                 <>
-                  <Text style={estilos.secao}>{editando ? 'Corrigir alergia' : 'Adicionar'}</Text>
-                  <Campo rotulo="Tem alergia a" variante="rosa" placeholder="Ex.: frango, dipirona, abelha" value={form.nome} onChangeText={(nome) => alterar({ nome })} maxLength={LIMITE_NOME_ALERGIA} />
-                  <Text style={estilos.rotulo}>Tipo</Text>
+                  <SecaoRotulo texto={editando ? 'Corrigir alergia' : 'Adicionar'} />
+                  <Campo rotulo="Tem alergia a" placeholder="Ex.: frango, dipirona, abelha" value={form.nome} onChangeText={(nome) => alterar({ nome })} maxLength={LIMITE_NOME_ALERGIA} />
+                  <RotuloCampo texto="Tipo" />
                   <View style={estilos.pills} accessibilityRole="radiogroup" accessibilityLabel="Tipo">
                     {TIPOS_ALERGIA.map((t) => (
                       <Pressable key={t.valor} accessibilityRole="radio" accessibilityState={{ checked: form.tipo === t.valor }} onPress={() => alterar({ tipo: t.valor })} style={[estilos.pill, form.tipo === t.valor && estilos.pillAtiva]}>
@@ -176,7 +178,7 @@ export default function TelaAlergias() {
                       </Pressable>
                     ))}
                   </View>
-                  <Text style={estilos.rotulo}>Como foi a reação (opcional)</Text>
+                  <RotuloCampo texto="Como foi a reação (opcional)" />
                   <View style={estilos.pills}>
                     {GRAVIDADES.map((g) => {
                       const ativa = form.gravidade === g.valor
@@ -188,13 +190,9 @@ export default function TelaAlergias() {
                     })}
                   </View>
                   <Campo rotulo="O que acontece (opcional)" placeholder="Ex.: inchaço no rosto e coceira" value={form.reacao} onChangeText={(reacao) => alterar({ reacao })} maxLength={LIMITE_REACAO} />
-                  <View style={estilos.confirmada}>
-                    <View style={estilos.flex}>
-                      <Text style={estilos.itemTitulo}>Confirmada pelo veterinário</Text>
-                      <Text style={estilos.sub}>Desligado, aparece como suspeita.</Text>
-                    </View>
-                    <Interruptor ligado={form.confirmada} rotulo="Confirmada pelo veterinário" onToggle={() => alterar({ confirmada: !form.confirmada })} />
-                  </View>
+                  <Lista>
+                    <Linha titulo="Confirmada pelo veterinário" sub="Desligado, aparece como suspeita" direita={<Interruptor ligado={form.confirmada} rotulo="Confirmada pelo veterinário" onToggle={() => alterar({ confirmada: !form.confirmada })} />} />
+                  </Lista>
                   <BotaoPrimario titulo={editando ? 'Salvar alergia' : 'Adicionar alergia'} carregando={salvando} onPress={salvar} />
                   {editando ? (
                     <Pressable accessibilityRole="button" onPress={limpar} style={estilos.cancelar}>
@@ -203,10 +201,7 @@ export default function TelaAlergias() {
                   ) : null}
                 </>
               )}
-              <Text style={estilos.aviso}>
-                Aparece na ficha de emergência e na carteirinha quando você inclui Alergias e condições. No QR da coleira e no link do cuidador, só se você liberar lá.
-              </Text>
-              <Text style={estilos.aviso}>{AVISO_ALERGIAS}</Text>
+              <Aviso tom="azul" titulo={AVISO_ALERGIAS} sub="Aparece na ficha de emergência e na carteirinha quando você inclui Alergias e condições. No QR da coleira e no link do cuidador, só se você liberar lá." />
             </>
           ) : null}
         </View>
@@ -222,25 +217,21 @@ const estilos = StyleSheet.create({
   centro: { paddingVertical: 48 },
   corpo: { paddingHorizontal: 20, gap: 12 },
   erro: { fontFamily: fontFamily.medium, fontSize: 14, color: colors.danger, textAlign: 'center', paddingVertical: 16 },
-  secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black, marginTop: 8 },
-  rotulo: { fontFamily: fontFamily.bold, fontSize: 13, color: colors.textMuted },
   sub: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted },
-  item: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.warningSurface, borderRadius: 20, paddingVertical: 12, paddingHorizontal: 16 },
-  grave: { backgroundColor: colors.healthSurface },
+  item: { flexDirection: 'row', paddingVertical: 12 },
+  nomeLinha: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   itemTitulo: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },
   itemSub: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.text },
-  acoes: { alignItems: 'flex-end' },
+  acoes: { flexDirection: 'row', gap: 20 },
   acao: { minHeight: 44, justifyContent: 'center' },
   acaoTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.primaryDeep },
   perigo: { color: colors.danger },
   livre: { backgroundColor: colors.surface, borderRadius: 24, padding: 16, gap: 4 },
   livreTitulo: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.black },
   pills: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  pill: { minHeight: 44, justifyContent: 'center', borderRadius: 999, borderWidth: 1.5, borderColor: colors.border, paddingHorizontal: 16, backgroundColor: colors.white },
-  pillAtiva: { backgroundColor: colors.black, borderColor: colors.black },
-  pillTexto: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.black },
-  pillTextoAtivo: { color: colors.white },
-  confirmada: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 24, paddingVertical: 12, paddingHorizontal: 16 },
+  pill: PILULA.base,
+  pillAtiva: PILULA.ativa,
+  pillTexto: PILULA.texto,
+  pillTextoAtivo: PILULA.textoAtivo,
   cancelar: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-  aviso: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted, marginTop: 4 },
 })

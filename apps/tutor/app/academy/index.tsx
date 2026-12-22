@@ -1,8 +1,10 @@
+import { PILULA } from '../../src/components/Design'
+import { Icone } from '../../src/components/Icone'
+import { Campo } from '../../src/components/Campo'
 import { useEffect, useMemo, useState } from 'react'
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { router, useLocalSearchParams } from 'expo-router'
 import { BookmarkSimple } from 'phosphor-react-native/src/icons/BookmarkSimple'
-import { MagnifyingGlass } from 'phosphor-react-native/src/icons/MagnifyingGlass'
 import { HeroiOnda } from '../../src/components/HeroiOnda'
 import { condicoesAtivas, useArtigos, useSalvos } from '../../src/academy/dados'
 import { AVISO_ACADEMY, CATEGORIAS, artigosParaOPet, buscarArtigos, idadeEmMeses, rotuloCategoria, type Artigo, type Categoria } from '../../src/academy/regras'
@@ -71,19 +73,14 @@ export default function Academy() {
     <View style={estilos.tela}>
       <HeroiOnda icone="livro" titulo="PetLive Academy" subtitulo="Aprenda a cuidar melhor, sem internet também" />
       <ScrollView contentContainerStyle={estilos.conteudo} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-        <View style={estilos.busca}>
-          <MagnifyingGlass size={20} color={colors.black} />
-          <TextInput
+        <Campo
+            rotulo="Buscar" icone={<Icone nome="busca" size={22} />}
             value={busca}
             onChangeText={setBusca}
-            placeholder="Buscar: vacina, dentes, filhote..."
-            placeholderTextColor={colors.textMuted}
-            style={estilos.buscaCampo}
+            placeholder="Ex.: vacina, dentes, filhote..."
             autoCorrect={false}
             returnKeyType="search"
-            accessibilityLabel="Buscar artigos"
           />
-        </View>
 
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={estilos.chips}>
           {[{ valor: null, rotulo: 'Todos' } as const, ...CATEGORIAS, { valor: 'salvos', rotulo: 'Salvos' } as const].map((c) => (
@@ -118,13 +115,11 @@ export default function Academy() {
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   conteudo: { paddingHorizontal: 20, paddingBottom: 40, gap: 12 },
-  busca: { flexDirection: 'row', alignItems: 'center', gap: 10, height: 52, borderRadius: 26, paddingHorizontal: 18, backgroundColor: colors.surface },
-  buscaCampo: { flex: 1, fontFamily: fontFamily.medium, fontSize: 15, color: colors.black },
   chips: { gap: 8, paddingRight: 24 },
-  chip: { minHeight: 40, justifyContent: 'center', borderRadius: 999, paddingHorizontal: 14, backgroundColor: colors.white },
-  chipAtivo: { backgroundColor: colors.black, borderColor: colors.black },
-  chipTexto: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.black },
-  chipTextoAtivo: { color: colors.white },
+  chip: PILULA.base,
+  chipAtivo: PILULA.ativa,
+  chipTexto: PILULA.texto,
+  chipTextoAtivo: PILULA.textoAtivo,
   secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black, marginTop: 8 },
   cartao: { backgroundColor: colors.surface, borderRadius: 24, padding: 16, gap: 4 },
   cartaoTopo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },

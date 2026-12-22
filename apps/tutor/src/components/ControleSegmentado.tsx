@@ -1,8 +1,6 @@
-import { useEffect, useState } from 'react';
-import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
-import { colors } from '../theme/colors';
-import { fontFamily, typography } from '../theme/typography';
-import { useMovimentoReduzido } from './Animacoes';
+import { StyleSheet, Text, View } from 'react-native';
+import { Tocavel } from './Animacoes';
+import { PILULA } from './Design';
 
 type Props = {
   opcoes: string[];
@@ -10,64 +8,23 @@ type Props = {
   onSelecionar: (indice: number) => void;
 };
 
-const RESPIRO = 4;
-const VAO = 4;
-
-/**
- * Controle segmentado das telas de conta (Criar conta / Entrar):
- * pílula cinza com a opção ativa em preto, que desliza até a escolhida.
- */
+/** Troca de conteúdo da tela ("Criar conta / Entrar") nas pílulas do canvas. */
 export function ControleSegmentado({ opcoes, ativo, onSelecionar }: Props) {
-  const reduzido = useMovimentoReduzido();
-  const [largura, setLargura] = useState(0);
-  const posicao = useState(() => new Animated.Value(Math.max(ativo, 0)))[0];
-  const larguraOpcao = largura > 0 ? (largura - RESPIRO * 2 - VAO * (opcoes.length - 1)) / opcoes.length : 0;
-
-  useEffect(() => {
-    if (ativo < 0) return;
-    if (reduzido) {
-      posicao.setValue(ativo);
-      return;
-    }
-    const animacao = Animated.spring(posicao, { toValue: ativo, useNativeDriver: true, speed: 18, bounciness: 6 });
-    animacao.start();
-    return () => animacao.stop();
-  }, [ativo, reduzido, posicao]);
-
   return (
-    <View style={estilos.trilho} onLayout={(e) => setLargura(e.nativeEvent.layout.width)}>
-      {larguraOpcao > 0 && ativo >= 0 ? (
-        <Animated.View
-          pointerEvents="none"
-          style={[
-            estilos.pilula,
-            {
-              width: larguraOpcao,
-              transform: [
-                {
-                  translateX: posicao.interpolate({
-                    inputRange: [0, Math.max(opcoes.length - 1, 1)],
-                    outputRange: [0, (larguraOpcao + VAO) * Math.max(opcoes.length - 1, 1)],
-                  }),
-                },
-              ],
-            },
-          ]}
-        />
-      ) : null}
+    <View style={estilos.linha} accessibilityRole="tablist">
       {opcoes.map((opcao, indice) => {
         const selecionado = indice === ativo;
-
         return (
-          <Pressable
+          <Tocavel
             key={opcao}
             accessibilityRole="tab"
+            accessibilityLabel={opcao}
             accessibilityState={{ selected: selecionado }}
             onPress={() => onSelecionar(indice)}
-            style={[estilos.opcao, selecionado && larguraOpcao === 0 && estilos.opcaoAtiva]}
+            style={[PILULA.base, selecionado && PILULA.ativa]}
           >
-            <Text style={[estilos.texto, selecionado && estilos.textoAtivo]}>{opcao}</Text>
-          </Pressable>
+            <Text style={[PILULA.texto, selecionado && PILULA.textoAtivo]}>{opcao}</Text>
+          </Tocavel>
         );
       })}
     </View>
@@ -75,38 +32,5 @@ export function ControleSegmentado({ opcoes, ativo, onSelecionar }: Props) {
 }
 
 const estilos = StyleSheet.create({
-  trilho: {
-    flexDirection: 'row',
-    gap: VAO,
-    backgroundColor: colors.disabled,
-    borderRadius: 26,
-    padding: RESPIRO,
-  },
-  pilula: {
-    position: 'absolute',
-    left: RESPIRO,
-    top: RESPIRO,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: colors.black,
-  },
-  opcao: {
-    flex: 1,
-    height: 44,
-    borderRadius: 22,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  opcaoAtiva: {
-    backgroundColor: colors.black,
-  },
-  texto: {
-    ...typography.captionMedium,
-    fontFamily: fontFamily.semiBold,
-    fontSize: 14,
-    color: colors.textMuted,
-  },
-  textoAtivo: {
-    color: colors.white,
-  },
+  linha: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
 });

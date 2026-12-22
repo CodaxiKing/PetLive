@@ -1,5 +1,7 @@
+import { shadow } from '../../src/theme/tokens'
+import { Campo } from '../../src/components/Campo'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ActivityIndicator, Alert, Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
+import { ActivityIndicator, Alert, Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { router, useLocalSearchParams } from 'expo-router'
 import { Copy } from 'phosphor-react-native/src/icons/Copy'
 import { BotaoPrimario } from '../../src/components/BotaoPrimario'
@@ -129,16 +131,14 @@ export default function PagarComPix() {
         <ScrollView contentContainerStyle={s.conteudo} keyboardShouldPersistTaps="handled">
           <Text style={s.texto}>Para gerar o primeiro Pix, o banco pede o nome e o CPF de quem paga. O CPF vai só para o emissor da cobrança; o PetLive não guarda.</Text>
           <View style={s.formulario}>
-            <TextInput value={nome} onChangeText={setNome} placeholder="Nome completo" placeholderTextColor={colors.textMuted} autoComplete="name" style={s.campo} accessibilityLabel="Nome completo" />
-            <TextInput
+            <Campo
+            rotulo="Nome completo"
+            placeholder="Como está no banco" value={nome} onChangeText={setNome} autoComplete="name" />
+            <Campo rotulo="CPF" placeholder="000.000.000-00"
               value={cpf}
               onChangeText={(t) => setCpf(mascararCpf(t))}
-              placeholder="CPF"
-              placeholderTextColor={colors.textMuted}
               keyboardType="number-pad"
               maxLength={14}
-              style={[s.campo, s.campoDivisor]}
-              accessibilityLabel="CPF"
             />
           </View>
           {cpf.length === 14 && !cpfValido(cpf) ? <Text style={s.erro}>Confira o CPF.</Text> : null}
@@ -251,29 +251,27 @@ const s = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   centro: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 14 },
   conteudo: { paddingHorizontal: 20, paddingBottom: 24, gap: 16 },
-  cartao: { backgroundColor: colors.surface, borderRadius: 24, padding: 20, alignItems: 'center', gap: 4 },
-  prazo: { fontFamily: fontFamily.bold, fontSize: 13, color: '#8A6414', backgroundColor: '#FFF0C9', borderRadius: 999, overflow: 'hidden', paddingHorizontal: 12, paddingVertical: 5, marginBottom: 6 },
+  cartao: { backgroundColor: colors.surface, borderRadius: 24, padding: 20, alignItems: 'center', gap: 4, ...shadow.card },
+  prazo: { fontFamily: fontFamily.bold, fontSize: 14, lineHeight: 20, color: '#8A6414', backgroundColor: '#FFF0C9', borderRadius: 999, overflow: 'hidden', paddingHorizontal: 12, paddingVertical: 5, marginBottom: 6 },
   prazoVencido: { color: '#A3324F', backgroundColor: '#FDE0E6' },
   valor: { fontFamily: fontFamily.bold, fontSize: 32, letterSpacing: -1, color: colors.text },
   texto: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: colors.textMuted },
   textoCentro: { textAlign: 'center' },
   qr: { width: 220, height: 220, marginVertical: 12 },
-  copiaCola: { flexDirection: 'row', alignItems: 'center', gap: 10, alignSelf: 'stretch', backgroundColor: colors.background, borderRadius: 18, paddingLeft: 14, paddingRight: 6, height: 50 },
+  copiaCola: { flexDirection: 'row', alignItems: 'center', gap: 10, alignSelf: 'stretch', backgroundColor: colors.background, borderRadius: 18, paddingLeft: 14, paddingRight: 6, height: 56 },
   codigo: { flex: 1, fontFamily: fontFamily.medium, fontSize: 13, color: colors.text },
-  copiar: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.black, borderRadius: 16, paddingHorizontal: 14, height: 38 },
+  copiar: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.black, borderRadius: 16, paddingHorizontal: 14, height: 44 },
   copiarTexto: { fontFamily: fontFamily.bold, fontSize: 13, color: colors.white },
-  passos: { gap: 12, paddingHorizontal: 4 },
+  passos: { gap: 14, backgroundColor: colors.surface, borderRadius: 24, padding: 16, ...shadow.card },
   passo: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   numero: { width: 28, height: 28, borderRadius: 14, backgroundColor: colors.black, alignItems: 'center', justifyContent: 'center' },
   numeroTexto: { fontFamily: fontFamily.bold, fontSize: 13, color: colors.white },
-  passoTexto: { flex: 1, fontFamily: fontFamily.regular, fontSize: 15, lineHeight: 21, color: colors.text },
+  passoTexto: { flex: 1, fontFamily: fontFamily.bold, fontSize: 16, lineHeight: 22, color: colors.text },
   aguardando: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, backgroundColor: colors.primarySurface, borderRadius: 999, paddingVertical: 12 },
   aguardandoTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.primaryDeep },
   formulario: { backgroundColor: colors.surface, borderRadius: 22 },
-  campo: { height: 56, paddingHorizontal: 18, fontFamily: fontFamily.regular, fontSize: 16, color: colors.text },
-  campoDivisor: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
   erro: { fontFamily: fontFamily.medium, fontSize: 13, color: colors.danger, paddingHorizontal: 4 },
   rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28, gap: 10 },
-  desistir: { alignSelf: 'center', paddingVertical: 4 },
-  desistirTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.textMuted, textDecorationLine: 'underline' },
+  desistir: { alignSelf: 'center', minHeight: 44, justifyContent: 'center' },
+  desistirTexto: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.danger },
 })

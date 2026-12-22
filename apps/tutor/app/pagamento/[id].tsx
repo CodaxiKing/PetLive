@@ -1,7 +1,7 @@
+import { Aviso, Destaque, Linha, Lista } from '../../src/components/Design'
 import { useEffect, useState } from 'react'
 import { ActivityIndicator, ScrollView, Share, StyleSheet, Text, View } from 'react-native'
 import { router, useLocalSearchParams } from 'expo-router'
-import { CheckCircle } from 'phosphor-react-native/src/icons/CheckCircle'
 import { BotaoPrimario } from '../../src/components/BotaoPrimario'
 import { HeroiOnda } from '../../src/components/HeroiOnda'
 import { reais } from '../../src/despesas/despesas'
@@ -58,26 +58,13 @@ export default function Comprovante() {
 
   return (
     <View style={s.tela}>
-      <HeroiOnda icone="recibo" titulo={STATUS[pg.status]} />
+      <HeroiOnda icone={pago ? 'check' : 'recibo'} tema={pago ? 'ok' : 'azul'} titulo={STATUS[pg.status]} />
       <ScrollView contentContainerStyle={s.conteudo} showsVerticalScrollIndicator={false}>
-        <View style={s.topo}>
-          {pago ? (
-            <View style={s.selo}>
-              <CheckCircle size={40} color="#1F8A70" weight="fill" />
-            </View>
-          ) : null}
-          <Text style={s.valor}>{reais(pg.amount_cents)}</Text>
-        </View>
-        <View style={s.lista}>
-          {linhas.map(([rotulo, valor], i) => (
-            <View key={rotulo} style={[s.linha, i > 0 && s.divisor]}>
-              <Text style={s.rotulo}>{rotulo}</Text>
-              <Text style={s.valorLinha}>{valor}</Text>
-            </View>
-          ))}
-        </View>
-        <Text style={s.nota}>
-          {pg.status === 'estorno_pendente'
+        <Destaque rotulo={pago ? 'Pago com Pix' : 'Valor'} valor={reais(pg.amount_cents)} />
+        <Lista>
+          {linhas.map(([rotulo, valor]) => <Linha key={rotulo} titulo={valor} sub={rotulo} />)}
+        </Lista>
+        <Aviso tom={pago ? 'ok' : 'azul'} icone={pago ? 'check' : 'sino'} titulo={pg.status === 'estorno_pendente'
             ? 'O pedido não pôde ser atendido. O valor volta para a sua conta em até 3 dias úteis.'
             : pg.status === 'estornado'
               ? 'O valor já foi devolvido para a conta que pagou.'
@@ -85,8 +72,7 @@ export default function Comprovante() {
                 ? 'A loja foi avisada. Você recebe uma notificação quando estiver pronto.'
                 : pg.album_order_id
                   ? 'O álbum vai para a gráfica parceira. Você acompanha o pedido na tela do álbum.'
-                : 'Você recebe uma notificação a cada passo do pedido.'}
-        </Text>
+                : 'Você recebe uma notificação a cada passo do pedido.'} />
       </ScrollView>
       <View style={s.rodape}>
         <BotaoPrimario titulo="Comprovante" claro estilo={s.flex} onPress={compartilhar} />
@@ -101,15 +87,6 @@ const s = StyleSheet.create({
   centro: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
   flex: { flex: 1 },
   conteudo: { paddingHorizontal: 20, paddingBottom: 24, gap: 16 },
-  topo: { alignItems: 'center', gap: 8, paddingVertical: 8 },
-  selo: { width: 72, height: 72, borderRadius: 36, backgroundColor: '#DDF5EC', alignItems: 'center', justifyContent: 'center' },
-  valor: { fontFamily: fontFamily.bold, fontSize: 34, letterSpacing: -1, color: colors.text },
-  lista: { backgroundColor: colors.surface, borderRadius: 22 },
-  linha: { flexDirection: 'row', justifyContent: 'space-between', gap: 16, paddingHorizontal: 18, paddingVertical: 14 },
-  divisor: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
-  rotulo: { fontFamily: fontFamily.regular, fontSize: 14, color: colors.textMuted },
-  valorLinha: { flex: 1, textAlign: 'right', fontFamily: fontFamily.bold, fontSize: 14, color: colors.text },
   texto: { fontFamily: fontFamily.regular, fontSize: 14, color: colors.textMuted },
-  nota: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 19, color: colors.textMuted, paddingHorizontal: 4, textAlign: 'center' },
   rodape: { flexDirection: 'row', gap: 10, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28 },
 })

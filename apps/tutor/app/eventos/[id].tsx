@@ -1,3 +1,4 @@
+import { Aviso, Etiqueta, Linha, Lista, SecaoRotulo } from '../../src/components/Design';
 import { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, Image, Linking, Platform, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
@@ -7,7 +8,7 @@ import { BotaoPrimario } from '../../src/components/BotaoPrimario';
 import { dadosAgendaEvento, mensagemCompartilharEvento, mensagemResultadoAgenda } from '../../src/mapa/acoesEvento';
 import { DenunciaEvento } from '../../src/mapa/DenunciaEvento';
 import { colors } from '../../src/theme/colors';
-import { radius, spacing } from '../../src/theme/tokens';
+import { radius, spacing, shadow } from '../../src/theme/tokens';
 import { typography } from '../../src/theme/typography';
 import { HeroiOnda } from '../../src/components/HeroiOnda';
 import { textoDeErro } from '../../src/lib/erros';
@@ -119,16 +120,12 @@ export default function FichaEvento() {
       <Text style={estilos.texto}>Ele pode ter sido encerrado, cancelado ou retirado do mapa.</Text>
     </View> : <>
       {evento.foto_url ? <Image source={{ uri: evento.foto_url }} style={estilos.foto} accessibilityLabel={`Foto de ${evento.titulo}`} /> : null}
-      <View style={estilos.card}>
-        <Text style={estilos.rotulo}>Quando</Text>
-        <Text style={estilos.texto}>{quando(evento.inicio_em)} até {quando(evento.fim_em)}</Text>
-        <Text style={estilos.ajuda}>Horário de Brasília</Text>
-        <Text style={estilos.rotulo}>Local</Text><Text style={estilos.texto}>{evento.local_nome}</Text>
-        <Text style={estilos.rotulo}>Organização</Text><Text style={estilos.texto}>{evento.organizador}{evento.organizador_verificado ? ' · Verificado' : ''}</Text>
-        <Text style={estilos.rotulo}>Entrada</Text><Text style={estilos.texto}>{evento.gratuito ? 'Gratuita' : new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format((evento.preco_centavos ?? 0) / 100)}</Text>
-        <Text style={estilos.rotulo}>Vagas</Text><Text style={estilos.texto}>{evento.vagas === null ? 'Sem limite informado' : Math.max(0, evento.vagas - evento.confirmados) === 0 ? 'Vagas esgotadas' : `${Math.max(0, evento.vagas - evento.confirmados)} disponíveis de ${evento.vagas}`}</Text>
-        <Text style={estilos.ajuda}>{evento.confirmados} presenças confirmadas</Text>
-      </View>
+      <Lista>
+        <Linha icone="calendario" titulo={quando(evento.inicio_em)} sub={`Até ${quando(evento.fim_em)} · horário de Brasília`} />
+        <Linha icone="local" titulo={evento.local_nome} sub="Local" />
+        <Linha icone="cupom" titulo={evento.gratuito ? 'Entrada gratuita' : new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format((evento.preco_centavos ?? 0) / 100)} sub={evento.vagas === null ? 'Sem limite de vagas informado' : Math.max(0, evento.vagas - evento.confirmados) === 0 ? 'Vagas esgotadas' : `${Math.max(0, evento.vagas - evento.confirmados)} disponíveis de ${evento.vagas}`} />
+        <Linha icone="pessoas" titulo={evento.organizador} sub={`Organização · ${evento.confirmados} presenças confirmadas`} direita={evento.organizador_verificado ? <Etiqueta texto="Verificada" tom="ok" /> : undefined} />
+      </Lista>
       <View style={estilos.card}>
         <BotaoPrimario
           titulo={evento.eu_vou ? 'Cancelar minha presença' : evento.vagas !== null && evento.confirmados >= evento.vagas ? 'Vagas esgotadas' : 'Eu vou'}
@@ -141,7 +138,7 @@ export default function FichaEvento() {
         <Pressable accessibilityRole="button" onPress={() => router.push('/avisos')} style={estilos.botao}><Text style={estilos.link}>Configurar avisos</Text></Pressable>
         {erroPresenca ? <Pressable accessibilityRole="button" onPress={() => setTentativa((valor) => valor + 1)} style={estilos.botao}><Text style={estilos.link}>Atualizar ficha</Text></Pressable> : null}
       </View>
-      <View style={estilos.card}><Text style={estilos.rotulo}>Sobre o evento</Text><Text style={estilos.texto}>{evento.descricao}</Text></View>
+      <SecaoRotulo texto="Sobre o evento" /><Text style={estilos.texto}>{evento.descricao}</Text>
       <View style={estilos.card}>
         <Pressable accessibilityRole="button" disabled={acao !== null} onPress={() => void executarAcao('compartilhar')} style={estilos.botao}><Text style={estilos.link}>{acao === 'compartilhar' ? 'Abrindo…' : 'Compartilhar evento'}</Text></Pressable>
         <Pressable accessibilityRole="button" disabled={acao !== null} onPress={() => void executarAcao('agenda')} style={estilos.botao}><Text style={estilos.link}>{acao === 'agenda' ? 'Abrindo agenda…' : 'Adicionar à agenda'}</Text></Pressable>
@@ -154,7 +151,7 @@ export default function FichaEvento() {
         <Pressable accessibilityRole="link" onPress={() => void abrirIngresso()} style={estilos.botao}><Text style={estilos.link}>Ver ingresso no site externo</Text></Pressable>
         {erroLink ? <Text accessibilityRole="alert" style={estilos.erro}>Não foi possível abrir o link do ingresso.</Text> : null}
       </View> : null}
-      <Text style={estilos.ajuda}>O organizador é responsável pelo evento. Prefira encontros em locais públicos.</Text>
+      <Aviso tom="azul" icone="escudo" titulo="Prefira encontros em locais públicos" sub="O organizador é responsável pelo evento." />
     </>}
     </ScrollView>
   </View>;
@@ -163,12 +160,11 @@ export default function FichaEvento() {
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   conteudo: { paddingHorizontal: 20, paddingTop: 4, gap: spacing.md },
-  card: { padding: spacing.lg, borderRadius: radius.xl, backgroundColor: colors.surface, gap: spacing.sm },
+  card: { padding: 16, borderRadius: 24, backgroundColor: colors.surface, gap: spacing.sm, ...shadow.card },
   titulo: { ...typography.h2, color: colors.black },
-  rotulo: { ...typography.bodyMedium, color: colors.black, marginTop: spacing.xs },
   texto: { ...typography.body, color: colors.text },
-  ajuda: { ...typography.caption, color: colors.textMuted },
-  link: { ...typography.captionMedium, color: colors.primaryDeep },
+  ajuda: { ...typography.caption, fontSize: 14, lineHeight: 20, color: colors.textMuted },
+  link: { ...typography.bodyMedium, color: colors.primaryDeep },
   botao: { paddingVertical: spacing.md, minHeight: 44, justifyContent: 'center' },
   foto: { width: '100%', height: 220, borderRadius: radius.xl },
   erro: { ...typography.caption, color: colors.danger },

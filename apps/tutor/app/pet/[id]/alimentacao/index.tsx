@@ -1,5 +1,6 @@
+import { Campo } from '../../../../src/components/Campo'
 import { useCallback, useState } from 'react'
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { Surgir } from '../../../../src/components/Animacoes'
 import { Apoio, Aviso, BotaoLinha, Destaque, Etiqueta, Linha, Lista, SecaoRotulo } from '../../../../src/components/Design'
@@ -319,8 +320,8 @@ export default function TelaAlimentacao() {
           <View style={estilos.folha}>
             <Text style={estilos.folhaTitulo}>Petisco de agora</Text>
             {dados?.restricoes.length ? <Text style={estilos.atrasada}>Não pode comer: {textoRestricoes(dados.restricoes)}</Text> : null}
-            <TextInput value={petisco?.nome ?? ''} onChangeText={(nome) => setPetisco((p) => (p ? { ...p, nome } : p))} placeholder="Qual petisco? Ex.: bifinho" placeholderTextColor={colors.textMuted} accessibilityLabel="Nome do petisco" maxLength={80} autoFocus style={estilos.entrada} />
-            <TextInput value={petisco?.quantidade ?? ''} onChangeText={(quantidade) => setPetisco((p) => (p ? { ...p, quantidade } : p))} placeholder="Quantas unidades (opcional)" placeholderTextColor={colors.textMuted} accessibilityLabel="Quantas unidades" keyboardType="decimal-pad" maxLength={5} style={estilos.entrada} />
+            <Campo rotulo="Qual petisco?" placeholder="Ex.: bifinho" value={petisco?.nome ?? ''} onChangeText={(nome) => setPetisco((p) => (p ? { ...p, nome } : p))} maxLength={80} autoFocus />
+            <Campo rotulo="Quantas unidades" placeholder="Opcional" value={petisco?.quantidade ?? ''} onChangeText={(quantidade) => setPetisco((p) => (p ? { ...p, quantidade } : p))} keyboardType="decimal-pad" maxLength={5} />
             <BotaoPrimario titulo="Registrar" carregando={salvandoPetisco} onPress={salvarPetisco} />
             <Pressable accessibilityRole="button" onPress={() => setPetisco(null)} hitSlop={8}>
               <Text style={estilos.cancelar}>Cancelar</Text>
@@ -334,7 +335,6 @@ export default function TelaAlimentacao() {
 
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
-  flex: { flex: 1, minWidth: 0 },
   conteudo: { paddingHorizontal: 20, paddingTop: 4, paddingBottom: 32, gap: 14 },
   centro: { paddingVertical: 48, alignItems: 'center' },
   grupo: { gap: 8 },
@@ -343,6 +343,5 @@ const estilos = StyleSheet.create({
   fundoModal: { flex: 1, backgroundColor: colors.overlay, justifyContent: 'flex-end' },
   folha: { backgroundColor: colors.surface, borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 20, paddingBottom: 36, gap: 12 },
   folhaTitulo: { fontFamily: fontFamily.bold, fontSize: 18, color: colors.black },
-  entrada: { height: 52, borderRadius: 20, paddingHorizontal: 16, backgroundColor: colors.background, fontFamily: fontFamily.medium, fontSize: 15, color: colors.black },
   cancelar: { fontFamily: fontFamily.medium, fontSize: 14, color: colors.textMuted, textAlign: 'center' },
 })

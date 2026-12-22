@@ -1,5 +1,8 @@
+import { CaixaFoto } from '../../src/components/CaixaFoto';
+import { Numeros } from '../../src/components/Design';
+import { Campo } from '../../src/components/Campo';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { ActivityIndicator, Image, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../../src/auth/AuthProvider';
@@ -15,7 +18,7 @@ import { ritmoPasseio } from '../../src/passeios/resumo';
 import type { Passeio } from '../../src/passeios/passeio';
 import type { GravadorPasseio } from '../../src/passeios/gravador';
 import { colors } from '../../src/theme/colors';
-import { spacing, radius } from '../../src/theme/tokens';
+import { spacing } from '../../src/theme/tokens';
 import { typography } from '../../src/theme/typography';
 import { textoDeErro } from '../../src/lib/erros';
 
@@ -78,24 +81,16 @@ function EditorResumo({ passeio, gravador, ocupado, erro }: { passeio: Passeio; 
     <HeroiOnda icone="check" titulo="Resumo do passeio" subtitulo={passeio.nomePet} />
     <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 4, paddingBottom: insets.bottom + spacing.xl, gap: spacing.lg }}>
     <Text style={s.texto}>{passeio.status === 'concluido' ? 'Passeio salvo. Você pode editar a foto e a anotação.' : 'O passeio está pausado. Confira o resumo antes de salvar.'}</Text>
-    <View style={s.card}>
-      <Text style={s.numero}>{(passeio.distanciaM / 1000).toFixed(2).replace('.', ',')} km</Text>
-      <Text style={s.texto}>{formatarTempoPasseio(passeio.duracaoMs)} de tempo ativo</Text>
-      <Text style={s.texto}>Ritmo médio: {ritmoPasseio(passeio)}</Text>
-      <Text style={s.texto}>O ritmo usa apenas o tempo ativo; pausas não entram.</Text>
-    </View>
+    <Numeros itens={[{ rotulo: 'Distância', valor: `${(passeio.distanciaM / 1000).toFixed(2).replace('.', ',')} km` }, { rotulo: 'Tempo ativo', valor: formatarTempoPasseio(passeio.duracaoMs) }, { rotulo: 'Ritmo médio', valor: ritmoPasseio(passeio) }]} />
     <MapaPasseio pontos={passeio.pontos} />
-    <Text accessibilityRole="header" style={s.titulo}>Foto do passeio (opcional)</Text>
-    {uri ? <Image key={uri} source={{ uri }} style={s.foto} accessibilityLabel="Foto escolhida para o passeio" onError={() => setErroImagem(true)} /> : null}
+    <CaixaFoto titulo={uri ? 'Trocar a foto' : 'Foto do passeio'} uri={uri} carregando={escolhendo} desabilitado={bloqueado} onPress={() => { void escolher('galeria'); }} onErro={() => setErroImagem(true)} />
     {erroImagem ? <Text accessibilityRole="alert" style={s.erro}>A foto não carregou. Remova ou escolha outra antes de salvar.</Text> : null}
     <View style={s.opcoes}>
-      <Pressable accessibilityRole="button" disabled={bloqueado} onPress={() => { void escolher('camera'); }} style={s.acao}><Text style={s.link}>Tirar foto</Text></Pressable>
-      <Pressable accessibilityRole="button" disabled={bloqueado} onPress={() => { void escolher('galeria'); }} style={s.acao}><Text style={s.link}>Escolher da galeria</Text></Pressable>
+      <Pressable accessibilityRole="button" disabled={bloqueado} onPress={() => { void escolher('camera'); }} style={s.acao}><Text style={s.link}>Tirar foto agora</Text></Pressable>
       {uri ? <Pressable accessibilityRole="button" disabled={bloqueado} onPress={() => { setFoto(null); setErroImagem(false); setErroFoto(null); }} style={s.acao}><Text style={s.link}>Remover foto</Text></Pressable> : null}
     </View>
-    {escolhendo ? <ActivityIndicator accessibilityLabel="Escolhendo foto" /> : null}
     {erroFoto ? <Text accessibilityRole="alert" style={s.erro}>{erroFoto}</Text> : null}
-    <TextInput accessibilityLabel="Anotação do passeio" placeholder="Como foi o passeio?" multiline maxLength={1000} value={anotacao} onChangeText={setAnotacao} editable={!bloqueado} style={s.campo} />
+    <Campo rotulo="Como foi o passeio?" placeholder="Opcional" multiline maxLength={1000} value={anotacao} onChangeText={setAnotacao} editable={!bloqueado} />
     <Text style={s.texto}>{anotacao.length}/1000 caracteres. Salvo neste aparelho. Trajeto e anotação podem ser sincronizados na tela Passeios; a foto fica somente aqui.</Text>
     {erro ? <Text accessibilityRole="alert" style={s.erro}>{erro}</Text> : null}
     <BotaoPrimario titulo="Salvar passeio" carregando={ocupado} desabilitado={bloqueado || erroImagem || passeio.status === 'gravando'} onPress={() => { void salvar(); }} />
@@ -106,10 +101,7 @@ function EditorResumo({ passeio, gravador, ocupado, erro }: { passeio: Passeio; 
 const s = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background }, titulo: { ...typography.h3, color: colors.black },
   texto: { ...typography.body, color: colors.textMuted }, numero: { ...typography.h1, color: colors.primaryDeep },
-  card: { padding: spacing.lg, gap: spacing.sm, borderRadius: radius.lg, backgroundColor: colors.surface },
-  foto: { width: '100%', aspectRatio: 4 / 3, borderRadius: radius.lg },
   opcoes: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.lg },
   acao: { minHeight: 48, justifyContent: 'center' }, link: { ...typography.bodyMedium, color: colors.primaryDeep },
   erro: { ...typography.body, color: colors.danger },
-  campo: { ...typography.body, minHeight: 120, textAlignVertical: 'top', padding: spacing.md, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, color: colors.black },
 });

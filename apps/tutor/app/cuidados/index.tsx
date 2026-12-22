@@ -4,7 +4,7 @@ import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { AvisoOffline } from '../../src/components/AvisoOffline'
 import { HeroiOnda } from '../../src/components/HeroiOnda'
 import { Surgir } from '../../src/components/Animacoes'
-import { Aviso, BotaoLinha, Linha, Lista, SecaoRotulo } from '../../src/components/Design'
+import { Aviso, BotaoLinha, Linha, Lista, SecaoRotulo, PILULA, Destaque } from '../../src/components/Design'
 import { carregarAlimentacao, servirRefeicao, type DadosAlimentacao } from '../../src/alimentacao/dados'
 import { formatarQuantidade, refeicoesDoDia, textoRestricoes, type RefeicaoDoDia } from '../../src/alimentacao/regras'
 import { useAuth } from '../../src/auth/AuthProvider'
@@ -158,7 +158,7 @@ export default function CuidadosDeHoje() {
 
         {pet && !carregandoTudo ? (
           <>
-            <Text style={estilos.resumo} accessibilityRole="header">{resumoHoje(contagem)}</Text>
+            <Destaque rotulo="Hoje" valor={resumoHoje(contagem)} barra={contagem.pendentes + contagem.feitos ? (contagem.feitos / (contagem.pendentes + contagem.feitos)) * 100 : undefined} />
             {somenteLeitura ? <Text style={estilos.sub}>{motivoSomenteLeitura(limites?.dados, pet.id)}</Text> : null}
             {alimentacao?.restricoes.length ? <Aviso titulo="Não pode comer" sub={textoRestricoes(alimentacao.restricoes)} tom="atencao" /> : null}
 
@@ -268,11 +268,10 @@ const estilos = StyleSheet.create({
   centro: { paddingVertical: 48 },
   grupo: { gap: 8 },
   pets: { gap: 8 },
-  pilula: { minHeight: 44, justifyContent: 'center', borderRadius: 999, paddingHorizontal: 16, backgroundColor: colors.surface },
-  pilulaAtiva: { backgroundColor: colors.black },
-  pilulaTexto: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.black },
-  pilulaTextoAtiva: { color: colors.white },
+  pilula: PILULA.base,
+  pilulaAtiva: PILULA.ativa,
+  pilulaTexto: PILULA.texto,
+  pilulaTextoAtiva: PILULA.textoAtivo,
   vazio: { fontFamily: fontFamily.regular, fontSize: 14, color: colors.textMuted, textAlign: 'center', paddingVertical: 40 },
-  resumo: { fontFamily: fontFamily.extraBold, fontSize: 22, lineHeight: 28, letterSpacing: -0.4, color: colors.black, marginLeft: 4 },
   sub: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted },
 })

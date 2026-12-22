@@ -1,3 +1,4 @@
+import { Lista } from '../../src/components/Design';
 import { useEffect, useState, type ComponentType } from 'react';
 import { LayoutAnimation, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -10,7 +11,6 @@ import { Minus } from 'phosphor-react-native/src/icons/Minus';
 import { Phone } from 'phosphor-react-native/src/icons/Phone';
 import { Plus } from 'phosphor-react-native/src/icons/Plus';
 import { Sun } from 'phosphor-react-native/src/icons/Sun';
-import { WifiSlash } from 'phosphor-react-native/src/icons/WifiSlash';
 import { Wind } from 'phosphor-react-native/src/icons/Wind';
 import { BotaoPrimario } from '../../src/components/BotaoPrimario';
 import { HeroiOnda } from '../../src/components/HeroiOnda';
@@ -18,12 +18,10 @@ import { textoRevisao } from '../../src/sos/conteudo';
 import { usePacoteEmergencia } from '../../src/sos/pacote';
 import { colors } from '../../src/theme/colors';
 import { spacing } from '../../src/theme/tokens';
-import { typography } from '../../src/theme/typography';
+import { fontFamily, typography } from '../../src/theme/typography';
 import { estaOffline } from '../../src/lib/cacheOffline';
 import { registrarEvento } from '../../src/lib/eventos';
 
-const AMARELO = '#FFF0C9';
-const AMARELO_TEXTO = '#8A6414';
 
 // Ícone de cada situação do pacote; uma situação nova sem ícone usa o kit.
 const ICONES: Record<string, ComponentType<{ size?: number; color?: string }>> = {
@@ -58,19 +56,15 @@ export default function PrimeirosSocorros() {
 
   return (
     <View style={estilos.tela}>
-      <HeroiOnda icone="socorro" tema="sos" titulo="Primeiros socorros">
-        <View style={estilos.offline}>
-          <WifiSlash size={16} color={colors.successText} weight="bold" />
-          <Text style={estilos.offlineTexto}>Funciona sem internet</Text>
-        </View>
-      </HeroiOnda>
+      <HeroiOnda icone="socorro" tema="sos" subtitulo="Passo a passo" titulo="Primeiros socorros" selo="Funciona sem internet" />
 
       <ScrollView contentContainerStyle={estilos.conteudo} showsVerticalScrollIndicator={false}>
+        <Lista>
         {pacote.primeirosSocorros.map((situacao) => {
           const estaAberta = aberta === situacao.id;
           const Desenho = ICONES[situacao.id] ?? FirstAid;
           return (
-            <View key={situacao.id} style={[estilos.cartao, estaAberta && estilos.cartaoAberto]}>
+            <View key={situacao.id} style={estilos.cartao}>
               <Pressable
                 accessibilityRole="button"
                 accessibilityState={{ expanded: estaAberta }}
@@ -78,7 +72,7 @@ export default function PrimeirosSocorros() {
                 style={({ pressed }) => [estilos.situacao, pressed && { opacity: 0.7 }]}
               >
                 <View style={estilos.icone}>
-                  <Desenho size={22} color={AMARELO_TEXTO} />
+                  <Desenho size={22} color={colors.emergency} />
                 </View>
                 <Text style={estilos.situacaoTitulo}>{situacao.titulo}</Text>
                 {estaAberta ? <Minus size={22} color={colors.textMuted} /> : <Plus size={22} color={colors.textMuted} />}
@@ -99,6 +93,7 @@ export default function PrimeirosSocorros() {
             </View>
           );
         })}
+        </Lista>
 
         <Text style={estilos.nota}>{textoRevisao(pacote)}</Text>
       </ScrollView>
@@ -117,37 +112,12 @@ export default function PrimeirosSocorros() {
 
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
-  offline: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    alignSelf: 'flex-start',
-    gap: 8,
-    marginTop: 14,
-    borderRadius: 999,
-    paddingVertical: 6,
-    paddingHorizontal: 12,
-    backgroundColor: colors.successSurface,
-  },
-  offlineTexto: { fontSize: 13, fontFamily: typography.h1.fontFamily, color: colors.successText },
   conteudo: { paddingHorizontal: 20, paddingBottom: spacing.lg, gap: 10 },
-  cartao: {
-    backgroundColor: colors.surface,
-    borderRadius: 26,
-    borderWidth: 1.5,
-    borderColor: 'transparent',
-  },
-  cartaoAberto: { borderColor: AMARELO },
-  situacao: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14 },
-  icone: {
-    width: 42,
-    height: 42,
-    borderRadius: 14,
-    backgroundColor: AMARELO,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  situacaoTitulo: { flex: 1, fontSize: 16, lineHeight: 21, fontFamily: typography.h1.fontFamily, color: colors.black },
-  passos: { paddingHorizontal: 18, paddingBottom: 18, paddingTop: 4, gap: 14 },
+  cartao: { paddingVertical: 4 },
+  situacao: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 60 },
+  icone: { width: 24, alignItems: 'center' },
+  situacaoTitulo: { flex: 1, fontFamily: fontFamily.bold, fontSize: 16, lineHeight: 22, color: colors.black },
+  passos: { gap: 12, paddingBottom: 14 },
   passo: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
   numero: {
     width: 28,

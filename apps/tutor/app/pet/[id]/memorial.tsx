@@ -1,3 +1,4 @@
+import { Linha, Lista } from '../../../src/components/Design'
 import { useCallback, useState } from 'react'
 import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
@@ -145,17 +146,9 @@ export default function TelaMemorial() {
 
           {memorial.mensagem ? <Text style={estilos.mensagem}>“{memorial.mensagem}”</Text> : null}
 
-          {cartoes.map((c) => (
-            <Tocavel key={c.rotulo} accessibilityRole="button" onPress={c.acao} style={[estilos.cartao, { backgroundColor: c.fundo }]}>
-              <View style={estilos.cartaoIcone}>
-                <Icone nome={c.icone} size={20} />
-              </View>
-              <View style={estilos.flex}>
-                <Text style={estilos.cartaoRotulo}>{c.rotulo}</Text>
-                <Text style={estilos.cartaoValor}>{c.valor}</Text>
-              </View>
-            </Tocavel>
-          ))}
+          <Lista>
+            {cartoes.map((c) => <Linha key={c.rotulo} icone={c.icone} tom="roxo" titulo={c.valor} sub={c.rotulo} onPress={c.acao} />)}
+          </Lista>
 
           <Text style={estilos.semPressa}>Quando quiser, estaremos aqui. Sem pressa.</Text>
           <Pressable accessibilityRole="link" onPress={() => router.push({ pathname: '/pet/[id]/reativar', params: { id: pet.id } })} hitSlop={10}>
@@ -169,7 +162,6 @@ export default function TelaMemorial() {
 
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
-  centro: { alignItems: 'center', justifyContent: 'center' },
   flex: { flex: 1, minWidth: 0 },
   conteudo: { paddingBottom: 40 },
   topo: { alignItems: 'center', paddingTop: 60, paddingBottom: 60, overflow: 'hidden' },
@@ -210,10 +202,6 @@ const estilos = StyleSheet.create({
   desfazerBotao: { backgroundColor: colors.black, borderRadius: 999, paddingVertical: 12, paddingHorizontal: 18 },
   desfazerBotaoTexto: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.white },
   mensagem: { fontFamily: fontFamily.regular, fontSize: 17, color: '#566070', textAlign: 'center', marginVertical: 4 },
-  cartao: { flexDirection: 'row', alignItems: 'center', gap: 14, borderRadius: 26, padding: 14 },
-  cartaoIcone: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
-  cartaoRotulo: { fontFamily: fontFamily.regular, fontSize: 13, color: '#566070' },
-  cartaoValor: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.black },
   semPressa: { fontFamily: fontFamily.regular, fontSize: 14, color: '#566070', textAlign: 'center', marginTop: 10 },
   reativar: { fontFamily: fontFamily.bold, fontSize: 14, color: '#566070', textAlign: 'center', marginTop: 6 },
 })

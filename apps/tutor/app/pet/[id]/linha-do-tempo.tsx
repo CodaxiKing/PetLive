@@ -1,3 +1,4 @@
+import { PILULA } from '../../../src/components/Design'
 import { useCallback, useState } from 'react'
 import { ActivityIndicator, Image, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
@@ -148,10 +149,10 @@ const estilos = StyleSheet.create({
   carregando: { marginTop: 40 },
   conteudo: { paddingHorizontal: 20, paddingBottom: 24 },
   filtros: { flexDirection: 'row', gap: 8, marginTop: 14, marginBottom: 16 },
-  filtro: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, borderRadius: 999, backgroundColor: colors.surface },
-  filtroAtivo: { backgroundColor: colors.black },
-  filtroTexto: { fontFamily: fontFamily.bold, fontSize: 13, color: colors.black },
-  filtroTextoAtivo: { color: colors.white },
+  filtro: PILULA.base,
+  filtroAtivo: PILULA.ativa,
+  filtroTexto: PILULA.texto,
+  filtroTextoAtivo: PILULA.textoAtivo,
   vazio: { fontFamily: fontFamily.regular, fontSize: 15, lineHeight: 22, color: colors.textMuted },
   linha: { flexDirection: 'row', gap: 16 },
   trilho: { width: 28, alignItems: 'center' },

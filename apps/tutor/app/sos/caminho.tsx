@@ -1,3 +1,4 @@
+import { PILULA, Aviso, Linha, Lista, Marca, RotuloCampo, SecaoRotulo } from '../../src/components/Design'
 import { useEffect, useState } from 'react'
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { router, useLocalSearchParams } from 'expo-router'
@@ -76,7 +77,7 @@ export default function EstouACaminho() {
 
         {!trocar && pets.length > 1 ? (
           <>
-            <Text style={s.secao}>Pet</Text>
+            <RotuloCampo texto="Pet" />
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.linhaChips}>
               {pets.map((p) => (
                 <Pressable key={p.id} accessibilityRole="radio" accessibilityState={{ selected: p.id === petId }} onPress={() => setPetId(p.id)} style={[s.pet, p.id === petId && s.ativo]}>
@@ -88,7 +89,7 @@ export default function EstouACaminho() {
           </>
         ) : null}
 
-        <Text style={s.secao}>Clínica 24 h no PetLive</Text>
+        <SecaoRotulo texto="Clínica 24 h no PetLive" />
         {clinicas === null ? (
           <ActivityIndicator color={colors.primaryDeep} />
         ) : clinicas.length === 0 ? (
@@ -110,7 +111,7 @@ export default function EstouACaminho() {
                       {String(c.distancia_km).replace('.', ',')} km · cerca de {minutosAte(c.distancia_km)} min{c.neighborhood ? ` · ${c.neighborhood}` : ''}
                     </Text>
                   </View>
-                  <View style={[s.radio, ativa && s.radioAtivo]}>{ativa ? <View style={s.radioMiolo} /> : null}</View>
+                  <Marca marcado={ativa} />
                 </Pressable>
               )
             })}
@@ -119,7 +120,7 @@ export default function EstouACaminho() {
 
         {clinicas?.length ? (
           <>
-            <Text style={s.secao}>Chego em</Text>
+            <RotuloCampo texto="Chego em" />
             <View style={s.chips}>
               {tempos.map((t) => (
                 <Pressable key={t} accessibilityRole="radio" accessibilityState={{ selected: t === eta }} onPress={() => setEta(t)} style={[s.chip, t === eta && s.ativo]}>
@@ -131,21 +132,13 @@ export default function EstouACaminho() {
         ) : null}
 
         {pet && !trocar ? (
-          <View style={s.info}>
-            <Text style={s.infoTitulo}>O que a clínica recebe</Text>
-            <Text style={s.infoTexto}>Ficha {pet.especie === 'gato' ? 'da' : 'do'} {pet.nome}: alergias, remédios, vacinas, peso e seu telefone. O link vale por 6 horas.</Text>
-          </View>
+          <Aviso tom="azul" icone="documento" titulo="O que a clínica recebe" sub={`Ficha ${pet.especie === 'gato' ? 'da' : 'do'} ${pet.nome}: alergias, remédios, vacinas, peso e seu telefone. O link vale por 6 horas.`} />
         ) : null}
         {erro && clinicas?.length ? <Text style={s.erro} accessibilityRole="alert">{erro}</Text> : null}
         {!trocar ? (
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => router.push({ pathname: '/ficha/enviar', params: lugar ? { lugar, nome: nome ?? '', telefone: telefone ?? '' } : {} })}
-            style={({ pressed }) => [s.whatsapp, pressed && { opacity: 0.7 }]}
-          >
-            <Text style={s.whatsappTitulo}>A clínica não está no PetLive?</Text>
-            <Text style={s.texto}>{nome ? `Mande a ficha pelo WhatsApp para ${nome}.` : 'Mande a ficha pelo WhatsApp para qualquer clínica.'}</Text>
-          </Pressable>
+          <Lista>
+            <Linha icone="balao" titulo="A clínica não está no PetLive?" sub={nome ? `Mande a ficha pelo WhatsApp para ${nome}` : 'Mande a ficha pelo WhatsApp'} onPress={() => router.push({ pathname: '/ficha/enviar', params: lugar ? { lugar, nome: nome ?? '', telefone: telefone ?? '' } : {} })} />
+          </Lista>
         ) : null}
       </ScrollView>
       <View style={s.rodape}>
@@ -166,28 +159,19 @@ const s = StyleSheet.create({
   flex: { flex: 1, minWidth: 0, gap: 2 },
   conteudo: { paddingHorizontal: 20, paddingBottom: 24, gap: 12 },
   texto: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: colors.textMuted },
-  secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black, marginTop: 8 },
   linhaChips: { gap: 8 },
-  pet: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 4, paddingRight: 14, height: 40, borderRadius: 20, backgroundColor: colors.surface },
-  ativo: { backgroundColor: colors.black },
-  chipTexto: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.text },
-  textoClaro: { color: colors.white },
+  pet: { ...PILULA.base, paddingLeft: 5, gap: 8 },
+  ativo: PILULA.ativa,
+  chipTexto: PILULA.texto,
+  textoClaro: PILULA.textoAtivo,
   vazio: { backgroundColor: colors.surface, borderRadius: 24, padding: 16 },
   lista: { backgroundColor: colors.surface, borderRadius: 22 },
   item: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingVertical: 14 },
   divisor: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
   icone: { width: 42, height: 42, borderRadius: 14, backgroundColor: '#FDE0E6', alignItems: 'center', justifyContent: 'center' },
   itemTitulo: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.text },
-  radio: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
-  radioAtivo: { borderColor: colors.black },
-  radioMiolo: { width: 12, height: 12, borderRadius: 6, backgroundColor: colors.black },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { height: 40, paddingHorizontal: 16, borderRadius: 20, backgroundColor: colors.surface, justifyContent: 'center' },
-  info: { backgroundColor: colors.primarySurface, borderRadius: 20, padding: 14, gap: 2 },
-  infoTitulo: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.primaryDeep },
-  infoTexto: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 19, color: colors.primaryDeep },
-  whatsapp: { backgroundColor: colors.surface, borderRadius: 24, padding: 16, gap: 2 },
-  whatsappTitulo: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.text },
+  chip: PILULA.base,
   erro: { fontFamily: fontFamily.medium, fontSize: 13, color: colors.danger, paddingHorizontal: 4 },
   rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28 },
 })

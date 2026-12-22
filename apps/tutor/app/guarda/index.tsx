@@ -1,3 +1,4 @@
+import { PILULA } from '../../src/components/Design';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, Alert, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
@@ -288,10 +289,10 @@ const estilos = StyleSheet.create({
   folha: { backgroundColor: colors.white, borderTopLeftRadius: 30, borderTopRightRadius: 30, padding: 24, paddingBottom: 36, gap: 12 },
   folhaTitulo: { fontFamily: fontFamily.bold, fontSize: 18, color: colors.black },
   chipsPets: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  pilula: { minHeight: 44, justifyContent: 'center', borderRadius: 999, paddingHorizontal: 16, backgroundColor: colors.surface },
-  pilulaAtiva: { backgroundColor: colors.black },
-  pilulaTexto: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.black },
-  pilulaTextoAtiva: { color: colors.white },
+  pilula: PILULA.base,
+  pilulaAtiva: PILULA.ativa,
+  pilulaTexto: PILULA.texto,
+  pilulaTextoAtiva: PILULA.textoAtivo,
   remover: { minHeight: 48, alignItems: 'center', justifyContent: 'center' },
   removerTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.healthText },
   nota: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted, paddingHorizontal: 4 },

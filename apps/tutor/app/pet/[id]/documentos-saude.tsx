@@ -4,7 +4,7 @@ import * as DocumentPicker from 'expo-document-picker'
 import { useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { Campo } from '../../../src/components/Campo'
 import { HeroiOnda } from '../../../src/components/HeroiOnda'
-import { alturaRodape, Apoio, Linha, Lista, RodapeFixo, SecaoRotulo } from '../../../src/components/Design'
+import { alturaRodape, Apoio, Linha, Lista, RodapeFixo, SecaoRotulo, PILULA } from '../../../src/components/Design'
 import { escolherFoto } from '../../../src/pets/CampoFoto'
 import { usePets } from '../../../src/pets/PetsProvider'
 import { useAuth } from '../../../src/auth/AuthProvider'
@@ -23,7 +23,6 @@ import {
 } from '../../../src/saude/documentos'
 import { hojeComoCampo, dataParaIso, dataParaExibicao } from '../../../src/saude/types'
 import { colors } from '../../../src/theme/colors'
-import { fontFamily } from '../../../src/theme/typography'
 import { FotografarCartao } from '../../../src/saude/FotografarCartao'
 import { textoDeErro } from '../../../src/lib/erros'
 
@@ -187,8 +186,8 @@ const estilos = StyleSheet.create({
   conteudo: { paddingHorizontal: 20, paddingTop: 4, gap: 12 },
   tipos: { gap: 8 },
   tiposQuebra: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  tipo: { backgroundColor: colors.white, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 9 },
-  tipoAtivo: { borderColor: colors.black, backgroundColor: colors.black },
-  tipoTexto: { fontFamily: fontFamily.semiBold, fontSize: 13, color: colors.black },
-  tipoTextoAtivo: { color: colors.white },
+  tipo: PILULA.base,
+  tipoAtivo: PILULA.ativa,
+  tipoTexto: PILULA.texto,
+  tipoTextoAtivo: PILULA.textoAtivo,
 })

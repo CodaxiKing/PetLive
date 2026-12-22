@@ -3,7 +3,7 @@ import { ActivityIndicator, FlatList, Image, Pressable, RefreshControl, ScrollVi
 import { router, useFocusEffect } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Tocavel } from '../../src/components/Animacoes'
-import { Etiqueta } from '../../src/components/Design'
+import { Etiqueta, PILULA } from '../../src/components/Design'
 import { HeroiOnda } from '../../src/components/HeroiOnda'
 import { Icone } from '../../src/components/Icone'
 import { textoDeErro } from '../../src/lib/erros'
@@ -259,22 +259,16 @@ const estilos = StyleSheet.create({
   sangria: { marginHorizontal: -20 },
   subtitulo: { ...typography.caption, color: colors.textMuted, marginTop: 4 },
   chips: { gap: 8, paddingVertical: 14 },
-  chip: {
-    paddingHorizontal: 14,
-    minHeight: 44,
-    justifyContent: 'center',
-    borderRadius: radius.pill,
-    backgroundColor: colors.surface,
-  },
-  chipAtivo: { backgroundColor: colors.black, borderColor: colors.black },
-  chipTexto: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.text },
-  chipTextoAtivo: { color: colors.white },
+  chip: PILULA.base,
+  chipAtivo: PILULA.ativa,
+  chipTexto: PILULA.texto,
+  chipTextoAtivo: PILULA.textoAtivo,
   linhaRaio: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 },
   rotuloRaio: { ...typography.captionMedium, color: colors.textMuted, marginRight: 2 },
-  raio: { paddingHorizontal: 14, minHeight: 44, justifyContent: 'center', borderRadius: radius.pill, backgroundColor: colors.disabled },
-  raioAtivo: { backgroundColor: colors.black },
-  raioTexto: { fontFamily: fontFamily.semiBold, fontSize: 13, color: colors.textMuted },
-  raioTextoAtivo: { color: colors.white },
+  raio: PILULA.base,
+  raioAtivo: PILULA.ativa,
+  raioTexto: PILULA.texto,
+  raioTextoAtivo: PILULA.textoAtivo,
   cartao: { backgroundColor: colors.surface, borderRadius: 24, padding: 16, ...shadow.card },
   cartaoTopo: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   foto: {

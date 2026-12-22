@@ -1,3 +1,4 @@
+import { PILULA, Lista } from '../../src/components/Design'
 import { useCallback, useEffect, useState } from 'react'
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { router, useLocalSearchParams } from 'expo-router'
@@ -25,7 +26,7 @@ import { HORARIO_PADRAO } from '../../src/notificacoes/prefs'
 import { usePets } from '../../src/pets/PetsProvider'
 import { colors } from '../../src/theme/colors'
 import { spacing } from '../../src/theme/tokens'
-import { typography } from '../../src/theme/typography'
+import { fontFamily, typography } from '../../src/theme/typography'
 import { EstadoTela } from '../../src/components/EstadoTela'
 import { textoDeErro } from '../../src/lib/erros'
 
@@ -100,7 +101,7 @@ export default function Rotina() {
 
   return (
     <View style={estilos.tela}>
-      <HeroiOnda icone="repetir" subtitulo="Lembretes" titulo="Rotina de cuidados" />
+      <HeroiOnda icone="repetir" subtitulo={pet?.nome ?? 'Lembretes'} titulo="Rotina de cuidados" />
 
       <ScrollView contentContainerStyle={estilos.conteudo} showsVerticalScrollIndicator={false}>
         {pets.length > 1 ? (
@@ -130,12 +131,13 @@ export default function Rotina() {
           <EstadoTela tipo="carregando" texto="Montando a rotina…" />
         ) : (
           <>
+            <Lista>
             {ITENS_ROTINA.map((definicao) => {
               const escolha = estado.itens[definicao.item]
               const semData = definicao.item === 'aniversario' && !pet.nascimento
               const ligado = escolha.ligado && !semData
               return (
-                <View key={definicao.item} style={[estilos.cartao, { backgroundColor: definicao.fundo }]}>
+                <View key={definicao.item} style={estilos.cartao}>
                   <View style={estilos.cartaoTopo}>
                     <View style={estilos.flex}>
                       <Text style={estilos.cartaoTitulo}>{definicao.rotulo(pet)}</Text>
@@ -190,6 +192,7 @@ export default function Rotina() {
                 </View>
               )
             })}
+            </Lista>
 
             <Text style={estilos.nota}>
               Os intervalos são um ponto de partida. A frequência certa de tosa, unhas e ouvidos varia com a raça e a pelagem: siga a orientação do veterinário.
@@ -228,15 +231,15 @@ const estilos = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   conteudo: { paddingHorizontal: 20, paddingBottom: spacing.lg, gap: 10 },
   pets: { gap: 8 },
-  pilula: { borderRadius: 999, paddingHorizontal: 14, paddingVertical: 7, backgroundColor: colors.surface },
-  pilulaAtiva: { backgroundColor: colors.black },
-  pilulaTexto: { fontSize: 13, fontFamily: typography.label.fontFamily, color: colors.black },
-  pilulaTextoAtiva: { color: colors.white },
+  pilula: PILULA.base,
+  pilulaAtiva: PILULA.ativa,
+  pilulaTexto: PILULA.texto,
+  pilulaTextoAtiva: PILULA.textoAtivo,
   vazio: { ...typography.caption, color: colors.textMuted, textAlign: 'center', marginTop: spacing.xl },
-  cartao: { borderRadius: 22, paddingVertical: 12, paddingHorizontal: 16, gap: 10 },
+  cartao: { paddingVertical: 12, gap: 8 },
   cartaoTopo: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  cartaoTitulo: { fontSize: 14, lineHeight: 19, fontFamily: typography.h1.fontFamily, color: colors.black },
-  cartaoDescricao: { ...typography.small, color: colors.textMuted },
+  cartaoTitulo: { fontFamily: fontFamily.bold, fontSize: 16, lineHeight: 22, color: colors.black },
+  cartaoDescricao: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: colors.textMuted },
   dia: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   diaRotulo: { flex: 1, fontSize: 13, fontFamily: typography.label.fontFamily, color: colors.primaryDark },
   quemFaz: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 32, alignSelf: 'flex-start' },

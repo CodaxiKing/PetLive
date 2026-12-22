@@ -1,5 +1,6 @@
+import { Campo } from '../../../src/components/Campo'
 import { useCallback, useState } from 'react'
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { useAuth } from '../../../src/auth/AuthProvider'
 import { Tocavel } from '../../../src/components/Animacoes'
@@ -140,15 +141,13 @@ export default function TelaFicha() {
               <Interruptor ligado={ligados.has(item.chave)} rotulo={item.titulo} onToggle={() => alternar(item.chave)} />
             </View>
             {item.chave === 'alergias' && ligados.has('alergias') && !pet.alergias ? (
-              <TextInput
+              <Campo
+                rotulo="Alergias e condições"
                 value={textoAlergias}
                 onChangeText={setAlergias}
                 placeholder="Ex.: frango, dipirona. Sem doenças crônicas."
-                placeholderTextColor={colors.textMuted}
-                accessibilityLabel="Alergias e condições"
                 multiline
                 maxLength={500}
-                style={estilos.campo}
               />
             ) : null}
             {item.chave === 'alergias' && ligados.has('alergias') ? (
@@ -205,15 +204,6 @@ const estilos = StyleSheet.create({
   itemTitulo: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.black },
   itemSub: { fontFamily: fontFamily.regular, fontSize: 13, color: '#566070' },
   linkAlergias: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.primaryDeep, paddingVertical: 6 },
-  campo: {
-    backgroundColor: colors.background,
-    borderRadius: 16,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    fontFamily: fontFamily.medium,
-    fontSize: 14,
-    color: colors.black,
-  },
   rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28, gap: 10 },
   secundario: { height: 52, borderRadius: 26, backgroundColor: colors.disabled, alignItems: 'center', justifyContent: 'center' },
   secundarioTexto: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },

@@ -1,3 +1,5 @@
+import { shadow } from '../../src/theme/tokens';
+import { PILULA, Aviso, Linha, Lista } from '../../src/components/Design';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import * as Location from 'expo-location';
@@ -127,8 +129,7 @@ export default function TelaPetFriendly() {
 
   return (
     <View style={estilos.tela}>
-      <HeroiOnda icone="sol" subtitulo="Mapa" titulo="Pet friendly">
-      </HeroiOnda>
+      <HeroiOnda icone="sol" subtitulo="Lugares que recebem pets" titulo="Pet friendly" />
 
       <View style={estilos.corpo}>
         <View style={estilos.busca}>
@@ -190,32 +191,20 @@ export default function TelaPetFriendly() {
             visiveis.map((lugar, i) => <CartaoLugar key={lugar.id} lugar={lugar} foto={fotos[lugar.id]?.mini} indice={i} nomes={nomes} />)
           )}
 
+          <Aviso titulo="Confirme antes de ir" sub="As regras para pets podem mudar em cada lugar." />
           <View style={estilos.rodapeLista}>
             {lugares.some((l) => l.fonte === 'google') ? (
               <AtribuicaoGoogle />
             ) : (
               <Text style={estilos.nota}>Dados abertos: © OpenStreetMap e Overture Maps.</Text>
             )}
-            <Text style={estilos.nota}>Confirme com o local antes de ir.</Text>
           </View>
 
           {/* O painel pode pausar as indicações (área Sistema). */}
           {podeIndicar ? (
-            <Tocavel
-              accessibilityRole="button"
-              onPress={() => router.push('/mapa/indicar')}
-              escala={0.98}
-              style={estilos.indicar}
-            >
-              <View style={estilos.indicarIcone}>
-                <Icone nome="pata" size={20} />
-              </View>
-              <View style={estilos.flex}>
-                <Text style={estilos.indicarTitulo}>Conhece um lugar que aceita pets?</Text>
-                <Text style={estilos.indicarSub}>Indique e ajude outros tutores</Text>
-              </View>
-              <Icone nome="seta" size={18} espessura={2} />
-            </Tocavel>
+            <Lista>
+              <Linha icone="pata" titulo="Indicar um lugar" sub="Conhece um que aceita pets? Conte aqui" onPress={() => router.push('/mapa/indicar')} />
+            </Lista>
           ) : null}
         </ScrollView>
       </View>
@@ -273,62 +262,49 @@ function CartaoLugar({ lugar, foto, indice, nomes }: { lugar: Lugar; foto?: stri
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1, minWidth: 0 },
-  pata: { position: 'absolute', right: 30, top: 54 },
-  corpo: { flex: 1, paddingHorizontal: 20, gap: 8 },
+  corpo: { flex: 1, paddingHorizontal: 20, gap: 12 },
   busca: {
-    height: 50,
-    borderRadius: 25,
+    height: 54,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: colors.borderStrong,
     backgroundColor: colors.surface,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
     paddingHorizontal: 16,
   },
-  buscaCampo: { flex: 1, minWidth: 0, fontFamily: fontFamily.medium, fontSize: 14, color: colors.black, paddingVertical: 0 },
-  buscaRegiao: { fontFamily: fontFamily.bold, fontSize: 12, color: colors.primaryDeep },
+  buscaCampo: { flex: 1, minWidth: 0, fontFamily: fontFamily.medium, fontSize: 16, color: colors.black, paddingVertical: 0 },
+  buscaRegiao: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.primaryDeep },
   linhaResumo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  resumo: { flex: 1, fontFamily: fontFamily.bold, fontSize: 13, color: colors.black },
-  ordem: { fontFamily: fontFamily.semiBold, fontSize: 12, color: colors.textMuted },
-  chipsRolagem: { flexGrow: 0, marginHorizontal: -24 },
-  chips: { gap: 8, paddingHorizontal: 24 },
-  chip: { height: 38, borderRadius: 19, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center' },
+  resumo: { flex: 1, fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, color: colors.black },
+  ordem: { fontFamily: fontFamily.semiBold, fontSize: 13, color: colors.textMuted },
+  chipsRolagem: { flexGrow: 0, marginHorizontal: -20 },
+  chips: { gap: 8, paddingHorizontal: 20 },
+  chip: PILULA.base,
   chipPerto: { flexDirection: 'row', gap: 6, paddingHorizontal: 14 },
-  chipAtivo: { backgroundColor: colors.black },
+  chipAtivo: PILULA.ativa,
   chipInativo: { backgroundColor: colors.surface },
-  chipTexto: { fontFamily: fontFamily.bold, fontSize: 13, color: colors.black },
-  chipTextoAtivo: { color: colors.white },
-  lista: { gap: 8, paddingTop: 4, paddingBottom: 16 },
+  chipTexto: PILULA.texto,
+  chipTextoAtivo: PILULA.textoAtivo,
+  lista: { gap: 12, paddingTop: 4, paddingBottom: 16 },
   carregando: { marginTop: 32 },
   vazio: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 21, color: colors.textMuted, textAlign: 'center', marginTop: 24, paddingHorizontal: 12 },
   cartao: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: colors.white,
-    borderWidth: 1.5,
-    borderColor: '#EEF0F4',
-    borderRadius: 22,
-    padding: 8,
+    backgroundColor: colors.surface,
+    borderRadius: 24,
+    padding: 12,
+    ...shadow.card,
   },
   miniatura: { width: 72, height: 72, borderRadius: 16, overflow: 'hidden' },
-  nome: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.black },
-  detalhe: { fontFamily: fontFamily.regular, fontSize: 12, color: colors.textMuted, marginTop: 1 },
+  nome: { fontFamily: fontFamily.bold, fontSize: 16, lineHeight: 22, color: colors.black },
+  detalhe: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: colors.textMuted, marginTop: 1 },
   selo: { alignSelf: 'flex-start', marginTop: 4, backgroundColor: '#D8F2E3', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
-  seloTexto: { fontFamily: fontFamily.bold, fontSize: 11, color: '#1F6B45' },
-  indicar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    backgroundColor: '#FFE3CC',
-    borderRadius: 22,
-    padding: 10,
-    paddingRight: 16,
-    marginTop: 8,
-  },
-  indicarIcone: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
-  indicarTitulo: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.black },
-  indicarSub: { fontFamily: fontFamily.regular, fontSize: 12, color: colors.textMuted },
+  seloTexto: { fontFamily: fontFamily.bold, fontSize: 13, color: '#1F6B45' },
   rodapeLista: { alignItems: 'center', gap: 2, marginTop: 4 },
-  nota: { fontFamily: fontFamily.regular, fontSize: 11, lineHeight: 16, color: '#566070', textAlign: 'center', paddingHorizontal: 6, marginTop: 4 },
+  nota: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: '#566070', textAlign: 'center', paddingHorizontal: 6, marginTop: 4 },
   rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28 },
 });

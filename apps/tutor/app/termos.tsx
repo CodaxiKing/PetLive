@@ -1,3 +1,4 @@
+import { Marca } from '../src/components/Design';
 import { useCallback, useState } from 'react';
 import { Alert, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
@@ -13,7 +14,7 @@ import {
 } from '../src/privacidade/consentimentos';
 import { SECOES_TERMOS, VERSAO_TERMOS_TEXTO } from '../src/privacidade/textos';
 import { colors } from '../src/theme/colors';
-import { spacing } from '../src/theme/tokens';
+import { spacing, shadow } from '../src/theme/tokens';
 import { typography } from '../src/theme/typography';
 import { textoDeErro } from '../src/lib/erros';
 
@@ -129,9 +130,7 @@ export default function Termos() {
               onPress={() => setMarcados((atual) => ({ ...atual, [item.tipo]: !marcado }))}
               style={({ pressed }) => [estilos.item, pressed && { opacity: 0.75 }]}
             >
-              <View style={[estilos.caixa, marcado ? estilos.caixaMarcada : estilos.caixaVazia]}>
-                {marcado ? <Text style={estilos.check}>✓</Text> : null}
-              </View>
+              <Marca marcado={marcado} />
               <View style={estilos.flex}>
                 <Text style={estilos.itemRotulo}>
                   {item.rotulo}
@@ -199,20 +198,9 @@ const estilos = StyleSheet.create({
     gap: 12,
     backgroundColor: colors.surface,
     borderRadius: 24,
-    paddingVertical: 12,
-    paddingHorizontal: 14,
+    padding: 16,
+    ...shadow.card,
   },
-  caixa: {
-    width: 26,
-    height: 26,
-    borderRadius: 8,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
-  },
-  caixaMarcada: { backgroundColor: colors.black },
-  caixaVazia: { borderWidth: 2, borderColor: '#D5DAE2' },
-  check: { color: colors.primary, fontSize: 14, fontFamily: typography.overline.fontFamily },
   itemRotulo: { ...typography.captionMedium, fontFamily: typography.h1.fontFamily, color: colors.black },
   obrigatorio: { fontSize: 13, fontFamily: typography.h1.fontFamily, color: '#A3324F' },
   itemDescricao: { ...typography.small, lineHeight: 17, color: colors.textMuted },

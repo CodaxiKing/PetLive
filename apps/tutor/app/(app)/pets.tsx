@@ -1,3 +1,4 @@
+import { shadow } from '../../src/theme/tokens'
 import { useCallback, useState } from 'react'
 import {
   ActivityIndicator,
@@ -180,7 +181,7 @@ export default function Pets() {
             onPress={() => router.push('/pet/novo')}
             style={({ pressed }) => [estilos.adicionar, (pressed || cadastroBloqueado) && { opacity: 0.5 }]}
           >
-            <Plus size={18} color={colors.textMuted} />
+            <Plus size={20} weight="bold" color={colors.black} />
             <Text style={estilos.adicionarTexto}>Adicionar pet</Text>
           </Pressable>
         </View>
@@ -208,19 +209,18 @@ const estilos = StyleSheet.create({
   maisTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.white },
   carregando: { marginTop: 24 },
   lista: { paddingHorizontal: 20, gap: 14 },
-  secao: { gap: 8 },
+  secao: { gap: 12 },
   vazio: { alignItems: 'center', gap: 12, paddingVertical: 12 },
   vazioTexto: { ...typography.caption, color: colors.textMuted, textAlign: 'center' },
   adicionar: {
-    height: 60,
-    borderRadius: 22,
-    borderWidth: 1.5,
-    borderStyle: 'dashed',
-    borderColor: colors.borderStrong,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: colors.surface,
+    ...shadow.card,
     flexDirection: 'row',
     gap: 8,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  adicionarTexto: { fontSize: 15, fontFamily: fontFamily.semiBold, color: colors.textMuted },
+  adicionarTexto: { fontSize: 16, fontFamily: fontFamily.bold, color: colors.black },
 })

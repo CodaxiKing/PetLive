@@ -1,5 +1,6 @@
+import { Campo } from '../../src/components/Campo'
 import { useEffect, useState } from 'react'
-import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } from 'react-native'
+import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native'
 import { router, useLocalSearchParams } from 'expo-router'
 import { Tocavel } from '../../src/components/Animacoes'
 import { BotaoPrimario } from '../../src/components/BotaoPrimario'
@@ -106,9 +107,7 @@ export default function ReservarHotel() {
             ))}
           </>
         ) : null}
-        <View style={er.campo}>
-          <TextInput value={mensagem} onChangeText={setMensagem} placeholder="Rotina, alimentação e cuidados (opcional)" placeholderTextColor={colors.textMuted} multiline maxLength={500} style={er.texto} />
-        </View>
+        <Campo rotulo="Rotina e cuidados" placeholder="Alimentação, remédios, manias (opcional)" value={mensagem} onChangeText={setMensagem} multiline maxLength={500} />
         {erro ? <Text style={er.erro} accessibilityRole="alert">{erro}</Text> : null}
       </ScrollView>
       <View style={er.rodape}>

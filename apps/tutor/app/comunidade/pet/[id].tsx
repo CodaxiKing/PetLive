@@ -1,8 +1,9 @@
+import { Campo } from '../../../src/components/Campo';
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Alert, Image, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { Tocavel } from '../../../src/components/Animacoes';
-import { Numeros } from '../../../src/components/Design'
+import { Numeros, Linha, Lista } from '../../../src/components/Design'
 import { BotaoPrimario } from '../../../src/components/BotaoPrimario';
 import { Interruptor } from '../../../src/components/Interruptor';
 import { Mascote } from '../../../src/components/Mascote';
@@ -111,27 +112,16 @@ export default function PerfilPet() {
 
         {editando ? (
           <View style={estilos.edicao}>
-            <View style={estilos.linha}>
-              <View style={estilos.flex}>
-                <Text style={estilos.linhaTitulo}>Perfil público</Text>
-                <Text style={estilos.linhaSub}>Quem tem conta vê a foto, a raça, a idade e os posts.</Text>
-              </View>
-              <Interruptor ligado={editando.ativo} rotulo="Perfil público" onToggle={() => setEditando({ ...editando, ativo: !editando.ativo })} />
-            </View>
-            <View style={estilos.linha}>
-              <View style={estilos.flex}>
-                <Text style={estilos.linhaTitulo}>Mostrar a cidade</Text>
-                <Text style={estilos.linhaSub}>Só a cidade do seu perfil, nunca o endereço.</Text>
-              </View>
-              <Interruptor ligado={editando.cidade} rotulo="Mostrar a cidade" onToggle={() => setEditando({ ...editando, cidade: !editando.cidade })} />
-            </View>
-            <TextInput
+            <Lista>
+              <Linha titulo="Perfil público" sub="Quem tem conta vê a foto, a raça, a idade e os posts" direita={<Interruptor ligado={editando.ativo} rotulo="Perfil público" onToggle={() => setEditando({ ...editando, ativo: !editando.ativo })} />} />
+              <Linha titulo="Mostrar a cidade" sub="Só a cidade do seu perfil, nunca o endereço" direita={<Interruptor ligado={editando.cidade} rotulo="Mostrar a cidade" onToggle={() => setEditando({ ...editando, cidade: !editando.cidade })} />} />
+            </Lista>
+            <Campo
+              rotulo="Sobre o pet"
+              placeholder="Uma frase (opcional)"
               value={editando.bio}
               onChangeText={(bio) => setEditando({ ...editando, bio })}
-              placeholder="Uma frase sobre o pet (opcional)"
-              placeholderTextColor={colors.textMuted}
               maxLength={160}
-              style={estilos.campo}
             />
             <BotaoPrimario titulo="Salvar" carregando={ocupado} onPress={salvar} />
             <Tocavel accessibilityRole="button" onPress={() => setEditando(null)} style={estilos.cancelar}>
@@ -159,7 +149,6 @@ export default function PerfilPet() {
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   centro: { alignItems: 'center', justifyContent: 'center', padding: 24, gap: 8 },
-  flex: { flex: 1, minWidth: 0 },
   conteudo: { paddingBottom: 32 },
   topo: { paddingTop: 4, paddingHorizontal: 20, gap: 10, paddingBottom: 8 },
   avatar: { width: 120, height: 120, borderRadius: 60, borderWidth: 4, borderColor: colors.white },
@@ -168,10 +157,6 @@ const estilos = StyleSheet.create({
   botao: { alignSelf: 'stretch', marginTop: 12, gap: 8 },
   privado: { fontFamily: fontFamily.semiBold, fontSize: 13, color: colors.primaryDeep, textAlign: 'center' },
   edicao: { margin: 20, marginBottom: 0, backgroundColor: colors.surface, borderRadius: 24, padding: 16, gap: 12 },
-  linha: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  linhaTitulo: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },
-  linhaSub: { fontFamily: fontFamily.regular, fontSize: 13, color: colors.textMuted },
-  campo: { fontFamily: fontFamily.regular, fontSize: 15, color: colors.black, backgroundColor: colors.background, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 12 },
   cancelar: { alignSelf: 'center', padding: 6 },
   cancelarTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.textMuted },
   grade: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 18, paddingTop: 14 },

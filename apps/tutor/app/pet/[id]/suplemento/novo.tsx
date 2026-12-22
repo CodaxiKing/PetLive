@@ -1,5 +1,6 @@
+import { PILULA } from '../../../../src/components/Design'
 import { useState } from 'react'
-import { Alert, Image, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
+import { Alert, Image, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { router, useLocalSearchParams } from 'expo-router'
 import { useAuth } from '../../../../src/auth/AuthProvider'
 import { Tocavel } from '../../../../src/components/Animacoes'
@@ -134,7 +135,11 @@ export default function NovoSuplemento() {
             <Text style={estilos.codigoTexto}>{form.codigoBarras ? `Código ${form.codigoBarras}` : 'Ler código de barras da embalagem'}</Text>
           </Pressable>
           <LerCodigoBarras visivel={lendo} onFechar={() => setLendo(false)} onLido={aoLerCodigo} />
-          <Campo rotulo="Nome do suplemento" variante="roxo" placeholder="Ex.: Ômega 3" value={form.nome} onChangeText={(nome) => mudar({ nome })} maxLength={80} />
+          <Campo
+
+          rotulo="Nome do suplemento" variante="roxo"
+
+          placeholder="Ex.: Ômega 3" value={form.nome} onChangeText={(nome) => mudar({ nome })} maxLength={80} />
 
           <Text style={estilos.secao}>Categoria</Text>
           <View style={estilos.pills} accessibilityRole="radiogroup">
@@ -244,16 +249,13 @@ export default function NovoSuplemento() {
         <KeyboardAvoidingView style={estilos.fundoModal} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
           <View style={estilos.folha}>
             <Text style={estilos.folhaTitulo}>Novo horário</Text>
-            <TextInput
+            <Campo rotulo="Horário"
               value={novoHorario ?? ''}
               onChangeText={(t) => setNovoHorario(mascaraHora(t))}
               maxLength={5}
               placeholder="HH:MM"
-              placeholderTextColor={colors.textMuted}
               keyboardType="number-pad"
               autoFocus
-              style={estilos.entradaHorario}
-              accessibilityLabel="Horário"
             />
             <BotaoPrimario titulo="Adicionar" onPress={adicionarHorario} />
             <Pressable accessibilityRole="button" onPress={() => setNovoHorario(null)} hitSlop={8}>
@@ -277,10 +279,10 @@ const estilos = StyleSheet.create({
   secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black, marginTop: 8 },
   ajuda: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted },
   pills: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  pill: { minHeight: 44, justifyContent: 'center', borderRadius: 999, borderWidth: 1.5, borderColor: colors.border, paddingHorizontal: 16, backgroundColor: colors.white },
-  pillAtiva: { backgroundColor: colors.black, borderColor: colors.black },
-  pillTexto: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.black },
-  pillTextoAtivo: { color: colors.white },
+  pill: PILULA.base,
+  pillAtiva: PILULA.ativa,
+  pillTexto: PILULA.texto,
+  pillTextoAtivo: PILULA.textoAtivo,
   horario: { borderRadius: 999, backgroundColor: colors.primary, paddingHorizontal: 22, paddingVertical: 12 },
   horarioTexto: { fontFamily: fontFamily.bold, fontSize: 17, color: colors.black },
   horarioMais: { width: 48, height: 48, borderRadius: 24, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.borderStrong, alignItems: 'center', justifyContent: 'center' },
@@ -298,6 +300,5 @@ const estilos = StyleSheet.create({
   fundoModal: { flex: 1, backgroundColor: colors.overlay, justifyContent: 'flex-end' },
   folha: { backgroundColor: colors.surface, borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 20, paddingBottom: 36, gap: 12 },
   folhaTitulo: { fontFamily: fontFamily.bold, fontSize: 18, color: colors.black },
-  entradaHorario: { fontFamily: fontFamily.semiBold, fontSize: 24, color: colors.black, backgroundColor: colors.primarySurface, borderRadius: 20, paddingHorizontal: 18, paddingVertical: 12 },
   cancelar: { fontFamily: fontFamily.medium, fontSize: 14, color: colors.textMuted, textAlign: 'center' },
 })

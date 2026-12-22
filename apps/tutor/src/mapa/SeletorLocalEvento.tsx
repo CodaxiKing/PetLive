@@ -1,12 +1,13 @@
+import { Campo } from '../components/Campo';
 import { useRef, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MAPA_GOOGLE, MapaLugares, type ControleMapa } from './MapaLugares';
 import { buscarLugares, type Lugar } from './lugares';
 import { acharEndereco } from './geocodificar';
 import { AtribuicaoGoogle } from './AtribuicaoGoogle';
 import { colors } from '../theme/colors';
-import { components, spacing } from '../theme/tokens';
+import { spacing } from '../theme/tokens';
 import { typography } from '../theme/typography';
 import { textoDeErro } from '../lib/erros';
 
@@ -60,7 +61,7 @@ export function SeletorLocalEvento({ inicial, onEscolher, onFechar }: {
         <Pressable accessibilityRole="button" onPress={fechar}><Text style={acao}>Cancelar seleção</Text></Pressable>
         <Text accessibilityRole="header" style={typography.h2}>Onde será o evento?</Text>
         <Text style={texto}>Busque um endereço e toque no mapa para marcar o local público.</Text>
-        <TextInput accessibilityLabel="Endereço, bairro e cidade" value={endereco} onChangeText={setEndereco} style={components.input} placeholder="Endereço, bairro e cidade" />
+        <Campo rotulo="Endereço" placeholder="Rua, bairro e cidade" value={endereco} onChangeText={setEndereco} />
         <Pressable accessibilityRole="button" disabled={buscando || !endereco.trim()} onPress={() => void buscar(false)}><Text style={acao}>Buscar endereço</Text></Pressable>
         {erro ? <Text accessibilityRole="alert" style={texto}>{erro}</Text> : null}
       </View>

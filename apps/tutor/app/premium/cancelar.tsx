@@ -1,7 +1,7 @@
+import { PILULA, Linha, Lista, RotuloCampo, SecaoRotulo } from '../../src/components/Design'
 import { useCallback, useState } from 'react'
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { router, useFocusEffect } from 'expo-router'
-import { Check } from 'phosphor-react-native/src/icons/Check'
 import { useAuth } from '../../src/auth/AuthProvider'
 import { BotaoPrimario } from '../../src/components/BotaoPrimario'
 import { HeroiOnda } from '../../src/components/HeroiOnda'
@@ -85,19 +85,12 @@ export default function CancelarAssinatura() {
               <Text style={s.escuroTexto}>Você já pagou por este período. Depois dele, a conta volta ao plano grátis.</Text>
             </View>
 
-            <Text style={s.secao}>Continua com você no plano grátis</Text>
-            <View style={s.lista}>
-              {MANTEM.map((t, i) => (
-                <View key={t} style={[s.item, i > 0 && s.divisor]}>
-                  <View style={s.icone}>
-                    <Check size={18} color={colors.successText} weight="bold" />
-                  </View>
-                  <Text style={s.itemTexto}>{t}</Text>
-                </View>
-              ))}
-            </View>
+            <SecaoRotulo texto="Continua com você no plano grátis" />
+            <Lista>
+              {MANTEM.map((t) => <Linha key={t} icone="check" tom="ok" titulo={t} />)}
+            </Lista>
 
-            <Text style={s.secao}>Por que você está cancelando?</Text>
+            <RotuloCampo texto="Por que você está cancelando? (opcional)" />
             <View style={s.motivos}>
               {MOTIVOS.map((m) => (
                 <Pressable
@@ -111,7 +104,7 @@ export default function CancelarAssinatura() {
                 </Pressable>
               ))}
             </View>
-            <Text style={s.nota}>Opcional. Ajuda a melhorar o PetLive.</Text>
+            <Text style={s.nota}>Ajuda a melhorar o PetLive.</Text>
             {erro ? <Text style={s.erro} accessibilityRole="alert">{erro}</Text> : null}
           </ScrollView>
           <View style={s.rodape}>
@@ -128,21 +121,15 @@ const s = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   centro: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
   conteudo: { paddingHorizontal: 20, paddingBottom: 24, gap: 14 },
-  cartaoEscuro: { backgroundColor: colors.black, borderRadius: 28, padding: 22, gap: 4 },
-  escuroRotulo: { fontFamily: fontFamily.bold, fontSize: 14, color: '#F2C14E' },
-  escuroData: { fontFamily: fontFamily.bold, fontSize: 30, letterSpacing: -0.8, color: colors.white },
-  escuroTexto: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: 'rgba(255,255,255,0.75)' },
-  secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black, marginTop: 8 },
-  lista: { backgroundColor: colors.surface, borderRadius: 22 },
-  item: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingVertical: 14 },
-  divisor: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
-  icone: { width: 34, height: 34, borderRadius: 12, backgroundColor: colors.successSurface, alignItems: 'center', justifyContent: 'center' },
-  itemTexto: { flex: 1, fontFamily: fontFamily.medium, fontSize: 15, lineHeight: 21, color: colors.text },
+  cartaoEscuro: { backgroundColor: colors.premiumSurface, borderRadius: 24, padding: 20, gap: 4 },
+  escuroRotulo: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.premiumText },
+  escuroData: { fontFamily: fontFamily.bold, fontSize: 30, letterSpacing: -0.8, color: colors.black },
+  escuroTexto: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: colors.premiumText },
   motivos: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  motivo: { borderRadius: 999, backgroundColor: colors.surface, paddingHorizontal: 14, paddingVertical: 9 },
-  motivoAtivo: { backgroundColor: colors.black },
-  motivoTexto: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.text },
-  motivoTextoAtivo: { color: colors.white },
+  motivo: PILULA.base,
+  motivoAtivo: PILULA.ativa,
+  motivoTexto: PILULA.texto,
+  motivoTextoAtivo: PILULA.textoAtivo,
   texto: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: colors.textMuted },
   nota: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 19, color: colors.textMuted, paddingHorizontal: 4 },
   erro: { fontFamily: fontFamily.medium, fontSize: 13, color: colors.danger, paddingHorizontal: 4 },

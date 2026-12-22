@@ -1,5 +1,8 @@
+import { shadow } from '../../src/theme/tokens'
+import { Marca } from '../../src/components/Design'
+import { Campo } from '../../src/components/Campo'
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { router, useFocusEffect } from 'expo-router'
 import { CaretRight } from 'phosphor-react-native/src/icons/CaretRight'
 import { PixLogo } from 'phosphor-react-native/src/icons/PixLogo'
@@ -181,10 +184,12 @@ export default function Solicitar() {
             ))}
             {novo ? (
               <View style={estilos.novo}>
-                <TextInput value={novo.street} onChangeText={(street) => setNovo({ ...novo, street })} placeholder="Rua" placeholderTextColor={colors.textMuted} style={estilos.campo} />
+                <Campo
+                rotulo="Rua"
+                placeholder="Nome da rua" value={novo.street} onChangeText={(street) => setNovo({ ...novo, street })} />
                 <View style={estilos.linha}>
-                  <TextInput value={novo.number} onChangeText={(number) => setNovo({ ...novo, number })} placeholder="Número" placeholderTextColor={colors.textMuted} style={[estilos.campo, estilos.flex]} />
-                  <TextInput value={novo.complement} onChangeText={(complement) => setNovo({ ...novo, complement })} placeholder="Complemento" placeholderTextColor={colors.textMuted} style={[estilos.campo, estilos.flex]} />
+                  <View style={estilos.flex}><Campo rotulo="Número" placeholder="123" value={novo.number} onChangeText={(number) => setNovo({ ...novo, number })} /></View>
+                  <View style={estilos.flex}><Campo rotulo="Complemento" placeholder="Apto 101" value={novo.complement} onChangeText={(complement) => setNovo({ ...novo, complement })} /></View>
                 </View>
                 <Text style={estilos.sub}>Salve estando no endereço: usamos a localização de agora para conferir a área de entrega.</Text>
                 <BotaoPrimario titulo="Salvar endereço" claro onPress={guardarEndereco} />
@@ -197,10 +202,7 @@ export default function Solicitar() {
           </View>
         ) : null}
 
-        <View style={estilos.cartao}>
-          <Text style={estilos.secao}>Mensagem para a loja</Text>
-          <TextInput value={mensagem} onChangeText={setMensagem} placeholder="Ex.: pode separar até as 17h?" placeholderTextColor={colors.textMuted} multiline maxLength={500} style={estilos.mensagem} />
-        </View>
+        <Campo rotulo="Mensagem para a loja" value={mensagem} onChangeText={setMensagem} placeholder="Ex.: pode separar até as 17h?" multiline maxLength={500} />
 
         <Text style={estilos.secaoGrande}>Como você quer pagar?</Text>
         <View style={estilos.lista}>
@@ -227,8 +229,10 @@ export default function Solicitar() {
           <View style={estilos.cartao}>
             <Text style={estilos.secao}>Para o primeiro Pix</Text>
             <Text style={estilos.sub}>O banco pede o nome e o CPF de quem paga. O CPF vai só para o emissor da cobrança; o PetLive não guarda.</Text>
-            <TextInput value={nome} onChangeText={setNome} placeholder="Nome completo" placeholderTextColor={colors.textMuted} autoComplete="name" style={estilos.campoClaro} accessibilityLabel="Nome completo" />
-            <TextInput value={cpf} onChangeText={(t) => setCpf(mascararCpf(t))} placeholder="CPF" placeholderTextColor={colors.textMuted} keyboardType="number-pad" maxLength={14} style={estilos.campoClaro} accessibilityLabel="CPF" />
+            <Campo
+            rotulo="Nome completo"
+            placeholder="Como está no banco" value={nome} onChangeText={setNome} autoComplete="name" />
+            <Campo rotulo="CPF" placeholder="000.000.000-00" value={cpf} onChangeText={(t) => setCpf(mascararCpf(t))} keyboardType="number-pad" maxLength={14} />
             {cpf.length === 14 && !cpfValido(cpf) ? <Text style={estilos.erro}>Confira o CPF.</Text> : null}
           </View>
         ) : null}
@@ -285,7 +289,7 @@ function Opcao(p: { icone: ReactNode; fundoIcone: string; titulo: string; texto:
         <Text style={estilos.opcaoTitulo}>{p.titulo}</Text>
         <Text style={estilos.sub}>{p.texto}</Text>
       </View>
-      <View style={[estilos.radio, p.ativa && estilos.radioAtivo]}>{p.ativa ? <View style={estilos.radioMiolo} /> : null}</View>
+      <Marca marcado={p.ativa} />
     </Pressable>
   )
 }
@@ -303,44 +307,38 @@ const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1, minWidth: 0 },
   conteudo: { paddingHorizontal: 20, paddingBottom: 24, gap: 12 },
-  item: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 24, padding: 12 },
-  itemNome: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.black },
-  sub: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted },
+  item: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 24, paddingVertical: 12, paddingHorizontal: 16, ...shadow.card },
+  itemNome: { fontFamily: fontFamily.bold, fontSize: 16, lineHeight: 22, color: colors.black },
+  sub: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: colors.textMuted },
   contador: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.background, borderRadius: 22, height: 44 },
   botaoQtd: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   qtdTexto: { fontFamily: fontFamily.bold, fontSize: 20, color: colors.black },
   qtd: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black, minWidth: 20, textAlign: 'center' },
   modos: { flexDirection: 'row', gap: 10 },
-  modo: { borderRadius: 24, backgroundColor: colors.surface, padding: 14, gap: 2 },
-  modoAtivo: { backgroundColor: colors.black },
-  modoTitulo: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.black },
+  modo: { minHeight: 72, borderRadius: 20, borderWidth: 1, borderColor: colors.borderStrong, backgroundColor: colors.surface, padding: 14, gap: 2 },
+  modoAtivo: { backgroundColor: colors.black, borderColor: colors.black },
+  modoTitulo: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },
   modoSub: { fontFamily: fontFamily.regular, fontSize: 13, color: colors.textMuted },
   textoClaro: { color: colors.white },
-  cartao: { backgroundColor: colors.surface, borderRadius: 24, padding: 14, gap: 8 },
-  secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black, marginTop: 8 },
-  secaoGrande: { fontFamily: fontFamily.bold, fontSize: 17, color: colors.text, marginTop: 4 },
+  cartao: { backgroundColor: colors.surface, borderRadius: 24, padding: 16, gap: 12, ...shadow.card },
+  secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black },
+  secaoGrande: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black, marginTop: 8 },
   alerta: { fontFamily: fontFamily.semiBold, fontSize: 13, color: colors.warningText },
-  endereco: { borderRadius: 16, borderWidth: 1.5, borderColor: colors.border, padding: 12 },
+  endereco: { minHeight: 52, justifyContent: 'center', borderRadius: 16, borderWidth: 1, borderColor: colors.borderStrong, padding: 12 },
   enderecoAtivo: { borderColor: colors.primaryDeep, backgroundColor: colors.primarySurface },
   novo: { gap: 8 },
   linha: { flexDirection: 'row', gap: 8 },
-  campo: { height: 46, borderRadius: 16, backgroundColor: colors.background, paddingHorizontal: 14, fontFamily: fontFamily.regular, fontSize: 15, color: colors.black },
-  campoClaro: { height: 48, borderRadius: 16, backgroundColor: colors.background, paddingHorizontal: 14, fontFamily: fontFamily.regular, fontSize: 15, color: colors.black },
-  adicionar: { paddingVertical: 6 },
+  adicionar: { minHeight: 44, justifyContent: 'center' },
   adicionarTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.primaryDeep },
-  mensagem: { fontFamily: fontFamily.regular, fontSize: 15, color: colors.black, minHeight: 56, textAlignVertical: 'top' },
-  lista: { backgroundColor: colors.surface, borderRadius: 22 },
+  lista: { backgroundColor: colors.surface, borderRadius: 24, ...shadow.card },
   opcao: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingVertical: 14 },
   divisor: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   icone: { width: 42, height: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   opcaoTitulo: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.text },
-  radio: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
-  radioAtivo: { borderColor: colors.black },
-  radioMiolo: { width: 12, height: 12, borderRadius: 6, backgroundColor: colors.black },
-  cupom: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.surface, borderRadius: 24, paddingHorizontal: 16, paddingVertical: 14 },
-  cupomAtivo: { backgroundColor: '#DDF5EC' },
-  cupomTitulo: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.text },
-  totais: { gap: 6, paddingHorizontal: 4, marginTop: 4 },
+  cupom: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.surface, borderRadius: 24, paddingHorizontal: 16, paddingVertical: 14, ...shadow.card },
+  cupomAtivo: { backgroundColor: colors.successSurface },
+  cupomTitulo: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.text },
+  totais: { gap: 10, backgroundColor: colors.surface, borderRadius: 24, padding: 16, ...shadow.card },
   linhaTotal: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   desconto: { color: '#1F8A70', fontFamily: fontFamily.semiBold },
   totalRotulo: { fontFamily: fontFamily.bold, fontSize: 17, color: colors.text },

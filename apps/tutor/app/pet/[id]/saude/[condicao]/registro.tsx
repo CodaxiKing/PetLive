@@ -1,14 +1,14 @@
+import { CaixaFoto } from '../../../../../src/components/CaixaFoto'
+import { PILULA, Aviso } from '../../../../../src/components/Design'
+import { Campo } from '../../../../../src/components/Campo'
 import { useEffect, useState } from 'react'
 import { ActivityIndicator, Alert, Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
 import { router, useLocalSearchParams } from 'expo-router'
 import { useAuth } from '../../../../../src/auth/AuthProvider'
-import { Tocavel } from '../../../../../src/components/Animacoes'
 import { BotaoPrimario } from '../../../../../src/components/BotaoPrimario'
 import { HeroiOnda } from '../../../../../src/components/HeroiOnda'
-import { Icone } from '../../../../../src/components/Icone'
 import { mensagemDeErro } from '../../../../../src/lib/cacheOffline'
 import { textoDeErro } from '../../../../../src/lib/erros'
-import { mascaraData, mascaraHora } from '../../../../../src/lib/mascaras'
 import { escolherFoto, type AtivoFoto } from '../../../../../src/pets/CampoFoto'
 import { repositorioPasseiosLocal } from '../../../../../src/passeios/local'
 import { usePets } from '../../../../../src/pets/PetsProvider'
@@ -351,25 +351,17 @@ export default function TelaRegistroCondicao() {
         <ScrollView contentContainerStyle={estilos.conteudo} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
           <Text style={estilos.intro}>Preencha só o que você observou ou mediu. Tudo é opcional.</Text>
 
-          <View style={estilos.card}>
-            <Text style={estilos.cardRotulo}>Quando foi</Text>
-            <View style={estilos.linhaNumero}>
-              <TextInput value={data} onChangeText={(t) => setData(mascaraData(t))} placeholder="DD/MM/AAAA" placeholderTextColor={colors.textMuted} accessibilityLabel="Data" keyboardType="number-pad" maxLength={10} style={[estilos.entrada, estilos.flex]} />
-              <TextInput value={hora} onChangeText={(t) => setHora(mascaraHora(t))} placeholder="HH:MM" placeholderTextColor={colors.textMuted} accessibilityLabel="Hora" keyboardType="number-pad" maxLength={5} style={[estilos.entrada, estilos.entradaHora]} />
-            </View>
+          <View style={estilos.linhaNumero}>
+            <View style={estilos.flex}><Campo rotulo="Data" mascara="data" value={data} onChangeText={setData} placeholder="DD/MM/AAAA" /></View>
+            <View style={estilos.flex}><Campo rotulo="Hora" mascara="hora" value={hora} onChangeText={setHora} placeholder="HH:MM" /></View>
           </View>
-
           {definicao.campos.map(campo)}
 
-          <TextInput
+          <Campo rotulo="Anotação" placeholder="Opcional"
             value={observacao}
             onChangeText={setObservacao}
-            placeholder="Anotação (opcional)"
-            placeholderTextColor={colors.textMuted}
-            accessibilityLabel="Anotação"
             multiline
             maxLength={LIMITE_OBSERVACAO_CONDICAO}
-            style={estilos.observacao}
           />
 
           {temFoto ? (
@@ -391,13 +383,10 @@ export default function TelaRegistroCondicao() {
               </View>
             </View>
           ) : (
-            <Tocavel accessibilityRole="button" onPress={pedirFoto} style={estilos.adicionarFoto}>
-              <Icone nome="camera" size={20} />
-              <Text style={estilos.adicionarFotoTexto}>Adicionar foto</Text>
-            </Tocavel>
+            <CaixaFoto titulo="Adicionar foto" onPress={pedirFoto} />
           )}
 
-          <Text style={estilos.aviso}>{AVISO_CONDICAO}</Text>
+          <Aviso tom="azul" icone="estetoscopio" titulo={AVISO_CONDICAO} />
 
           {existente && !somenteLeitura ? (
             <Pressable accessibilityRole="button" hitSlop={8} onPress={confirmarApagar} style={estilos.apagar}>
@@ -426,29 +415,24 @@ const estilos = StyleSheet.create({
   cardRotulo: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.black },
   cardAjuda: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted, marginTop: -4 },
   pilulas: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  pilula: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, borderRadius: 22, backgroundColor: colors.disabled },
-  pilulaMarcada: { backgroundColor: colors.black },
-  pilulaTexto: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.black },
-  pilulaTextoMarcado: { color: colors.white },
+  pilula: PILULA.base,
+  pilulaMarcada: PILULA.ativa,
+  pilulaTexto: PILULA.texto,
+  pilulaTextoMarcado: PILULA.textoAtivo,
   linhaNumero: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   entrada: { height: 48, borderRadius: 18, paddingHorizontal: 16, backgroundColor: colors.background, fontFamily: fontFamily.medium, fontSize: 15, color: colors.black },
   entradaNumero: { width: 130, fontFamily: fontFamily.bold, fontSize: 18 },
-  entradaHora: { width: 96 },
   unidade: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.textMuted },
   limpar: { fontFamily: fontFamily.semiBold, fontSize: 13, color: colors.primaryDeep },
   trilho: { height: 16, borderRadius: 8, backgroundColor: '#E1E6EE', overflow: 'hidden', justifyContent: 'center' },
   preenchido: { height: 16, borderRadius: 8 },
   pontas: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 4 },
-  observacao: { backgroundColor: colors.surface, borderRadius: 22, padding: 16, minHeight: 90, textAlignVertical: 'top', fontFamily: fontFamily.medium, fontSize: 14, color: colors.black },
   foto: { backgroundColor: colors.surface, borderRadius: 24, padding: 12, gap: 10 },
   fotoImagem: { width: '100%', height: 200, borderRadius: 16, backgroundColor: colors.disabled },
   fotoEspera: { alignItems: 'center', justifyContent: 'center' },
   fotoAcoes: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 6 },
   fotoAcao: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.primaryDeep },
   perigo: { color: colors.danger },
-  adicionarFoto: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, height: 54, borderRadius: 27, backgroundColor: colors.surface },
-  adicionarFotoTexto: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },
-  aviso: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted, marginTop: 4 },
   apagar: { alignSelf: 'center', paddingVertical: 10 },
   rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28, gap: 8 },
   leitura: { fontFamily: fontFamily.medium, fontSize: 13, color: colors.warningText, textAlign: 'center' },

@@ -1,7 +1,7 @@
+import { Aviso, Marca } from '../../../src/components/Design'
 import { useCallback, useEffect, useState } from 'react'
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
-import { Check } from 'phosphor-react-native/src/icons/Check'
 import { BotaoPrimario } from '../../../src/components/BotaoPrimario'
 import { HeroiOnda } from '../../../src/components/HeroiOnda'
 import { EstadoTela } from '../../../src/components/EstadoTela'
@@ -110,23 +110,17 @@ export default function AcompanharChegada() {
             const proximo = !feito && (i === 0 || !!lista[i - 1].em)
             return (
               <View key={p.titulo} style={s.passo}>
-                <View style={s.trilho}>
-                  <View style={[s.bolinha, feito && s.bolinhaFeita, proximo && emCurso && s.bolinhaProxima]}>{feito ? <Check size={14} color={colors.white} weight="bold" /> : null}</View>
-                  {i < lista.length - 1 ? <View style={[s.traco, feito && s.tracoFeito]} /> : null}
-                </View>
+                {feito ? <Marca marcado /> : <View style={[s.bolinha, proximo && emCurso && s.bolinhaProxima]}><Text style={[s.bolinhaTexto, proximo && emCurso && s.bolinhaTextoProxima]}>{i + 1}</Text></View>}
                 <View style={s.passoTextos}>
                   <Text style={[s.passoTitulo, !feito && s.passoPendente]}>{p.titulo}</Text>
-                  <Text style={s.texto}>{feito ? haQuanto(p.em as string, agora) : proximo && emCurso ? p.dica ?? 'Aguardando' : ''}</Text>
+                  {feito || (proximo && emCurso) ? <Text style={s.texto}>{feito ? haQuanto(p.em as string, agora) : p.dica ?? 'Aguardando'}</Text> : null}
                 </View>
               </View>
             )
           })}
         </View>
 
-        <View style={s.recebeu}>
-          <Text style={s.recebeuTitulo}>O que a clínica recebeu</Text>
-          <Text style={s.texto}>Alergias, remédios, vacinas, peso e seu telefone</Text>
-        </View>
+        <Aviso tom="azul" icone="documento" titulo="O que a clínica recebeu" sub="Alergias, remédios, vacinas, peso e seu telefone" />
         {emCurso ? (
           <Pressable accessibilityRole="button" onPress={cancelar} hitSlop={8} style={s.cancelar}>
             <Text style={s.cancelarTexto}>Cancelar o aviso</Text>
@@ -152,7 +146,6 @@ export default function AcompanharChegada() {
 
 const s = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
-  centro: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
   flex: { flex: 1 },
   conteudo: { paddingHorizontal: 20, paddingBottom: 24, gap: 14 },
   topo: { backgroundColor: colors.emergency, borderRadius: 28, padding: 22, gap: 4 },
@@ -161,19 +154,15 @@ const s = StyleSheet.create({
   topoTitulo: { fontFamily: fontFamily.bold, fontSize: 30, letterSpacing: -0.8, color: colors.white },
   topoTexto: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: 'rgba(255,255,255,0.85)' },
   lista: { backgroundColor: colors.surface, borderRadius: 24, padding: 18 },
-  passo: { flexDirection: 'row', gap: 14 },
-  trilho: { alignItems: 'center', width: 26 },
-  bolinha: { width: 26, height: 26, borderRadius: 13, borderWidth: 2, borderColor: colors.border, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
-  bolinhaFeita: { backgroundColor: colors.successText, borderColor: colors.successText },
-  bolinhaProxima: { borderColor: colors.emergency },
-  traco: { width: 2, flex: 1, minHeight: 22, backgroundColor: colors.border },
-  tracoFeito: { backgroundColor: colors.successText },
-  passoTextos: { flex: 1, paddingBottom: 14, gap: 1 },
-  passoTitulo: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.text },
+  passo: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 52 },
+  bolinha: { width: 24, height: 24, borderRadius: 12, backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center' },
+  bolinhaTexto: { fontFamily: fontFamily.bold, fontSize: 13, color: colors.textMuted },
+  bolinhaTextoProxima: { color: colors.white },
+  bolinhaProxima: { backgroundColor: colors.black },
+  passoTextos: { flex: 1, minWidth: 0 },
+  passoTitulo: { fontFamily: fontFamily.bold, fontSize: 16, lineHeight: 22, color: colors.black },
   passoPendente: { color: colors.textMuted, fontFamily: fontFamily.semiBold },
   texto: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 19, color: colors.textMuted },
-  recebeu: { backgroundColor: colors.surface, borderRadius: 24, padding: 16, gap: 2 },
-  recebeuTitulo: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.text },
   cancelar: { alignSelf: 'center', paddingVertical: 4 },
   cancelarTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.textMuted, textDecorationLine: 'underline' },
   rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28, gap: 10 },

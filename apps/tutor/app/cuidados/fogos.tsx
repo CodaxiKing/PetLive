@@ -1,3 +1,4 @@
+import { Aviso, Linha, Lista, Marca, SecaoRotulo } from '../../src/components/Design'
 import { useCallback, useState } from 'react'
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { router, useFocusEffect } from 'expo-router'
@@ -101,26 +102,12 @@ export default function TelaFogos() {
           )}
         </View>
 
-        <View style={estilos.item}>
-          <View style={estilos.flex}>
-            <Text style={estilos.itemTitulo}>Avisar antes de datas com fogos</Text>
-            <Text style={estilos.itemSub}>Réveillon e festas do Rio</Text>
-          </View>
-          <Interruptor ligado={prefs.avisar} rotulo="Avisar antes de datas com fogos" onToggle={() => mudar({ ...prefs, avisar: !prefs.avisar })} />
-        </View>
-        <View style={estilos.item}>
-          <View style={estilos.flex}>
-            <Text style={estilos.itemTitulo}>Lembrar de manter o pet em casa</Text>
-            <Text style={estilos.itemSub}>E a janela fechada, à noite</Text>
-          </View>
-          <Interruptor
-            ligado={prefs.lembrar_em_casa}
-            rotulo="Lembrar de manter o pet em casa"
-            onToggle={() => mudar({ ...prefs, lembrar_em_casa: !prefs.lembrar_em_casa })}
-          />
-        </View>
-
-        <Text style={estilos.secao}>Para acalmar o pet</Text>
+        <Lista>
+          <Linha titulo="Avisar antes de datas com fogos" sub="Réveillon e festas do Rio" direita={<Interruptor ligado={prefs.avisar} rotulo="Avisar antes de datas com fogos" onToggle={() => mudar({ ...prefs, avisar: !prefs.avisar })} />} />
+          <Linha titulo="Lembrar de manter o pet em casa" sub="E a janela fechada, à noite" direita={<Interruptor ligado={prefs.lembrar_em_casa} rotulo="Lembrar de manter o pet em casa" onToggle={() => mudar({ ...prefs, lembrar_em_casa: !prefs.lembrar_em_casa })} />} />
+        </Lista>
+        <SecaoRotulo texto="Para acalmar o pet" />
+        <Lista>
         {CHECKLIST.map((c) => {
           const feito = prefs.checklist.includes(c.chave)
           return (
@@ -131,9 +118,9 @@ export default function TelaFogos() {
                 accessibilityLabel={c.texto}
                 onPress={() => marcar(c.chave)}
                 hitSlop={8}
-                style={[estilos.caixa, feito && estilos.caixaFeita]}
+                style={estilos.caixa}
               >
-                {feito ? <Icone nome="check" size={16} cor={colors.primary} espessura={2.4} /> : null}
+                <Marca marcado={feito} />
               </Pressable>
               <Pressable style={estilos.flex} onPress={() => marcar(c.chave)}>
                 <Text style={estilos.checkTexto}>{c.texto}</Text>
@@ -150,7 +137,8 @@ export default function TelaFogos() {
             </View>
           )
         })}
-        <Text style={estilos.nota}>Não use remédio para acalmar sem falar com o veterinário.</Text>
+        </Lista>
+        <Aviso titulo="Não use remédio para acalmar sem falar com o veterinário." />
       </ScrollView>
 
       <View style={estilos.rodape}>
@@ -169,20 +157,13 @@ const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1, minWidth: 0 },
   conteudo: { paddingHorizontal: 20, paddingBottom: 24, gap: 12 },
-  // Versão 2: a próxima data num cartão escuro.
-  proxima: { backgroundColor: colors.black, borderRadius: 28, paddingVertical: 18, paddingHorizontal: 20, gap: 2, minHeight: 100, justifyContent: 'center' },
-  proximaRotulo: { fontFamily: fontFamily.bold, fontSize: 14, color: '#F2C14E' },
-  proximaTitulo: { fontFamily: fontFamily.bold, fontSize: 24, letterSpacing: -0.5, color: colors.white },
-  proximaSub: { fontFamily: fontFamily.regular, fontSize: 14, color: 'rgba(255,255,255,0.75)' },
-  item: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 24, paddingVertical: 14, paddingHorizontal: 18 },
-  itemTitulo: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.black },
-  itemSub: { fontFamily: fontFamily.regular, fontSize: 13, color: '#566070' },
-  secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black, marginTop: 8 },
-  check: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  caixa: { width: 34, height: 34, borderRadius: 10, borderWidth: 2, borderColor: '#D5DAE2', alignItems: 'center', justifyContent: 'center' },
-  caixaFeita: { backgroundColor: colors.black, borderColor: colors.black },
-  checkTexto: { fontFamily: fontFamily.regular, fontSize: 15, lineHeight: 21, color: colors.black },
+  proxima: { backgroundColor: colors.warningSurface, borderRadius: 24, paddingVertical: 18, paddingHorizontal: 20, gap: 2, minHeight: 100, justifyContent: 'center' },
+  proximaRotulo: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.warningText },
+  proximaTitulo: { fontFamily: fontFamily.bold, fontSize: 24, letterSpacing: -0.5, color: colors.black },
+  proximaSub: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: colors.warningText },
+  check: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 4 },
+  caixa: { width: 40, height: 56, alignItems: 'center', justifyContent: 'center' },
+  checkTexto: { fontFamily: fontFamily.bold, fontSize: 16, lineHeight: 22, color: colors.black },
   checkLink: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.primaryDeep, textDecorationLine: 'underline' },
-  nota: { fontFamily: fontFamily.regular, fontSize: 13, color: '#566070', textAlign: 'center', marginTop: 4 },
   rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28 },
 })

@@ -1,10 +1,13 @@
+import { colors } from '../../src/theme/colors';
+import { typography } from '../../src/theme/typography';
+import { Campo } from '../../src/components/Campo';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, Text, View, StyleSheet } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../../src/auth/AuthProvider';
 import { BotaoPrimario } from '../../src/components/BotaoPrimario';
-import { Numeros, SecaoRotulo } from '../../src/components/Design';
+import { Numeros, SecaoRotulo, Linha, Lista, RotuloCampo, PILULA } from '../../src/components/Design';
 import { HeroiOnda } from '../../src/components/HeroiOnda';
 import { useEstadoPlano } from '../../src/lib/plano';
 import { filtrarHistorico, formatarTempoPasseio, passeiosVisiveis, progressoMeta, totaisPasseios, type PeriodoHistorico } from '../../src/passeios/historico';
@@ -12,9 +15,7 @@ import { repositorioMetaPasseiosLocal } from '../../src/passeios/local';
 import { interpretarMeta } from '../../src/passeios/meta';
 import { gravadorPasseioLocal } from '../../src/passeios/sessaoLocal';
 import { TrajetoPasseio } from '../../src/passeios/TrajetoPasseio';
-import { colors } from '../../src/theme/colors';
-import { radius, spacing } from '../../src/theme/tokens';
-import { typography } from '../../src/theme/typography';
+import { spacing, radius, shadow } from '../../src/theme/tokens';
 import { textoDeErro } from '../../src/lib/erros';
 
 const km = (metros: number) => (metros / 1000).toFixed(2).replace('.', ',');
@@ -93,16 +94,15 @@ function Historico({ tutorId }: { tutorId: string }) {
     keyboardShouldPersistTaps="handled" data={carregando ? [] : lista} keyExtractor={(p) => p.id}
     ListHeaderComponent={<View style={s.cabecalho}>
       <View style={s.cabecalhoLargo}><HeroiOnda icone="relogio" titulo="Histórico" subtitulo="Passeios" /></View>
-      <Text style={s.texto}>Passeios concluídos salvos ou recuperados neste aparelho. Para atualizar com a nuvem, use Sincronizar na tela Passeios. A semana começa na segunda-feira; as datas seguem o horário do aparelho.</Text>
       <Text style={s.texto}>{plano.carregando ? 'Consultando seu plano…' : premium ? 'Histórico completo disponível nesta conta Premium.' : 'Plano grátis: últimos 30 dias, incluindo hoje. Os passeios antigos continuam salvos; a lista e os totais respeitam esse limite.'}</Text>
       {plano.erro ? <Pressable accessibilityRole="button" onPress={plano.recarregar} style={s.acao}><Text style={s.link}>Não foi possível consultar o plano. Tentar novamente</Text></Pressable> : null}
       {estado.erro ? <Text accessibilityRole="alert" style={s.erro}>{estado.erro}</Text> : null}
       {estado.erro && estado.carregando ? <BotaoPrimario titulo="Tentar carregar histórico novamente" onPress={() => { void gravador.carregar(); }} /> : null}
       {carregando ? <ActivityIndicator accessibilityLabel="Carregando histórico" /> : <>
-        <SecaoRotulo texto="Filtrar por pet" />
+        <RotuloCampo texto="Pet" />
         <View style={s.opcoes}>
-          <Pressable accessibilityRole="radio" accessibilityState={{ checked: filtroPet === null }} onPress={() => setPetId(null)} style={[s.opcao, filtroPet === null && s.selecionado]}><Text style={s.texto}>Todos os pets</Text></Pressable>
-          {pets.map(([id, nome]) => <Pressable key={id} accessibilityRole="radio" accessibilityState={{ checked: filtroPet === id }} onPress={() => setPetId(id)} style={[s.opcao, filtroPet === id && s.selecionado]}><Text style={s.texto}>{nome}</Text></Pressable>)}
+          <Pressable accessibilityRole="radio" accessibilityState={{ checked: filtroPet === null }} onPress={() => setPetId(null)} style={[s.opcao, filtroPet === null && s.selecionado]}><Text style={[PILULA.texto, filtroPet === null && PILULA.textoAtivo]}>Todos os pets</Text></Pressable>
+          {pets.map(([id, nome]) => <Pressable key={id} accessibilityRole="radio" accessibilityState={{ checked: filtroPet === id }} onPress={() => setPetId(id)} style={[s.opcao, filtroPet === id && s.selecionado]}><Text style={[PILULA.texto, filtroPet === id && PILULA.textoAtivo]}>{nome}</Text></Pressable>)}
         </View>
         <Numeros itens={[
           { rotulo: 'Esta semana', valor: `${km(semana.distanciaM)} km`, sub: `${formatarTempoPasseio(semana.duracaoMs)} · ${semana.quantidade} passeios` },
@@ -110,14 +110,16 @@ function Historico({ tutorId }: { tutorId: string }) {
         ]} />
       </>}
       <View style={s.card}>
-        <Text accessibilityRole="header" style={s.titulo}>Meta semanal opcional</Text>
+        <Text accessibilityRole="header" style={s.titulo}>Meta da semana (opcional)</Text>
         <Text style={s.texto}>Em quilômetros, somando todos os pets desta conta. O filtro da lista não muda a meta.</Text>
         {carregandoMeta ? <ActivityIndicator accessibilityLabel="Carregando meta semanal" /> : <>
           {meta !== null && !carregando ? <>
             <Text style={s.texto}>{km(semanaConta.distanciaM)} de {String(meta).replace('.', ',')} km · {Math.floor(progresso)}%</Text>
             <View accessibilityRole="progressbar" accessibilityLabel="Progresso da meta semanal" accessibilityValue={{ min: 0, max: 100, now: Math.floor(progresso) }} style={s.barra}><View style={[s.preenchimento, { width: `${progresso}%` }]} /></View>
           </> : null}
-          <TextInput accessibilityLabel="Meta semanal em quilômetros" placeholder="Ex.: 5 ou 2,5" value={textoMeta} onChangeText={setTextoMeta} keyboardType="decimal-pad" maxLength={5} editable={!salvandoMeta} style={s.campo} />
+          <Campo
+          rotulo="Meta da semana, em km"
+          placeholder="Ex.: 5 ou 2,5" value={textoMeta} onChangeText={setTextoMeta} keyboardType="decimal-pad" maxLength={5} editable={!salvandoMeta} />
           <BotaoPrimario titulo="Salvar meta" carregando={salvandoMeta} onPress={() => { void salvarMeta(); }} />
           {meta !== null ? <Pressable accessibilityRole="button" disabled={salvandoMeta} onPress={() => { void salvarMeta(true); }} style={s.acao}><Text style={s.link}>Remover meta</Text></Pressable> : null}
         </>}
@@ -126,18 +128,17 @@ function Historico({ tutorId }: { tutorId: string }) {
         {avisoMeta ? <Text accessibilityLiveRegion="polite" style={s.link}>{avisoMeta}</Text> : null}
       </View>
       <SecaoRotulo texto="Passeios concluídos" />
-      <View style={s.opcoes}>{(['semana', 'mes', 'todos'] as PeriodoHistorico[]).map((valor) => <Pressable key={valor} accessibilityRole="radio" accessibilityState={{ checked: periodo === valor }} onPress={() => setPeriodo(valor)} style={[s.opcao, periodo === valor && s.selecionado]}><Text style={s.texto}>{valor === 'semana' ? 'Semana' : valor === 'mes' ? 'Mês' : 'Todos'}</Text></Pressable>)}</View>
+      <View style={s.opcoes}>{(['semana', 'mes', 'todos'] as PeriodoHistorico[]).map((valor) => <Pressable key={valor} accessibilityRole="radio" accessibilityState={{ checked: periodo === valor }} onPress={() => setPeriodo(valor)} style={[s.opcao, periodo === valor && s.selecionado]}><Text style={[PILULA.texto, periodo === valor && PILULA.textoAtivo]}>{valor === 'semana' ? 'Semana' : valor === 'mes' ? 'Mês' : 'Todos'}</Text></Pressable>)}</View>
     </View>}
     ListEmptyComponent={!carregando ? <Text style={s.texto}>Nenhum passeio concluído neste período e filtro.</Text> : undefined}
-    renderItem={({ item }) => <View style={s.card}>
-      <Text accessibilityRole="header" style={s.titulo}>{item.nomePet}</Text>
-      <Text style={s.texto}>{new Date(item.fim!).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</Text>
-      <Text style={s.texto}>{km(item.distanciaM)} km · {formatarTempoPasseio(item.duracaoMs)}</Text>
-      {item.anotacao ? <Text numberOfLines={2} style={s.texto}>{item.anotacao}</Text> : null}
-      <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/passeios/resumo', params: { id: item.id } })} style={s.acao}><Text style={s.link}>Ver resumo, foto e anotação</Text></Pressable>
-      <Pressable accessibilityRole="button" accessibilityState={{ expanded: expandido === item.id }} onPress={() => setExpandido(expandido === item.id ? null : item.id)} style={s.acao}><Text style={s.link}>{expandido === item.id ? 'Ocultar trajeto' : 'Ver trajeto salvo'}</Text></Pressable>
-      {expandido === item.id ? <TrajetoPasseio pontos={item.pontos} /> : null}
-    </View>}
+    renderItem={({ item }) => <Lista>
+      <Linha icone="passeio" tom="roxo" titulo={`${item.nomePet} · ${km(item.distanciaM)} km`} sub={[`${new Date(item.fim!).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })} · ${formatarTempoPasseio(item.duracaoMs)}`, item.anotacao].filter(Boolean).join('\n')} linhasSub={3} rotuloAcessivel={`${item.nomePet}: ver resumo, foto e anotação`} onPress={() => router.push({ pathname: '/passeios/resumo', params: { id: item.id } })} />
+      <View>
+        <Pressable accessibilityRole="button" accessibilityState={{ expanded: expandido === item.id }} onPress={() => setExpandido(expandido === item.id ? null : item.id)} style={s.acao}><Text style={s.link}>{expandido === item.id ? 'Ocultar trajeto' : 'Ver trajeto'}</Text></Pressable>
+        {expandido === item.id ? <TrajetoPasseio pontos={item.pontos} /> : null}
+      </View>
+    </Lista>}
+    ListFooterComponent={<Text style={s.nota}>Passeios salvos ou recuperados neste aparelho. Para atualizar com a nuvem, use Sincronizar na tela Passeios. A semana começa na segunda-feira.</Text>}
   />;
 }
 
@@ -145,14 +146,14 @@ const s = StyleSheet.create({
   // O cabeçalho traz o próprio recuo lateral; aqui ele ocupa a largura toda.
   cabecalhoLargo: { marginHorizontal: -20 },
   tela: { flex: 1, backgroundColor: colors.background }, cabecalho: { gap: 12 },
-  texto: { ...typography.small, color: colors.textMuted }, titulo: { fontFamily: typography.h3.fontFamily, fontSize: 16, color: colors.black },
+  texto: { ...typography.small, fontSize: 14, lineHeight: 20, color: colors.textMuted }, titulo: { fontFamily: typography.h3.fontFamily, fontSize: 16, color: colors.black },
+  nota: { ...typography.small, color: colors.textMuted, marginTop: 4 },
   link: { ...typography.bodyMedium, color: colors.primaryDeep },
   erro: { ...typography.body, color: colors.danger }, acao: { minHeight: 48, justifyContent: 'center' },
-  card: { padding: 16, backgroundColor: colors.surface, borderRadius: 24, gap: spacing.sm },
+  card: { padding: 16, backgroundColor: colors.surface, borderRadius: 24, gap: 12, ...shadow.card },
   opcoes: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  opcao: { minHeight: 40, justifyContent: 'center', paddingHorizontal: 14, backgroundColor: colors.surface, borderRadius: radius.pill },
-  selecionado: { backgroundColor: colors.primarySurface },
-  campo: { ...typography.body, minHeight: 48, padding: spacing.md, backgroundColor: colors.background, borderRadius: radius.md, color: colors.black },
+  opcao: PILULA.base,
+  selecionado: PILULA.ativa,
   barra: { height: 10, borderRadius: radius.pill, backgroundColor: colors.background, overflow: 'hidden' },
   preenchimento: { height: '100%', backgroundColor: colors.primaryDeep },
 });

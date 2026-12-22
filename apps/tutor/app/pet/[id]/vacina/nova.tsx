@@ -1,3 +1,4 @@
+import { PILULA } from '../../../../src/components/Design'
 import { useState } from 'react'
 import {
   Alert,
@@ -243,7 +244,6 @@ const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1, minWidth: 0 },
   conteudo: { paddingBottom: 130 },
-  pata: { position: 'absolute', right: 24, top: 56 },
   petChip: {
     alignSelf: 'flex-start',
     marginTop: 10,
@@ -267,26 +267,19 @@ const estilos = StyleSheet.create({
   corpo: { paddingHorizontal: 20, gap: 12 },
   pergunta: { fontSize: 16, fontFamily: fontFamily.bold, color: colors.black },
   pills: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  pill: {
-    borderRadius: 999,
-    borderWidth: 1.5,
-    borderColor: colors.border,
-    paddingHorizontal: 18,
-    paddingVertical: 10,
-    backgroundColor: colors.white,
-  },
-  pillAtiva: { backgroundColor: colors.black, borderColor: colors.black },
+  pill: PILULA.base,
+  pillAtiva: PILULA.ativa,
   pillOutra: { borderStyle: 'dashed', borderColor: colors.borderStrong },
-  pillTexto: { fontSize: 15, fontFamily: fontFamily.semiBold, color: colors.black },
+  pillTexto: PILULA.texto,
   pillOutraTexto: { color: colors.textMuted },
-  pillTextoAtivo: { color: colors.white },
+  pillTextoAtivo: PILULA.textoAtivo,
   datas: { flexDirection: 'row', gap: 10 },
   data: { flex: 1, gap: 8 },
   atalhos: { flexDirection: 'row', gap: 6, flexWrap: 'wrap' },
-  atalho: { borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: colors.surface },
-  atalhoAtivo: { backgroundColor: colors.black },
-  atalhoTexto: { fontSize: 13, fontFamily: fontFamily.semiBold, color: colors.black },
-  atalhoTextoAtivo: { color: colors.white },
+  atalho: PILULA.base,
+  atalhoAtivo: PILULA.ativa,
+  atalhoTexto: PILULA.texto,
+  atalhoTextoAtivo: PILULA.textoAtivo,
   lembrar: {
     flexDirection: 'row',
     alignItems: 'center',

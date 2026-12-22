@@ -1,13 +1,13 @@
+import { PILULA, Aviso, Etiqueta, Linha, Lista, RotuloCampo, SecaoRotulo } from '../../../../src/components/Design'
 import { useCallback, useState } from 'react'
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { useAuth } from '../../../../src/auth/AuthProvider'
-import { Surgir, Tocavel } from '../../../../src/components/Animacoes'
+import { Surgir } from '../../../../src/components/Animacoes'
 import { AvisoOffline } from '../../../../src/components/AvisoOffline'
 import { BotaoPrimario } from '../../../../src/components/BotaoPrimario'
 import { ControleSegmentado } from '../../../../src/components/ControleSegmentado'
 import { HeroiOnda } from '../../../../src/components/HeroiOnda'
-import { Icone } from '../../../../src/components/Icone'
 import { carregarCuidadores, nomeAutor, type Cuidadores } from '../../../../src/guarda/guarda'
 import { mensagemDeErro } from '../../../../src/lib/cacheOffline'
 import { textoDeErro } from '../../../../src/lib/erros'
@@ -116,25 +116,17 @@ export default function TelaDiario() {
 
         {registros != null ? (
           <>
-            <Tocavel
-              accessibilityRole="button"
-              accessibilityLabel={deHoje ? 'Hoje já tem registro. Toque para editar.' : 'Hoje ainda sem registro. Toque para registrar.'}
-              disabled={somenteLeitura && !deHoje}
-              onPress={() => abrir()}
-              escala={0.98}
-              style={[estilos.hoje, deHoje ? estilos.hojeFeito : null]}
-            >
-              <View style={[estilos.hojeIcone, deHoje ? estilos.hojeIconeFeito : null]}>
-                <Icone nome={deHoje ? 'check' : 'lapis'} size={20} cor={deHoje ? colors.successText : colors.primaryDeep} espessura={2.2} />
-              </View>
-              <View style={estilos.flex}>
-                <Text style={estilos.hojeTitulo}>{deHoje ? 'Registrado hoje' : 'Hoje ainda sem registro'}</Text>
-                <Text style={estilos.hojeSub} numberOfLines={2}>
-                  {deHoje ? resumoDoDia(deHoje) || 'Toque para ver' : `Leva menos de um minuto contar como ${pet.sexo === 'femea' ? 'a' : 'o'} ${pet.nome} está.`}
-                </Text>
-              </View>
-              {seguidos > 1 ? <Text style={estilos.seguidos}>{seguidos} dias seguidos</Text> : null}
-            </Tocavel>
+            <Lista>
+              <Linha
+                icone={deHoje ? 'check' : 'lapis'}
+                tom={deHoje ? 'ok' : 'azul'}
+                titulo={deHoje ? 'Registrado hoje' : 'Hoje ainda sem registro'}
+                sub={deHoje ? resumoDoDia(deHoje) || 'Toque para ver' : `Leva menos de um minuto contar como ${pet.sexo === 'femea' ? 'a' : 'o'} ${pet.nome} está.`}
+                direita={seguidos > 1 ? <Etiqueta texto={`${seguidos} dias seguidos`} tom="ok" /> : undefined}
+                rotuloAcessivel={deHoje ? 'Hoje já tem registro. Toque para editar.' : 'Hoje ainda sem registro. Toque para registrar.'}
+                onPress={somenteLeitura && !deHoje ? undefined : () => abrir()}
+              />
+            </Lista>
 
             {alertas.length > 0 ? (
               <View style={estilos.alerta} accessibilityRole="alert">
@@ -175,38 +167,25 @@ export default function TelaDiario() {
                   </Surgir>
                 ))}
 
-                <Text style={estilos.secao}>Últimos registros</Text>
-                <View style={estilos.dias}>
-                  {lista.slice(0, 10).map((r, i) => (
-                    <Tocavel
+                <SecaoRotulo texto="Últimos registros" />
+                <Lista>
+                  {lista.slice(0, 10).map((r) => (
+                    <Linha
                       key={r.id}
-                      accessibilityRole="button"
-                      accessibilityHint="Abre o registro deste dia"
+                      icone="calendario"
+                      titulo={r.data === hoje ? 'Hoje' : diaMes(r.data)}
+                      sub={[resumoDoDia(r), [r.observacao, porQuem(r.criado_por).replace(' · ', '')].filter(Boolean).join(' · ')].filter(Boolean).join('\n')}
+                      linhasSub={3}
                       onPress={() => abrir(r.data)}
-                      escala={0.98}
-                      style={[estilos.dia, i > 0 && estilos.divisoria]}
-                    >
-                      <Text style={estilos.diaData}>{r.data === hoje ? 'Hoje' : diaMes(r.data)}</Text>
-                      <View style={estilos.flex}>
-                        <Text style={estilos.diaResumo} numberOfLines={2}>
-                          {resumoDoDia(r)}
-                        </Text>
-                        {r.observacao || porQuem(r.criado_por) ? (
-                          <Text style={estilos.diaObs} numberOfLines={1}>
-                            {[r.observacao, porQuem(r.criado_por).replace(' · ', '')].filter(Boolean).join(' · ')}
-                          </Text>
-                        ) : null}
-                      </View>
-                      <Icone nome="seta" size={16} cor={colors.textMuted} />
-                    </Tocavel>
+                    />
                   ))}
-                </View>
+                </Lista>
               </>
             )}
 
             {lembrete !== undefined && !somenteLeitura ? (
               <View style={estilos.lembrete}>
-                <Text style={estilos.lembreteTitulo}>Lembrar de preencher todo dia</Text>
+                <RotuloCampo texto="Lembrar de preencher todo dia" />
                 <View style={estilos.lembretePills} accessibilityRole="radiogroup">
                   {[null, ...HORARIOS_LEMBRETE_DIARIO].map((h) => (
                     <Pressable
@@ -224,7 +203,7 @@ export default function TelaDiario() {
               </View>
             ) : null}
 
-            <Text style={estilos.aviso}>{AVISO_DIARIO}</Text>
+            <Aviso tom="azul" icone="estetoscopio" titulo={AVISO_DIARIO} />
           </>
         ) : null}
       </ScrollView>
@@ -238,26 +217,10 @@ export default function TelaDiario() {
 
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
-  flex: { flex: 1 },
   conteudo: { paddingHorizontal: 20, paddingBottom: 24, gap: 12 },
   centro: { paddingVertical: 60, alignItems: 'center' },
   erro: { fontFamily: fontFamily.medium, fontSize: 14, color: colors.danger, textAlign: 'center', paddingVertical: 40 },
-  hoje: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.primarySurface, borderRadius: 28, paddingVertical: 16, paddingHorizontal: 18 },
-  hojeFeito: { backgroundColor: colors.successSurface },
-  hojeIcone: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
-  hojeIconeFeito: { backgroundColor: colors.white },
-  hojeTitulo: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.black },
-  hojeSub: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.text },
-  seguidos: { fontFamily: fontFamily.bold, fontSize: 13, color: colors.successText },
   vazio: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 21, color: colors.textMuted, textAlign: 'center', paddingVertical: 28, paddingHorizontal: 8 },
-  secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black, marginTop: 8 },
-  dias: { backgroundColor: colors.surface, borderRadius: 24, paddingHorizontal: 18 },
-  dia: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14 },
-  divisoria: { borderTopWidth: 1, borderTopColor: colors.border },
-  diaData: { width: 48, fontFamily: fontFamily.bold, fontSize: 14, color: colors.black },
-  diaResumo: { fontFamily: fontFamily.semiBold, fontSize: 14, lineHeight: 19, color: colors.black },
-  diaObs: { fontFamily: fontFamily.regular, fontSize: 13, color: colors.textMuted, marginTop: 2 },
-  aviso: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted, marginTop: 4 },
   alerta: { backgroundColor: colors.warningSurface, borderRadius: 24, padding: 16, gap: 8 },
   alertaTitulo: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.black },
   alertaItem: { fontFamily: fontFamily.semiBold, fontSize: 14, lineHeight: 20, color: colors.black },
@@ -267,12 +230,11 @@ const estilos = StyleSheet.create({
   alertaBotaoTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.black },
   alertaSos: { backgroundColor: colors.emergency },
   alertaSosTexto: { color: colors.white },
-  lembrete: { backgroundColor: colors.surface, borderRadius: 24, padding: 16, gap: 10 },
-  lembreteTitulo: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },
+  lembrete: { gap: 8 },
   lembretePills: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  pill: { minHeight: 44, justifyContent: 'center', borderRadius: 999, borderWidth: 1.5, borderColor: colors.border, paddingHorizontal: 14, backgroundColor: colors.white },
-  pillAtiva: { backgroundColor: colors.black, borderColor: colors.black },
-  pillTexto: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.black },
-  pillTextoAtivo: { color: colors.white },
+  pill: PILULA.base,
+  pillAtiva: PILULA.ativa,
+  pillTexto: PILULA.texto,
+  pillTextoAtivo: PILULA.textoAtivo,
   rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28 },
 })

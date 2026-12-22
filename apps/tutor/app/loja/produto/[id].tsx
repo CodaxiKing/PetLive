@@ -1,3 +1,5 @@
+import { Aviso, Destaque, Linha, Lista, SecaoRotulo } from '../../../src/components/Design'
+import { HeroiOnda } from '../../../src/components/HeroiOnda'
 import { useCallback, useState } from 'react'
 import { ActivityIndicator, Alert, Image, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
@@ -59,43 +61,41 @@ export default function ProdutoLoja() {
   return (
     <View style={estilos.tela}>
       <ScrollView contentContainerStyle={estilos.conteudo} showsVerticalScrollIndicator={false}>
-        <View style={estilos.fotoCaixa}>
-          {produto.photo_url ? <Image source={{ uri: produto.photo_url }} style={estilos.foto} accessibilityLabel={produto.name} /> : <Icone nome="sacola" size={64} cor={colors.primaryDeep} />}
-          <Tocavel accessibilityRole="button" accessibilityLabel="Voltar" onPress={() => router.back()} style={estilos.botaoVoltar}>
-            <Icone nome="seta" size={18} espessura={2.2} />
-          </Tocavel>
-        </View>
+        <HeroiOnda icone="sacola" subtitulo={loja.name} titulo={produto.name} />
         <View style={estilos.corpo}>
-          {receita ? <Text style={estilos.seloReceita}>Venda com receita</Text> : null}
-          <Text style={estilos.nome}>{produto.name}</Text>
-          <View style={estilos.linha}>
-            <Text style={estilos.preco}>{produto.price_cents === null ? 'Preço na loja' : reais(produto.price_cents)}</Text>
-            <Text style={[estilos.estado, produto.disponivel || receita ? estilos.estadoOk : estilos.estadoFora]}>
-              {receita ? 'Só na loja' : produto.disponivel ? (produto.stock !== null ? `${produto.stock} em estoque` : 'Disponível') : 'Esgotado'}
-            </Text>
+          <View style={estilos.fotoCaixa}>
+            {produto.photo_url ? <Image source={{ uri: produto.photo_url }} style={estilos.foto} accessibilityLabel={produto.name} /> : <Icone nome="sacola" size={56} cor={colors.primaryDeep} />}
           </View>
-
+          <Destaque
+            rotulo="Preço na loja"
+            valor={produto.price_cents === null ? 'Consulte a loja' : reais(produto.price_cents)}
+            etiqueta={
+              receita
+                ? { texto: 'Só na loja', tom: 'saude' }
+                : produto.disponivel
+                  ? { texto: produto.stock !== null ? `${produto.stock} em estoque` : 'Disponível', tom: 'ok' }
+                  : { texto: 'Esgotado', tom: 'neutro' }
+            }
+          />
           {receita ? (
-            <View style={estilos.aviso}>
-              <Text style={estilos.avisoTitulo}>Exige receita veterinária</Text>
-              <Text style={estilos.avisoTexto}>{produto.receita_msg ?? 'Venda mediante receita veterinária. A compra é feita só na loja; aqui você vê preço e disponibilidade.'}</Text>
-            </View>
+            <Aviso
+              tom="saude"
+              titulo="Exige receita veterinária"
+              sub={produto.receita_msg ?? 'Venda mediante receita veterinária. A compra é feita só na loja; aqui você vê preço e disponibilidade.'}
+            />
           ) : null}
-          {produto.mensagem_tutor ? <Text style={estilos.recado}>{produto.mensagem_tutor}</Text> : null}
+          {produto.mensagem_tutor ? <Aviso tom="azul" titulo={produto.mensagem_tutor} /> : null}
+          <Lista>
+            <Linha icone="loja" titulo={loja.name} sub={loja.aberta ? 'Aberta agora' : 'Fechada agora'} onPress={() => router.push(`/loja/${loja.id}`)} />
+            {loja.pickup_enabled ? <Linha icone="sacola" tom="ok" titulo="Retirada na loja" sub={loja.address} /> : null}
+            {loja.delivery_enabled ? <Linha icone="carro" tom="ok" titulo="Entrega" sub={loja.delivery_fee_cents ? `A partir de ${reais(loja.delivery_fee_cents)}` : 'Grátis'} /> : null}
+          </Lista>
           {produto.description ? (
             <>
-              <Text style={estilos.secao}>Sobre o produto</Text>
+              <SecaoRotulo texto="Sobre o produto" />
               <Text style={estilos.texto}>{produto.description}</Text>
             </>
           ) : null}
-
-          <Tocavel accessibilityRole="link" onPress={() => router.push(`/loja/${loja.id}`)} style={estilos.loja}>
-            <View style={estilos.flex}>
-              <Text style={estilos.lojaNome}>{loja.name}</Text>
-              <Text style={estilos.texto}>{[loja.aberta ? 'Aberto agora' : 'Fechado agora', loja.pickup_enabled ? 'Retirada na loja' : null, loja.delivery_enabled ? 'Entrega' : null].filter(Boolean).join(' · ')}</Text>
-            </View>
-            <Text style={estilos.seta}>›</Text>
-          </Tocavel>
           <Tocavel
             accessibilityRole="button"
             onPress={() =>
@@ -151,26 +151,10 @@ const estilos = StyleSheet.create({
   centro: { alignItems: 'center', justifyContent: 'center', padding: 24 },
   flex: { flex: 1, minWidth: 0 },
   conteudo: { paddingBottom: 24 },
-  fotoCaixa: { height: 320, backgroundColor: colors.primarySurface, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  fotoCaixa: { height: 220, borderRadius: 24, backgroundColor: colors.primarySurface, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   foto: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
-  botaoVoltar: { position: 'absolute', left: 24, top: 52, width: 46, height: 46, borderRadius: 23, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', transform: [{ scaleX: -1 }] },
-  corpo: { paddingHorizontal: 20, paddingTop: 18, gap: 10 },
-  seloReceita: { alignSelf: 'flex-start', fontFamily: fontFamily.bold, fontSize: 13, color: colors.healthText, backgroundColor: colors.healthSurface, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, overflow: 'hidden' },
-  nome: { fontFamily: fontFamily.bold, fontSize: 26, letterSpacing: -0.6, color: colors.black },
-  linha: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  preco: { fontFamily: fontFamily.bold, fontSize: 22, color: colors.black },
-  estado: { fontFamily: fontFamily.bold, fontSize: 13, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, overflow: 'hidden' },
-  estadoOk: { color: colors.successText, backgroundColor: colors.successSurface },
-  estadoFora: { color: colors.textMuted, backgroundColor: colors.surface },
-  aviso: { backgroundColor: colors.healthSurface, borderRadius: 22, padding: 14, gap: 4 },
-  avisoTitulo: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.healthText },
-  avisoTexto: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: colors.black },
-  recado: { fontFamily: fontFamily.medium, fontSize: 14, color: colors.primaryDeep, backgroundColor: colors.primarySurface, borderRadius: 18, padding: 12 },
-  secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black, marginTop: 8 },
-  texto: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: colors.textMuted },
-  loja: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 24, padding: 14, marginTop: 6 },
-  lojaNome: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },
-  seta: { fontFamily: fontFamily.bold, fontSize: 22, color: colors.textMuted },
+  corpo: { paddingHorizontal: 20, paddingTop: 6, gap: 14 },
+  texto: { fontFamily: fontFamily.regular, fontSize: 15, lineHeight: 22, color: colors.textMuted },
   rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28, gap: 8 },
   nota: { fontFamily: fontFamily.regular, fontSize: 13, color: colors.textMuted, textAlign: 'center' },
   compra: { flexDirection: 'row', alignItems: 'center', gap: 12 },
@@ -178,6 +162,6 @@ const estilos = StyleSheet.create({
   botaoQtd: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   qtdTexto: { fontFamily: fontFamily.bold, fontSize: 22, color: colors.black },
   qtd: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.black, minWidth: 24, textAlign: 'center' },
-  denunciar: { alignSelf: 'center', padding: 8 },
-  denunciarTexto: { fontFamily: fontFamily.semiBold, fontSize: 13, color: colors.textMuted, textDecorationLine: 'underline' },
+  denunciar: { alignSelf: 'center', minHeight: 44, justifyContent: 'center' },
+  denunciarTexto: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.danger },
 })

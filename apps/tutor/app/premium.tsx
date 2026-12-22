@@ -120,8 +120,8 @@ export default function Premium() {
     <ScrollView style={s.tela} contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 4, paddingBottom: insets.bottom + 24, gap: 14 }}>
     {convite && naoAssinante ? <Aviso titulo={convite.titulo} sub={convite.texto} tom="roxo" /> : null}
     <View style={s.cartaoEscuro}>
-      <View style={s.coroa}><CrownSimple size={22} color="#F2C14E" weight="fill" /></View>
-      {plano.carregando ? <ActivityIndicator color={colors.white} accessibilityLabel="Consultando seu plano" /> : plano.erro ? <>
+      <View style={s.coroa}><CrownSimple size={22} color={colors.premiumText} weight="fill" /></View>
+      {plano.carregando ? <ActivityIndicator color={colors.premiumText} accessibilityLabel="Consultando seu plano" /> : plano.erro ? <>
         <Text accessibilityRole="alert" style={s.textoClaro}>Não foi possível consultar seu plano. Confira sua conexão e tente novamente.</Text>
         <Pressable accessibilityRole="button" onPress={plano.recarregar}><Text style={s.linkClaro}>Consultar novamente</Text></Pressable>
       </> : premium ? <>
@@ -186,16 +186,16 @@ export default function Premium() {
 const s = StyleSheet.create({
   // Versão 2: voltar e título na mesma linha.
   tela: { flex: 1, backgroundColor: colors.background },
-  cartaoEscuro: { padding: 20, backgroundColor: colors.black, borderRadius: 22, gap: 8 },
-  coroa: { width: 42, height: 42, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
-  planoTitulo: { fontFamily: fontFamily.bold, color: colors.white, fontSize: 22, letterSpacing: -0.4 },
-  preco: { fontFamily: fontFamily.bold, color: colors.white, fontSize: 36, letterSpacing: -1.2 },
-  precoMes: { fontFamily: fontFamily.semiBold, fontSize: 16, letterSpacing: 0, color: '#C9D0DB' },
-  textoClaro: { fontFamily: fontFamily.regular, color: '#C9D0DB', fontSize: 15, lineHeight: 22 },
-  linkClaro: { fontFamily: fontFamily.bold, color: colors.primary, fontSize: 15, paddingVertical: 8 },
-  cartao: { padding: 18, backgroundColor: colors.surface, borderRadius: 24, gap: 8 },
+  cartaoEscuro: { padding: 20, backgroundColor: colors.premiumSurface, borderRadius: 24, gap: 6 },
+  coroa: { width: 42, height: 42, borderRadius: 14, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
+  planoTitulo: { fontFamily: fontFamily.extraBold, color: colors.black, fontSize: 24, letterSpacing: -0.4 },
+  preco: { fontFamily: fontFamily.extraBold, color: colors.black, fontSize: 36, letterSpacing: -1.2 },
+  precoMes: { fontFamily: fontFamily.semiBold, fontSize: 16, letterSpacing: 0, color: colors.premiumText },
+  textoClaro: { fontFamily: fontFamily.regular, color: colors.premiumText, fontSize: 15, lineHeight: 22 },
+  linkClaro: { fontFamily: fontFamily.bold, color: colors.black, fontSize: 15, paddingVertical: 12 },
+  cartao: { padding: 18, backgroundColor: colors.successSurface, borderRadius: 24, gap: 8 },
   subtitulo: { fontFamily: fontFamily.bold, color: colors.black, fontSize: 16 },
-  texto: { fontFamily: fontFamily.regular, color: colors.textMuted, fontSize: 14, lineHeight: 21 },
+  texto: { fontFamily: fontFamily.regular, color: colors.successText, fontSize: 14, lineHeight: 21 },
   planos: { flexDirection: 'row', gap: 10 },
   plano: { flex: 1, padding: 14, borderRadius: 24, backgroundColor: colors.surface, borderWidth: 2, borderColor: colors.border, gap: 2 },
   planoEscolhido: { borderColor: colors.black },
@@ -205,6 +205,6 @@ const s = StyleSheet.create({
   planoPreco: { fontFamily: fontFamily.bold, color: colors.text, fontSize: 14 },
   planoSub: { fontFamily: fontFamily.regular, color: colors.textMuted, fontSize: 13, lineHeight: 18 },
   nota: { fontFamily: fontFamily.regular, color: colors.textMuted, fontSize: 13, lineHeight: 18, marginHorizontal: 4, textAlign: 'center' },
-  restaurar: { alignSelf: 'center', paddingVertical: 4 },
+  restaurar: { alignSelf: 'center', minHeight: 44, justifyContent: 'center' },
   restaurarTexto: { fontFamily: fontFamily.bold, color: colors.primaryDeep, fontSize: 14, textDecorationLine: 'underline' },
 });

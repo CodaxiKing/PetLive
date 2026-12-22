@@ -1,5 +1,7 @@
+import { PILULA, Aviso, RotuloCampo, SecaoRotulo } from '../../../../src/components/Design'
+import { Campo } from '../../../../src/components/Campo'
 import { useState } from 'react'
-import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
+import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { router, useLocalSearchParams } from 'expo-router'
 import { useAuth } from '../../../../src/auth/AuthProvider'
 import { BotaoPrimario } from '../../../../src/components/BotaoPrimario'
@@ -77,7 +79,7 @@ export default function NovaMarcacao() {
         <Text style={estilos.regiao}>{rotuloRegiao(regiao, lado)}</Text>
         <Text style={estilos.sub}>Toque na silhueta para ajustar o ponto.</Text>
 
-        <Text style={estilos.secao}>O que você notou?</Text>
+        <RotuloCampo texto="O que você notou?" />
         <View style={estilos.pilulas} accessibilityRole="radiogroup">
           {TIPOS_MARCACAO.map((t) => (
             <Pressable key={t.valor} accessibilityRole="radio" accessibilityState={{ checked: tipo === t.valor }} onPress={() => setTipo(t.valor)} style={[estilos.pilula, tipo === t.valor && estilos.pilulaMarcada]}>
@@ -86,21 +88,19 @@ export default function NovaMarcacao() {
           ))}
         </View>
 
-        <TextInput
+        <Campo
+          rotulo="Descrição curta"
+          placeholder="Ex.: caroço mole perto da axila (opcional)"
           value={descricao}
           onChangeText={setDescricao}
-          placeholder="Descrição curta (opcional), ex.: caroço mole perto da axila"
-          placeholderTextColor={colors.textMuted}
-          accessibilityLabel="Descrição curta"
           maxLength={LIMITE_DESCRICAO_MARCACAO}
-          style={estilos.descricao}
         />
 
-        <Text style={estilos.secao}>Como está hoje</Text>
+        <SecaoRotulo texto="Como está hoje" />
         <Text style={estilos.sub}>A data vale como o dia em que você notou. Tamanho, anotação e foto são opcionais.</Text>
         <CamposAcompanhamento valor={form} onMudar={setForm} />
 
-        <Text style={estilos.aviso}>{AVISO_MAPA}</Text>
+        <Aviso tom="azul" icone="estetoscopio" titulo={AVISO_MAPA} />
       </ScrollView>
 
       <View style={estilos.rodape}>
@@ -115,13 +115,10 @@ const estilos = StyleSheet.create({
   conteudo: { paddingHorizontal: 20, paddingBottom: 24, gap: 10 },
   regiao: { fontFamily: fontFamily.bold, fontSize: 17, color: colors.black, marginTop: 2 },
   sub: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted },
-  secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black, marginTop: 8 },
   pilulas: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  pilula: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, borderRadius: 22, backgroundColor: colors.disabled },
-  pilulaMarcada: { backgroundColor: colors.black },
-  pilulaTexto: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.black },
-  pilulaTextoMarcado: { color: colors.white },
-  descricao: { height: 52, borderRadius: 20, paddingHorizontal: 16, backgroundColor: colors.surface, fontFamily: fontFamily.medium, fontSize: 14, color: colors.black },
-  aviso: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted, marginTop: 4 },
+  pilula: PILULA.base,
+  pilulaMarcada: PILULA.ativa,
+  pilulaTexto: PILULA.texto,
+  pilulaTextoMarcado: PILULA.textoAtivo,
   rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28 },
 })

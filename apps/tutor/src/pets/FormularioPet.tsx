@@ -1,3 +1,4 @@
+import { PILULA } from '../components/Design';
 import type { ReactNode } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Camera } from 'phosphor-react-native/src/icons/Camera';
@@ -258,17 +259,8 @@ const estilos = StyleSheet.create({
   especieTextoAtiva: { color: colors.black },
   linha: { flexDirection: 'row', gap: 10 },
   pilulas: { flexDirection: 'row', gap: 8 },
-  pilula: {
-    height: 44,
-    paddingHorizontal: 22,
-    borderRadius: 999,
-    backgroundColor: colors.white,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1.5,
-    borderColor: colors.border,
-  },
-  pilulaAtiva: { backgroundColor: colors.black, borderColor: colors.black },
-  pilulaTexto: { fontSize: 15, fontFamily: fontFamily.semiBold, color: colors.black },
-  pilulaTextoAtivo: { color: colors.white },
+  pilula: PILULA.base,
+  pilulaAtiva: PILULA.ativa,
+  pilulaTexto: PILULA.texto,
+  pilulaTextoAtivo: PILULA.textoAtivo,
 });

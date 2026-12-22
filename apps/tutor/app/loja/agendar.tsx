@@ -1,5 +1,7 @@
+import { PILULA, Aviso, RotuloCampo } from '../../src/components/Design'
+import { Campo } from '../../src/components/Campo'
 import { useEffect, useState } from 'react'
-import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
+import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { router, useLocalSearchParams } from 'expo-router'
 import { Tocavel } from '../../src/components/Animacoes'
 import { BotaoPrimario } from '../../src/components/BotaoPrimario'
@@ -114,12 +116,12 @@ export default function Agendar() {
       <ScrollView contentContainerStyle={estilos.conteudo} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         {!reservaId && tipos.length ? (
           <>
-            <Text style={estilos.secao}>Tipo</Text>
+            <RotuloCampo texto="Tipo" />
             <View style={estilos.segmentos}>
               {tipos.map((t) => {
                 const ativo = servico?.tipo_clinico === t.valor
                 return (
-                  <Tocavel key={t.valor} accessibilityRole="radio" accessibilityState={{ selected: ativo }} estiloExterno={estilos.flex} onPress={() => setServicoId(servicos.find((s) => s.tipo_clinico === t.valor)?.id ?? null)} style={[estilos.segmento, ativo && estilos.ativo]}>
+                  <Tocavel key={t.valor} accessibilityRole="radio" accessibilityState={{ selected: ativo }} onPress={() => setServicoId(servicos.find((s) => s.tipo_clinico === t.valor)?.id ?? null)} style={[estilos.segmento, ativo && estilos.ativo]}>
                     <Text style={[estilos.chipTexto, ativo && estilos.textoClaro]}>{t.rotulo}</Text>
                   </Tocavel>
                 )
@@ -143,7 +145,7 @@ export default function Agendar() {
           </View>
         ) : !reservaId && pets.length > 1 ? (
           <>
-            <Text style={estilos.secao}>Pet</Text>
+            <RotuloCampo texto="Pet" />
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={estilos.linhaChips}>
               {pets.map((p) => (
                 <Tocavel key={p.id} accessibilityRole="radio" accessibilityState={{ selected: p.id === petId }} onPress={() => {
@@ -160,7 +162,7 @@ export default function Agendar() {
 
         {!reservaId && semTipo.length > (clinica && tipos.length ? 0 : 1) ? (
           <>
-            <Text style={estilos.secao}>{clinica && tipos.length ? 'Outros serviços' : 'Serviço'}</Text>
+            <RotuloCampo texto={clinica && tipos.length ? 'Outros serviços' : 'Serviço'} />
             <View style={estilos.chips}>
               {semTipo.map((s) => (
                 <Tocavel key={s.id} accessibilityRole="radio" accessibilityState={{ selected: s.id === servicoId }} onPress={() => setServicoId(s.id)} style={[estilos.chip, s.id === servicoId && estilos.ativo]}>
@@ -171,7 +173,7 @@ export default function Agendar() {
           </>
         ) : null}
 
-        <Text style={estilos.secao}>Dia</Text>
+        <RotuloCampo texto="Dia" />
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={estilos.linhaChips}>
           {dias.map((d) => {
             const ativo = d.getTime() === dia.getTime()
@@ -185,7 +187,7 @@ export default function Agendar() {
         </ScrollView>
 
         <View style={estilos.cabecalhoHorarios}>
-          <Text style={estilos.secao}>Horários disponíveis</Text>
+          <RotuloCampo texto="Horários disponíveis" />
           {servico?.duration_min ? <Text style={estilos.sub}>Duração: {duracaoTexto(servico.duration_min)}</Text> : null}
         </View>
         {!servico ? (
@@ -207,16 +209,12 @@ export default function Agendar() {
           </View>
         )}
         {clinica && servico?.tipo_clinico && pet ? (
-          <View style={estilos.info}>
-            <Text style={estilos.infoTexto}>Depois da consulta, ela entra no histórico {pet.especie === 'gato' ? 'da' : 'do'} {pet.nome} e você pode anexar o exame ou a receita.</Text>
-          </View>
+          <Aviso tom="azul" icone="documento" titulo={`Depois da consulta, ela entra no histórico ${pet.especie === 'gato' ? 'da' : 'do'} ${pet.nome}`} sub="Você pode anexar o exame ou a receita." />
         ) : null}
         <Text style={estilos.nota}>{clinica ? 'A clínica' : 'A loja'} define os dias, horários e vagas. {loja.cancel_until_min ? `Cancelamento grátis até ${duracaoTexto(loja.cancel_until_min)} antes.` : ''}</Text>
 
         {!reservaId ? (
-          <View style={estilos.campo}>
-            <TextInput value={mensagem} onChangeText={setMensagem} placeholder="Recado para a loja (opcional)" placeholderTextColor={colors.textMuted} multiline maxLength={500} style={estilos.texto} />
-          </View>
+          <Campo rotulo="Recado para a loja" placeholder="Opcional" value={mensagem} onChangeText={setMensagem} multiline maxLength={500} />
         ) : null}
         {erro ? <Text style={estilos.erro} accessibilityRole="alert">{erro}</Text> : null}
       </ScrollView>
@@ -239,30 +237,25 @@ const estilos = StyleSheet.create({
   conteudo: { paddingHorizontal: 20, paddingBottom: 24, gap: 10 },
   flex: { flex: 1, minWidth: 0 },
   segmentos: { flexDirection: 'row', gap: 8 },
-  segmento: { height: 44, borderRadius: 22, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
+  segmento: PILULA.base,
   petCartao: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 24, padding: 12 },
   petNome: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.black },
   trocar: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.primaryDeep, paddingHorizontal: 6 },
-  info: { backgroundColor: colors.primarySurface, borderRadius: 20, padding: 14 },
-  infoTexto: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 19, color: colors.primaryDeep },
-  secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black, marginTop: 8 },
   sub: { fontFamily: fontFamily.regular, fontSize: 13, color: colors.textMuted },
   linhaChips: { gap: 8 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { height: 38, paddingHorizontal: 14, borderRadius: 19, backgroundColor: colors.surface, justifyContent: 'center' },
-  pet: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 4, paddingRight: 14, height: 40, borderRadius: 20, backgroundColor: colors.surface },
-  ativo: { backgroundColor: colors.black, borderColor: colors.black },
-  chipTexto: { fontFamily: fontFamily.semiBold, fontSize: 13, color: colors.black },
-  textoClaro: { color: colors.white },
-  dia: { width: 56, height: 66, borderRadius: 20, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', gap: 2 },
+  chip: PILULA.base,
+  pet: { ...PILULA.base, paddingLeft: 5, gap: 8 },
+  ativo: PILULA.ativa,
+  chipTexto: PILULA.texto,
+  textoClaro: PILULA.textoAtivo,
+  dia: { width: 56, height: 66, borderRadius: 18, borderWidth: 1, borderColor: colors.borderStrong, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', gap: 2 },
   diaSemana: { fontFamily: fontFamily.semiBold, fontSize: 13, color: colors.textMuted },
   diaNumero: { fontFamily: fontFamily.bold, fontSize: 18, color: colors.black },
   cabecalhoHorarios: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
-  horario: { width: 76, height: 44, borderRadius: 16, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
-  horarioTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.black },
+  horario: { ...PILULA.base, minWidth: 76 },
+  horarioTexto: PILULA.texto,
   nota: { fontFamily: fontFamily.regular, fontSize: 13, color: colors.textMuted },
-  campo: { backgroundColor: colors.surface, borderRadius: 24, padding: 14 },
-  texto: { fontFamily: fontFamily.regular, fontSize: 15, color: colors.black, minHeight: 50, textAlignVertical: 'top' },
   erro: { fontFamily: fontFamily.medium, fontSize: 13, color: colors.danger },
   rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28, gap: 8 },
   resumo: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.black, textAlign: 'center' },

@@ -1,3 +1,7 @@
+import { Heart } from 'phosphor-react-native/src/icons/Heart';
+import { shadow } from '../../src/theme/tokens';
+import { Icone } from '../../src/components/Icone';
+import { Aviso, Linha, Lista } from '../../src/components/Design';
 import { useCallback, useRef, useState, type ReactNode } from 'react';
 import { ActivityIndicator, FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Redirect, router, useFocusEffect } from 'expo-router';
@@ -8,7 +12,7 @@ import { carregarPaginaAdocao, favoritarAdocao } from '../../src/adocao/reposito
 import { BotaoPrimario } from '../../src/components/BotaoPrimario';
 import { HeroiOnda } from '../../src/components/HeroiOnda';
 import { colors } from '../../src/theme/colors';
-import { typography } from '../../src/theme/typography';
+import { typography, fontFamily } from '../../src/theme/typography';
 import { textoDeErro } from '../../src/lib/erros';
 
 export default function Adocao() {
@@ -21,8 +25,7 @@ function AdocaoDaConta({ tutorId }: { tutorId: string }) {
   const [filtros, setFiltros] = useState<FiltrosAdocao>({ ...FILTROS_ADOCAO }), [rascunho, setRascunho] = useState(filtros), [editando, setEditando] = useState(false);
   const painel = editando ? <FiltrosCatalogo valor={rascunho} alterar={setRascunho} aplicar={() => { setFiltros({ ...rascunho, cidade: rascunho.cidade.trim() }); setEditando(false); }} /> : null;
   return <View style={s.tela}><HeroiOnda icone="adotar" titulo="Adoção" acao={editando ? 'Fechar filtros' : 'Filtros'} onAcao={() => { if (!editando) setRascunho({ ...filtros }); setEditando(!editando); }} />
-    <Pressable accessibilityRole="button" style={s.acao} onPress={() => router.push('/ong')}><Text style={s.filtro}>Sou responsável por uma ONG</Text></Pressable>
-    <Catalogo key={JSON.stringify(filtros)} tutorId={tutorId} filtros={filtros} painel={painel} />
+        <Catalogo key={JSON.stringify(filtros)} tutorId={tutorId} filtros={filtros} painel={painel} />
   </View>;
 }
 function Catalogo({ tutorId, filtros, painel }: { tutorId: string; filtros: FiltrosAdocao; painel: ReactNode }) {
@@ -55,27 +58,49 @@ function Catalogo({ tutorId, filtros, painel }: { tutorId: string; filtros: Filt
   }
   const resumo = [filtros.especie === 'cao' ? 'Cães' : filtros.especie === 'gato' ? 'Gatos' : 'Cães e gatos', filtros.filhote ? 'até 1 ano' : null,
     filtros.porte || null, filtros.sexo === 'femea' ? 'fêmeas' : filtros.sexo === 'macho' ? 'machos' : null, filtros.cidade || 'todas as cidades', filtros.favoritos ? 'meus favoritos' : null].filter(Boolean).join(' · ');
-  return <FlatList style={s.lista} contentContainerStyle={s.conteudo} data={carregando ? [] : itens} keyExtractor={(p) => p.id} keyboardShouldPersistTaps="handled"
+  return <FlatList numColumns={2} columnWrapperStyle={s.colunas} style={s.lista} contentContainerStyle={s.conteudo} data={carregando ? [] : itens} keyExtractor={(p) => p.id} keyboardShouldPersistTaps="handled"
     refreshing={carregando && itens.length > 0} onRefresh={() => { void buscar(); }}
-    ListHeaderComponent={<View style={s.cabecalho}><Text style={s.titulo}>Um novo encontro começa aqui</Text><Text style={s.texto}>Pets de ONGs verificadas, com disponibilidade confirmada nos últimos 60 dias. O PetLive não vende animais nem intermedia a adoção.</Text><Text style={s.filtro}>{resumo}</Text>{painel}
+    ListHeaderComponent={<View style={s.cabecalho}><Aviso tom="ok" icone="escudo" titulo="Só ONGs verificadas" sub="Pets com disponibilidade confirmada nos últimos 60 dias. O PetLive não vende animais." /><Text style={s.filtro}>{resumo}</Text>{painel}
       {erro ? <View style={s.aviso}><Text accessibilityRole="alert" style={s.erro}>{erro}</Text><BotaoPrimario titulo="Atualizar lista" onPress={() => { void buscar(); }} /></View> : null}</View>}
     ListEmptyComponent={carregando ? <ActivityIndicator accessibilityLabel="Carregando pets para adoção" /> : !erro ? <Text style={s.texto}>{filtros.favoritos ? 'Nenhum favorito disponível com estes filtros. Pets adotados ou sem confirmação recente deixam de aparecer.' : 'Nenhum pet disponível com estes filtros. Tente outra cidade ou amplie a seleção.'}</Text> : undefined}
     renderItem={({ item }) => <Cartao pet={item} ocupado={favoritando.includes(item.id)} favoritar={() => { void favorito(item); }} />}
-    ListFooterComponent={!carregando && mais ? <BotaoPrimario titulo="Carregar mais pets" carregando={paginando} onPress={() => { void buscar(true); }} /> : undefined} />;
+    ListFooterComponent={carregando ? undefined : <View style={s.rodape}>{mais ? <BotaoPrimario titulo="Carregar mais pets" carregando={paginando} onPress={() => { void buscar(true); }} /> : null}<Lista><Linha icone="predio" titulo="Sou de uma ONG" sub="Cadastrar pets e ver interessados" onPress={() => router.push('/ong')} /></Lista></View>} />;
 }
 function Cartao({ pet, ocupado, favoritar }: { pet: PetAdocao; ocupado: boolean; favoritar: () => void }) {
-  const [expandido, setExpandido] = useState(false), [fotoFalhou, setFotoFalhou] = useState<string | null>(null);
-  return <View style={s.card}>{pet.fotos[0] && fotoFalhou !== pet.fotos[0] ? <Image source={{ uri: pet.fotos[0] }} accessibilityLabel={`Foto de ${pet.nome}`} style={s.foto} resizeMode="cover" onError={() => setFotoFalhou(pet.fotos[0])} /> : <View style={[s.foto, s.semFoto]}><Text style={s.texto}>Foto não disponível</Text></View>}
-    <View style={s.dados}><Text style={s.titulo}>{pet.nome}</Text><Text style={s.texto}>{pet.especie === 'cao' ? 'Cão' : 'Gato'} · {idadeAdocao(pet.nascimento)} · {pet.porte}{pet.sexo === 'nao_informado' ? '' : ` · ${pet.sexo === 'femea' ? 'fêmea' : 'macho'}`}</Text>
-      <Text style={s.texto}>{pet.bairro}, {pet.cidade}</Text><Text style={s.filtro}>{pet.ong_nome} · ONG verificada</Text>
-      <BotaoPrimario titulo="Ver ficha e interesse" onPress={() => router.push({ pathname: '/adocao/[id]', params: { id: pet.id } })} />
-      <Pressable accessibilityRole="button" accessibilityLabel={`${pet.favorito ? 'Remover' : 'Adicionar'} ${pet.nome} ${pet.favorito ? 'dos' : 'aos'} favoritos`} accessibilityState={{ selected: pet.favorito, disabled: ocupado }} disabled={ocupado} onPress={favoritar} style={[s.acao, pet.favorito && s.ativo]}><Text style={s.filtro}>{ocupado ? 'Salvando…' : pet.favorito ? '♥ Favoritado' : '♡ Favoritar'}</Text></Pressable>
-      <Pressable accessibilityRole="button" accessibilityState={{ expanded: expandido }} onPress={() => setExpandido(!expandido)} style={s.acao}><Text style={s.filtro}>{expandido ? 'Recolher informações' : `Sobre ${pet.nome}`}</Text></Pressable>
-      {expandido ? <><Text style={s.texto}>{pet.descricao}</Text><Text style={s.texto}>{[['Castrado', pet.castrado], ['Vacinado', pet.vacinado], ['Vermifugado', pet.vermifugado]].map(([rotulo, valor]) => `${rotulo}: ${valor === null ? 'não informado' : valor ? 'sim' : 'não'}`).join(' · ')}</Text><Text style={s.texto}>Informações fornecidas pela ONG. Confirme os cuidados e a disponibilidade com ela.</Text></> : null}
-    </View></View>;
+  const [fotoFalhou, setFotoFalhou] = useState<string | null>(null);
+  return <View style={s.card}>
+    <Pressable accessibilityRole="button" accessibilityLabel={`Ver a ficha de ${pet.nome}`} onPress={() => router.push({ pathname: '/adocao/[id]', params: { id: pet.id } })} style={({ pressed }) => pressed && { opacity: 0.8 }}>
+      {pet.fotos[0] && fotoFalhou !== pet.fotos[0] ? <Image source={{ uri: pet.fotos[0] }} accessibilityLabel={`Foto de ${pet.nome}`} style={s.foto} resizeMode="cover" onError={() => setFotoFalhou(pet.fotos[0])} /> : <View style={[s.foto, s.semFoto]}><Icone nome="pata" size={36} cor={colors.primaryDeep} /></View>}
+      <View style={s.dados}>
+        <Text style={s.nome} numberOfLines={1}>{pet.nome}</Text>
+        <Text style={s.linha} numberOfLines={2}>{[idadeAdocao(pet.nascimento), PORTE[pet.porte] ?? pet.porte, pet.sexo === 'nao_informado' ? null : pet.sexo === 'femea' ? 'fêmea' : 'macho'].filter(Boolean).join(' · ')}</Text>
+        <Text style={s.linha} numberOfLines={1}>{pet.bairro}, {pet.cidade}</Text>
+        <Text style={s.ong} numberOfLines={1}>{pet.ong_nome}</Text>
+      </View>
+    </Pressable>
+    <Pressable accessibilityRole="button" accessibilityLabel={`${pet.favorito ? 'Remover' : 'Adicionar'} ${pet.nome} ${pet.favorito ? 'dos' : 'aos'} favoritos`} accessibilityState={{ selected: pet.favorito, disabled: ocupado }} disabled={ocupado} onPress={favoritar} style={[s.favorito, ocupado && { opacity: 0.5 }]}>
+      <Heart size={22} weight={pet.favorito ? 'fill' : 'bold'} color={pet.favorito ? colors.emergency : colors.black} />
+    </Pressable>
+  </View>;
 }
-const s = StyleSheet.create({ tela: { flex: 1, backgroundColor: colors.background }, lista: { flex: 1 }, conteudo: { paddingHorizontal: 24, paddingBottom: 40, gap: 18 },
-  cabecalho: { gap: 14, paddingBottom: 8 }, titulo: { ...typography.h3, color: colors.black }, texto: { ...typography.body, color: colors.textMuted },
-  filtro: { ...typography.body, fontWeight: '700', color: colors.black }, aviso: { gap: 12 }, erro: { ...typography.body, color: colors.danger },
-  card: { backgroundColor: colors.surface, borderRadius: 24, overflow: 'hidden' }, dados: { padding: 18, gap: 10 }, foto: { width: '100%', height: 220, backgroundColor: colors.hero },
-  semFoto: { justifyContent: 'center', alignItems: 'center' }, acao: { minHeight: 48, justifyContent: 'center', alignItems: 'center', borderRadius: 20, borderWidth: 1, borderColor: colors.border, padding: 12 }, ativo: { backgroundColor: colors.hero } });
+const PORTE: Record<string, string> = { medio: 'médio' };
+const s = StyleSheet.create({
+  filtro: { fontFamily: fontFamily.bold, fontSize: 14, lineHeight: 20, color: colors.black },
+  tela: { flex: 1, backgroundColor: colors.background },
+  lista: { flex: 1 },
+  conteudo: { paddingHorizontal: 20, paddingBottom: 40, gap: 12 },
+  colunas: { gap: 12 },
+  cabecalho: { gap: 14, paddingBottom: 4 },
+  rodape: { gap: 12, marginTop: 8 },
+  texto: { ...typography.body, color: colors.textMuted },
+  aviso: { gap: 12 },
+  erro: { ...typography.body, color: colors.danger },
+  card: { flex: 1, maxWidth: '50%', backgroundColor: colors.surface, borderRadius: 24, ...shadow.card },
+  dados: { padding: 14, gap: 2 },
+  nome: { fontFamily: fontFamily.bold, fontSize: 17, lineHeight: 24, color: colors.black },
+  linha: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: colors.textMuted },
+  ong: { fontFamily: fontFamily.bold, fontSize: 13, lineHeight: 18, color: colors.successText, marginTop: 2 },
+  foto: { width: '100%', height: 150, borderTopLeftRadius: 24, borderTopRightRadius: 24, backgroundColor: colors.primarySurface },
+  semFoto: { justifyContent: 'center', alignItems: 'center' },
+  favorito: { position: 'absolute', top: 8, right: 8, width: 44, height: 44, borderRadius: 22, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
+});

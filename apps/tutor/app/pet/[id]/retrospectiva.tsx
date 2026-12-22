@@ -1,3 +1,4 @@
+import { PILULA, SecaoRotulo } from '../../../src/components/Design'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Image, PixelRatio, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View, type ViewInstance } from 'react-native'
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
@@ -222,7 +223,7 @@ export default function TelaRetrospectiva() {
           </View>
         ) : (
           <>
-            <Text accessibilityRole="header" style={estilos.secao}>{memoria ? 'O que ficou do ano' : 'O ano em números'}</Text>
+            <SecaoRotulo texto={memoria ? 'O que ficou do ano' : 'O ano em números'} />
             <View style={estilos.grade}>
               {cartoes.map((c, i) => {
                 const visual = VISUAL[c.chave] ?? VISUAL.passeios
@@ -242,7 +243,7 @@ export default function TelaRetrospectiva() {
 
             {conquistas.length ? (
               <View style={estilos.bloco}>
-                <Text accessibilityRole="header" style={estilos.secao}>{memoria ? `Conquistas de ${ano}` : `Conquistas que chegaram em ${ano}`}</Text>
+                <SecaoRotulo texto={memoria ? `Conquistas de ${ano}` : `Conquistas que chegaram em ${ano}`} />
                 <View style={estilos.etiquetas}>
                   {conquistas.map((c) => (
                     <View key={c.chave} style={[estilos.etiqueta, { backgroundColor: memoria ? colors.surface : c.fundo }]}>
@@ -255,7 +256,7 @@ export default function TelaRetrospectiva() {
 
             {atual?.fotos.length ? (
               <View style={estilos.bloco}>
-                <Text accessibilityRole="header" style={estilos.secao}>Memórias do ano</Text>
+                <SecaoRotulo texto="Memórias do ano" />
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={estilos.fotos}>
                   {atual.fotos.map((url) => (
                     <Image key={url} source={{ uri: url }} style={estilos.foto} accessibilityLabel={`Foto de uma memória ${de} ${nome}`} />
@@ -274,7 +275,7 @@ export default function TelaRetrospectiva() {
               </Text>
             ) : null}
 
-            <Text accessibilityRole="header" style={estilos.secao}>Imagem para compartilhar</Text>
+            <SecaoRotulo texto="Imagem para compartilhar" />
             <View style={estilos.opcoes} accessibilityRole="radiogroup" accessibilityLabel="Formato da imagem">
               {(Object.keys(FORMATOS_CARTAO) as FormatoCartao[]).map((opcao) => (
                 <Pressable
@@ -356,15 +357,14 @@ const estilos = StyleSheet.create({
   centro: { alignItems: 'center' },
   textoCentro: { textAlign: 'center' },
   opcoes: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  opcao: { minHeight: 44, justifyContent: 'center', borderWidth: 2, borderColor: 'transparent', borderRadius: 999, paddingHorizontal: 16, backgroundColor: colors.surface },
-  opcaoEscolhida: { borderColor: colors.black },
-  opcaoTexto: { fontFamily: fontFamily.semiBold, fontSize: 14, color: '#566070' },
-  opcaoTextoEscolhida: { color: colors.black },
+  opcao: PILULA.base,
+  opcaoEscolhida: PILULA.ativa,
+  opcaoTexto: PILULA.texto,
+  opcaoTextoEscolhida: PILULA.textoAtivo,
   abertura: { alignItems: 'center', gap: 8, backgroundColor: colors.surface, borderRadius: 24, paddingVertical: 22, paddingHorizontal: 18 },
   aberturaMemoria: { backgroundColor: colors.premiumSurface, shadowOpacity: 0, elevation: 0 },
   aberturaTitulo: { fontFamily: fontFamily.bold, fontSize: 24, lineHeight: 30, letterSpacing: -0.6, color: colors.black, textAlign: 'center', marginTop: 6 },
   aberturaTexto: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: '#566070', textAlign: 'center' },
-  secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black, marginTop: 8 },
   grade: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12 },
   celula: { width: '48%' },
   celulaLarga: { width: '100%' },

@@ -1,3 +1,4 @@
+import { PILULA, Aviso, Linha, Lista, RotuloCampo, SecaoRotulo } from '../../../src/components/Design'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
@@ -165,7 +166,7 @@ export default function TelaRelatorio() {
         <ControleSegmentado opcoes={['Por período', 'Pré-consulta']} ativo={tipo === 'periodo' ? 0 : 1} onSelecionar={(i) => setTipo(i === 0 ? 'periodo' : 'preConsulta')} />
         {tipo === 'periodo' ? (
           <>
-            <Text style={estilos.secao}>Período</Text>
+            <RotuloCampo texto="Período" />
             <ControleSegmentado opcoes={PERIODOS_RELATORIO.map((p) => p.rotulo)} ativo={periodo} onSelecionar={setPeriodo} />
           </>
         ) : null}
@@ -188,7 +189,7 @@ export default function TelaRelatorio() {
 
         {dados && consulta ? (
           <>
-            <Text style={estilos.secao}>O que mudou</Text>
+            <SecaoRotulo texto="O que mudou" />
             <Text style={estilos.intro}>{textoComparacaoConsulta(consulta, dados.dias)}</Text>
             <View style={estilos.card}>
               {mudancasVisiveis.length === 0 ? <Text style={estilos.item}>Nenhuma mudança nos registros deste período.</Text> : null}
@@ -203,13 +204,13 @@ export default function TelaRelatorio() {
                 </View>
               ))}
             </View>
-            <Text style={estilos.secao}>Também vai no PDF</Text>
+            <SecaoRotulo texto="Também vai no PDF" />
           </>
         ) : null}
 
         {dados && tipo === 'periodo' && dados.condicoes.length > 0 ? (
           <>
-            <Text style={estilos.secao}>O que entra</Text>
+            <RotuloCampo texto="O que entra" />
             <View style={estilos.pilulas} accessibilityRole="radiogroup">
               {[{ id: null as string | null, nome: 'Relatório completo' }, ...dados.condicoes.map((c) => ({ id: c.condicao.id as string | null, nome: `Só ${c.definicao.nome}` }))].map((o) => {
                 const marcada = (escolhida?.condicao.id ?? null) === o.id
@@ -245,22 +246,27 @@ export default function TelaRelatorio() {
 
         {dados && !escolhida ? (
           <>
-            <Text style={estilos.secao}>Seções</Text>
+            <SecaoRotulo texto="Seções" />
             {premium && guardadas ? (
-              <View style={estilos.card}>
-                {SECOES_RELATORIO.map((s) => (
-                  <View key={s.chave} style={estilos.secaoLinha}>
-                    <Text style={[estilos.item, estilos.flex]}>{s.rotulo}</Text>
-                    <Interruptor
-                      ligado={!guardadas.includes(s.chave) && !(s.chave === 'fotos' && guardadas.includes('condicoes'))}
-                      desabilitado={s.chave === 'fotos' && guardadas.includes('condicoes')}
-                      rotulo={s.rotulo}
-                      onToggle={() => alternarSecao(s.chave)}
+              <>
+                <Lista>
+                  {SECOES_RELATORIO.map((s) => (
+                    <Linha
+                      key={s.chave}
+                      titulo={s.rotulo}
+                      direita={
+                        <Interruptor
+                          ligado={!guardadas.includes(s.chave) && !(s.chave === 'fotos' && guardadas.includes('condicoes'))}
+                          desabilitado={s.chave === 'fotos' && guardadas.includes('condicoes')}
+                          rotulo={s.rotulo}
+                          onToggle={() => alternarSecao(s.chave)}
+                        />
+                      }
                     />
-                  </View>
-                ))}
+                  ))}
+                </Lista>
                 <Text style={estilos.nota}>Os dados do pet e as alergias vão sempre. O PDF avisa quais seções ficaram de fora.</Text>
-              </View>
+              </>
             ) : plano.erro ? (
               <View style={estilos.card}>
                 <Text style={estilos.item}>Não deu para confirmar seu plano. O relatório sai com todas as seções.</Text>
@@ -269,17 +275,14 @@ export default function TelaRelatorio() {
                 </Pressable>
               </View>
             ) : !plano.carregando && !premium ? (
-              <View style={estilos.card}>
-                <Text style={estilos.item}>O relatório sai com todas as seções. Escolher quais entram faz parte do Premium.</Text>
-                <Pressable accessibilityRole="button" onPress={() => router.push('/premium')} style={estilos.link}>
-                  <Text style={estilos.linkTexto}>Conhecer o Premium</Text>
-                </Pressable>
-              </View>
+              <Lista>
+                <Linha icone="coroa" tom="roxo" titulo="Escolher as seções" sub="Hoje saem todas. Escolher faz parte do Premium" onPress={() => router.push('/premium')} />
+              </Lista>
             ) : null}
           </>
         ) : null}
 
-        <Text style={estilos.aviso}>{AVISO_RELATORIO} As fotos aparecem no PDF quando há internet na hora de gerar.</Text>
+        <Aviso tom="azul" titulo={AVISO_RELATORIO} sub="As fotos aparecem no PDF quando há internet na hora de gerar." />
       </ScrollView>
 
       <View style={estilos.rodape}>
@@ -296,24 +299,20 @@ const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   conteudo: { paddingHorizontal: 20, paddingBottom: 24, gap: 12 },
   intro: { fontFamily: fontFamily.medium, fontSize: 14, lineHeight: 20, color: colors.textMuted },
-  secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black, marginTop: 8 },
   centro: { paddingVertical: 40, alignItems: 'center' },
   erro: { fontFamily: fontFamily.medium, fontSize: 14, color: colors.danger, textAlign: 'center', paddingVertical: 24 },
   pilulas: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  pilula: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, borderRadius: 22, backgroundColor: colors.disabled },
-  pilulaMarcada: { backgroundColor: colors.black },
-  pilulaTexto: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.black },
-  pilulaTextoMarcado: { color: colors.white },
+  pilula: PILULA.base,
+  pilulaMarcada: PILULA.ativa,
+  pilulaTexto: PILULA.texto,
+  pilulaTextoMarcado: PILULA.textoAtivo,
   card: { backgroundColor: colors.surface, borderRadius: 24, paddingVertical: 14, paddingHorizontal: 18, gap: 6 },
-  flex: { flex: 1, minWidth: 0 },
   grupo: { gap: 2, marginBottom: 4 },
   grupoTitulo: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.black },
-  secaoLinha: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 },
   nota: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted },
   link: { minHeight: 44, justifyContent: 'center' },
   linkTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.primaryDeep },
   item: { fontFamily: fontFamily.medium, fontSize: 14, lineHeight: 20, color: colors.text },
-  aviso: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted, marginTop: 4 },
   rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 24, gap: 4 },
   secundario: { minHeight: 48, alignItems: 'center', justifyContent: 'center' },
   secundarioTexto: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.primaryDeep },

@@ -1,9 +1,10 @@
+import { Campo } from '../../../src/components/Campo'
 import { useCallback, useState } from 'react'
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { BotaoPrimario } from '../../../src/components/BotaoPrimario'
 import { HeroiOnda } from '../../../src/components/HeroiOnda'
-import { Apoio, Aviso, BotaoLinha, Etiqueta, Linha, Lista, SecaoRotulo, TextoFim } from '../../../src/components/Design'
+import { Apoio, Aviso, BotaoLinha, Etiqueta, Linha, Lista, SecaoRotulo, TextoFim, PILULA } from '../../../src/components/Design'
 import { apagarComportamento, carregarComportamento, registrarComportamento, type RegistroComportamento } from '../../../src/comportamento/dados'
 import {
   COMANDOS,
@@ -253,7 +254,9 @@ export default function TelaComportamento() {
               <Text style={estilos.folhaTitulo}>{rascunho.rotulo}</Text>
               {rascunho.tipo === 'treino' ? <Text style={estilos.texto}>{COMANDOS.find((c) => c.valor === rascunho.assunto)?.dica}</Text> : null}
               {rascunho.tipo === 'comportamento' && rascunho.rotulo === 'Outro comportamento' ? (
-                <TextInput value={rascunho.assunto} onChangeText={(assunto) => setRascunho({ ...rascunho, assunto })} placeholder="O que ele fez?" placeholderTextColor={colors.textMuted} maxLength={60} style={estilos.entrada} accessibilityLabel="Comportamento" />
+                <Campo
+              rotulo="Comportamento"
+              placeholder="O que o pet fez?" value={rascunho.assunto} onChangeText={(assunto) => setRascunho({ ...rascunho, assunto })} maxLength={60} />
               ) : null}
               {rascunho.tipo === 'comportamento' ? (
                 <>
@@ -265,7 +268,7 @@ export default function TelaComportamento() {
                       </Pressable>
                     ))}
                   </View>
-                  <TextInput value={rascunho.gatilho} onChangeText={(gatilho) => setRascunho({ ...rascunho, gatilho })} placeholder="O que aconteceu antes? (opcional)" placeholderTextColor={colors.textMuted} maxLength={120} style={estilos.entrada} accessibilityLabel="Gatilho" />
+                  <Campo rotulo="O que aconteceu antes?" placeholder="Opcional" value={rascunho.gatilho} onChangeText={(gatilho) => setRascunho({ ...rascunho, gatilho })} maxLength={120} />
                 </>
               ) : rascunho.tipo !== 'enriquecimento' ? (
                 <View style={estilos.pills}>
@@ -276,7 +279,7 @@ export default function TelaComportamento() {
                   ))}
                 </View>
               ) : null}
-              <TextInput value={rascunho.observacao} onChangeText={(observacao) => setRascunho({ ...rascunho, observacao })} placeholder="Observação (opcional)" placeholderTextColor={colors.textMuted} maxLength={500} style={estilos.entrada} accessibilityLabel="Observação" />
+              <Campo rotulo="Observação" placeholder="Opcional" value={rascunho.observacao} onChangeText={(observacao) => setRascunho({ ...rascunho, observacao })} maxLength={500} />
               <BotaoPrimario titulo="Registrar" carregando={salvando} onPress={salvar} />
               <Pressable accessibilityRole="button" onPress={() => setRascunho(null)} hitSlop={8}>
                 <Text style={estilos.cancelar}>Cancelar</Text>
@@ -313,7 +316,6 @@ const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   conteudo: { paddingHorizontal: 20, paddingTop: 4, paddingBottom: 40, gap: 14 },
   grupo: { gap: 8 },
-  flex: { flex: 1, minWidth: 0 },
   abas: { gap: 8, paddingRight: 24 },
   intro: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: colors.text },
   erro: { fontFamily: fontFamily.medium, fontSize: 14, color: colors.danger },
@@ -322,10 +324,10 @@ const estilos = StyleSheet.create({
   texto: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, color: colors.text },
   sub: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted },
   pills: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  pill: { minHeight: 40, justifyContent: 'center', borderRadius: 999, borderWidth: 1.5, borderColor: colors.border, paddingHorizontal: 14, backgroundColor: colors.white },
-  pillAtiva: { backgroundColor: colors.black, borderColor: colors.black },
-  pillTexto: { fontFamily: fontFamily.semiBold, fontSize: 13, color: colors.black },
-  pillTextoAtivo: { color: colors.white },
+  pill: PILULA.base,
+  pillAtiva: PILULA.ativa,
+  pillTexto: PILULA.texto,
+  pillTextoAtivo: PILULA.textoAtivo,
   sugestao: { minHeight: 38, justifyContent: 'center', borderRadius: 999, paddingHorizontal: 12, backgroundColor: colors.background },
   sugestaoTexto: { fontFamily: fontFamily.medium, fontSize: 13, color: colors.black },
   divisoria: { borderTopWidth: 1, borderTopColor: colors.border },
@@ -334,7 +336,6 @@ const estilos = StyleSheet.create({
   fundoModal: { flex: 1, backgroundColor: colors.overlay, justifyContent: 'flex-end' },
   folha: { backgroundColor: colors.surface, borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 20, paddingBottom: 36, gap: 12 },
   folhaTitulo: { fontFamily: fontFamily.bold, fontSize: 18, color: colors.black },
-  entrada: { minHeight: 52, borderRadius: 20, paddingHorizontal: 16, backgroundColor: colors.background, fontFamily: fontFamily.medium, fontSize: 15, color: colors.black },
   escala: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   ponto: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.white },
   pontoTexto: { fontFamily: fontFamily.semiBold, fontSize: 13, color: colors.black },

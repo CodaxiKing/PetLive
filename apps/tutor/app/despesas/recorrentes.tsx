@@ -1,3 +1,4 @@
+import { Destaque, SecaoRotulo } from '../../src/components/Design'
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
@@ -117,15 +118,9 @@ function Recorrentes() {
             </View>
           ) : (
             <>
-              <View style={estilos.total}>
-                <Text style={estilos.totalRotulo}>Média por mês</Text>
-                <Text style={estilos.totalValor}>{reais(mediaMensal(visiveis))}</Text>
-                <Text style={estilos.totalApoio}>
-                  {reais(totalPrevisto)} previstos nos próximos {MESES_DE_PREVISAO} meses
-                </Text>
-              </View>
+              <Destaque rotulo="Média por mês" valor={reais(mediaMensal(visiveis))} sub={`${reais(totalPrevisto)} previstos nos próximos ${MESES_DE_PREVISAO} meses`} />
 
-              <Text style={estilos.secao}>Previsão</Text>
+              <SecaoRotulo texto="Previsão" />
               <View style={estilos.previsao}>
                 {previsao.map((p) => (
                   <View key={p.mes} style={estilos.linhaMes} accessible accessibilityLabel={`${MESES[Number(p.mes.slice(5)) - 1]} de ${p.mes.slice(0, 4)}: ${reais(p.total_centavos)}`}>
@@ -141,7 +136,7 @@ function Recorrentes() {
                 A previsão soma só o que está cadastrado aqui, pelos vencimentos. Gastos avulsos não entram.
               </Text>
 
-              <Text style={estilos.secao}>{atrasadas > 0 ? `Suas recorrentes (${atrasadas} vencida${atrasadas > 1 ? 's' : ''})` : 'Suas recorrentes'}</Text>
+              <SecaoRotulo texto={atrasadas > 0 ? `Suas recorrentes (${atrasadas} vencida${atrasadas > 1 ? 's' : ''})` : 'Suas recorrentes'} />
               {visiveis.map((r) => {
                 const situacao = situacaoRecorrente(r.proxima_em, hoje)
                 return (
@@ -200,11 +195,6 @@ const estilos = StyleSheet.create({
   conteudo: { paddingHorizontal: 20, paddingBottom: 24, gap: 14 },
   vazio: { backgroundColor: colors.surface, borderRadius: 24, padding: 18, gap: 6 },
   vazioTitulo: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.black },
-  total: { backgroundColor: colors.black, borderRadius: 30, paddingVertical: 18, paddingHorizontal: 22 },
-  totalRotulo: { fontFamily: fontFamily.bold, fontSize: 14, color: 'rgba(255,255,255,0.75)' },
-  totalValor: { fontFamily: fontFamily.bold, fontSize: 40, letterSpacing: -1.2, color: colors.white, marginTop: 2 },
-  totalApoio: { fontFamily: fontFamily.regular, fontSize: 13, color: 'rgba(255,255,255,0.75)' },
-  secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black, marginTop: 8 },
   previsao: { gap: 8 },
   linhaMes: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   mesCurto: { width: 34, fontFamily: fontFamily.semiBold, fontSize: 13, color: '#566070' },

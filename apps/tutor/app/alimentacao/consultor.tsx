@@ -1,7 +1,9 @@
+import { PILULA } from '../../src/components/Design'
+import { Icone } from '../../src/components/Icone'
+import { Campo } from '../../src/components/Campo'
 import { useMemo, useState } from 'react'
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { router, useLocalSearchParams } from 'expo-router'
-import { MagnifyingGlass } from 'phosphor-react-native/src/icons/MagnifyingGlass'
 import { BotaoPrimario } from '../../src/components/BotaoPrimario'
 import { HeroiOnda } from '../../src/components/HeroiOnda'
 import { AVISO_CONSULTOR, BASE_ALIMENTOS, ROTULO_NIVEL, SEM_RESULTADO, consultarAlimentos, type AlimentoConsulta, type Especie, type NivelAlimento } from '../../src/alimentacao/consultor'
@@ -47,19 +49,14 @@ export default function TelaConsultor() {
     <View style={estilos.tela}>
       <HeroiOnda icone="tigela" titulo="Posso dar isso?" subtitulo={pet?.nome ?? 'Consultor de alimentos'} />
       <ScrollView contentContainerStyle={estilos.conteudo} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-        <View style={estilos.busca}>
-          <MagnifyingGlass size={20} color={colors.black} />
-          <TextInput
+        <Campo
+            rotulo="Buscar" icone={<Icone nome="busca" size={22} />}
             value={busca}
             onChangeText={setBusca}
-            placeholder="Buscar alimento: cenoura, uva, ovo..."
-            placeholderTextColor={colors.textMuted}
-            style={estilos.buscaCampo}
+            placeholder="Ex.: cenoura, uva, ovo..."
             autoCorrect={false}
             returnKeyType="search"
-            accessibilityLabel="Buscar alimento"
           />
-        </View>
 
         <View style={estilos.pills} accessibilityRole="radiogroup">
           {ESPECIES.map((e) => (
@@ -121,13 +118,11 @@ export default function TelaConsultor() {
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.background },
   conteudo: { paddingHorizontal: 20, paddingBottom: 40, gap: 12 },
-  busca: { flexDirection: 'row', alignItems: 'center', gap: 10, height: 52, borderRadius: 26, paddingHorizontal: 18, backgroundColor: colors.surface },
-  buscaCampo: { flex: 1, fontFamily: fontFamily.medium, fontSize: 15, color: colors.black },
   pills: { flexDirection: 'row', gap: 8 },
-  pill: { minHeight: 40, justifyContent: 'center', borderRadius: 999, borderWidth: 1.5, borderColor: colors.border, paddingHorizontal: 16, backgroundColor: colors.white },
-  pillAtiva: { backgroundColor: colors.black, borderColor: colors.black },
-  pillTexto: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.black },
-  pillTextoAtivo: { color: colors.white },
+  pill: PILULA.base,
+  pillAtiva: PILULA.ativa,
+  pillTexto: PILULA.texto,
+  pillTextoAtivo: PILULA.textoAtivo,
   lista: { backgroundColor: colors.surface, borderRadius: 24, paddingHorizontal: 18, paddingVertical: 6 },
   item: { paddingVertical: 12, gap: 4 },
   divisoria: { borderTopWidth: 1, borderTopColor: colors.border },

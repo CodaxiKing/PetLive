@@ -62,7 +62,7 @@ export function SecaoRotulo({ texto }: { texto: string }) {
 export function IconeTom({ nome, tom = 'azul', tamanho = 40 }: { nome: NomeIcone; tom?: Tom; tamanho?: number }) {
   return (
     <View style={[estilos.iconeTom, { width: tamanho, height: tamanho, borderRadius: tamanho * 0.3, backgroundColor: TONS[tom].fundo }]}>
-      <Icone nome={nome} size={Math.round(tamanho / 2)} cor={TONS[tom].texto} />
+      <Icone nome={nome} size={Math.round(tamanho / 2)} cor={TONS[tom].texto} espessura={2.2} />
     </View>
   );
 }
@@ -85,10 +85,14 @@ export function Lista({ children, style }: { children: ReactNode; style?: StyleP
 type PropsLinha = {
   titulo: string;
   sub?: string | null;
+  /** Linhas do apoio antes de cortar (padrão 2). */
+  linhasSub?: number;
   icone?: NomeIcone;
   tom?: Tom;
   /** Círculo de marcar à esquerda: true feito, false a fazer. */
   marcado?: boolean;
+  /** Feito sem riscar o texto (itens que continuam valendo, como um checklist). */
+  semRisco?: boolean;
   /** Conteúdo da direita; sem ele, uma seta quando a linha é tocável. */
   direita?: ReactNode;
   onPress?: () => void;
@@ -97,21 +101,26 @@ type PropsLinha = {
   esquerda?: ReactNode;
 };
 
+/** Círculo de marcar: verde com check quando escolhido ou feito. */
+export function Marca({ marcado }: { marcado: boolean }) {
+  return (
+    <View style={[estilos.marca, marcado && estilos.marcaFeita]}>
+      {marcado ? <Icone nome="check" size={16} cor={colors.white} espessura={3} /> : null}
+    </View>
+  );
+}
+
 /** Linha de lista: ícone ou marcação, título, uma linha de apoio e o fim. */
-export function Linha({ titulo, sub, icone, tom, marcado, direita, onPress, rotuloAcessivel, esquerda }: PropsLinha) {
+export function Linha({ titulo, sub, linhasSub = 2, icone, tom, marcado, semRisco, direita, onPress, rotuloAcessivel, esquerda }: PropsLinha) {
   const conteudo = (
     <>
-      {marcado === undefined ? null : (
-        <View style={[estilos.marca, marcado && estilos.marcaFeita]}>
-          {marcado ? <Icone nome="check" size={16} cor={colors.white} espessura={3} /> : null}
-        </View>
-      )}
-      {esquerda ?? (icone ? <Icone nome={icone} size={26} cor={TONS[tom ?? 'azul'].texto} /> : null)}
+      {marcado === undefined ? null : <Marca marcado={marcado} />}
+      {esquerda ?? (icone ? <Icone nome={icone} size={26} cor={TONS[tom ?? 'azul'].texto} espessura={2.2} /> : null)}
       <View style={estilos.flex}>
-        <Text style={[estilos.linhaTitulo, marcado && estilos.linhaFeita]} numberOfLines={2}>{titulo}</Text>
-        {sub ? <Text style={estilos.linhaSub} numberOfLines={2}>{sub}</Text> : null}
+        <Text style={[estilos.linhaTitulo, marcado && !semRisco && estilos.linhaFeita]} numberOfLines={2}>{titulo}</Text>
+        {sub ? <Text style={estilos.linhaSub} numberOfLines={linhasSub}>{sub}</Text> : null}
       </View>
-      {direita ?? (onPress ? <Icone nome="seta" size={18} cor={colors.textMuted} /> : null)}
+      {direita ?? (onPress ? <Icone nome="seta" size={18} cor={colors.textMuted} espessura={2.2} /> : null)}
     </>
   );
   if (!onPress) return <View style={estilos.linha}>{conteudo}</View>;
@@ -134,11 +143,11 @@ export function TextoFim({ texto }: { texto: string }) {
 }
 
 /** Botão pequeno escuro à direita de uma linha ("Feito"). */
-export function BotaoLinha({ texto, onPress, desabilitado }: { texto: string; onPress: () => void; desabilitado?: boolean }) {
+export function BotaoLinha({ texto, onPress, desabilitado, rotuloAcessivel }: { texto: string; onPress: () => void; desabilitado?: boolean; rotuloAcessivel?: string }) {
   return (
     <Tocavel
       accessibilityRole="button"
-      accessibilityLabel={texto}
+      accessibilityLabel={rotuloAcessivel ?? texto}
       disabled={desabilitado}
       onPress={onPress}
       style={[estilos.botaoLinha, desabilitado && { opacity: 0.5 }]}
@@ -164,18 +173,21 @@ export function Aviso({
   titulo,
   sub,
   tom = 'atencao',
+  icone,
   acao,
   onAcao,
 }: {
   titulo: string;
   sub?: string | null;
   tom?: Tom;
+  /** Troca o ícone padrão do tom. */
+  icone?: NomeIcone;
   acao?: string;
   onAcao?: () => void;
 }) {
   return (
     <View style={[estilos.aviso, { backgroundColor: tom === 'neutro' ? colors.disabled : TONS[tom].fundo }]}>
-      <Icone nome={ICONE_AVISO[tom]} size={24} cor={TONS[tom].texto} />
+      <Icone nome={icone ?? ICONE_AVISO[tom]} size={24} cor={TONS[tom].texto} espessura={2.2} />
       <View style={estilos.flex}>
         <Text style={[estilos.avisoTitulo, { color: TONS[tom].texto }]}>{titulo}</Text>
         {sub ? <Text style={[estilos.avisoSub, { color: TONS[tom].texto }]}>{sub}</Text> : null}
@@ -262,6 +274,29 @@ export function Numeros({
   );
 }
 
+/**
+ * Pílula de escolha do canvas, para telas que montam a própria lista de
+ * opções: branca com borda; escura quando marcada; 44 de altura para o toque.
+ */
+export const PILULA = StyleSheet.create({
+  base: {
+    minHeight: 44,
+    maxWidth: '100%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 16,
+    paddingVertical: 6,
+    borderRadius: 22,
+    borderWidth: 1,
+    borderColor: colors.borderStrong,
+    backgroundColor: colors.surface,
+  },
+  ativa: { backgroundColor: colors.black, borderColor: colors.black },
+  texto: { fontFamily: fontFamily.bold, fontSize: 14, lineHeight: 20, color: colors.black },
+  textoAtivo: { color: colors.white },
+});
+
 /** Escolha em pílulas; uma ou várias. */
 export function Pilulas<T extends string>({
   rotulo,
@@ -343,6 +378,11 @@ export function RodapeFixo({
 /** Espaço a reservar no fim da rolagem de uma tela com RodapeFixo. */
 export function alturaRodape(comSecundario = false): number {
   return comSecundario ? 190 : 124;
+}
+
+/** Rótulo pequeno acima de um grupo de opções, igual ao dos campos. */
+export function RotuloCampo({ texto }: { texto: string }) {
+  return <Text style={estilos.campoRotulo}>{texto}</Text>;
 }
 
 /** Texto de apoio de uma linha só, cinza. */

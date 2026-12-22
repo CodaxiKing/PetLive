@@ -1,3 +1,5 @@
+import { shadow } from '../../src/theme/tokens'
+import { PILULA, Destaque, Linha, Lista, SecaoRotulo, TextoFim } from '../../src/components/Design'
 import { useCallback, useMemo, useState } from 'react'
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { useFocusEffect, useLocalSearchParams } from 'expo-router'
@@ -99,11 +101,7 @@ function Comparar() {
           </View>
           {plano === 'gratis' ? <Text style={estilos.nota}>No plano grátis dá para comparar o mês atual com o anterior. Períodos maiores ficam no Premium.</Text> : null}
 
-          <View style={estilos.total}>
-            <Text style={estilos.totalRotulo}>{rotuloPeriodo(c.atual)}</Text>
-            <Text style={estilos.totalValor}>{reais(c.totalAtual)}</Text>
-            <Text style={estilos.totalApoio}>{textoComparacao(c)}</Text>
-          </View>
+          <Destaque rotulo={rotuloPeriodo(c.atual)} valor={reais(c.totalAtual)} sub={textoComparacao(c)} />
 
           <View style={estilos.barras} accessible accessibilityLabel={`${rotuloPeriodo(c.atual)}: ${reais(c.totalAtual)}. ${rotuloPeriodo(c.anterior)}: ${reais(c.totalAnterior)}.`}>
             {[
@@ -124,19 +122,19 @@ function Comparar() {
 
           {c.categorias.length > 0 ? (
             <>
-              <Text style={estilos.secao}>Por categoria</Text>
-              {c.categorias.map((l) => (
-                <View key={l.categoria} style={estilos.categoria}>
-                  <View style={[estilos.bolinha, { backgroundColor: l.cor }]} />
-                  <View style={estilos.flex}>
-                    <Text style={estilos.categoriaNome}>{l.rotulo}</Text>
-                    <Text style={estilos.categoriaSub}>
-                      {reais(l.atual)} agora · {reais(l.anterior)} antes
-                    </Text>
-                  </View>
-                  <Text style={estilos.categoriaDif}>{comSinal(l.diferenca)}</Text>
-                </View>
-              ))}
+              <SecaoRotulo texto="Por categoria" />
+              <Lista>
+                {c.categorias.map((l) => (
+                  <Linha
+                    key={l.categoria}
+                    titulo={l.rotulo}
+                    sub={`${reais(l.atual)} agora · ${reais(l.anterior)} antes`}
+                    esquerda={<View style={[estilos.bolinha, { backgroundColor: l.cor }]} />}
+                    direita={<TextoFim texto={comSinal(l.diferenca)} />}
+                  />
+                ))}
+              </Lista>
+
             </>
           ) : null}
           <Text style={estilos.nota}>
@@ -154,29 +152,20 @@ const estilos = StyleSheet.create({
   carregando: { marginTop: 40 },
   conteudo: { paddingHorizontal: 20, paddingBottom: 32, gap: 14 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { paddingVertical: 7, paddingHorizontal: 14, borderRadius: 999, backgroundColor: colors.surface },
-  chipAtivo: { backgroundColor: colors.black },
+  chip: PILULA.base,
+  chipAtivo: PILULA.ativa,
   chipTravado: { backgroundColor: '#EEF1F5' },
-  chipTexto: { fontFamily: fontFamily.bold, fontSize: 13, color: colors.black },
-  chipTextoAtivo: { color: colors.white },
+  chipTexto: PILULA.texto,
+  chipTextoAtivo: PILULA.textoAtivo,
   chipTextoTravado: { color: '#7A8494' },
-  total: { backgroundColor: colors.black, borderRadius: 30, paddingVertical: 18, paddingHorizontal: 22 },
-  totalRotulo: { fontFamily: fontFamily.bold, fontSize: 14, color: 'rgba(255,255,255,0.75)' },
-  totalValor: { fontFamily: fontFamily.bold, fontSize: 40, letterSpacing: -1.2, color: colors.white, marginTop: 2 },
-  totalApoio: { fontFamily: fontFamily.regular, fontSize: 13, color: 'rgba(255,255,255,0.75)' },
-  barras: { gap: 12 },
+  barras: { gap: 14, backgroundColor: colors.surface, borderRadius: 24, padding: 16, ...shadow.card },
   linhaBarra: { gap: 6 },
   cabecalhoBarra: { flexDirection: 'row', justifyContent: 'space-between' },
-  barraRotulo: { fontFamily: fontFamily.semiBold, fontSize: 13, color: '#566070' },
-  barraValor: { fontFamily: fontFamily.bold, fontSize: 13, color: colors.black },
-  trilho: { height: 16, borderRadius: 8, backgroundColor: colors.surface, overflow: 'hidden' },
+  barraRotulo: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.textMuted },
+  barraValor: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },
+  trilho: { height: 16, borderRadius: 8, backgroundColor: colors.background, overflow: 'hidden' },
   barra: { height: 16, borderRadius: 8, backgroundColor: colors.primary },
-  barraAtual: { backgroundColor: colors.black },
-  secao: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black, marginTop: 8 },
-  categoria: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 24, padding: 12 },
+  barraAtual: { backgroundColor: colors.primaryDeep },
   bolinha: { width: 16, height: 16, borderRadius: 8 },
-  categoriaNome: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },
-  categoriaSub: { fontFamily: fontFamily.regular, fontSize: 13, color: '#566070' },
-  categoriaDif: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.black },
   nota: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: '#566070' },
 })

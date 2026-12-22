@@ -1,7 +1,6 @@
-import { Alert, Image, Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
-import { Tocavel } from '../components/Animacoes'
-import { Icone } from '../components/Icone'
-import { mascaraData } from '../lib/mascaras'
+import { CaixaFoto } from '../components/CaixaFoto'
+import { Campo } from '../components/Campo'
+import { Alert, Image, Pressable, StyleSheet, Text, View } from 'react-native'
 import { escolherFoto, type AtivoFoto } from '../pets/CampoFoto'
 import { dataParaExibicao, dataParaIso } from '../pets/types'
 import { colors } from '../theme/colors'
@@ -45,25 +44,17 @@ export function CamposAcompanhamento({ valor, onMudar }: { valor: FormAcompanham
   return (
     <>
       <View style={estilos.linha}>
-        <View style={[estilos.card, estilos.flex]}>
-          <Text style={estilos.rotulo}>Data</Text>
-          <TextInput value={valor.data} onChangeText={(t) => mudar({ data: mascaraData(t) })} placeholder="DD/MM/AAAA" placeholderTextColor={colors.textMuted} accessibilityLabel="Data" keyboardType="number-pad" maxLength={10} style={estilos.entrada} />
-        </View>
-        <View style={[estilos.card, estilos.flex]}>
-          <Text style={estilos.rotulo}>Tamanho (mm)</Text>
-          <TextInput value={valor.tamanho} onChangeText={(tamanho) => mudar({ tamanho })} placeholder="Opcional" placeholderTextColor={colors.textMuted} accessibilityLabel="Tamanho em milímetros" keyboardType="decimal-pad" maxLength={5} style={estilos.entrada} />
-        </View>
+        <View style={estilos.flex}><Campo rotulo="Data" mascara="data" placeholder="DD/MM/AAAA" value={valor.data} onChangeText={(data) => mudar({ data })} /></View>
+        <View style={estilos.flex}><Campo rotulo="Tamanho (mm)" placeholder="Opcional" value={valor.tamanho} onChangeText={(tamanho) => mudar({ tamanho })} keyboardType="decimal-pad" maxLength={5} /></View>
       </View>
 
-      <TextInput
+      <Campo
+        rotulo="Anotação"
+        placeholder="Opcional: aspecto, cor, se incomoda"
         value={valor.observacao}
         onChangeText={(observacao) => mudar({ observacao })}
-        placeholder="Anotação (opcional): aspecto, cor, se incomoda"
-        placeholderTextColor={colors.textMuted}
-        accessibilityLabel="Anotação"
         multiline
         maxLength={LIMITE_OBSERVACAO_MARCACAO}
-        style={estilos.observacao}
       />
 
       {valor.foto ? (
@@ -79,10 +70,7 @@ export function CamposAcompanhamento({ valor, onMudar }: { valor: FormAcompanham
           </View>
         </View>
       ) : (
-        <Tocavel accessibilityRole="button" onPress={pedirFoto} style={estilos.adicionarFoto}>
-          <Icone nome="camera" size={20} />
-          <Text style={estilos.adicionarFotoTexto}>Adicionar foto</Text>
-        </Tocavel>
+        <CaixaFoto titulo="Tirar foto" sub="Use uma moeda ao lado para comparar" onPress={pedirFoto} />
       )}
     </>
   )
@@ -91,15 +79,9 @@ export function CamposAcompanhamento({ valor, onMudar }: { valor: FormAcompanham
 const estilos = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   linha: { flexDirection: 'row', gap: 10 },
-  card: { backgroundColor: colors.surface, borderRadius: 24, paddingVertical: 12, paddingHorizontal: 16, gap: 6 },
-  rotulo: { fontFamily: fontFamily.bold, fontSize: 13, color: colors.textMuted },
-  entrada: { height: 40, padding: 0, fontFamily: fontFamily.bold, fontSize: 17, color: colors.black },
-  observacao: { backgroundColor: colors.surface, borderRadius: 22, padding: 16, minHeight: 90, textAlignVertical: 'top', fontFamily: fontFamily.medium, fontSize: 14, color: colors.black },
   foto: { backgroundColor: colors.surface, borderRadius: 24, padding: 12, gap: 10 },
   fotoImagem: { width: '100%', height: 200, borderRadius: 16, backgroundColor: colors.disabled },
   fotoAcoes: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 6 },
   fotoAcao: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.primaryDeep },
   perigo: { color: colors.danger },
-  adicionarFoto: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, height: 54, borderRadius: 27, backgroundColor: colors.surface },
-  adicionarFotoTexto: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.black },
 })

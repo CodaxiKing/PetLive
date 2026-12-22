@@ -1,3 +1,4 @@
+import { Icone } from '../../../src/components/Icone'
 import { useCallback, useEffect, useState } from 'react'
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native'
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
@@ -148,14 +149,30 @@ export default function TelaCompartilhar() {
       <ScrollView style={estilos.flex} contentContainerStyle={estilos.conteudo} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         {!linkLigado ? <Aviso titulo="Envio por link pausado" sub="Tente de novo mais tarde." tom="atencao" /> : null}
 
-        <Lista>
-          <Linha titulo="Ficha de emergência" sub="Para clínica ou hotel, com prazo e QR" icone="cruz" tom="perigo" onPress={() => router.push(`/pet/${pet.id}/ficha`)} />
-          <Linha titulo="Cuidador temporário" sub="Acesso com prazo, com os remédios do dia" icone="relogio" tom="azul" onPress={() => router.push(`/pet/${pet.id}/cuidador`)} />
-          <Linha titulo="Cartão do pet" sub="Imagem para as redes" icone="camera" tom="roxo" onPress={() => router.push({ pathname: '/pet/[id]/cartao', params: { id: pet.id } })} />
+        <View style={estilos.grade}>
+          <Tocavel accessibilityRole="button" accessibilityLabel="Ficha de emergência: Para clínica ou hotel, com prazo e QR" onPress={() => router.push(`/pet/${pet.id}/ficha`)} estiloExterno={estilos.celula} style={[estilos.bloco, { backgroundColor: colors.dangerSurface }]}>
+            <Icone nome="socorro" size={24} cor={colors.emergency} espessura={2.2} />
+            <Text style={estilos.itemTitulo}>Ficha de emergência</Text>
+            <Text style={estilos.itemDescricao}>Para clínica ou hotel, com prazo e QR</Text>
+          </Tocavel>
+          <Tocavel accessibilityRole="button" accessibilityLabel="Cuidador temporário: Acesso com prazo" onPress={() => router.push(`/pet/${pet.id}/cuidador`)} estiloExterno={estilos.celula} style={[estilos.bloco, { backgroundColor: colors.primarySurface }]}>
+            <Icone nome="pessoas" size={24} cor={colors.primaryDeep} espessura={2.2} />
+            <Text style={estilos.itemTitulo}>Cuidador temporário</Text>
+            <Text style={estilos.itemDescricao}>Acesso com prazo</Text>
+          </Tocavel>
+          <Tocavel accessibilityRole="button" accessibilityLabel="Cartão do pet: Imagem para as redes" onPress={() => router.push({ pathname: '/pet/[id]/cartao', params: { id: pet.id } })} estiloExterno={estilos.celula} style={[estilos.bloco, { backgroundColor: colors.premiumSurface }]}>
+            <Icone nome="imagem" size={24} cor={colors.premiumText} espessura={2.2} />
+            <Text style={estilos.itemTitulo}>Cartão do pet</Text>
+            <Text style={estilos.itemDescricao}>Imagem para as redes</Text>
+          </Tocavel>
           {pet.tutor_id === user?.id ? (
-            <Linha titulo="Família" sub="Cuidar junto com outra conta PetLive" icone="pessoas" tom="roxo" onPress={() => router.push('/guarda')} />
+          <Tocavel accessibilityRole="button" accessibilityLabel="Família: Cuidar junto com outra conta" onPress={() => router.push('/guarda')} estiloExterno={estilos.celula} style={[estilos.bloco, { backgroundColor: colors.successSurface }]}>
+            <Icone nome="coracao" size={24} cor={colors.successText} espessura={2.2} />
+            <Text style={estilos.itemTitulo}>Família</Text>
+            <Text style={estilos.itemDescricao}>Cuidar junto com outra conta</Text>
+          </Tocavel>
           ) : null}
-        </Lista>
+        </View>
 
         <SecaoRotulo texto={`Link da carteirinha · ${ligadas.size} de ${SECOES.length} itens`} />
         <Text style={estilos.intro}>Quem receber o link vê só o que estiver ligado.</Text>
@@ -227,6 +244,9 @@ export default function TelaCompartilhar() {
 }
 
 const estilos = StyleSheet.create({
+  grade: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  celula: { flexBasis: '46%', flexGrow: 1 },
+  bloco: { flex: 1, minHeight: 124, borderRadius: 24, padding: 16, gap: 4 },
   tela: { flex: 1, backgroundColor: colors.background },
   centro: { alignItems: 'center', justifyContent: 'center' },
   flex: { flex: 1, minWidth: 0 },

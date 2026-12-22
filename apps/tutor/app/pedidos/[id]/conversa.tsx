@@ -1,3 +1,4 @@
+import { Aviso } from '../../../src/components/Design'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
 import { useFocusEffect, useLocalSearchParams } from 'expo-router'
@@ -55,12 +56,13 @@ export default function ConversaLoja() {
     <KeyboardAvoidingView style={estilos.tela} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <HeroiOnda icone="balao" titulo={conversa.loja} subtitulo={`Pedido nº ${conversa.numero}`} />
       <FlatList
+      ListHeaderComponent={<Aviso tom="azul" icone="cadeado" titulo="Combine por aqui" sub="Evite passar dados pessoais ou de pagamento." />}
         ref={lista}
         data={conversa.mensagens}
         keyExtractor={(m) => String(m.id)}
         contentContainerStyle={estilos.mensagens}
         onContentSizeChange={() => lista.current?.scrollToEnd({ animated: false })}
-        ListEmptyComponent={<Text style={estilos.vazio}>Combine detalhes do pedido com a loja por aqui. Evite passar dados de pagamento por mensagem.</Text>}
+        ListEmptyComponent={<Text style={estilos.vazio}>Nenhuma mensagem ainda. Escreva abaixo.</Text>}
         renderItem={({ item }) => {
           const minha = item.da_loja === conversa.sou_loja
           return (
