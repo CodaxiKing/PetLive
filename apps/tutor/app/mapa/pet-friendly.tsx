@@ -8,7 +8,8 @@ import { HeroiOnda } from '../../src/components/HeroiOnda';
 import { Icone } from '../../src/components/Icone';
 import { AtribuicaoGoogle } from '../../src/mapa/AtribuicaoGoogle';
 import { acharEndereco } from '../../src/mapa/geocodificar';
-import { IlustracaoLugar } from '../../src/mapa/IlustracaoLugar';
+import { ImagemLugar } from '../../src/mapa/ImagemLugar';
+import { useFotosLugares } from '../../src/mapa/useFotosLugares';
 import {
   CENTRO_PADRAO,
   buscarPetFriendly,
@@ -122,6 +123,7 @@ export default function TelaPetFriendly() {
   }
 
   const visiveis = (lugares ?? []).filter((l) => filtro === 'todos' || l.categoria === filtro);
+  const fotos = useFotosLugares(visiveis.map((l) => l.id));
 
   return (
     <View style={estilos.tela}>
@@ -185,7 +187,7 @@ export default function TelaPetFriendly() {
           ) : visiveis.length === 0 ? (
             <Text style={estilos.vazio}>{textoVazio(filtro, Boolean(lugares.some((l) => l.fonte === 'google')), plurais)}</Text>
           ) : (
-            visiveis.map((lugar, i) => <CartaoLugar key={lugar.id} lugar={lugar} indice={i} nomes={nomes} />)
+            visiveis.map((lugar, i) => <CartaoLugar key={lugar.id} lugar={lugar} foto={fotos[lugar.id]?.mini} indice={i} nomes={nomes} />)
           )}
 
           <View style={estilos.rodapeLista}>
@@ -229,7 +231,7 @@ export default function TelaPetFriendly() {
   );
 }
 
-function CartaoLugar({ lugar, indice, nomes }: { lugar: Lugar; indice: number; nomes: Record<CategoriaLugar, string> }) {
+function CartaoLugar({ lugar, foto, indice, nomes }: { lugar: Lugar; foto?: string; indice: number; nomes: Record<CategoriaLugar, string> }) {
   const selo = seloPetFriendly(lugar);
   const linha = [
     nomes[lugar.categoria],
@@ -248,7 +250,7 @@ function CartaoLugar({ lugar, indice, nomes }: { lugar: Lugar; indice: number; n
         style={estilos.cartao}
       >
         <View style={estilos.miniatura}>
-          <IlustracaoLugar categoria={lugar.categoria} tamanho={72} />
+          <ImagemLugar categoria={lugar.categoria} tamanho={72} foto={foto} />
         </View>
         <View style={estilos.flex}>
           <Text style={estilos.nome} numberOfLines={1}>

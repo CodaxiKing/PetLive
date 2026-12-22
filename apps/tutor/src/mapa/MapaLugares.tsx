@@ -9,6 +9,7 @@ import { PinEvento } from './PinEvento';
 import { PontoUsuario } from './PontoUsuario';
 import { useAnimacaoDestaque, useDestaques } from './useDestaques';
 import { destaqueVigente } from './destaques';
+import { useFotosLugares } from './useFotosLugares';
 
 import { ESTILOS_MAPA } from './estilosMapa';
 
@@ -109,6 +110,7 @@ export function MapaLugares({
   // Estilo de reserva quando o servidor de tiles principal falha.
   const [estilo, setEstilo] = useState(0);
   const destaques = useDestaques(pins.filter((p) => !p.evento).map((p) => p.id));
+  const fotos = useFotosLugares(pins.filter((p) => !p.evento).map((p) => p.id));
   const animarCoroa = useAnimacaoDestaque();
   // No Google o ponto azul é o nativo (showsUserLocation).
   const usuario = usePosicaoAoVivo(mostrarUsuario);
@@ -116,7 +118,7 @@ export function MapaLugares({
   // Google no Android desenha o pin como imagem: acompanha as mudanças só
   // logo depois de os pins chegarem (com o desenho pronto), depois congela.
   const [redesenhar, setRedesenhar] = useState(true);
-  const assinaturaPins = pins.map((p) => `${p.id}:${destaqueVigente(destaques, p.id)}`).join(',');
+  const assinaturaPins = pins.map((p) => `${p.id}:${destaqueVigente(destaques, p.id)}:${fotos[p.id] ? 1 : 0}`).join(',');
 
   useEffect(() => {
     if (!MAPA_GOOGLE) return;
@@ -182,7 +184,7 @@ export function MapaLugares({
         showsMyLocationButton={false}
         showsPointsOfInterests={false}
       >
-        {pins.map((pin) => <PinGoogle key={pin.id} pin={pin} selecionado={pin.id === selecionado} destaque={destaqueVigente(destaques, pin.id)} animar={animarCoroa} redesenhar={redesenhar} onPin={onPin} />)}
+        {pins.map((pin) => <PinGoogle key={pin.id} pin={pin} foto={fotos[pin.id]?.mini} selecionado={pin.id === selecionado} destaque={destaqueVigente(destaques, pin.id)} animar={animarCoroa} redesenhar={redesenhar} onPin={onPin} />)}
       </MapaGoogle>
       {creditoOsm ? credito : null}
       </View>
@@ -214,7 +216,7 @@ export function MapaLugares({
         <Camera ref={camera} initialViewState={{ center: [centro.lng, centro.lat], zoom }} />
         {pins.map((pin) => (
           <Marker key={pin.id} id={pin.id} lngLat={[pin.lng, pin.lat]} anchor="bottom" onPress={() => onPin?.(pin.id)}>
-            {pin.evento ? <PinEvento /> : <PinLugar categoria={pin.categoria} outras={pin.outras_categorias} selecionado={pin.id === selecionado} destaquePago={destaqueVigente(destaques, pin.id)} animarCoroa={animarCoroa} />}
+            {pin.evento ? <PinEvento /> : <PinLugar categoria={pin.categoria} foto={fotos[pin.id]?.mini} outras={pin.outras_categorias} selecionado={pin.id === selecionado} destaquePago={destaqueVigente(destaques, pin.id)} animarCoroa={animarCoroa} />}
           </Marker>
         ))}
         {/* O MapLibre empilha na ordem em que os marcadores entram: a chave
@@ -230,7 +232,7 @@ export function MapaLugares({
   );
 }
 
-function PinGoogle({ pin, selecionado, destaque, animar, redesenhar, onPin }: { pin: PinMapa; selecionado: boolean; destaque: boolean; animar: boolean; redesenhar: boolean; onPin?: (id: string) => void }) {
+function PinGoogle({ pin, foto, selecionado, destaque, animar, redesenhar, onPin }: { pin: PinMapa; foto?: string; selecionado: boolean; destaque: boolean; animar: boolean; redesenhar: boolean; onPin?: (id: string) => void }) {
   const marcador = useRef<ComponentRef<typeof import('react-native-maps').Marker>>(null);
   useEffect(() => {
     if (Platform.OS !== 'android' || !destaque || !animar || pin.evento) return;
@@ -243,7 +245,7 @@ function PinGoogle({ pin, selecionado, destaque, animar, redesenhar, onPin }: { 
   const Marcador = Google.Marker;
   return <Marcador ref={marcador} identifier={pin.id} coordinate={{ latitude: pin.lat, longitude: pin.lng }} anchor={{ x: 0.5, y: 1 }}
     onPress={() => onPin?.(pin.id)} tracksViewChanges={redesenhar || selecionado || (Platform.OS === 'ios' && destaque && animar)} zIndex={selecionado ? 4 : destaque ? 3 : 1}>
-    {pin.evento ? <PinEvento /> : <PinLugar categoria={pin.categoria} outras={pin.outras_categorias} selecionado={selecionado} destaquePago={destaque} animarCoroa={animar} />}
+    {pin.evento ? <PinEvento /> : <PinLugar categoria={pin.categoria} foto={foto} outras={pin.outras_categorias} selecionado={selecionado} destaquePago={destaque} animarCoroa={animar} />}
   </Marcador>;
 }
 

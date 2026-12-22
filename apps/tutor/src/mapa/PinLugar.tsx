@@ -1,12 +1,14 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { colors } from '../theme/colors';
 import { GlifoLugar } from './GlifoLugar';
-import { IlustracaoLugar } from './IlustracaoLugar';
+import { ImagemLugar } from './ImagemLugar';
 import { COR_CATEGORIA, type CategoriaLugar } from './lugares';
 import { CoroaDestaque } from './CoroaDestaque';
 
 type Props = {
   categoria: CategoriaLugar;
+  /** Foto aprovada do lugar, em tamanho pequeno. */
+  foto?: string | null;
   /** Outros ramos do mesmo comércio (ex.: petshop que também faz banho e tosa). */
   outras?: CategoriaLugar[];
   /** Pin maior com anel azul quando é o lugar selecionado (protótipo Mapa). */
@@ -16,12 +18,12 @@ type Props = {
 };
 
 /**
- * Pin do mapa (protótipo Mapa): círculo branco com sombra, a ilustração do
- * lugar dentro e a pontinha embaixo, que marca o ponto (âncora "bottom").
+ * Pin do mapa (protótipo Mapa): círculo branco com sombra, a foto (ou o
+ * desenho) do lugar dentro e a pontinha embaixo, que marca o ponto (âncora "bottom").
  * Comércio com mais de um ramo ganha um selinho com o ícone do outro ramo
  * (ou "+2", "+3"...), em vez de um pin para cada ramo no mesmo lugar.
  */
-export function PinLugar({ categoria, outras, selecionado = false, destaquePago = false, animarCoroa = false }: Props) {
+export function PinLugar({ categoria, foto, outras, selecionado = false, destaquePago = false, animarCoroa = false }: Props) {
   const tamanho = selecionado ? 64 : 49;
   const extras = (outras ?? []).filter((c) => c !== categoria);
   const selo = selecionado ? 24 : 20;
@@ -43,7 +45,7 @@ export function PinLugar({ categoria, outras, selecionado = false, destaquePago 
         ]}
       >
         <View style={{ width: miolo, height: miolo, borderRadius: miolo / 2, overflow: 'hidden' }}>
-          <IlustracaoLugar categoria={categoria} tamanho={miolo} />
+          <ImagemLugar categoria={categoria} tamanho={miolo} foto={foto} />
         </View>
         {extras.length > 0 ? (
           <View

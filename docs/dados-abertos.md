@@ -70,13 +70,23 @@ não mostrar esse crédito (ele aparece só em Admin › Integrações, o que n�
 atende à regra). Sem a chave, a função vai direto ao Overpass. Para ligar o
 Geoapify: plano pago, ou o crédito de volta em `MapaLugares.tsx`.
 
+## Fotos dos lugares
+
+Nenhuma fonte aberta traz foto. Quem usa o app envia pela ficha do lugar
+("Enviar foto do local"), a equipe aprova em Admin › Moderação e a foto passa a
+aparecer na bolinha do mapa e na ficha; sem foto, fica o desenho da categoria.
+Vale a aprovada mais recente. O original fica no bucket privado
+`lugares-envios` e é apagado depois da decisão; o público `lugares` recebe só
+versões reduzidas (1080 e 160 px), sem os metadados da câmera. Limite: 5 envios
+por dia por conta e um por lugar na fila.
+
 ## Limites conhecidos
 
 - **Pet friendly:** nenhuma fonte aberta marca restaurantes, hotéis e praias que
   aceitam pets no Rio (no OpenStreetMap ninguém usou `dog=yes` neles). Hoje só
   aparecem parques; o app avisa nos outros filtros. Quem marcar `dog=yes` no
   OpenStreetMap faz o lugar aparecer na próxima importação.
-- Sem fotos, notas nem horário na maior parte dos lugares (o Overture não tem;
+- Sem notas nem horário na maior parte dos lugares (o Overture não tem;
   o OpenStreetMap tem horário em poucos).
 - O Foursquare OS Places mais novo está no Hugging Face com acesso controlado
   (precisa aceitar os termos com uma conta); o Overture já inclui parte dele.
