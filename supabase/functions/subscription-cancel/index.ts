@@ -13,12 +13,12 @@ Deno.serve(async (req) => {
   if (req.method !== 'POST') return json({ erro: 'metodo', mensagem: 'Use POST.' }, 405);
   const auth = req.headers.get('Authorization') ?? '';
   const url = Deno.env.get('SUPABASE_URL') ?? '';
-  const chaveServico = chaveServico();
-  const servico = createClient(url, chaveServico, { auth: { persistSession: false } });
+  const chave = chaveServico();
+  const servico = createClient(url, chave, { auth: { persistSession: false } });
 
   let tutor: string | null = null;
   let resultado: unknown = null;
-  if (auth !== `Bearer ${chaveServico}`) {
+  if (auth !== `Bearer ${chave}`) {
     if (!auth) return json({ erro: 'sem_sessao', mensagem: 'Entre na sua conta.' }, 401);
     const usuario = createClient(url, chavePublica(), { global: { headers: { Authorization: auth } }, auth: { persistSession: false } });
     const corpo = await req.json().catch(() => ({})) as { motivo?: string };
