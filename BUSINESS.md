@@ -548,7 +548,8 @@ O PetLive organiza informações e não substitui o atendimento veterinário. Es
 - **Lembrete** de manter o pet em casa, com a janela fechada, à noite.
 - **Dicas para acalmar** em formato de checklist: cômodo calmo, janela fechada, conferir a plaquinha e o QR da coleira, não deixar o pet sozinho, caminha e brinquedo favoritos. Itens ligados ao app, como o QR, levam direto à tela certa.
 - **Modo calmo:** durante a noite escolhida, silencia avisos que não sejam urgentes.
-- **Trovão e tempestade** (opcional): aviso de tempestade perto, via serviço de clima `[a definir]`.
+- **Trovão e tempestade** (opcional): aviso até 2 horas antes, pela previsão da região (alerta de clima).
+- **Alerta de clima:** com a região aproximada do celular (ou uma capital escolhida), avisa sobre calor forte de manhã, com os melhores horários de passeio, calor extremo na hora, chuva forte e frio. No máximo um aviso de cada tipo por dia, sempre fora do Não perturbe. Pets seniores, de focinho curto ou de pelo grosso recebem o alerta com 2 °C a menos. Previsão do MET Norway (CC BY 4.0, com crédito na tela). **Os limites em `supabase/functions/_shared/clima.ts` são provisórios e precisam de revisão veterinária antes do lançamento.**
 - O conteúdo **não recomenda remédio** e lembra de falar com o veterinário. Revisão veterinária como nas seções 5.18 e 5.26.
 
 ### 5.34 Widget, atalhos e botão Feito (Fases 1 e 2)

@@ -11,6 +11,7 @@ import { artigosParaOPet, idadeEmMeses } from '../../src/academy/regras';
 import { Surgir, Tocavel } from '../../src/components/Animacoes';
 import { AvisoOffline } from '../../src/components/AvisoOffline';
 import { itensEmAndamento, type ItemAndamento } from '../../src/inicio/emAndamento';
+import { CartaoClima } from '../../src/clima/CartaoClima';
 import { AcoesRapidas } from '../../src/inicio/AcoesRapidas';
 import { PrimeirosPassos } from '../../src/inicio/CartaoPrimeirosPassos';
 import { SeletorPet } from '../../src/inicio/SeletorPet';
@@ -281,6 +282,7 @@ export default function Inicio() {
 
       <View style={estilos.corpo}>
         <AvisoOffline />
+        <CartaoClima />
 
         <Surgir indice={0}>
           <View style={estilos.cartao}>

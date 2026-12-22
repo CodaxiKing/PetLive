@@ -7,6 +7,8 @@ import {
   View,
 } from 'react-native'
 import Svg, { Circle, Path } from 'react-native-svg'
+import { router } from 'expo-router'
+import { Linha, Lista } from '../src/components/Design'
 import { HeroiOnda } from '../src/components/HeroiOnda'
 import { Interruptor } from '../src/components/Interruptor'
 import {
@@ -165,6 +167,10 @@ export default function TelaAvisos() {
               )
             })}
             </View>
+
+            <Lista>
+              <Linha titulo="Calor e clima" sub="Alertas para o pet na sua região" icone="sol" tom="atencao" onPress={() => router.push('/clima/ajustes')} />
+            </Lista>
 
             <ConfigurarRegiaoEventos eventosLigados={estado.ativos.eventos} />
             <ConfigurarRegiaoPerdidos />

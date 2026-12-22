@@ -461,3 +461,7 @@ verify_jwt = false
 
 [functions.sync-app-reviews]
 verify_jwt = false
+
+# Tutor (sessão) e pg_cron (chave secreta em apikey): a função confere os dois.
+[functions.clima]
+verify_jwt = false

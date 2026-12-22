@@ -241,6 +241,7 @@ export default function CuidadosDeHoje() {
             <Lista>
               <Linha titulo="Ajustar rotina" sub="Banho, unhas, dentes, vermífugo e o que se repete" icone="relogio" tom="dia" onPress={() => router.push({ pathname: '/lembretes/rotina', params: { petId: pet.id } })} />
               {refeicoes.length > 0 ? <Linha titulo="Alimentação" sub="Plano, petiscos e ração" icone="tigela" tom="dia" onPress={() => router.push({ pathname: '/pet/[id]/alimentacao', params: { id: pet.id } })} /> : null}
+              <Linha titulo="Calor e clima" sub="Melhores horários para passear" icone="sol" tom="atencao" onPress={() => router.push('/clima')} />
               <Linha titulo="Medo de fogos" sub="Plano para festas e trovões" icone="alerta" tom="atencao" onPress={() => router.push('/cuidados/fogos')} />
               <Linha titulo="Histórico de cuidados" icone="diario" tom="neutro" onPress={() => router.push({ pathname: '/cuidados/historico', params: { petId: pet.id } })} />
             </Lista>

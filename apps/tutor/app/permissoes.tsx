@@ -45,7 +45,7 @@ const PERMISSOES: Permissao[] = [
     chave: 'localizacao',
     consentimento: 'localizacao',
     titulo: 'Localização ao usar o app',
-    descricao: 'Clínicas, petshops e o SOS com a clínica 24 h mais perto.',
+    descricao: 'Clínicas e petshops perto, SOS e alertas de clima.',
     icone: 'local',
     fundo: '#E0F1FA',
     consultar: () => Location.getForegroundPermissionsAsync(),

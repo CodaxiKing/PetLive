@@ -144,6 +144,7 @@ export const ATALHOS: Atalho[] = [
     icone: 'diario',
     destino: (petId) => (petId ? { pathname: '/pet/[id]/diario', params: { id: petId } } : '/pet/novo'),
   },
+  { grupo: 'Dia a dia', nome: 'Calor e clima', descricao: 'Melhores horários para passear', fundo: colors.warningSurface, icone: 'sol', destino: () => '/clima' },
   { grupo: 'Dia a dia', nome: 'Fogos e trovão', descricao: 'Dicas e modo calmo', fundo: colors.premiumSurface, icone: 'alerta', destino: () => '/cuidados/fogos' },
   { grupo: 'Dia a dia', nome: 'Despesas', descricao: 'Quanto você gasta por mês', fundo: colors.primarySurface, icone: 'sacola', destino: () => '/despesas' },
   { grupo: 'Passeios e lugares', nome: 'Passeios', descricao: 'Gravar com GPS, pausar e finalizar', fundo: colors.premiumSurface, icone: 'pata', destino: () => '/passeios' },

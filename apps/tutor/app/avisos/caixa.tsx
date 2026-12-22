@@ -26,6 +26,7 @@ const VISUAL: Record<Aviso['type'], { icone: NomeIcone; fundo: string }> = {
   pagamento: { icone: 'carteirinha', fundo: colors.primarySurface },
   sos: { icone: 'cruz', fundo: colors.healthSurface },
   qr: { icone: 'grade', fundo: colors.healthSurface },
+  clima: { icone: 'sol', fundo: colors.warningSurface },
 };
 
 function grupo(iso: string): string {

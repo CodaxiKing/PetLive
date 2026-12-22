@@ -132,7 +132,8 @@ jobs:
         run: |
           deno check --no-lock --node-modules-dir=none supabase/functions/_shared/frete.ts
           deno check --no-lock --node-modules-dir=none supabase/functions/_shared/horarios.ts
-          deno lint supabase/functions/_shared/frete.ts supabase/functions/_shared/horarios.ts
+          deno check --no-lock --node-modules-dir=none supabase/functions/_shared/clima.ts
+          deno lint supabase/functions/_shared/frete.ts supabase/functions/_shared/horarios.ts supabase/functions/_shared/clima.ts
 
       - name: Testar frete, worker, limpeza e métricas sem produção
         run: node --test supabase/tests/*.test.mjs
@@ -147,6 +148,7 @@ jobs:
           node supabase/tests/testar-campanhas-revisao.mjs
           node supabase/tests/testar-guarda-permissoes.mjs
           node supabase/tests/testar-fotos-lugar.mjs
+          node supabase/tests/testar-clima.mjs
 
       - name: Configurar Supabase CLI
         uses: supabase/setup-cli@v1

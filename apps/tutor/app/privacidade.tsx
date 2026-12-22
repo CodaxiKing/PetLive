@@ -26,7 +26,7 @@ import { textoDeErro } from '../src/lib/erros';
 type Alternavel = { tipo: TipoConsentimento; rotulo: string; descricao: string };
 
 const ALTERNAVEIS: Alternavel[] = [
-  { tipo: 'localizacao', rotulo: 'Localização', descricao: 'Mapa, SOS e lugares perto' },
+  { tipo: 'localizacao', rotulo: 'Localização', descricao: 'Mapa, SOS, clima e lugares perto' },
   { tipo: 'dicas_novidades', rotulo: 'Dicas e novidades', descricao: 'Avisos que não são de saúde' },
 ];
 
