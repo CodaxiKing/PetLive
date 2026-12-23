@@ -122,7 +122,7 @@ const estilos = StyleSheet.create({
     justifyContent: 'center',
     gap: 3,
   },
-  rotulo: { fontFamily: fontFamily.semiBold, fontSize: 11 },
+  rotulo: { fontFamily: fontFamily.semiBold, fontSize: 13 },
   rotuloAtivo: { fontFamily: fontFamily.extraBold },
   sos: {
     width: 64,

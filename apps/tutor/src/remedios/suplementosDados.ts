@@ -36,7 +36,7 @@ export async function carregarSuplementos(petId: string): Promise<DadosSuplement
   const emUso = lista.filter((s) => s.ativo && emTratamentoHoje(s))
   // Gerar as doses de hoje é escrita: sem internet segue com o que já existe.
   await garantirDosesHoje(emUso).catch(() => undefined)
-  const doses = await carregarDosesHoje(emUso.map((s) => s.id))
+  const doses = await carregarDosesHoje(emUso)
   return { lista, doses }
 }
 

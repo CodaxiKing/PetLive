@@ -107,7 +107,7 @@ function Desenho({ registros, largura }: { registros: RegistroPeso[]; largura: n
             key={`${p.medido_em}-${i}`}
             x={p.x}
             y={123}
-            fontSize={11}
+            fontSize={13}
             fill={colors.textMuted}
             textAnchor={i === 0 ? 'start' : i === pontos.length - 1 ? 'end' : 'middle'}
           >

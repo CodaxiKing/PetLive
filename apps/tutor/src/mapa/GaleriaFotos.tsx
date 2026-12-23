@@ -100,7 +100,7 @@ const estilos = StyleSheet.create({
   },
   esquerda: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   selo: {
-    fontSize: 11,
+    fontSize: 13,
     fontFamily: fontFamily.bold,
     color: colors.white,
     backgroundColor: 'rgba(17,17,17,0.72)',
@@ -111,7 +111,7 @@ const estilos = StyleSheet.create({
   },
   autor: {
     flexShrink: 1,
-    fontSize: 11,
+    fontSize: 13,
     fontFamily: fontFamily.medium,
     color: colors.white,
     textShadowColor: 'rgba(0,0,0,0.6)',

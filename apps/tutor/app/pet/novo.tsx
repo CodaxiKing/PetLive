@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { etapaCadastro } from '../../src/lib/etapasCadastro'
 import { Alert, KeyboardAvoidingView, Platform, StyleSheet, Text, View } from 'react-native'
 import { router, useLocalSearchParams } from 'expo-router'
 import { BotaoPrimario } from '../../src/components/BotaoPrimario'
@@ -31,6 +32,10 @@ export default function NovoPet() {
   // A foto só vai para o Storage depois que o pet existe (precisa do id).
   const [foto, setFoto] = useState<AtivoFoto | null>(null)
 
+  useEffect(() => {
+    void etapaCadastro('pet_aberto')
+  }, [])
+
   const alterar = (campo: keyof PetForm, valor: string | boolean) =>
     setForm((atual) => ({ ...atual, [campo]: valor }))
 
@@ -52,6 +57,7 @@ export default function NovoPet() {
     try {
       const pet = await criarPet(form)
       if (!pet) return
+      void etapaCadastro('pet_salvo')
 
       if (foto) {
         const envio = await salvarFoto(pet.id, foto)

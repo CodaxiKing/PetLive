@@ -10,6 +10,8 @@ import {
 } from 'react-native'
 import { router, useLocalSearchParams } from 'expo-router'
 import { Surgir } from '../../../src/components/Animacoes'
+import { AvisoOffline } from '../../../src/components/AvisoOffline'
+import { useAoEnviar } from '../../../src/offline/useAoEnviar'
 import { alturaRodape, Apoio, Destaque, Linha, Lista, RodapeFixo, SecaoRotulo, TextoFim } from '../../../src/components/Design'
 import { HeroiOnda } from '../../../src/components/HeroiOnda'
 import { GraficoBarras } from '../../../src/components/GraficoBarras'
@@ -57,6 +59,10 @@ export default function TelaPeso() {
     )
   }, [id])
 
+  useAoEnviar(() => {
+    if (id) carregarPesos(id).then(setRegistros, () => undefined)
+  })
+
   const atual = registros.length > 0 ? registros[registros.length - 1] : null
   const variacao = variacaoSeisMeses(registros)
   const barras = barrasDePeso(registros)
@@ -76,7 +82,7 @@ export default function TelaPeso() {
       setRegistros(regs)
       setNovo('')
       // Atualiza o peso_atual exibido no resumo e na ficha do pet.
-      await recarregar()
+      void recarregar()
     } catch (e) {
       Alert.alert('Não foi possível salvar', textoDeErro(e))
     } finally {
@@ -97,6 +103,7 @@ export default function TelaPeso() {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
+        <AvisoOffline />
         {carregando ? (
           <View style={estilos.centro}>
             <ActivityIndicator color={colors.primaryDeep} />
@@ -130,7 +137,7 @@ export default function TelaPeso() {
                 <SecaoRotulo texto="Histórico" />
                 <Lista>
                   {maisRecentes.map((r) => (
-                    <Linha key={r.id} icone="balanca" titulo={dataParaExibicao(r.medido_em)} direita={<TextoFim texto={`${formatarKg(r.peso)} kg`} />} />
+                    <Linha key={r.id} icone="balanca" titulo={dataParaExibicao(r.medido_em)} sub={r.pendente ? 'Aguardando envio' : null} direita={<TextoFim texto={`${formatarKg(r.peso)} kg`} />} />
                   ))}
                 </Lista>
               </View>

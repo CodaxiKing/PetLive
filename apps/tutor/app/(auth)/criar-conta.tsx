@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   KeyboardAvoidingView,
   Modal,
@@ -8,6 +8,7 @@ import {
   StyleSheet,
   Text,
   View,
+  type TextInputInstance,
 } from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { useRouter, useLocalSearchParams } from 'expo-router';
@@ -19,8 +20,9 @@ import * as AppleAuthentication from 'expo-apple-authentication';
 import { appleDisponivel, entrarComApple } from '../../src/auth/apple';
 import { entrarComGoogle } from '../../src/auth/google';
 import { pedirNovaSenha } from '../../src/auth/senha';
-import { telefoneValido } from '../../src/lib/mascaras';
+import { etapaCadastro } from '../../src/lib/etapasCadastro';
 import { supabase, supabaseConfigurado } from '../../src/lib/supabase';
+import { SECOES_TERMOS, VERSAO_TERMOS_TEXTO } from '../../src/privacidade/textos';
 import { colors } from '../../src/theme/colors';
 import { spacing } from '../../src/theme/tokens';
 import { fontFamily, typography } from '../../src/theme/typography';
@@ -36,15 +38,6 @@ function IconeUser() {
     <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={colors.premiumText} strokeWidth={1.9} strokeLinecap="round">
       <Circle cx={12} cy={8} r={4} />
       <Path d="M4 20c1-4 4-6 8-6s7 2 8 6" />
-    </Svg>
-  );
-}
-
-function IconeCelular() {
-  return (
-    <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={colors.warningText} strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round">
-      <Rect x={7} y={3} width={10} height={18} rx={2.5} />
-      <Path d="M11 18h2" />
     </Svg>
   );
 }
@@ -72,7 +65,6 @@ export default function CriarConta() {
   const parametros = useLocalSearchParams<{ modo?: string }>();
   const [modo, setModo] = useState<Modo>(() => parametros.modo === 'entrar' ? 'entrar' : 'criar');
   const [nome, setNome] = useState('');
-  const [celular, setCelular] = useState('');
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
   const [aceite, setAceite] = useState(false);
@@ -80,6 +72,11 @@ export default function CriarConta() {
   const [carregando, setCarregando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
+  // Depois do primeiro toque em Continuar, cada campo mostra o que falta nele.
+  const [tentou, setTentou] = useState(false);
+  const campoNome = useRef<TextInputInstance>(null);
+  const campoEmail = useRef<TextInputInstance>(null);
+  const campoSenha = useRef<TextInputInstance>(null);
   // Entrar com Apple só aparece no iPhone (App Store, diretriz 4.8).
   const [comApple, setComApple] = useState(false);
 
@@ -88,17 +85,30 @@ export default function CriarConta() {
   }, []);
 
   const criando = modo === 'criar';
-  const nomeValido = !criando || nome.trim().length >= 2;
-  // Celular com DDD: é o contato que a clínica, o hotel e o cuidador usam.
-  const celularValido = !criando || telefoneValido(celular);
+  useEffect(() => {
+    if (criando) void etapaCadastro('cadastro_iniciado');
+  }, [criando]);
+
   const emailValido = /.+@.+\..+/.test(email.trim());
-  const senhaValida = senha.length >= MINIMO_SENHA;
-  const podeEnviar = nomeValido && celularValido && emailValido && senhaValida && (!criando || aceite) && !carregando;
+  const faltaNome = criando && nome.trim().length < 2 ? 'Escreva o seu nome.' : null;
+  const faltaEmail = !email.trim() ? 'Escreva o seu e-mail.' : emailValido ? null : 'Confira o e-mail. Ele deve ser como voce@email.com.';
+  const faltaSenha = !senha
+    ? criando ? 'Crie uma senha.' : 'Digite a sua senha.'
+    : senha.length < MINIMO_SENHA
+      ? `A senha precisa de pelo menos ${MINIMO_SENHA} caracteres. Faltam ${MINIMO_SENHA - senha.length}.`
+      : null;
+  const faltaAceite = criando && !aceite ? 'Marque a caixa para aceitar os termos.' : null;
 
   async function enviar() {
-    if (!podeEnviar) return;
+    if (carregando) return;
     setErro(null);
     setAviso(null);
+    if (faltaNome || faltaEmail || faltaSenha || faltaAceite) {
+      setTentou(true);
+      // Leva direto ao primeiro campo que falta.
+      (faltaNome ? campoNome : faltaEmail ? campoEmail : faltaSenha ? campoSenha : null)?.current?.focus();
+      return;
+    }
 
     if (!supabaseConfigurado) {
       setErro('Configure o .env com as chaves do Supabase para continuar.');
@@ -116,23 +126,18 @@ export default function CriarConta() {
             data: {
               full_name: nome.trim(),
               nome: nome.trim(),
-              telefone: celular,
               aceite_termos_em: aceiteEm,
             },
           },
         });
         if (error) throw error;
 
-        // Com confirmação de e-mail ativada não há sessão ainda.
+        void etapaCadastro('cadastro_enviado');
+
+        // Com confirmação de e-mail ativada não há sessão ainda. O aceite dos
+        // termos é gravado no perfil pelo servidor (trigger handle_new_user).
         if (!data.session) {
           setAviso('Enviamos um link de confirmação para o seu e-mail. Abra a mensagem para ativar a conta.');
-        } else {
-          // Rede de segurança: grava o aceite no perfil também no cliente
-          // (o trigger handle_new_user já faz isso no servidor).
-          await supabase.from('profiles').update({
-            aceite_termos: true,
-            aceite_termos_em: aceiteEm,
-          });
         }
       } else {
         const { error } = await supabase.auth.signInWithPassword({
@@ -174,6 +179,7 @@ export default function CriarConta() {
     try {
       // Com sessão criada, o layout raiz troca a rota sozinho (e pede o aceite dos termos).
       await entrarComApple();
+      void etapaCadastro('cadastro_enviado');
     } catch (e) {
       setErro(traduzirErro(textoDeErro(e)));
     } finally {
@@ -194,6 +200,7 @@ export default function CriarConta() {
     try {
       // Com sessão criada, o layout raiz troca a rota sozinho.
       await entrarComGoogle();
+      void etapaCadastro('cadastro_enviado');
     } catch (e) {
       setErro(traduzirErro(textoDeErro(e)));
     } finally {
@@ -218,6 +225,7 @@ export default function CriarConta() {
           ativo={criando ? 0 : 1}
           onSelecionar={(indice) => {
             setModo(indice === 0 ? 'criar' : 'entrar');
+            setTentou(false);
             setErro(null);
             setAviso(null);
           }}
@@ -231,21 +239,12 @@ export default function CriarConta() {
             placeholder="Seu nome"
             autoCapitalize="words"
             autoComplete="name"
+            ref={campoNome}
+            returnKeyType="next"
+            onSubmitEditing={() => campoEmail.current?.focus()}
+            erro={tentou ? faltaNome : null}
             value={nome}
             onChangeText={setNome}
-          />
-        ) : null}
-
-        {criando ? (
-          <Campo
-            rotulo="Celular com DDD (WhatsApp)"
-            variante="amarelo"
-            icone={<IconeCelular />}
-            placeholder="(21) 99999-9999"
-            mascara="telefone"
-            autoComplete="tel"
-            value={celular}
-            onChangeText={setCelular}
           />
         ) : null}
 
@@ -257,6 +256,10 @@ export default function CriarConta() {
           autoCapitalize="none"
           autoComplete="email"
           keyboardType="email-address"
+          ref={campoEmail}
+          returnKeyType="next"
+          onSubmitEditing={() => campoSenha.current?.focus()}
+          erro={tentou ? faltaEmail : null}
           value={email}
           onChangeText={setEmail}
         />
@@ -268,6 +271,10 @@ export default function CriarConta() {
           placeholder={`Mínimo ${MINIMO_SENHA} caracteres`}
           secureTextEntry
           autoComplete={criando ? 'new-password' : 'current-password'}
+          ref={campoSenha}
+          returnKeyType="done"
+          onSubmitEditing={enviar}
+          erro={tentou ? faltaSenha : null}
           value={senha}
           onChangeText={setSenha}
         />
@@ -287,7 +294,7 @@ export default function CriarConta() {
               style={estilos.aceite}
               hitSlop={6}
             >
-              <View style={[estilos.caixaAceite, aceite && estilos.caixaAceiteAtiva]}>
+              <View style={[estilos.caixaAceite, tentou && !aceite && estilos.caixaAceiteErro, aceite && estilos.caixaAceiteAtiva]}>
                 {aceite ? (
                   <Svg width={14} height={14} viewBox="0 0 24 24" fill="none">
                     <Path d="M5 12l5 5 9-10" stroke={colors.white} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
@@ -298,6 +305,8 @@ export default function CriarConta() {
                 Aceito os termos de uso e o tratamento dos meus dados conforme a LGPD.
               </Text>
             </Pressable>
+
+            {tentou && faltaAceite ? <Text style={estilos.erroAceite} accessibilityRole="alert">{faltaAceite}</Text> : null}
 
             <Pressable accessibilityRole="link" onPress={() => setTermosAbertos(true)} hitSlop={8}>
               <Text style={estilos.linkTermos}>Ler os termos de uso e a política de privacidade →</Text>
@@ -355,46 +364,14 @@ export default function CriarConta() {
             <ScrollView showsVerticalScrollIndicator={false}>
               <Text style={estilos.tituloModal}>Termos de uso e privacidade</Text>
 
-              <Text style={estilos.subtituloModal}>1. O que é o PetLive</Text>
-              <Text style={estilos.paragrafoModal}>
-                O PetLive ajuda você a organizar vacinas, remédios, consultas e lembretes do seu pet.
-                Os dados ficam vinculados à sua conta e são usados apenas para oferecer esses recursos.
-              </Text>
+              {SECOES_TERMOS.map((secao) => (
+                <View key={secao.titulo}>
+                  <Text style={estilos.subtituloModal}>{secao.titulo}</Text>
+                  <Text style={estilos.paragrafoModal}>{secao.paragrafo}</Text>
+                </View>
+              ))}
 
-              <Text style={estilos.subtituloModal}>2. Dados que coletamos</Text>
-              <Text style={estilos.paragrafoModal}>
-                Nome, e-mail e as informações que você cadastra sobre seus pets (espécie, raça, peso,
-                histórico de saúde e fotos opcionais). Não vendemos nem compartilhamos seus dados com
-                terceiros para fins de publicidade.
-              </Text>
-
-              <Text style={estilos.subtituloModal}>3. Base legal (LGPD)</Text>
-              <Text style={estilos.paragrafoModal}>
-                O tratamento acontece com base no seu consentimento (art. 7º, I) e na execução do
-                serviço solicitado (art. 7º, V). Você pode revogar o consentimento a qualquer momento
-                excluindo a sua conta em Configurações → Conta.
-              </Text>
-
-              <Text style={estilos.subtituloModal}>4. Seus direitos</Text>
-              <Text style={estilos.paragrafoModal}>
-                Você pode confirmar, acessar, corrigir, portar ou excluir seus dados, além de
-                solicitar informações sobre o compartilhamento, conforme os art. 18 e 19 da LGPD.
-                Solicitações: privacidade@petlive.app.
-              </Text>
-
-              <Text style={estilos.subtituloModal}>5. Segurança e retenção</Text>
-              <Text style={estilos.paragrafoModal}>
-                Usamos criptografia em trânsito e controle de acesso por usuário (RLS). Os dados são
-                mantidos enquanto a conta existir e apagados em até 30 dias após a exclusão da conta.
-              </Text>
-
-              <Text style={estilos.subtituloModal}>6. Notificações</Text>
-              <Text style={estilos.paragrafoModal}>
-                Lembretes de vacinas, remédios e consultas são enviados por notificação local ou push.
-                Você pode desativá-las nas configurações do sistema a qualquer momento.
-              </Text>
-
-              <Text style={estilos.versaoModal}>Versão vigente: 1.0 · Outubro de 2026</Text>
+              <Text style={estilos.versaoModal}>{VERSAO_TERMOS_TEXTO}</Text>
             </ScrollView>
 
             <View style={estilos.acoesModal}>
@@ -456,6 +433,8 @@ const estilos = StyleSheet.create({
     flexShrink: 0,
     marginTop: 1,
   },
+  caixaAceiteErro: { borderWidth: 2, borderColor: colors.danger },
+  erroAceite: { fontFamily: fontFamily.semiBold, fontSize: 14, lineHeight: 20, color: colors.danger, marginTop: 6, marginLeft: 34 },
   caixaAceiteAtiva: {
     backgroundColor: colors.black,
   },

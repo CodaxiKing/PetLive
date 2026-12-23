@@ -51,7 +51,7 @@ export function SilhuetaPet({ especie, lado, pontos, onTocar, destaque, descrica
           <G key={p.id} opacity={p.apagado ? 0.45 : 1}>
             <Circle cx={pos.x} cy={pos.y} r={9} fill={p.apagado ? colors.textMuted : colors.emergency} stroke={colors.white} strokeWidth={2} />
             {p.numero != null ? (
-              <TextoSvg x={pos.x} y={pos.y + 3.5} fontSize={10} fontWeight="bold" fill={colors.white} textAnchor="middle">
+              <TextoSvg x={pos.x} y={pos.y + 4.2} fontSize={12} fontWeight="bold" fill={colors.white} textAnchor="middle">
                 {p.numero}
               </TextoSvg>
             ) : null}

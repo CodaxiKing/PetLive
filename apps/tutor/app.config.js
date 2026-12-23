@@ -3,14 +3,27 @@
 //   GOOGLE_MAPS_ANDROID_KEY / GOOGLE_MAPS_IOS_KEY: Maps SDK (chaves restritas
 //   ao pacote app.petlive.tutor e ao bundle id). Sem elas o build sai igual,
 //   e o app segue com o mapa do OpenStreetMap (src/mapa/MapaLugares.tsx).
+const { withAndroidManifest } = require('expo/config-plugins');
+
+// Só para os testes de uso do GitHub (.github/workflows/uso.yml): o app fala
+// com um Supabase local por http e nunca baixa a atualização de produção.
+const testes = process.env.PETLIVE_TESTES === 'true';
+const comHttpLocal = (config) =>
+  withAndroidManifest(config, (c) => {
+    c.modResults.manifest.application[0].$['android:usesCleartextTraffic'] = 'true';
+    return c;
+  });
+
 module.exports = ({ config }) => ({
   ...config,
+  ...(testes ? { updates: { enabled: false } } : {}),
   android: {
     ...config.android,
     ...(process.env.GOOGLE_SERVICES_JSON ? { googleServicesFile: process.env.GOOGLE_SERVICES_JSON } : {}),
   },
   plugins: [
     ...(config.plugins ?? []),
+    ...(testes ? [comHttpLocal] : []),
     // @react-native-google-signin/google-signin (login nativo do Google no
     // Android, src/auth/google.ts) não entra aqui: sem Firebase, o Android não
     // precisa de config plugin, e o plugin exige iosUrlScheme, que o iPhone não

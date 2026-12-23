@@ -9,6 +9,7 @@ import { BotaoPrimario } from '../../../src/components/BotaoPrimario';
 import { EtiquetaColeira } from '../../../src/pets/EtiquetaColeira';
 import { usePets } from '../../../src/pets/PetsProvider';
 import { carregarQr, salvarQr, urlQr, type QrPet } from '../../../src/pets/qrColeira';
+import { PedirTelefone } from '../../../src/perfil/PedirTelefone';
 import { colors } from '../../../src/theme/colors';
 
 const escolhas = { show_photo: 'Foto do pet', show_phone: 'Seu telefone', show_allergies: 'Alergias e condições', show_microchip: 'Número do microchip', active: 'QR ativo' } as const;
@@ -89,6 +90,7 @@ function EditorQr({ pet, nome }: { pet: string; nome: string }) {
               <Linha key={k} titulo={escolhas[k]} direita={<Interruptor rotulo={escolhas[k]} ligado={campos[k]} desabilitado={ocupado} onToggle={() => setCampos((c) => ({ ...c, [k]: !c[k] }))} />} />
             ))}
           </Lista>
+          {campos.show_phone ? <PedirTelefone motivo="Quem ler a etiqueta liga para você por ele." /> : null}
           <Lista>
             <Linha titulo={escolhas.active} sub="Desligado, a etiqueta não mostra nada" direita={<Interruptor rotulo={escolhas.active} ligado={campos.active} desabilitado={ocupado} onToggle={() => setCampos((c) => ({ ...c, active: !c.active }))} />} />
           </Lista>

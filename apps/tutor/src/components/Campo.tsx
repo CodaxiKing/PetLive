@@ -1,5 +1,5 @@
-import { type ReactNode } from 'react';
-import { StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
+import { type ReactNode, type Ref } from 'react';
+import { StyleSheet, Text, TextInput, View, type TextInputInstance, type TextInputProps } from 'react-native';
 import { colors } from '../theme/colors';
 import { fontFamily } from '../theme/typography';
 import { spacing } from '../theme/tokens';
@@ -15,6 +15,9 @@ type Props = TextInputProps & {
   direita?: ReactNode;
   /** Data (DD/MM/AAAA), telefone ((21) 99876-5432) ou hora (09:30): os separadores entram sozinhos. */
   mascara?: Mascara;
+  /** O que falta ou está errado neste campo, em texto curto abaixo da caixa. */
+  erro?: string | null;
+  ref?: Ref<TextInputInstance>;
 };
 
 /**
@@ -23,14 +26,14 @@ type Props = TextInputProps & {
  * rótulo de cada campo competia com as cores que têm significado (canvas,
  * "cor só quando tem significado").
  */
-export function Campo({ rotulo, variante, icone, direita, mascara, ...props }: Props) {
+export function Campo({ rotulo, variante, icone, direita, mascara, erro, ...props }: Props) {
   return (
     <View style={estilos.bloco}>
       <Text style={estilos.rotulo}>{rotulo}</Text>
-      <View style={[estilos.campo, props.multiline && estilos.campoLongo]}>
+      <View style={[estilos.campo, props.multiline && estilos.campoLongo, erro ? estilos.campoErro : null]}>
         <TextInput
           // O leitor de tela anuncia o rótulo (sem isso, só o placeholder).
-          accessibilityLabel={rotulo}
+          accessibilityLabel={erro ? `${rotulo}. ${erro}` : rotulo}
           placeholderTextColor={colors.textMuted}
           style={[estilos.texto, props.multiline && estilos.textoLongo]}
           {...(mascara
@@ -41,6 +44,7 @@ export function Campo({ rotulo, variante, icone, direita, mascara, ...props }: P
         />
         {direita ?? (icone ? <View style={estilos.icone}>{icone}</View> : null)}
       </View>
+      {erro ? <Text style={estilos.erro} accessibilityRole="alert">{erro}</Text> : null}
     </View>
   );
 }
@@ -59,6 +63,8 @@ const estilos = StyleSheet.create({
     borderColor: '#8A94A3',
     backgroundColor: colors.surface,
   },
+  campoErro: { borderColor: colors.danger, borderWidth: 2 },
+  erro: { fontFamily: fontFamily.semiBold, fontSize: 14, lineHeight: 20, color: colors.danger },
   campoLongo: { minHeight: 104, alignItems: 'flex-start' },
   icone: { flexShrink: 0 },
   texto: { flex: 1, minWidth: 0, paddingVertical: 12, fontFamily: fontFamily.medium, fontSize: 16, color: colors.text },

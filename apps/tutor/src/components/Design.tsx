@@ -1,4 +1,4 @@
-import { Children, Fragment, isValidElement, type ReactNode } from 'react';
+import { Children, Fragment, isValidElement, useState, type ReactNode } from 'react';
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from '../theme/colors';
@@ -137,6 +137,32 @@ export function Linha({ titulo, sub, linhasSub = 2, icone, tom, marcado, semRisc
   );
 }
 
+/**
+ * Linhas menos usadas atrás de um toque ("Mais da saúde"): a tela mostra só
+ * o principal e nada deixa de existir. O `sub` diz o que há dentro.
+ */
+export function GrupoLinhas({ titulo, sub, icone, tom, children }: { titulo: string; sub: string; icone: NomeIcone; tom?: Tom; children: ReactNode }) {
+  const [aberto, setAberto] = useState(false);
+  return (
+    <Lista>
+      <Linha
+        titulo={titulo}
+        sub={sub}
+        icone={icone}
+        tom={tom}
+        rotuloAcessivel={`${titulo}. ${sub}. ${aberto ? 'Aberto, toque para esconder' : 'Fechado, toque para mostrar'}`}
+        onPress={() => setAberto((a) => !a)}
+        direita={
+          <View style={{ transform: [{ rotate: aberto ? '-90deg' : '90deg' }] }}>
+            <Icone nome="seta" size={20} cor={colors.text} espessura={2.4} />
+          </View>
+        }
+      />
+      {aberto ? children : null}
+    </Lista>
+  );
+}
+
 /** Texto à direita de uma linha ("17:00", "R$ 219"). */
 export function TextoFim({ texto }: { texto: string }) {
   return <Text style={estilos.textoFim}>{texto}</Text>;
@@ -258,7 +284,7 @@ export function Numeros({
         const corpo = (
           <>
             <Text style={estilos.numeroRotulo}>{n.rotulo}</Text>
-            <Text style={estilos.numeroValor} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{n.valor}</Text>
+            <Text style={[estilos.numeroValor, n.tom === 'perigo' && { color: TONS.perigo.texto }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{n.valor}</Text>
             {n.sub ? <Text style={[estilos.numeroSub, n.tom && { color: TONS[n.tom].texto }]} numberOfLines={1}>{n.sub}</Text> : null}
           </>
         );

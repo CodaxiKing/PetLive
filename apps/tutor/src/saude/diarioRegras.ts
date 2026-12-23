@@ -184,6 +184,10 @@ export type RegistroDiario = DadosDiario & {
   data: string
   criado_por?: string | null
   atualizado_por?: string | null
+  /** Registrado sem internet: ainda não chegou ao servidor. */
+  pendente?: boolean
+  /** Foto que só existe no aparelho, à espera de envio. */
+  fotoPendente?: { uri: string; mimeType?: string } | null
 }
 
 export const DIARIO_VAZIO: DadosDiario = {
@@ -227,6 +231,25 @@ export function dadosDoRegistro(r: RegistroDiario): DadosDiario {
     umidade: r.umidade ?? null,
     desencadeadores: [...(r.desencadeadores ?? [])],
   }
+}
+
+/**
+ * Leva para `atual` só o que mudou entre `base` e `novo`. Um dia editado sem
+ * internet não apaga o que outra pessoa da guarda anotou nesse meio-tempo.
+ */
+export function aplicarMudancas(atual: DadosDiario, base: DadosDiario, novo: DadosDiario): DadosDiario {
+  const pronto: Record<string, unknown> = { ...atual }
+  for (const chave of Object.keys(DIARIO_VAZIO) as (keyof DadosDiario)[]) {
+    const antes = base[chave]
+    const depois = novo[chave]
+    if (Array.isArray(antes) && Array.isArray(depois)) {
+      const mantidos = (atual[chave] as string[]).filter((v) => !antes.includes(v) || depois.includes(v))
+      pronto[chave] = [...mantidos, ...depois.filter((v) => !antes.includes(v) && !mantidos.includes(v))]
+    } else if (antes !== depois) {
+      pronto[chave] = depois
+    }
+  }
+  return pronto as DadosDiario
 }
 
 export const AVISO_DIARIO =

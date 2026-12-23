@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabase'
+import { descartar, guardarNaFila, itensDoTipo, semRedeNoErro } from '../offline/fila'
 
 export type RegistroPeso = {
   id: string
@@ -6,6 +7,8 @@ export type RegistroPeso = {
   medido_em: string
   /** Quem registrou (guarda compartilhada). */
   criado_por?: string | null
+  /** Registrado sem internet: ainda não chegou ao servidor. */
+  pendente?: boolean
 }
 
 /** '28,5' ou '28.5' -> 28.5. Null se inválido (fora de 0,1–299,9). */
@@ -49,11 +52,10 @@ export function hojeIso(): string {
   return `${hoje.getFullYear()}-${p(hoje.getMonth() + 1)}-${p(hoje.getDate())}`
 }
 
-/** Registros do pet em ordem cronológica (alimenta o gráfico). */
-export async function carregarPesos(petId: string): Promise<RegistroPeso[]> {
+async function pesosDoServidor(petId: string): Promise<RegistroPeso[]> {
   const { data, error } = await supabase
     .from('weights')
-    .select('id, peso, medido_em, criado_por')
+    .select('id, peso, medido_em, criado_por').retry(false)
     .eq('pet_id', petId)
     .order('medido_em', { ascending: true })
 
@@ -66,21 +68,52 @@ export async function carregarPesos(petId: string): Promise<RegistroPeso[]> {
   }))
 }
 
-/**
- * Salva o peso de hoje: atualiza o registro do dia se já existir, insere se
- * não, e mantém pets.peso_atual em dia (exibido no resumo e na ficha).
- */
+/** Junta o que espera envio: o peso guardado no aparelho vale sobre o do mesmo dia. */
+export function comPesosPendentes(doServidor: RegistroPeso[], pendentes: { kg: number; dia: string }[]): RegistroPeso[] {
+  const dias = new Set(pendentes.map((p) => p.dia))
+  return [
+    ...doServidor.filter((r) => !dias.has(r.medido_em)),
+    ...pendentes.map((p) => ({ id: `pendente-${p.dia}`, peso: p.kg, medido_em: p.dia, pendente: true })),
+  ].sort((a, b) => a.medido_em.localeCompare(b.medido_em))
+}
+
+/** Registros do pet em ordem cronológica, com os que ainda esperam a internet. */
+export async function carregarPesos(petId: string): Promise<RegistroPeso[]> {
+  const [servidor, fila] = await Promise.allSettled([pesosDoServidor(petId), itensDoTipo('peso')])
+  const pendentes = fila.status === 'fulfilled' ? fila.value.map((i) => i.dados).filter((d) => d.petId === petId) : []
+  if (servidor.status === 'rejected' && !(pendentes.length && semRedeNoErro(servidor.reason))) throw servidor.reason
+  return comPesosPendentes(servidor.status === 'fulfilled' ? servidor.value : [], pendentes)
+}
+
+/** Salva o peso de hoje. Sem internet, fica no aparelho e vai quando a conexão voltar. */
 export async function registrarPeso(petId: string, kg: number): Promise<void> {
   const dia = hojeIso()
+  const chave = `${petId}:${dia}`
+  try {
+    await gravarPeso(petId, kg, dia)
+  } catch (e) {
+    const erro = new Error((e as { message?: string }).message ?? '')
+    if (!semRedeNoErro(erro)) throw erro
+    return guardarNaFila('peso', chave, { petId, kg, dia })
+  }
+  // Um peso de hoje que ainda esperava envio perdeu a vez.
+  await descartar((i) => i.tipo === 'peso' && i.chave === chave)
+}
 
+/**
+ * Grava o peso de um dia no servidor: atualiza o registro do dia se já
+ * existir, insere se não, e mantém pets.peso_atual em dia (exibido no resumo
+ * e na ficha), a menos que já haja pesagem mais nova.
+ */
+export async function gravarPeso(petId: string, kg: number, dia: string): Promise<void> {
   const { data: existente, error: erroLeitura } = await supabase
     .from('weights')
-    .select('id')
+    .select('id').retry(false)
     .eq('pet_id', petId)
     .eq('medido_em', dia)
     .limit(1)
 
-  if (erroLeitura) throw new Error(erroLeitura.message)
+  if (erroLeitura) throw erroLeitura
 
   const registroHoje = (existente ?? [])[0] as { id: string } | undefined
   const gravacao = registroHoje
@@ -88,10 +121,15 @@ export async function registrarPeso(petId: string, kg: number): Promise<void> {
     : supabase.from('weights').insert({ pet_id: petId, peso: kg, medido_em: dia })
 
   const { error: erroSalvar } = await gravacao
-  if (erroSalvar) throw new Error(erroSalvar.message)
+  if (erroSalvar) throw erroSalvar
 
+  if (dia < hojeIso()) {
+    const { data: maisNovo, error: erroNovo } = await supabase.from('weights').select('id').retry(false).eq('pet_id', petId).gt('medido_em', dia).limit(1)
+    if (erroNovo) throw erroNovo
+    if (maisNovo?.length) return
+  }
   const { error: erroPet } = await supabase.from('pets').update({ peso_atual: kg }).eq('id', petId)
-  if (erroPet) throw new Error(erroPet.message)
+  if (erroPet) throw erroPet
 }
 
 /**

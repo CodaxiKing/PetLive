@@ -9,6 +9,8 @@ import {
 } from 'react-native'
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { Surgir } from '../../../src/components/Animacoes'
+import { AvisoOffline } from '../../../src/components/AvisoOffline'
+import { useAoEnviar } from '../../../src/offline/useAoEnviar'
 import { alturaRodape, Apoio, BotaoLinha, Etiqueta, Linha, Lista, RodapeFixo, SecaoRotulo, TextoFim } from '../../../src/components/Design'
 import { HeroiOnda } from '../../../src/components/HeroiOnda'
 import { supabase } from '../../../src/lib/supabase'
@@ -58,7 +60,7 @@ async function carregarTudo(petId: string): Promise<Dados> {
   const emCurso = lista.filter((r) => r.ativo && emTratamentoHoje(r))
   // Gerar as doses de hoje é escrita: sem internet segue com o que já existe.
   await garantirDosesHoje(emCurso).catch(() => undefined)
-  const doses = await carregarDosesHoje(emCurso.map((r) => r.id))
+  const doses = await carregarDosesHoje(emCurso)
   return { lista, doses }
 }
 
@@ -94,6 +96,17 @@ export default function TelaMedicamentos() {
     }, [id]),
   )
 
+  useAoEnviar(() => {
+    if (id)
+      carregarTudo(id).then(
+        (dados) => {
+          setLista(dados.lista)
+          setDoses(dados.doses)
+        },
+        () => undefined,
+      )
+  })
+
   const abrirNovo = () => {
     if (!id) return
     router.push({ pathname: '/pet/[id]/remedio/novo', params: { id } })
@@ -102,7 +115,7 @@ export default function TelaMedicamentos() {
   const confirmar = async (dose: DoseHoje) => {
     setSalvandoDose(dose.id)
     try {
-      await confirmarDose(dose.id)
+      await confirmarDose(dose)
       // Dose dada antes da hora: a notificação dela não toca mais.
       sincronizarDoses().catch(() => undefined)
       setDoses((atual) =>
@@ -142,6 +155,7 @@ export default function TelaMedicamentos() {
         contentContainerStyle={[estilos.conteudo, { paddingBottom: alturaRodape() + 12 }]}
         showsVerticalScrollIndicator={false}
       >
+        <AvisoOffline />
         {carregando ? (
           <View style={estilos.centro}>
             <ActivityIndicator color={colors.primaryDeep} />

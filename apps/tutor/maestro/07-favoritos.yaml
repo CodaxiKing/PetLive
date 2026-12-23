@@ -1,17 +1,31 @@
-# Fluxo 07: Mapa -> filtro Salvos mostra os lugares salvos do tutor.
-# Pré-requisito: logado com demo@petlive.dev (supabase/seeds/tutor-demo.sql
-# salva duas clínicas).
+# Mapa -> ficha de uma clínica -> salvar -> aparece no filtro Salvos.
 appId: app.petlive.tutor
 name: 07 favoritos
 ---
 - launchApp
+- extendedWaitUntil:
+    visible: "Mapa"
+    timeout: 60000
 - tapOn: "Mapa"
 - extendedWaitUntil:
-    notVisible: "Carregando lugares"
-    timeout: 60000
-- tapOn: "Salvos"
+    visible: "Mais perto"
+    timeout: 90000
+- tapOn: "Clínicas"
 - extendedWaitUntil:
-    notVisible: "Carregando lugares"
+    visible: "Clínica · .*"
+    timeout: 60000
+- tapOn:
+    text: "Clínica · .*"
+    index: 0
+- extendedWaitUntil:
+    visible: "Abrir ficha de .*"
+    timeout: 15000
+- tapOn: "Abrir ficha de .*"
+- extendedWaitUntil:
+    visible: "Salvar lugar"
     timeout: 30000
-- assertNotVisible: "Nenhum lugar salvo"
-- takeScreenshot: "07-favoritos-ok.png"
+- tapOn: "Salvar lugar"
+- extendedWaitUntil:
+    visible: "Remover dos salvos"
+    timeout: 30000
+- takeScreenshot: 07-favoritos

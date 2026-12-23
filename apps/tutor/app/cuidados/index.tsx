@@ -62,10 +62,11 @@ export default function CuidadosDeHoje() {
     if (!petId) return
     const inicioDoDia = new Date()
     inicioDoDia.setHours(0, 0, 0, 0)
-    const ids = idsRemedios ? idsRemedios.split(',') : []
+    const doPet = remedios.filter((r) => idsRemedios.split(',').includes(r.id))
     const [f, d, a] = await Promise.allSettled([
       carregarFeitos(petId, inicioDoDia),
-      garantirDosesHoje(remedios.filter((r) => ids.includes(r.id))).then(() => carregarDosesHoje(ids)),
+      // Gerar as doses de hoje é escrita: sem internet segue com o que já existe.
+      garantirDosesHoje(doPet).catch(() => undefined).then(() => carregarDosesHoje(doPet)),
       carregarAlimentacao(petId, diaLocal(new Date())),
     ])
     if (f.status === 'fulfilled') setFeitos(f.value)
@@ -207,7 +208,7 @@ export default function CuidadosDeHoje() {
                         marcado={Boolean(d.confirmada_em)}
                         titulo={`${nome} · ${hora}`}
                         sub={d.confirmada_em ? `Dada às ${horaLocal(d.confirmada_em)}` : remedio?.dose || null}
-                        direita={d.confirmada_em ? null : dei(d.id, 'Dei', () => fazer(d.id, () => confirmarDose(d.id)))}
+                        direita={d.confirmada_em ? null : dei(d.id, 'Dei', () => fazer(d.id, () => confirmarDose(d)))}
                         rotuloAcessivel={d.confirmada_em ? `${nome}, dose das ${hora} dada` : `Marcar a dose das ${hora} de ${nome} como dada`}
                       />
                     )

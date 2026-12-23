@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
 import { useAuth } from '../../src/auth/AuthProvider';
 import { usePets } from '../../src/pets/PetsProvider';
+import { etapaCadastro } from '../../src/lib/etapasCadastro';
 import { precisaAceitarTermos } from '../../src/privacidade/consentimentos';
 import { MenuInferior } from '../../src/components/MenuInferior';
 import { colors } from '../../src/theme/colors';
@@ -35,6 +36,7 @@ function useConferirTermos() {
     precisaAceitarTermos().then(
       (precisa) => {
         termosConferidos.add(user.id);
+        void etapaCadastro(semPet && contaNova(user.created_at) ? 'conta_pronta' : 'conta_antiga');
         if (precisa) router.push('/termos?primeiroAcesso=1');
         else if (semPet && contaNova(user.created_at)) router.push('/pet/novo?primeiroAcesso=1');
       },

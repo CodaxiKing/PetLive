@@ -1,4 +1,6 @@
+import { estaOffline } from '../lib/cacheOffline'
 import { supabase } from '../lib/supabase'
+import { guardarNaFila, itensDoTipo, semRedeNoErro, type DadosFila } from '../offline/fila'
 import type { Remedio } from './types'
 
 export type DoseHoje = {
@@ -52,20 +54,20 @@ export function progressoDias(remedio: Remedio): { dia: number; total: number | 
   return { dia, total }
 }
 
+/** As doses que os horários dos remédios pedem para hoje. */
+function dosesPrevistasHoje(remedios: Remedio[]): { medication_id: string; prevista_para: string }[] {
+  const hoje = hojeIso()
+  return remedios
+    .filter((r) => r.ativo && emTratamentoHoje(r))
+    .flatMap((r) => r.horarios.map((h) => ({ medication_id: r.id, prevista_para: instanteLocal(hoje, h) })))
+}
+
 /**
  * Garante as linhas de dose de hoje de cada remédio ativo (idempotente:
  * a unique constraint medication_id + prevista_para ignora duplicatas).
  */
 export async function garantirDosesHoje(remedios: Remedio[]): Promise<void> {
-  const hoje = hojeIso()
-  const linhas = remedios
-    .filter((r) => r.ativo && emTratamentoHoje(r))
-    .flatMap((r) =>
-      r.horarios.map((h) => ({
-        medication_id: r.id,
-        prevista_para: instanteLocal(hoje, h),
-      })),
-    )
+  const linhas = dosesPrevistasHoje(remedios)
 
   if (linhas.length === 0) return
 
@@ -76,10 +78,40 @@ export async function garantirDosesHoje(remedios: Remedio[]): Promise<void> {
   if (error) throw new Error(error.message)
 }
 
-/** Doses de hoje dos remédios informados, em ordem de horário. */
-export async function carregarDosesHoje(medicationIds: string[]): Promise<DoseHoje[]> {
-  if (medicationIds.length === 0) return []
+/** Prefixo do id de uma dose que ainda não existe no servidor (dia aberto sem internet). */
+const DOSE_LOCAL = 'local-'
+const chaveDose = (medicationId: string, previstaPara: string) => `${medicationId}@${Date.parse(previstaPara)}`
 
+/** Completa as doses do dia com as que só o aparelho conhece e marca as dadas sem internet. */
+export function juntarDoses(
+  doServidor: DoseHoje[],
+  previstas: { medication_id: string; prevista_para: string }[],
+  dadas: { medicationId: string; previstaPara: string; dadaEm: string }[],
+): DoseHoje[] {
+  const conhecidas = new Set(doServidor.map((d) => chaveDose(d.medication_id, d.prevista_para)))
+  const quando = new Map(dadas.map((d) => [chaveDose(d.medicationId, d.previstaPara), d.dadaEm]))
+  const novas = previstas
+    .filter((p) => !conhecidas.has(chaveDose(p.medication_id, p.prevista_para)))
+    .map((p) => ({ ...p, id: DOSE_LOCAL + chaveDose(p.medication_id, p.prevista_para), confirmada_em: null, pulada: false }))
+  return [...doServidor, ...novas]
+    .map((d) => ({ ...d, confirmada_em: d.confirmada_em ?? quando.get(chaveDose(d.medication_id, d.prevista_para)) ?? null }))
+    .sort((a, b) => Date.parse(a.prevista_para) - Date.parse(b.prevista_para))
+}
+
+/** Doses de hoje dos remédios informados, em ordem de horário. Sem internet, monta pelos horários. */
+export async function carregarDosesHoje(remedios: Remedio[]): Promise<DoseHoje[]> {
+  if (remedios.length === 0) return []
+  const [servidor, fila] = await Promise.allSettled([dosesDoServidor(remedios.map((r) => r.id)), itensDoTipo('dose')])
+  if (servidor.status === 'rejected' && !semRedeNoErro(servidor.reason)) throw servidor.reason
+  const semServidor = servidor.status === 'rejected' || estaOffline()
+  return juntarDoses(
+    servidor.status === 'fulfilled' ? servidor.value : [],
+    semServidor ? dosesPrevistasHoje(remedios) : [],
+    fila.status === 'fulfilled' ? fila.value.map((i) => i.dados) : [],
+  )
+}
+
+async function dosesDoServidor(medicationIds: string[]): Promise<DoseHoje[]> {
   const hoje = hojeIso()
   const inicio = instanteLocal(hoje, '00:00')
   const fim = instanteLocal(
@@ -94,7 +126,7 @@ export async function carregarDosesHoje(medicationIds: string[]): Promise<DoseHo
 
   const { data, error } = await supabase
     .from('medication_doses')
-    .select('id, medication_id, prevista_para, confirmada_em, pulada')
+    .select('id, medication_id, prevista_para, confirmada_em, pulada').retry(false)
     .in('medication_id', medicationIds)
     .gte('prevista_para', inicio)
     .lt('prevista_para', fim)
@@ -104,14 +136,45 @@ export async function carregarDosesHoje(medicationIds: string[]): Promise<DoseHo
   return (data ?? []) as DoseHoje[]
 }
 
-/** Marca a dose como dada agora. */
-export async function confirmarDose(doseId: string): Promise<void> {
+/** Guarda no aparelho uma dose dada sem internet. A primeira marcação vale. */
+export function guardarDose(dados: DadosFila['dose']): Promise<void> {
+  return guardarNaFila('dose', chaveDose(dados.medicationId, dados.previstaPara), dados, (anterior) => anterior)
+}
+
+/**
+ * Leva ao servidor uma dose dada antes, com o horário em que foi dada. Se
+ * outra pessoa já tinha marcado a mesma dose, vale a marcação dela.
+ */
+export async function enviarDose({ medicationId, previstaPara, dadaEm, origem }: DadosFila['dose']): Promise<void> {
+  const linha = { medication_id: medicationId, prevista_para: previstaPara }
   const { error } = await supabase
     .from('medication_doses')
-    .update({ confirmada_em: new Date().toISOString(), origem: 'app' })
-    .eq('id', doseId)
+    .upsert([linha], { onConflict: 'medication_id,prevista_para', ignoreDuplicates: true })
+  if (error) throw error
+  const { error: erroMarcar } = await supabase
+    .from('medication_doses')
+    .update({ confirmada_em: dadaEm, origem })
+    .eq('medication_id', medicationId)
+    .eq('prevista_para', previstaPara)
+    .is('confirmada_em', null)
+  if (erroMarcar) throw erroMarcar
+}
 
-  if (error) throw new Error(error.message)
+/** Marca a dose como dada agora. Sem internet, fica no aparelho e vai quando a conexão voltar. */
+export async function confirmarDose(dose: Pick<DoseHoje, 'id' | 'medication_id' | 'prevista_para'>): Promise<void> {
+  const dadaEm = new Date().toISOString()
+  const dados: DadosFila['dose'] = { medicationId: dose.medication_id, previstaPara: dose.prevista_para, dadaEm, origem: 'app' }
+  try {
+    if (dose.id.startsWith(DOSE_LOCAL)) await enviarDose(dados)
+    else {
+      const { error } = await supabase.from('medication_doses').update({ confirmada_em: dadaEm, origem: 'app' }).eq('id', dose.id)
+      if (error) throw error
+    }
+  } catch (e) {
+    const erro = new Error((e as { message?: string }).message ?? '')
+    if (!semRedeNoErro(erro)) throw erro
+    await guardarDose(dados)
+  }
   // Widget da tela inicial passa para a próxima dose.
   void import('../widget/tarefaWidget').then((w) => w.atualizarWidget()).catch(() => undefined)
 }

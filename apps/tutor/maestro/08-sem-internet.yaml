@@ -1,0 +1,37 @@
+# Registra o peso no modo avião e confere que ele vai quando a conexão volta.
+appId: app.petlive.tutor
+name: 08 sem internet
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Hoje"
+    timeout: 60000
+- tapOn: "Pets"
+- extendedWaitUntil:
+    visible: "Meus pets"
+    timeout: 30000
+- tapOn: "Nina E2E"
+- extendedWaitUntil:
+    visible: "Geral"
+    timeout: 15000
+- tapOn: "Peso"
+- extendedWaitUntil:
+    visible: "Registrar peso"
+    timeout: 15000
+- setAirplaneMode: enabled
+- tapOn: "0,0"
+- inputText: "12,5"
+- hideKeyboard
+- tapOn: "Registrar peso"
+- extendedWaitUntil:
+    visible: "Aguardando envio"
+    timeout: 30000
+- takeScreenshot: 08-guardado
+- setAirplaneMode: disabled
+- extendedWaitUntil:
+    notVisible: "Aguardando envio"
+    timeout: 120000
+- extendedWaitUntil:
+    visible: "12,5 kg"
+    timeout: 30000
+- takeScreenshot: 08-enviado

@@ -10,6 +10,7 @@ import Svg, { Path } from 'react-native-svg';
 import { Surgir } from '../../src/components/Animacoes';
 import { appleDisponivel, entrarComApple } from '../../src/auth/apple';
 import { entrarComGoogle } from '../../src/auth/google';
+import { etapaCadastro } from '../../src/lib/etapasCadastro';
 import { textoDeErro } from '../../src/lib/erros';
 import { supabaseConfigurado } from '../../src/lib/supabase';
 import { colors } from '../../src/theme/colors';
@@ -51,6 +52,7 @@ export default function Welcome() {
 
   useEffect(() => {
     appleDisponivel().then(setComApple);
+    void etapaCadastro('boas_vindas');
   }, []);
 
   async function entrar(qual: 'apple' | 'google') {
@@ -61,9 +63,11 @@ export default function Welcome() {
       return;
     }
     setOcupado(qual);
+    void etapaCadastro('cadastro_iniciado');
     try {
       // Com sessão criada, o layout raiz troca a rota sozinho.
       await (qual === 'apple' ? entrarComApple() : entrarComGoogle());
+      void etapaCadastro('cadastro_enviado');
     } catch (e) {
       setErro(mensagemDeErro(e));
     } finally {

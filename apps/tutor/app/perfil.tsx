@@ -10,6 +10,8 @@ import { HeroiOnda } from '../src/components/HeroiOnda';
 import { Icone, type NomeIcone } from '../src/components/Icone';
 import { Linha, Lista, SecaoRotulo } from '../src/components/Design';
 import { limparCacheOffline } from '../src/lib/cacheOffline';
+import { enviarPendentes } from '../src/offline/enviar';
+import { descartarTudo, itensDaFila } from '../src/offline/fila';
 import { mascaraTelefone } from '../src/lib/mascaras';
 import { useRecurso } from '../src/lib/configApp';
 import { useEstadoPlano } from '../src/lib/plano';
@@ -77,9 +79,32 @@ export default function Perfil() {
     'Tutor PetLive';
   const inicial = nomeExibido.trim().charAt(0).toUpperCase();
 
+  /** Registros feitos sem internet somem ao sair: tenta enviar antes e, se sobrar, pergunta. */
+  async function podeSair(): Promise<boolean> {
+    if (!(await itensDaFila()).length) return true;
+    await enviarPendentes().catch(() => undefined);
+    const faltam = (await itensDaFila()).length;
+    if (!faltam) return true;
+    return new Promise((resolver) =>
+      Alert.alert(
+        'Há registros sem enviar',
+        `${faltam === 1 ? '1 registro feito' : `${faltam} registros feitos`} sem internet ainda não ${faltam === 1 ? 'foi enviado' : 'foram enviados'}. Se você sair agora, ${faltam === 1 ? 'ele será perdido' : 'eles serão perdidos'}.`,
+        [
+          { text: 'Ficar', style: 'cancel', onPress: () => resolver(false) },
+          { text: 'Sair e perder', style: 'destructive', onPress: () => resolver(true) },
+        ],
+        { onDismiss: () => resolver(false) },
+      ),
+    );
+  }
+
   async function sair() {
     if (saindo || !user) return;
     setSaindo(true);
+    if (!(await podeSair().catch(() => true))) {
+      setSaindo(false);
+      return;
+    }
     try {
       if (pushDisponivel()) await registroPush.prepararSaida(user.id);
       // Dados de saúde guardados para uso sem internet saem junto com a conta.
@@ -90,6 +115,7 @@ export default function Perfil() {
         Alert.alert('Não foi possível sair', textoDeErro(error));
         return;
       }
+      await descartarTudo(user.id);
       await sairDoGoogle();
       // Sem sessão o layout raiz volta para as boas-vindas.
       router.replace('/welcome');

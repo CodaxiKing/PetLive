@@ -1,5 +1,9 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
+import { isAuthRetryableFetchError } from '@supabase/supabase-js'
+import { ehErroDeRede } from '../lib/cacheOffline'
+import { sessaoGuardada } from '../lib/sessaoGuardada'
 import { criarClienteTemporario, supabase } from '../lib/supabase'
+import { guardarDose } from '../remedios/doses'
 
 /**
  * Widget da tela inicial (BUSINESS.md 5.34): a próxima dose de remédio (com o
@@ -27,6 +31,8 @@ let revisaoDoses = 0
 
 async function sessaoAtual() {
   const { data, error } = await supabase.auth.getSession()
+  // Sessão vencida e sem internet para renovar: a conta ainda é a guardada.
+  if (error && isAuthRetryableFetchError(error)) return sessaoGuardada()
   if (error) throw new Error('Não foi possível conferir a conta do widget.')
   return data.session
 }
@@ -192,13 +198,18 @@ export async function confirmarDoseWidget(medicationId: string, previstaPara: st
   if (!tutor || sessao?.user.id !== tutor) throw new Error('A conta mudou. Abra o app para confirmar a dose.')
   if (!medicationId || !Number.isFinite(Date.parse(previstaPara))) throw new Error('Dose inválida. Atualize o widget.')
   const cliente = criarClienteTemporario(sessao.access_token)
+  const dadaEm = new Date().toISOString()
   const { error } = await cliente.rpc('registrar_dose', {
     p_medication_id: medicationId,
     p_prevista_para: previstaPara,
     p_acao: 'dei',
     p_origem: 'widget',
   })
-  if (error) throw new Error(error.message)
+  if (error) {
+    if (!ehErroDeRede(error.message)) throw new Error(error.message)
+    // Sem internet: a dose dada fica no aparelho e vai quando a conexão voltar.
+    await guardarDose({ medicationId, previstaPara, dadaEm, origem: 'widget' })
+  }
   revisaoDoses++
   cachesInvalidados.add(tutor)
   // A gravação no servidor já ocorreu: uma falha local não desfaz a confirmação.

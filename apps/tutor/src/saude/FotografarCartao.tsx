@@ -141,6 +141,6 @@ const s = StyleSheet.create({
   camera: { height: 350, borderRadius: 20, overflow: 'hidden', backgroundColor: '#171D25' },
   guia: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, alignItems: 'center', justifyContent: 'center', gap: 8 },
   moldura: { height: 285, aspectRatio: 0.74, borderWidth: 3, borderColor: '#FFFFFF', borderRadius: 10 },
-  legenda: { color: '#FFFFFF', backgroundColor: '#17202AD9', padding: 5, fontSize: 12 },
+  legenda: { color: '#FFFFFF', backgroundColor: '#17202AD9', padding: 5, fontSize: 13 },
   previa: { height: 350, width: '100%', backgroundColor: '#EDEFF3', borderRadius: 20 },
 });

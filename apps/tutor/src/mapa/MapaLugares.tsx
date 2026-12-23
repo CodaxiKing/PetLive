@@ -257,7 +257,7 @@ const estilos = StyleSheet.create({
   },
   creditoPadrao: { right: 6, bottom: 4 },
   creditoTexto: {
-    fontSize: 9,
+    fontSize: 12,
     color: 'rgba(14,23,38,0.55)',
     // Leve contorno claro para ler sobre ruas e parques sem precisar de caixa.
     textShadowColor: 'rgba(255,255,255,0.9)',

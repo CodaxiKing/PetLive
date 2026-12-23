@@ -22,7 +22,7 @@ import { Tocavel } from '../../../../src/components/Animacoes'
 import { BotaoPrimario } from '../../../../src/components/BotaoPrimario'
 import { HeroiOnda } from '../../../../src/components/HeroiOnda'
 import { Icone } from '../../../../src/components/Icone'
-import { mensagemDeErro } from '../../../../src/lib/cacheOffline'
+import { ehErroDeRede, mensagemDeErro } from '../../../../src/lib/cacheOffline'
 import { textoDeErro } from '../../../../src/lib/erros'
 import { escolherFoto, type AtivoFoto } from '../../../../src/pets/CampoFoto'
 import { usePets } from '../../../../src/pets/PetsProvider'
@@ -30,7 +30,7 @@ import { motivoSomenteLeitura } from '../../../../src/premium/limites'
 import { useLimitesPlano } from '../../../../src/premium/useLimitesPlano'
 import { registrarMomentoPositivo } from '../../../../src/avaliacao/avaliacao'
 import { adiarLembreteDiario } from '../../../../src/saude/diarioLembrete'
-import { apagarDia, carregarDia, enviarFotoDiario, removerFotoDiario, salvarDia, urlFotoDiario } from '../../../../src/saude/diario'
+import { apagarDia, carregarDia, enviarFotoDiario, guardarDia, removerFotoDiario, salvarDia, urlFotoDiario } from '../../../../src/saude/diario'
 import {
   AVISO_DIARIO,
   DIARIO_VAZIO,
@@ -153,7 +153,8 @@ export default function TelaRegistroDiario() {
           setFezesVezes(registro.fezes_vezes == null ? '' : String(registro.fezes_vezes))
           setTemperatura(registro.temperatura == null ? '' : String(registro.temperatura).replace('.', ','))
           setUmidade(registro.umidade == null ? '' : String(registro.umidade))
-          if (registro.foto_path) urlFotoDiario(registro.foto_path).then((url) => vivo && setFotoUrl(url), () => undefined)
+          if (registro.fotoPendente) setFotoNova(registro.fotoPendente as AtivoFoto)
+          else if (registro.foto_path) urlFotoDiario(registro.foto_path).then((url) => vivo && setFotoUrl(url), () => undefined)
         }
         setCarregando(false)
       },
@@ -220,6 +221,7 @@ export default function TelaRegistroDiario() {
     if (diarioVazio(pronto) && !fotoNova) return Alert.alert('Nada para salvar', 'Marque pelo menos um item do dia.')
 
     setSalvando(true)
+    const semFotoNova = { ...pronto }
     let enviada: string | null = null
     try {
       if (fotoNova) {
@@ -236,6 +238,15 @@ export default function TelaRegistroDiario() {
     } catch (e) {
       // O registro não foi gravado: a foto recém-enviada não fica solta no storage.
       if (enviada) await removerFotoDiario(enviada)
+      if (ehErroDeRede(textoDeErro(e))) {
+        try {
+          // Sem internet: o dia fica no aparelho e vai quando a conexão voltar.
+          await guardarDia(pet.id, data, existente ? dadosDoRegistro(existente) : DIARIO_VAZIO, semFotoNova, fotoNova)
+          return router.back()
+        } catch (erroLocal) {
+          return Alert.alert('Não deu para salvar', textoDeErro(erroLocal))
+        }
+      }
       Alert.alert('Não deu para salvar', mensagemDeErro(textoDeErro(e)))
     } finally {
       setSalvando(false)

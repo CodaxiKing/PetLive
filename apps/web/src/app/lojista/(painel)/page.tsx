@@ -61,13 +61,8 @@ export default function VisaoLoja() {
   const { numeros: n, loja: dados, checklist } = painel;
   const faltam = (Object.keys(CHECKLIST_LOJA) as (keyof typeof CHECKLIST_LOJA)[]).filter(k => !checklist[k]);
   const aprovada = dados.status === "aprovada";
-  return <>
-    <Cabecalho sobre="Visão geral" titulo={dados.name}>
-      <Etiqueta tipo="neutro">{TIPO_LOJA[dados.kind]}</Etiqueta><Etiqueta tipo="neutro">{PAPEL_LOJA[painel.papel]}</Etiqueta>
-      <button onClick={() => setTentativa(x => x + 1)} className="rounded-full bg-white px-5 py-2.5 text-sm font-bold">Atualizar</button>
-    </Cabecalho>
-
-    <div className="grid gap-4 md:grid-cols-[1.2fr_1fr]">
+  const situacao = <section className="mt-8 first:mt-0">
+    <div className={`grid gap-4 ${faltam.length || !aprovada ? "md:grid-cols-[1.2fr_1fr]" : ""}`}>
       <Cartao className={aprovada ? "!bg-verde-fundo" : "!bg-azul-fundo"}>
         <div className="flex flex-wrap items-center gap-2"><p className="text-sm font-semibold">Situação do cadastro</p><Etiqueta tipo={COR_STATUS[dados.status]}>{STATUS_LOJA[dados.status]}</Etiqueta></div>
         <p className="mt-3 text-sm leading-relaxed">{TEXTO_STATUS[dados.status]}</p>
@@ -76,14 +71,15 @@ export default function VisaoLoja() {
           {dados.rating_count > 0 ? ` Nota ${String(dados.rating_avg).replace(".", ",")} em ${dados.rating_count} ${dados.rating_count === 1 ? "avaliação" : "avaliações"}.` : " Ainda sem avaliações."}</p> : null}
         {!aprovada && dados.status !== "em_analise" ? <Link href="/lojista/configuracoes" className="mt-4 inline-block rounded-full bg-tinta px-5 py-2.5 text-sm font-bold text-white">{faltam.length ? "Completar cadastro" : "Revisar e enviar"}</Link> : null}
       </Cartao>
-      <Cartao titulo="Cadastro da loja" descricao={faltam.length ? `Falta completar ${faltam.length} de ${Object.keys(CHECKLIST_LOJA).length} itens.` : "Tudo preenchido."}>
+      {faltam.length || !aprovada ? <Cartao titulo="Cadastro da loja" descricao={faltam.length ? `Falta completar ${faltam.length} de ${Object.keys(CHECKLIST_LOJA).length} itens.` : "Tudo preenchido."}>
         <ul className="grid gap-2 text-sm sm:grid-cols-2">{(Object.keys(CHECKLIST_LOJA) as (keyof typeof CHECKLIST_LOJA)[]).map(k =>
           <li key={k} className="flex items-center gap-2"><span aria-hidden="true" className={`grid size-5 shrink-0 place-items-center rounded-full text-[11px] font-bold ${checklist[k] ? "bg-verde-fundo text-verde-texto" : "bg-amarelo-fundo text-amarelo-texto"}`}>{checklist[k] ? "✓" : "!"}</span>
             <span className={checklist[k] ? "text-cinza" : "font-semibold"}>{CHECKLIST_LOJA[k]}<span className="sr-only">{checklist[k] ? ": feito" : ": falta"}</span></span></li>)}</ul>
-      </Cartao>
+      </Cartao> : null}
     </div>
-
-    <h2 className="mb-3 mt-8 text-lg font-bold">Agora</h2>
+  </section>;
+  const agora = <section className="mt-8 first:mt-0">
+    <h2 className="mb-3 text-lg font-bold">Agora</h2>
     {n.aguardando > 0 ? <div className="mb-4"><Aviso tipo="alerta">{n.aguardando === 1 ? "1 solicitação espera" : `${n.aguardando} solicitações esperam`} sua resposta. Sem resposta no prazo, o pedido expira e o tutor é avisado. <Link href="/lojista/solicitacoes" className="font-bold underline">Responder agora</Link></Aviso></div> : null}
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       <Link href="/lojista/solicitacoes"><Numero valor={n.aguardando} legenda="Aguardando sua resposta" destaque={n.aguardando > 0} /></Link>
@@ -91,6 +87,15 @@ export default function VisaoLoja() {
       {recursos.agenda ? <Link href="/lojista/agenda"><Numero valor={n.hoje} legenda="Reservas de hoje" /></Link> : null}
       {recursos.produtos ? <Link href="/lojista/catalogo"><Numero valor={n.estoque_baixo} legenda="Produtos com estoque baixo" destaque={n.estoque_baixo > 0} /></Link> : null}
     </div>
+  </section>;
+  return <>
+    <Cabecalho sobre="Visão geral" titulo={dados.name}>
+      <Etiqueta tipo="neutro">{TIPO_LOJA[dados.kind]}</Etiqueta><Etiqueta tipo="neutro">{PAPEL_LOJA[painel.papel]}</Etiqueta>
+      <button onClick={() => setTentativa(x => x + 1)} className="rounded-full bg-white px-5 py-2.5 text-sm font-bold">Atualizar</button>
+    </Cabecalho>
+
+    {/* Loja no ar: primeiro o que espera resposta. Antes disso, o que falta para aprovar. */}
+    {aprovada ? <>{agora}{situacao}</> : <>{situacao}{agora}</>}
 
     <h2 className="mb-3 mt-8 text-lg font-bold">Últimos 30 dias</h2>
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

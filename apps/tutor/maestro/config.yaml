@@ -1,0 +1,14 @@
+# Ordem fixa: o 01 cria a conta e o pet que os outros usam.
+flows:
+  - "0*.yaml"
+executionOrder:
+  continueOnFailure: false
+  flowsOrder:
+    - 01 cadastro e pet
+    - 02 vacina
+    - 03 lembrete
+    - 04 mapa
+    - 05 sos
+    - 06 calculadoras
+    - 07 favoritos
+    - 08 sem internet

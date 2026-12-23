@@ -149,11 +149,12 @@ jobs:
           node supabase/tests/testar-guarda-permissoes.mjs
           node supabase/tests/testar-fotos-lugar.mjs
           node supabase/tests/testar-clima.mjs
+          node supabase/tests/testar-funil-cadastro.mjs
 
       - name: Configurar Supabase CLI
         uses: supabase/setup-cli@v1
         with:
-          version: latest
+          version: 3.7.0
 
       - name: Aplicar migrations no banco local
         run: supabase db start

@@ -1,12 +1,14 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { textoDeErro } from './erros';
+import { sessaoGuardada } from './sessaoGuardada';
 
 /**
  * Saúde do pet sem internet (BUSINESS.md 24: "funciona sem rede quando for
  * leitura de saúde do pet"). Fica no fetch do Supabase: cada leitura das
  * tabelas de saúde é guardada no aparelho, por conta; sem rede, a mesma
- * leitura devolve a última cópia. Escritas seguem para o servidor e, sem
- * rede, falham com erro claro (mensagemDeErro).
+ * leitura devolve a última cópia. Escritas seguem para o servidor; sem rede,
+ * remédio dado, peso e diário esperam na fila (src/offline/fila.ts) e as
+ * outras falham com erro claro (mensagemDeErro).
  */
 
 const TABELAS = new Set([
@@ -22,6 +24,7 @@ const TABELAS = new Set([
   'saved_places',
   'alergias_pet',
   'restricoes_alimentares',
+  'diario_saude',
 ]);
 
 const PREFIXO = 'petlive-cache:';
@@ -94,11 +97,19 @@ function semRede(erro: unknown): boolean {
   return !(erro instanceof Error && erro.name === 'AbortError');
 }
 
+async function copiaGuardada(dono: string | undefined, url: string): Promise<Response | null> {
+  if (!dono) return null;
+  const texto = await AsyncStorage.getItem(chaveDe(dono, url)).catch(() => null);
+  if (texto === null) return null;
+  return new Response(texto, { status: 200, headers: { 'Content-Type': 'application/json; charset=utf-8' } });
+}
+
 export async function fetchComCache(entrada: RequestInfo | URL, init?: RequestInit): Promise<Response> {
   const url = typeof entrada === 'string' ? entrada : entrada instanceof URL ? entrada.href : entrada.url;
   const metodo = (init?.method ?? (entrada instanceof Request ? entrada.method : 'GET')).toUpperCase();
   const headers = new Headers(init?.headers ?? (entrada instanceof Request ? entrada.headers : undefined));
-  const dono = metodo === 'GET' && tabelaDaUrl(url) && !consultaBeneficio(url) ? donoDoPedido(headers) : null;
+  const leitura = metodo === 'GET' && Boolean(tabelaDaUrl(url)) && !consultaBeneficio(url);
+  const dono = leitura ? donoDoPedido(headers) : null;
 
   if (!dono) {
     try {
@@ -106,7 +117,12 @@ export async function fetchComCache(entrada: RequestInfo | URL, init?: RequestIn
       if (tabelaDaUrl(url)) marcar(false);
       return resposta;
     } catch (erro) {
-      if (semRede(erro) && tabelaDaUrl(url)) marcar(true);
+      if (!semRede(erro) || !tabelaDaUrl(url)) throw erro;
+      marcar(true);
+      // Sessão vencida e sem rede para renovar: o pedido sai sem a conta, mas
+      // a cópia deste aparelho ainda é de quem está com a sessão guardada.
+      const guardada = leitura ? await copiaGuardada((await sessaoGuardada())?.user.id, url) : null;
+      if (guardada) return guardada;
       throw erro;
     }
   }
@@ -122,13 +138,10 @@ export async function fetchComCache(entrada: RequestInfo | URL, init?: RequestIn
     return resposta;
   } catch (erro) {
     if (!semRede(erro)) throw erro;
-    const guardado = await AsyncStorage.getItem(chave).catch(() => null);
-    if (guardado === null) throw erro;
     marcar(true);
-    return new Response(guardado, {
-      status: 200,
-      headers: { 'Content-Type': 'application/json; charset=utf-8' },
-    });
+    const guardada = await copiaGuardada(dono, url);
+    if (!guardada) throw erro;
+    return guardada;
   }
 }
 

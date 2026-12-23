@@ -70,8 +70,8 @@ export function Horarios({ painel, podeEditar, aoSalvar }: PropsSecao) {
               </div>)}
             </div>}
             {podeEditar && turnos.length > 0 ? <div className="flex flex-wrap gap-x-4 gap-y-1 md:ml-auto">
-              {turnos.length < MAX_TURNOS ? <button type="button" onClick={() => mudarDia(dia, [...turnos, { opens: "", closes: "" }])} className="text-xs font-bold text-azul-escuro underline disabled:opacity-50">Adicionar turno</button> : null}
-              <button type="button" onClick={() => copiar(dia)} className="text-xs font-bold text-azul-escuro underline disabled:opacity-50">Copiar para os outros dias</button>
+              {turnos.length < MAX_TURNOS ? <button type="button" onClick={() => mudarDia(dia, [...turnos, { opens: "", closes: "" }])} className="min-h-11 text-sm font-bold text-azul-escuro underline disabled:opacity-50">Adicionar turno</button> : null}
+              <button type="button" onClick={() => copiar(dia)} className="min-h-11 text-sm font-bold text-azul-escuro underline disabled:opacity-50">Copiar para os outros dias</button>
             </div> : null}
           </div>
         </li>; })}

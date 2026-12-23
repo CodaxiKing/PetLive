@@ -13,6 +13,7 @@ import {
   alturaRodape,
   Aviso,
   Etiqueta,
+  GrupoLinhas,
   HeroiMarca,
   Linha,
   Lista,
@@ -69,7 +70,7 @@ type Entrada = { titulo: string; sub?: string | null; icone: NomeIcone; tom: Tom
 
 /**
  * Tela do pet (redesenho, canvas "Pet: visão geral"): topo azul da marca com
- * os pets, a foto e o nome, e quatro abas. Geral resume o que importa hoje;
+ * os pets, a foto e o nome, e quatro abas. Geral destaca vacinas, remédios, peso e SOS;
  * Saúde, Dia a dia e Docs listam as telas de cada área, que antes ficavam
  * escondidas no menu ⋯. O ⋯ guarda só o raro (editar, pet sumiu, partida,
  * excluir). Uma ação escura por aba, fixa na base.
@@ -170,8 +171,8 @@ export default function PetDetalhe() {
   const remediosAtivos = remedios.filter((r) => r.tipo !== 'suplemento' && emTratamentoHoje(r)).length
   const suplementosAtivos = remedios.filter((r) => r.tipo === 'suplemento' && emTratamentoHoje(r)).length
   const proximaDose = comDose.find((x) => x.dias >= 0)
+  const atrasadas = comDose.filter((x) => x.dias < 0).length
   const ultimaConsulta = consultas[0]
-  const pronome = petAtual.sexo === 'femea' ? 'a' : 'o'
 
   /** Abre uma tela do pet: `irPara('peso')` -> /pet/<id>/peso. */
   function irPara(sub: string) {
@@ -206,9 +207,10 @@ export default function PetDetalhe() {
     ])
   }
 
+  // Cada aba mostra o principal; o resto fica num grupo que abre com um toque.
   const saude: Entrada[] = [
     { titulo: 'Remédios', sub: remediosAtivos ? `${remediosAtivos} em uso` : 'Nenhum em uso', icone: 'capsula', tom: 'saude', acao: () => irPara('medicamentos') },
-    { titulo: 'Suplementos', sub: suplementosAtivos ? `${suplementosAtivos} em uso` : 'Ômega, articulações, vitaminas', icone: 'capsula', tom: 'saude', acao: () => irPara('suplementos') },
+    { titulo: 'Peso', sub: pesoAtual ? `${formatarKg(Number(pesoAtual))} kg` : 'Nenhum registro', icone: 'balanca', tom: 'saude', acao: () => irPara('peso') },
     {
       titulo: 'Consultas',
       sub: ultimaConsulta ? `Última: ${ultimaConsulta.motivo} · ${dataCurta(ultimaConsulta.realizada_em)}` : 'Nenhuma registrada',
@@ -216,24 +218,28 @@ export default function PetDetalhe() {
       tom: 'saude',
       acao: () => irPara('consultas'),
     },
-    { titulo: 'Exames e documentos', sub: 'Receitas, laudos e o cartão de vacina', icone: 'documento', tom: 'saude', acao: () => irPara('documentos-saude') },
+    { titulo: 'Diário de saúde', sub: diarioHoje ? 'Registrado hoje' : 'Como está hoje?', icone: 'diario', tom: 'saude', acao: diario },
+  ]
+  const maisSaude: Entrada[] = [
     { titulo: 'Condições de saúde', sub: 'Alergias e acompanhamentos', icone: 'coracao', tom: 'saude', acao: () => irPara('saude') },
-    { titulo: 'Peso', sub: pesoAtual ? `${formatarKg(Number(pesoAtual))} kg` : 'Nenhum registro', icone: 'balanca', tom: 'saude', acao: () => irPara('peso') },
+    { titulo: 'Exames e documentos', sub: 'Receitas, laudos e o cartão de vacina', icone: 'documento', tom: 'saude', acao: () => irPara('documentos-saude') },
+    { titulo: 'Relatório para o veterinário', sub: 'PDF ou link com o que escolher', icone: 'documento', tom: 'saude', acao: () => irPara('relatorio') },
+    { titulo: 'Suplementos', sub: suplementosAtivos ? `${suplementosAtivos} em uso` : 'Ômega, articulações, vitaminas', icone: 'capsula', tom: 'saude', acao: () => irPara('suplementos') },
     { titulo: 'Condição corporal', sub: 'Escore de 1 a 9', icone: 'balanca', tom: 'saude', acao: () => irPara('escore') },
     { titulo: 'Mapa do corpo', sub: 'Caroços, feridas e manchas', icone: 'mira', tom: 'saude', acao: () => irPara('corpo') },
-    { titulo: 'Diário de saúde', sub: diarioHoje ? 'Registrado hoje' : 'Como está hoje?', icone: 'diario', tom: 'saude', acao: diario },
-    { titulo: 'Relatório para o veterinário', sub: 'PDF ou link com o que escolher', icone: 'documento', tom: 'saude', acao: () => irPara('relatorio') },
   ]
   if (seniores.has(petAtual.id)) {
-    saude.push({ titulo: 'Qualidade de vida', sub: 'Avaliação mensal do pet sênior', icone: 'coracao', tom: 'saude', acao: () => irPara('qualidade-de-vida') })
+    maisSaude.push({ titulo: 'Qualidade de vida', sub: 'Avaliação mensal do pet sênior', icone: 'coracao', tom: 'saude', acao: () => irPara('qualidade-de-vida') })
   }
 
   const dia: Entrada[] = [
     { titulo: 'Alimentação', sub: 'Meta, refeições e "posso dar isso?"', icone: 'tigela', tom: 'dia', acao: () => irPara('alimentacao') },
-    { titulo: 'Atividades', sub: 'Passeios e brincadeiras', icone: 'pata', tom: 'dia', acao: () => irPara('atividades') },
-    { titulo: 'Comportamento', sub: 'Diário, adestramento e socialização', icone: 'coracao', tom: 'dia', acao: () => irPara('comportamento') },
-    { titulo: 'Jornadas', sub: 'Passo a passo para cada fase', icone: 'bandeira', tom: 'dia', acao: () => irPara('jornadas') },
     { titulo: 'Cuidados', sub: 'Banho, unhas, dentes e prevenção', icone: 'gota', tom: 'dia', acao: () => router.push({ pathname: '/cuidados', params: { petId: petAtual.id } }) },
+    { titulo: 'Atividades', sub: 'Passeios e brincadeiras', icone: 'pata', tom: 'dia', acao: () => irPara('atividades') },
+  ]
+  const maisDia: Entrada[] = [
+    { titulo: 'Jornadas', sub: 'Passo a passo para cada fase', icone: 'bandeira', tom: 'dia', acao: () => irPara('jornadas') },
+    { titulo: 'Comportamento', sub: 'Diário, adestramento e socialização', icone: 'coracao', tom: 'dia', acao: () => irPara('comportamento') },
     { titulo: 'Despesas', sub: 'Quanto você gasta com o pet', icone: 'sacola', tom: 'dia', acao: () => router.push('/despesas') },
     { titulo: 'Viagem', sub: 'Checklist para viajar junto', icone: 'carro', tom: 'dia', acao: () => irPara('viagem') },
   ]
@@ -242,12 +248,15 @@ export default function PetDetalhe() {
     { titulo: 'Carteirinha', sub: 'Cartão com as vacinas', icone: 'carteirinha', tom: 'roxo', acao: () => irPara('carteirinha') },
     { titulo: 'QR da coleira', sub: 'Quem achar o pet fala com você', icone: 'mira', tom: 'roxo', acao: () => irPara('qr') },
     { titulo: 'Ficha do pet', sub: 'Microchip, alergias e contatos', icone: 'documento', tom: 'roxo', acao: () => irPara('ficha') },
+  ]
+  const maisDocs: Entrada[] = [
     { titulo: 'Validades', sub: 'Remédios, rações e atestados', icone: 'relogio', tom: 'roxo', acao: () => irPara('validades') },
     { titulo: 'Cartão do pet', sub: 'Imagem para compartilhar', icone: 'camera', tom: 'roxo', acao: () => irPara('cartao') },
     { titulo: 'Compartilhar', sub: 'Carteirinha, ficha ou família', icone: 'compartilhar', tom: 'roxo', acao: () => irPara('compartilhar') },
   ]
 
   const memorias: Entrada[] = [
+    { titulo: 'Atualizações e quem cuida', sub: 'O que a família registrou', icone: 'pessoas', tom: 'azul', acao: () => irPara('atualizacoes') },
     { titulo: 'Álbum', sub: 'Fotos do pet', icone: 'camera', tom: 'atencao', acao: () => irPara('album') },
     { titulo: 'Linha do tempo', sub: 'Marcos da vida', icone: 'relogio', tom: 'atencao', acao: () => irPara('linha-do-tempo') },
     {
@@ -260,13 +269,8 @@ export default function PetDetalhe() {
     { titulo: 'Retrospectiva do ano', sub: 'O ano em números', icone: 'coracao', tom: 'atencao', acao: () => irPara('retrospectiva') },
   ]
 
-  const lista = (itens: Entrada[]) => (
-    <Lista>
-      {itens.map((e) => (
-        <Linha key={e.titulo} titulo={e.titulo} sub={e.sub} icone={e.icone} tom={e.tom} direita={e.fim} onPress={e.acao} />
-      ))}
-    </Lista>
-  )
+  const linhas = (itens: Entrada[]) => itens.map((e) => <Linha key={e.titulo} titulo={e.titulo} sub={e.sub} icone={e.icone} tom={e.tom} direita={e.fim} onPress={e.acao} />)
+  const lista = (itens: Entrada[]) => <Lista>{linhas(itens)}</Lista>
 
   const cta =
     aba === 'Geral'
@@ -359,21 +363,16 @@ export default function PetDetalhe() {
                 ) : null}
                 <Numeros
                   itens={[
-                    { rotulo: 'Peso', valor: pesoAtual ? `${formatarKg(Number(pesoAtual))} kg` : '—', sub: pesos.length ? `Em ${dataCurta(pesos[pesos.length - 1].medido_em)}` : 'Registrar', onPress: () => irPara('peso') },
                     {
-                      rotulo: 'Próxima vacina',
-                      valor: proximaDose ? dataCurta(proximaDose.v.proxima_dose).slice(0, 5) : '—',
-                      sub: proximaDose ? proximaDose.v.nome : vacinas.length ? 'Nenhuma marcada' : 'Nenhuma registrada',
+                      rotulo: 'Vacinas',
+                      valor: atrasadas ? `${atrasadas} ${atrasadas === 1 ? 'atrasada' : 'atrasadas'}` : proximaDose ? dataCurta(proximaDose.v.proxima_dose).slice(0, 5) : '—',
+                      sub: atrasadas ? 'Ver quais' : proximaDose ? `Próxima: ${proximaDose.v.nome}` : vacinas.length ? 'Nenhuma marcada' : 'Nenhuma registrada',
+                      tom: atrasadas ? 'perigo' : undefined,
                       onPress: () => setAba('Saúde'),
                     },
-                    { rotulo: 'Remédios', valor: remediosAtivos ? `${remediosAtivos} em uso` : 'Nenhum', onPress: () => irPara('medicamentos') },
-                    {
-                      rotulo: 'Diário hoje',
-                      valor: diarioHoje ? 'Feito' : 'A fazer',
-                      sub: diarioHoje ? 'Registrado' : `Como ${pronome} ${petAtual.nome} está?`,
-                      tom: diarioHoje ? 'ok' : undefined,
-                      onPress: diario,
-                    },
+                    { rotulo: 'Remédios', valor: remediosAtivos ? `${remediosAtivos} em uso` : 'Nenhum', sub: remediosAtivos ? 'Ver as doses' : 'Adicionar', onPress: () => irPara('medicamentos') },
+                    { rotulo: 'Peso', valor: pesoAtual ? `${formatarKg(Number(pesoAtual))} kg` : '—', sub: pesos.length ? `Em ${dataCurta(pesos[pesos.length - 1].medido_em)}` : 'Registrar', onPress: () => irPara('peso') },
+                    { rotulo: 'Emergência', valor: 'SOS', sub: 'Clínica e socorro', tom: 'perigo', onPress: () => router.push('/sos') },
                   ]}
                 />
                 {seniores.has(petAtual.id) ? (
@@ -381,12 +380,9 @@ export default function PetDetalhe() {
                     <Linha titulo={`${petAtual.sexo === 'femea' ? 'A' : 'O'} ${petAtual.nome} é sênior`} sub="Rotina adaptada para a idade" icone="relogio" tom="atencao" onPress={() => irPara('senior')} />
                   </Lista>
                 ) : null}
-                <Lista>
-                  <Linha titulo="Jornadas" sub="Passo a passo para cada fase" icone="bandeira" tom="azul" onPress={() => irPara('jornadas')} />
-                  <Linha titulo="Atualizações e quem cuida" sub="O que a família registrou" icone="pessoas" tom="azul" onPress={() => irPara('atualizacoes')} />
-                </Lista>
-                <SecaoRotulo texto="Memórias" />
-                {lista(memorias)}
+                <GrupoLinhas titulo="Memórias e família" sub="Álbum, conquistas e quem cuida" icone="camera" tom="atencao">
+                  {linhas(memorias)}
+                </GrupoLinhas>
               </>
             ) : null}
 
@@ -431,13 +427,29 @@ export default function PetDetalhe() {
                     <GraficoPeso registros={pesos} />
                   </View>
                 ) : null}
-                <SecaoRotulo texto="Mais da saúde" />
                 {lista(saude)}
+                <GrupoLinhas titulo="Mais da saúde" sub="Exames, alergias e relatório para o vet" icone="documento" tom="saude">
+                  {linhas(maisSaude)}
+                </GrupoLinhas>
               </>
             ) : null}
 
-            {aba === 'Dia a dia' ? lista(dia) : null}
-            {aba === 'Docs' ? lista(docs) : null}
+            {aba === 'Dia a dia' ? (
+              <>
+                {lista(dia)}
+                <GrupoLinhas titulo="Mais do dia a dia" sub="Jornadas, comportamento, despesas e viagem" icone="grade" tom="dia">
+                  {linhas(maisDia)}
+                </GrupoLinhas>
+              </>
+            ) : null}
+            {aba === 'Docs' ? (
+              <>
+                {lista(docs)}
+                <GrupoLinhas titulo="Mais documentos" sub="Validades, cartão e compartilhar" icone="grade" tom="roxo">
+                  {linhas(maisDocs)}
+                </GrupoLinhas>
+              </>
+            ) : null}
           </Surgir>
         </View>
       </ScrollView>

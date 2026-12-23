@@ -289,7 +289,7 @@ const estilos = StyleSheet.create({
   minhaSub: { fontFamily: fontFamily.regular, fontSize: 14, color: colors.textMuted },
   status: {
     fontFamily: fontFamily.bold,
-    fontSize: 11,
+    fontSize: 13,
     borderRadius: 999,
     overflow: 'hidden',
     paddingHorizontal: 10,

@@ -154,7 +154,7 @@ const estilos = StyleSheet.create({
   opcaoSub: { fontFamily: fontFamily.regular, fontSize: 13, color: colors.textMuted },
   nota: {
     fontFamily: fontFamily.regular,
-    fontSize: 12,
+    fontSize: 13,
     lineHeight: 18,
     color: colors.textMuted,
     textAlign: 'center',

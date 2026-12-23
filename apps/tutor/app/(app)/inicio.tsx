@@ -154,7 +154,7 @@ export default function Inicio() {
       const lista = remedios.filter((r) => idsRemedios.split(',').includes(r.id));
       garantirDosesHoje(lista)
         .catch(() => undefined)
-        .then(() => carregarDosesHoje(lista.map((r) => r.id)))
+        .then(() => carregarDosesHoje(lista))
         .then(
           (achadas) => {
             if (vivo) setDoses(achadas);
@@ -194,7 +194,7 @@ export default function Inicio() {
     const salvar =
       item.tipo === 'lembrete'
         ? concluirLembrete(item.lembrete)
-        : confirmarDose(item.dose.id).then(
+        : confirmarDose(item.dose).then(
             () => {
               setDoses((atual) => atual.filter((d) => d.id !== item.dose.id));
               // Dose dada antes da hora: a notificação dela não toca mais.

@@ -42,8 +42,8 @@ const estilos = StyleSheet.create({
   titulo: { fontFamily: fontFamily.bold, fontSize: 15, lineHeight: 21, color: colors.black },
   linha: { flexDirection: 'row', alignItems: 'flex-end', gap: 8 },
   coluna: { flex: 1, minWidth: 0, maxWidth: 96, alignItems: 'center', gap: 5 },
-  valor: { fontFamily: fontFamily.bold, fontSize: 12, lineHeight: 16, color: colors.black },
+  valor: { fontFamily: fontFamily.bold, fontSize: 13, lineHeight: 18, color: colors.black },
   barra: { width: '100%', borderRadius: 8, backgroundColor: colors.primary },
   barraAtual: { backgroundColor: colors.primaryDeep },
-  rotulo: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 16, color: colors.textMuted },
+  rotulo: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted },
 });

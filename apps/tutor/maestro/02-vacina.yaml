@@ -1,0 +1,32 @@
+# Pets -> pet -> aba Saúde -> registrar vacina.
+appId: app.petlive.tutor
+name: 02 vacina
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Hoje"
+    timeout: 60000
+- tapOn: "Pets"
+- extendedWaitUntil:
+    visible: "Meus pets"
+    timeout: 30000
+- tapOn: "Nina E2E"
+- extendedWaitUntil:
+    visible: "Saúde"
+    timeout: 15000
+- tapOn: "Saúde"
+- tapOn: "Registrar vacina"
+- extendedWaitUntil:
+    visible: "Qual vacina\\?"
+    timeout: 15000
+- scrollUntilVisible:
+    element: "\\+ Outra"
+- tapOn: "\\+ Outra"
+# O teclado do teste só digita letras sem acento.
+- inputText: "Vacina E2E"
+- hideKeyboard
+- tapOn: "Salvar vacina"
+- extendedWaitUntil:
+    visible: "Vacina E2E"
+    timeout: 30000
+- takeScreenshot: 02-vacina

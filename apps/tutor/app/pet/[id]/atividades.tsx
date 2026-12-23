@@ -252,7 +252,7 @@ const estilos = StyleSheet.create({
   coluna: { alignItems: 'center', gap: 4, flex: 1 },
   coluna_barra: { width: 18, borderRadius: 6, backgroundColor: colors.border },
   colunaHoje: { backgroundColor: colors.successText },
-  colunaDia: { fontFamily: fontFamily.medium, fontSize: 10, color: colors.textMuted },
+  colunaDia: { fontFamily: fontFamily.medium, fontSize: 12, color: colors.textMuted },
   pills: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   pill: PILULA.base,
   pillAtiva: PILULA.ativa,

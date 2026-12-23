@@ -12,6 +12,7 @@ import { alertaAtivoDoPet, alertar, posicaoAtual, RAIOS_PERDIDO } from '../../sr
 import { AvatarPet } from '../../src/pets/AvatarPet';
 import { doPet } from '../../src/pets/artigo';
 import { usePets } from '../../src/pets/PetsProvider';
+import { PedirTelefone } from '../../src/perfil/PedirTelefone';
 import { colors } from '../../src/theme/colors';
 import { fontFamily } from '../../src/theme/typography';
 import { textoDeErro } from '../../src/lib/erros';
@@ -150,6 +151,7 @@ export default function PetPerdido() {
             />
           ) : null}
         </Lista>
+        {telefone ? <PedirTelefone motivo="Ele aparece no alerta, para quem encontrar ligar para você." /> : null}
         {erro ? <Text style={estilos.erro} accessibilityRole="alert">{erro}</Text> : null}
         <Text style={estilos.nota}>O alerta vale 7 dias e você pode renovar. Só você encerra.</Text>
       </ScrollView>

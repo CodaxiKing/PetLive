@@ -159,7 +159,7 @@ const estilos = StyleSheet.create({
   data: { width: 48, height: 52, borderRadius: 14, backgroundColor: colors.healthSurface, alignItems: 'center', justifyContent: 'center' },
   dataEscura: { width: 58, height: 62, borderRadius: 16, backgroundColor: colors.black },
   dataDia: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 21, color: colors.black },
-  dataMes: { fontFamily: fontFamily.bold, fontSize: 10, letterSpacing: 0.4, color: colors.healthText },
+  dataMes: { fontFamily: fontFamily.bold, fontSize: 13, letterSpacing: 0.4, color: colors.healthText },
   claro: { color: colors.white },
   vazio: { ...typography.caption, color: colors.textMuted, marginLeft: 4 },
 })

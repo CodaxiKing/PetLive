@@ -5,6 +5,7 @@ import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { useAuth } from '../../../../src/auth/AuthProvider'
 import { Surgir } from '../../../../src/components/Animacoes'
 import { AvisoOffline } from '../../../../src/components/AvisoOffline'
+import { useAoEnviar } from '../../../../src/offline/useAoEnviar'
 import { BotaoPrimario } from '../../../../src/components/BotaoPrimario'
 import { ControleSegmentado } from '../../../../src/components/ControleSegmentado'
 import { HeroiOnda } from '../../../../src/components/HeroiOnda'
@@ -79,6 +80,10 @@ export default function TelaDiario() {
     }, [id]),
   )
 
+  useAoEnviar(() => {
+    if (id) carregarDiario(id, somarDiasIso(isoLocal(new Date()), -29)).then(setRegistros, () => undefined)
+  })
+
   if (!pet) return <View style={estilos.tela} />
 
   const lista = registros ?? []
@@ -121,7 +126,7 @@ export default function TelaDiario() {
                 icone={deHoje ? 'check' : 'lapis'}
                 tom={deHoje ? 'ok' : 'azul'}
                 titulo={deHoje ? 'Registrado hoje' : 'Hoje ainda sem registro'}
-                sub={deHoje ? resumoDoDia(deHoje) || 'Toque para ver' : `Leva menos de um minuto contar como ${pet.sexo === 'femea' ? 'a' : 'o'} ${pet.nome} está.`}
+                sub={deHoje ? (deHoje.pendente ? 'Aguardando envio' : resumoDoDia(deHoje) || 'Toque para ver') : `Leva menos de um minuto contar como ${pet.sexo === 'femea' ? 'a' : 'o'} ${pet.nome} está.`}
                 direita={seguidos > 1 ? <Etiqueta texto={`${seguidos} dias seguidos`} tom="ok" /> : undefined}
                 rotuloAcessivel={deHoje ? 'Hoje já tem registro. Toque para editar.' : 'Hoje ainda sem registro. Toque para registrar.'}
                 onPress={somenteLeitura && !deHoje ? undefined : () => abrir()}

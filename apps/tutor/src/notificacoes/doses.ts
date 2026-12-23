@@ -1,6 +1,8 @@
 import * as Notifications from 'expo-notifications'
 import { doPet } from '../pets/artigo'
 import { supabase } from '../lib/supabase'
+import { itensDoTipo, semRedeNoErro } from '../offline/fila'
+import { guardarDose } from '../remedios/doses'
 import { CANAL_PADRAO, cancelarLocal } from './notificacoes'
 import { preferenciasAvisos } from './prefs'
 import { momentoAvisoDose } from './antecedencia'
@@ -66,22 +68,24 @@ function conteudo(titulo: string, corpo: string, dados: DadosDose): Notification
   return { title: titulo, body: corpo, sound: 'default', categoryIdentifier: CATEGORIA_DOSE, data: dados }
 }
 
+/** Os adiamentos ("-adiada") continuam: são de uma dose que já tocou. */
+async function cancelarAgendadas(): Promise<void> {
+  for (const n of await Notifications.getAllScheduledNotificationsAsync()) {
+    if (n.identifier.startsWith(PREFIXO) && !n.identifier.endsWith('-adiada')) await cancelarLocal(n.identifier)
+  }
+}
+
 /**
  * Refaz as notificações das doses dos próximos dias de todos os remédios
  * ativos do tutor. Doses já dadas não são avisadas. Respeita o tipo
  * "Remédios" da tela Avisos.
  */
 export async function sincronizarDoses(): Promise<number> {
-  const agendadas = await Notifications.getAllScheduledNotificationsAsync()
-  for (const n of agendadas) {
-    // Os adiamentos ("-adiada") continuam: são de uma dose que já tocou.
-    if (n.identifier.startsWith(PREFIXO) && !n.identifier.endsWith('-adiada')) {
-      await cancelarLocal(n.identifier)
-    }
-  }
-
   const avisos = await preferenciasAvisos().catch(() => null)
-  if (avisos?.ativos.remedio === false) return 0
+  if (avisos?.ativos.remedio === false) {
+    await cancelarAgendadas()
+    return 0
+  }
 
   const hoje = diaIso(new Date())
   const { data, error } = await supabase
@@ -125,6 +129,13 @@ export async function sincronizarDoses(): Promise<number> {
     }
   }
 
+  // Dadas sem internet, ainda à espera de envio.
+  for (const { dados } of await itensDoTipo('dose').catch(() => [])) {
+    dadas.add(`${dados.medicationId}@${new Date(dados.previstaPara).getTime()}`)
+  }
+
+  // Só agora as antigas saem: se a consulta falhar sem internet, elas continuam valendo.
+  await cancelarAgendadas()
   let total = 0
   for (const { quando, remedio } of doses) {
     if (total >= LIMITE_AGENDADAS) break
@@ -160,12 +171,19 @@ export async function tratarRespostaDose(resposta: Notifications.NotificationRes
   const dados = notification.request.content.data
   if (!ehDose(dados) || (actionIdentifier !== ACAO_DEI && actionIdentifier !== ACAO_ADIAR)) return false
 
+  const dadaEm = new Date().toISOString()
   const { error } = await supabase.rpc('registrar_dose', {
     p_medication_id: dados.medication_id,
     p_prevista_para: dados.prevista_para,
     p_acao: actionIdentifier,
     p_origem: 'notificacao',
   })
+
+  // Sem internet, o Feito fica guardado no aparelho e vai quando a conexão voltar.
+  const semRede = error != null && semRedeNoErro(new Error(error.message))
+  if (semRede && actionIdentifier === ACAO_DEI) {
+    await guardarDose({ medicationId: dados.medication_id, previstaPara: dados.prevista_para, dadaEm, origem: 'notificacao' })
+  }
 
   const idAdiada = `${PREFIXO}${dados.medication_id}-${new Date(dados.prevista_para).getTime()}-adiada`
   if (actionIdentifier === ACAO_ADIAR) {
@@ -188,6 +206,6 @@ export async function tratarRespostaDose(resposta: Notifications.NotificationRes
   }
 
   await Notifications.dismissNotificationAsync(notification.request.identifier).catch(() => undefined)
-  if (error) throw new Error(error.message)
+  if (error && !semRede) throw new Error(error.message)
   return true
 }

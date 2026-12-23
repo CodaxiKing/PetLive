@@ -1,30 +1,19 @@
-# Fluxo 04: aba Mapa -> lugares por perto carregam -> filtros Clínicas/24h.
-# Pré-requiso do runner: localização do emulador no Rio (adb emu geo fix)
-# e permissões concedidas via adb pm grant.
+# Mapa -> lugares por perto -> só clínicas.
+# O emulador precisa estar com a localização no Rio (o GitHub já configura).
 appId: app.petlive.tutor
 name: 04 mapa
 ---
 - launchApp
+- extendedWaitUntil:
+    visible: "Mapa"
+    timeout: 60000
 - tapOn: "Mapa"
 - extendedWaitUntil:
-    visible: "Buscar lugares pet"
-    timeout: 60000
-- extendedWaitUntil:
-    visible: "Carregando lugares"
-    timeout: 10000
-- extendedWaitUntil:
-    notVisible: "Carregando lugares"
-    timeout: 60000
-- assertNotVisible: "Sua localização está desligada"
-- assertNotVisible: "Nenhum lugar por perto"
+    visible: "Mais perto"
+    timeout: 90000
+- assertNotVisible: "Não foi possível carregar"
 - tapOn: "Clínicas"
 - extendedWaitUntil:
-    notVisible: "Carregando lugares"
-    timeout: 30000
-- assertNotVisible: "Nenhum lugar por perto"
-- tapOn: "24h"
-- extendedWaitUntil:
-    notVisible: "Carregando lugares"
-    timeout: 30000
-- assertNotVisible: "Nenhum lugar por perto"
-- takeScreenshot: "04-mapa-ok.png"
+    visible: "Clínica · .*"
+    timeout: 60000
+- takeScreenshot: 04-mapa

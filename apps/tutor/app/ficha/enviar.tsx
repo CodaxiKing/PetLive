@@ -16,6 +16,7 @@ import { abrirWhatsAppComTexto, ehCelular, ITENS_FICHA, mensagemFicha, resumoPet
 import { FolhaQR } from '../../src/pets/FolhaQR'
 import { gerarLink, urlFicha, type OrigemLink } from '../../src/pets/linkCarteirinha'
 import { usePets } from '../../src/pets/PetsProvider'
+import { PedirTelefone } from '../../src/perfil/PedirTelefone'
 import { colors } from '../../src/theme/colors'
 import { fontFamily } from '../../src/theme/typography'
 import { textoDeErro } from '../../src/lib/erros'
@@ -120,6 +121,8 @@ export default function TelaEnviarFicha() {
             <Text style={estilos.cartaoRotulo}>{resumoPet(pet).slice(pet.nome.length + 3)}</Text>
           </View>
         </View>
+
+        <PedirTelefone motivo="Vai na ficha, para a clínica falar com você." />
 
         <Text style={estilos.secao}>Mensagem</Text>
         <Text style={estilos.balao}>{previa}</Text>

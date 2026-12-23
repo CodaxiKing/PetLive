@@ -30,6 +30,8 @@ export function PainelLojista({ children }: { children: ReactNode }) {
   const [tentativa, setTentativa] = useState(0);
   const [selecionada, setSelecionada] = useState<string | null>(() => { try { return window.localStorage.getItem(CHAVE_LOJA); } catch { return null; } });
   const [saindo, setSaindo] = useState(false);
+  /** No celular o menu fica recolhido: o conteúdo aparece primeiro. */
+  const [menuAberto, setMenuAberto] = useState(false);
   const [erroSaida, setErroSaida] = useState<string | null>(null);
   function atualizar() { setEstado({ tipo: "carregando" }); setTentativa(n => n + 1); }
   useEffect(() => {
@@ -106,14 +108,19 @@ export function PainelLojista({ children }: { children: ReactNode }) {
   return <Contexto.Provider value={{ loja, lojas, conta, recursos, usuario, atualizar, selecionar }}>
     <a href="#conteudo-lojista" className="sr-only focus:not-sr-only focus:p-3">Ir para o conteúdo</a>
     <div className="min-h-screen bg-suave lg:grid lg:grid-cols-[248px_1fr]">
-      <aside className="flex flex-col bg-tinta px-5 py-6 text-white lg:sticky lg:top-0 lg:h-screen">
-        <Link href="/lojista" className="text-2xl font-extrabold tracking-tight">PetLive <span className="rounded-full bg-azul px-2 py-1 text-[10px] tracking-wider text-tinta">LOJISTA</span></Link>
-        <p className="mt-2 text-xs text-white/60">Seu espaço de trabalho</p>
-        <nav aria-label="Menu da loja" className="mt-7 flex flex-wrap gap-2 lg:flex-col">
-          {menu.map(item => <Link key={item.href} href={item.href} aria-current={ativo(item.href) ? "page" : undefined}
+      <aside className="flex flex-col bg-tinta px-5 py-3 text-white lg:sticky lg:top-0 lg:h-screen lg:py-6">
+        <div className="flex items-center justify-between gap-3">
+        <Link href="/lojista" onClick={() => setMenuAberto(false)} className="text-xl font-extrabold tracking-tight lg:text-2xl">PetLive <span className="rounded-full bg-azul px-2 py-1 text-[10px] tracking-wider text-tinta">LOJISTA</span></Link>
+        <button type="button" onClick={() => setMenuAberto(v => !v)} aria-expanded={menuAberto} aria-controls="menu-lojista" className="min-h-11 rounded-full border border-white/30 px-5 text-sm font-bold lg:hidden">{menuAberto ? "Fechar" : "Menu"}</button>
+        </div>
+        <div id="menu-lojista" className={`${menuAberto ? "flex" : "hidden"} flex-col pb-3 lg:flex lg:flex-1 lg:pb-0`}>
+        <p className="mt-2 hidden text-xs text-white/60 lg:block">Seu espaço de trabalho</p>
+        <nav aria-label="Menu da loja" className="mt-4 flex flex-col gap-1 lg:mt-7 lg:gap-2">
+          {menu.map(item => <Link key={item.href} href={item.href} onClick={() => setMenuAberto(false)} aria-current={ativo(item.href) ? "page" : undefined}
             className={`rounded-2xl px-4 py-3 text-sm ${ativo(item.href) ? "bg-azul font-bold text-tinta" : "text-white/80 hover:bg-white/10 hover:text-white"}`}>{item.nome}</Link>)}
         </nav>
         <div className="mt-6 border-t border-white/15 pt-4 lg:mt-auto"><p className="break-all text-xs text-white/70">{usuario.email}</p><button onClick={sair} disabled={saindo} className="mt-3 rounded-full border border-white/30 px-5 py-2 text-sm font-semibold disabled:opacity-50">{saindo ? "Saindo…" : "Sair desta sessão"}</button>{erroSaida ? <p role="alert" className="mt-3 text-sm text-rosa-fundo">{erroSaida}</p> : null}</div>
+        </div>
       </aside>
       <div className="min-w-0">
         <header className="flex flex-wrap items-center justify-between gap-4 border-b border-borda bg-white px-5 py-5 md:px-9">

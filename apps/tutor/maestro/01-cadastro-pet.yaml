@@ -1,0 +1,54 @@
+# Boas-vindas -> criar conta -> primeiro pet -> Início, começando do zero.
+# Também confere que "Continuar" explica o que falta.
+appId: app.petlive.tutor
+name: 01 cadastro e pet
+---
+- launchApp:
+    clearState: true
+- evalScript: ${output.email = 'e2e.' + Date.now() + '@example.com'}
+- extendedWaitUntil:
+    visible: "Usar e-mail"
+    timeout: 90000
+- tapOn: "Usar e-mail"
+- extendedWaitUntil:
+    visible: "Seu nome"
+    timeout: 15000
+- scrollUntilVisible:
+    element: "Continuar"
+- tapOn: "Continuar"
+- hideKeyboard
+- extendedWaitUntil:
+    visible: "Escreva o seu nome\\."
+    timeout: 5000
+- tapOn: "Seu nome"
+- inputText: "Tutor E2E"
+- hideKeyboard
+- tapOn: "voce@email\\.com"
+- inputText: ${output.email}
+- hideKeyboard
+- tapOn: "Mínimo .* caracteres"
+- inputText: "senha12345"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Aceito os termos de uso.*"
+- tapOn: "Aceito os termos de uso.*"
+- scrollUntilVisible:
+    element: "Continuar"
+- tapOn: "Continuar"
+- extendedWaitUntil:
+    visible: "Conheça seu pet"
+    timeout: 60000
+- tapOn: "Ex\\.: Rex"
+- inputText: "Nina E2E"
+- hideKeyboard
+- tapOn: "Continuar"
+- extendedWaitUntil:
+    visible: "Salvar pet"
+    timeout: 10000
+- tapOn: "Salvar pet"
+- extendedWaitUntil:
+    visible: "Hoje"
+    timeout: 60000
+- assertVisible: "Pets"
+- assertVisible: "Mapa"
+- takeScreenshot: 01-cadastro

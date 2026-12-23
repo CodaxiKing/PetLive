@@ -21,11 +21,13 @@ import { colors } from '../src/theme/colors';
 import { useConfigApp } from '../src/lib/configApp';
 import { registrarAberturaDiaria } from '../src/lib/eventos';
 import { TelaAtualizar } from '../src/components/TelaAtualizar';
+import { TelaErro } from '../src/components/TelaErro';
 import { TelaManutencao } from '../src/components/TelaManutencao';
 import { useOperacao } from '../src/lib/operacao';
 import { verificarEAplicarAtualizacao } from '../src/lib/atualizacao';
 import { RetomarAtalho } from '../src/atalhos/RetomarAtalho';
 import { ObservadorNotificacoes } from '../src/notificacoes/ObservadorNotificacoes';
+import { ObservadorFila } from '../src/offline/ObservadorFila';
 import { renovarRegiaoPerdidosSeLigada } from '../src/perdido/perdido';
 
 /**
@@ -41,6 +43,13 @@ if (dsnSentry) {
     tracesSampleRate: 0.2,
   });
 }
+
+/** Uma tela que quebra mostra um aviso amigável, em vez de fechar o app. */
+export { TelaErro as ErrorBoundary };
+export const unstable_settings = {
+  // Vale para cada tela: a que quebra é trocada pelo aviso e o resto do app segue aberto.
+  screenErrorBoundary: TelaErro,
+};
 
 /** Decide para onde a rota raiz aponta, conforme a sessão. */
 function RaizProtegida() {
@@ -78,6 +87,7 @@ function RaizProtegida() {
   return (
     <View style={estilos.raiz}>
     <PetsProvider key={session?.user.id ?? 'sem-conta'}>
+      <ObservadorFila />
       <VacinasProvider>
         <LembretesProvider>
           <RemediosProvider>

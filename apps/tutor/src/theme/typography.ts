@@ -62,8 +62,8 @@ export const typography = {
   },
   small: {
     fontFamily: fontFamily.regular,
-    fontSize: 12,
-    lineHeight: 16,
+    fontSize: 13,
+    lineHeight: 18,
   },
   // Números e rótulos
   label: {
@@ -79,8 +79,8 @@ export const typography = {
   },
   overline: {
     fontFamily: fontFamily.bold,
-    fontSize: 11,
-    lineHeight: 14,
+    fontSize: 13,
+    lineHeight: 18,
     letterSpacing: 1,
     textTransform: 'uppercase',
   },

@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import type { Session, User } from '@supabase/supabase-js';
+import { isAuthRetryableFetchError, type Session, type User } from '@supabase/supabase-js';
+import { sessaoGuardada } from '../lib/sessaoGuardada';
 import { supabase } from '../lib/supabase';
 import { AppState } from 'react-native';
 import * as Notifications from 'expo-notifications';
@@ -49,13 +50,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     // Restaura a sessão salva no primeiro carregamento.
-    supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session);
+    supabase.auth.getSession().then(async ({ data, error }) => {
+      // Sessão vencida e sem internet para renovar: a conta continua aberta com
+      // o que está no celular, em vez de voltar para a tela de entrada.
+      setSession(data.session ?? (error && isAuthRetryableFetchError(error) ? await sessaoGuardada() : null));
       setCarregando(false);
     });
 
     // Mantém o estado em dia (login, logout, refresh do token).
-    const { data: subscription } = supabase.auth.onAuthStateChange((_event, novaSessao) => {
+    const { data: subscription } = supabase.auth.onAuthStateChange((evento, novaSessao) => {
+      // A sessão inicial é a de cima, que sabe lidar com a falta de internet.
+      if (evento === 'INITIAL_SESSION') return;
       setSession(novaSessao);
       setCarregando(false);
     });

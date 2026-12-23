@@ -1,0 +1,129 @@
+name: Testes de uso
+
+# Usa o app como uma pessoa: cria conta, cadastra pet, vacina, lembrete, mapa,
+# SOS e registro sem internet. Roda contra um Supabase criado na hora, nunca
+# contra o de produção. Demora mais que o CI, por isso fica separado.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "apps/tutor/**"
+      - "supabase/**"
+      - ".github/workflows/uso.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: uso-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    name: App no emulador Android
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      PETLIVE_TESTES: "true"
+      SENTRY_DISABLE_AUTO_UPLOAD: "true"
+      EXPO_NO_TELEMETRY: "1"
+      MAESTRO_VERSION: 2.14.0
+      MAESTRO_CLI_NO_ANALYTICS: "1"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Liberar espaço em disco
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost
+
+      - name: Configurar pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11.5.2
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Configurar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Instalar dependências
+        run: pnpm install --frozen-lockfile
+
+      - name: Configurar Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: 3.7.0
+
+      # Sem caixa de e-mail nos testes, a conta nova entra direto. Só nesta máquina.
+      - name: Subir o Supabase local
+        run: |
+          sed -i 's/^enable_confirmations = true/enable_confirmations = false/' supabase/config.toml
+          supabase start
+          supabase status -o env > "$RUNNER_TEMP/supabase.env"
+          chave=$(sed -nE 's/^(ANON_KEY|PUBLISHABLE_KEY)="?([^"]+)"?$/\2/p' "$RUNNER_TEMP/supabase.env" | head -1)
+          test -n "$chave"
+          echo "EXPO_PUBLIC_SUPABASE_ANON_KEY=$chave" >> "$GITHUB_ENV"
+
+      - name: Testar os fluxos pela API
+        working-directory: apps/tutor
+        env:
+          EXPO_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+        run: pnpm testes:e2e
+
+      - name: Gerar o app
+        working-directory: apps/tutor
+        env:
+          # Endereço desta máquina visto de dentro do emulador.
+          EXPO_PUBLIC_SUPABASE_URL: http://10.0.2.2:54321
+        run: |
+          pnpm exec expo prebuild --platform android --no-install
+          cd android
+          ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=x86_64 -Dorg.gradle.jvmargs="-Xmx5g -XX:MaxMetaspaceSize=1g"
+
+      - name: Instalar o Maestro
+        run: |
+          curl -fsSL "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+
+      - name: Ligar a aceleração do emulador
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      # Localização: Largo do Machado, Rio de Janeiro (há lugares nas sementes).
+      - name: Usar o app
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: |
+            adb install apps/tutor/android/app/build/outputs/apk/release/app-release.apk
+            adb shell settings put secure location_mode 3
+            adb emu geo fix -43.1786 -22.9310
+            maestro test --format junit --output uso.xml apps/tutor/maestro
+
+      - name: Guardar as telas e o registro
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: testes-de-uso
+          path: |
+            uso.xml
+            ~/.maestro/tests
+            *.png
+          if-no-files-found: ignore
+          retention-days: 7

@@ -7,6 +7,7 @@ import { BotaoPrimario } from '../../src/components/BotaoPrimario'
 import { HeroiOnda } from '../../src/components/HeroiOnda'
 import { AvatarPet } from '../../src/pets/AvatarPet'
 import { usePets } from '../../src/pets/PetsProvider'
+import { PedirTelefone } from '../../src/perfil/PedirTelefone'
 import { posicaoAtual } from '../../src/perdido/perdido'
 import { avisarClinica, clinicas24hPerto, minutosAte, mudarDeClinica, type Clinica24h } from '../../src/sos/chegada'
 import { colors } from '../../src/theme/colors'
@@ -134,6 +135,7 @@ export default function EstouACaminho() {
         {pet && !trocar ? (
           <Aviso tom="azul" icone="documento" titulo="O que a clínica recebe" sub={`Ficha ${pet.especie === 'gato' ? 'da' : 'do'} ${pet.nome}: alergias, remédios, vacinas, peso e seu telefone. O link vale por 6 horas.`} />
         ) : null}
+        {!trocar && clinicas?.length ? <PedirTelefone motivo="A clínica liga se precisar falar com você no caminho." /> : null}
         {erro && clinicas?.length ? <Text style={s.erro} accessibilityRole="alert">{erro}</Text> : null}
         {!trocar ? (
           <Lista>

@@ -94,7 +94,7 @@ export default function TelaSuplementos() {
   async function dei(dose: DoseHoje) {
     setSalvandoDose(dose.id)
     try {
-      await confirmarDose(dose.id)
+      await confirmarDose(dose)
       // Dose dada antes da hora: a notificação dela não toca mais.
       sincronizarDoses().catch(() => undefined)
     } catch (e) {

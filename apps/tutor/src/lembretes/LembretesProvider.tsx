@@ -10,6 +10,7 @@ import {
 import { registrarMomentoPositivo } from '../avaliacao/avaliacao'
 import { mensagemDeErro } from '../lib/cacheOffline'
 import { registrarEvento } from '../lib/eventos'
+import { etapaCadastro } from '../lib/etapasCadastro'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../auth/AuthProvider'
 import { agendarUmLembrete, cancelarLembrete } from '../notificacoes/sincronizarLembretes'
@@ -91,6 +92,7 @@ export function LembretesProvider({ children }: { children: ReactNode }) {
           setErro(mensagemDeErro(error.message))
           return null
         }
+        void etapaCadastro('primeiro_lembrete')
         const lembrete = data as Lembrete
         setLembretes((atual) =>
           [...atual, lembrete].sort((a, b) => a.proxima_em.localeCompare(b.proxima_em)),
