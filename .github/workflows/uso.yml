@@ -100,6 +100,8 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
+      # O emulador às vezes trava a tela inicial do Android e abre um aviso por cima
+      # do app; hide_error_dialogs evita isso. Se o app cair, o roteiro falha igual.
       # Localização: Largo do Machado, Rio de Janeiro (há lugares nas sementes).
       - name: Usar o app
         uses: reactivecircus/android-emulator-runner@v2
@@ -113,6 +115,7 @@ jobs:
           script: |
             adb install apps/tutor/android/app/build/outputs/apk/release/app-release.apk
             adb shell settings put secure location_mode 3
+            adb shell settings put global hide_error_dialogs 1
             adb emu geo fix -43.1786 -22.9310
             maestro test --format junit --output uso.xml apps/tutor/maestro
 
