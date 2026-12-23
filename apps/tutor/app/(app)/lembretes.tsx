@@ -23,6 +23,7 @@ import { podeDistribuir, rotuloResponsavel } from '../../src/guarda/permissoes'
 import { useCuidadores } from '../../src/guarda/useCuidadores'
 import { textoDeErro } from '../../src/lib/erros'
 import { useLimitesPlano } from '../../src/premium/useLimitesPlano'
+import { dataCurta } from '../../src/lembretes/dataCurta'
 import { useLembretes } from '../../src/lembretes/LembretesProvider'
 import type { Lembrete } from '../../src/lembretes/types'
 import { permissaoConcedida, pedirPermissao } from '../../src/notificacoes/notificacoes'
@@ -47,16 +48,6 @@ function inicioDaSemana(d: Date): Date {
   const s = new Date(d.getFullYear(), d.getMonth(), d.getDate())
   s.setDate(s.getDate() - ((s.getDay() + 6) % 7))
   return s
-}
-
-const DIAS_CURTOS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb']
-const MESES_CURTOS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
-
-/** "sáb, 24 de out." (montado à mão: o Intl do Hermes varia por aparelho). */
-function dataPorExtenso(iso: string): string {
-  const [a, m, d] = iso.split('T')[0].split('-').map(Number)
-  const data = new Date(a, m - 1, d)
-  return `${DIAS_CURTOS[data.getDay()]}, ${d} de ${MESES_CURTOS[m - 1]}.`
 }
 
 /**
@@ -303,7 +294,7 @@ export default function Lembretes() {
                       >
                         <Text style={estilos.cartaoTitulo} numberOfLines={2}>{lembrete.titulo}</Text>
                         <Text style={[estilos.cartaoSub, s === 0 && !diaEscolhido && secao.titulo === 'Atrasados' && estilos.atrasado]} numberOfLines={2}>
-                          {[dono?.pet.nome, dataPorExtenso(lembrete.proxima_em), rotuloResponsavel(lembrete.responsavel_id, user?.id, quemCuida)].filter(Boolean).join(' · ')}
+                          {[dono?.pet.nome, dataCurta(lembrete.proxima_em, new Date()), rotuloResponsavel(lembrete.responsavel_id, user?.id, quemCuida)].filter(Boolean).join(' · ')}
                         </Text>
                       </Pressable>
                     </View>
