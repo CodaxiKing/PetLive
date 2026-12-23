@@ -144,6 +144,7 @@ export default function Perfil() {
     { rotulo: 'Notificações', icone: 'sino', acao: () => router.push('/avisos') },
     { grupo: 'Cuidar junto', rotulo: 'Guarda compartilhada', icone: 'pessoas', acao: () => router.push('/guarda') },
     ...(comunidade ? [{ grupo: 'Cuidar junto' as const, rotulo: 'Comunidade', icone: 'balao' as const, acao: () => router.push('/comunidade') }] : []),
+    { grupo: 'Mais', rotulo: 'Lojas e serviços', icone: 'loja', acao: () => router.push('/lojas') },
     ...(tem.pedidos ? [{ grupo: 'Mais' as const, rotulo: 'Minhas solicitações', icone: 'sacola' as const, acao: () => router.push('/pedidos') }] : []),
     ...(tem.eventos ? [{ grupo: 'Mais' as const, rotulo: 'Meus eventos', icone: 'calendario' as const, acao: () => router.push('/eventos/meus') }] : []),
     ...(tem.parceiros ? [{ grupo: 'Mais' as const, rotulo: 'Plano e seguro pet', icone: 'escudo' as const, acao: () => router.push('/parceiros/seguro') }] : []),

@@ -68,8 +68,8 @@ export default function NovoPet() {
           )
         }
       }
-      if (primeiroAcesso === '1') router.replace('/inicio')
-      else router.back()
+      // Uma pergunta e o primeiro aviso já fica marcado. De lá segue para o Início ou volta à tela anterior.
+      router.replace({ pathname: '/pet/[id]/primeiro-lembrete', params: primeiroAcesso === '1' ? { id: pet.id, primeiroAcesso } : { id: pet.id } })
     } catch {
       Alert.alert('Não foi possível concluir', 'Confira sua conexão. Se o pet já aparecer na lista, adicione a foto em Editar pet.')
     } finally { trava.current = false; setEnviando(false) }

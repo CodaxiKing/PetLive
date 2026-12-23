@@ -9,11 +9,13 @@ import { MenuInferior } from '../../src/components/MenuInferior';
 import { colors } from '../../src/theme/colors';
 
 /**
- * Áreas logadas: Início, Pets, Mapa e Lojas (o Perfil abre pela foto no Início), com o menu inferior
+ * Áreas logadas: Início, Pets, Mapa e Lembretes (o Perfil abre pela foto no Início), com o menu inferior
  * flutuante preto. A tela do grupo esconde o cabeçalho padrão.
  */
 /** Tutores já conferidos nesta execução do app (evita repetir a consulta). */
 const termosConferidos = new Set<string>();
+/** Contas novas já levadas ao cadastro do pet sem a conferência dos termos. */
+const cadastroAberto = new Set<string>();
 
 /** Conta criada há menos de um dia: ainda é o primeiro acesso. */
 function contaNova(criadaEm: string | undefined): boolean {
@@ -25,7 +27,8 @@ function contaNova(criadaEm: string | undefined): boolean {
  * Primeiro acesso (BUSINESS.md 19.1): sem o aceite dos termos e da política
  * na versão vigente, abre Termos e depois Permissões (que leva ao cadastro
  * do pet). Quem aceitou os termos já ao criar a conta pula esse caminho, então
- * a conta nova sem pet vai direto para "Conheça seu pet". Sem rede, não trava.
+ * a conta nova sem pet vai direto para "Conheça seu pet". Se a consulta falhar,
+ * a conta nova segue para o cadastro do pet e a conferência volta na próxima vez.
  */
 function useConferirTermos() {
   const { user } = useAuth();
@@ -40,7 +43,11 @@ function useConferirTermos() {
         if (precisa) router.push('/termos?primeiroAcesso=1');
         else if (semPet && contaNova(user.created_at)) router.push('/pet/novo?primeiroAcesso=1');
       },
-      () => undefined,
+      () => {
+        if (!semPet || !contaNova(user.created_at) || cadastroAberto.has(user.id)) return;
+        cadastroAberto.add(user.id);
+        router.push('/pet/novo?primeiroAcesso=1');
+      },
     );
   }, [user, carregando, semPet]);
 }
@@ -72,7 +79,7 @@ export default function AppLayout() {
       <Tabs.Screen name="inicio" options={{ title: 'Início' }} />
       <Tabs.Screen name="pets" options={{ title: 'Pets' }} />
       <Tabs.Screen name="mapa" options={{ title: 'Mapa' }} />
-      <Tabs.Screen name="lojas" options={{ title: 'Lojas' }} />
+      <Tabs.Screen name="lembretes" options={{ title: 'Lembretes' }} />
     </Tabs>
   );
 }

@@ -2,7 +2,7 @@ import type { Href } from 'expo-router';
 import type { NomeIcone } from '../components/Icone';
 import { colors } from '../theme/colors';
 
-export type Grupo = 'Saúde' | 'Dia a dia' | 'Passeios e lugares';
+export type Grupo = 'Saúde' | 'Dia a dia' | 'Passeios e lugares' | 'Descubra';
 export type Atalho = { grupo?: Grupo; nome: string; descricao: string; fundo: string; icone: NomeIcone; cor?: string; claro?: boolean; destino: (petId: string | null) => Href };
 
 /**
@@ -10,12 +10,14 @@ export type Atalho = { grupo?: Grupo; nome: string; descricao: string; fundo: st
  * assunto para o tutor achar sem ler a lista toda. Os de fases futuras só
  * entram quando a implementação estiver disponível.
  */
-export const GRUPOS: Grupo[] = ['Saúde', 'Dia a dia', 'Passeios e lugares'];
+export const GRUPOS: Grupo[] = ['Saúde', 'Dia a dia', 'Passeios e lugares', 'Descubra'];
 
 export const ATALHOS: Atalho[] = [
   // Cores com significado (prototipo/paleta.json): rosa saúde, lilás rotina, azul lugares e compras, SOS em vermelho.
   { nome: 'SOS', descricao: 'Clínica 24 h e primeiros socorros', fundo: colors.emergency, icone: 'cruz', cor: colors.emergency, claro: true, destino: () => '/sos' },
-  { grupo: 'Passeios e lugares', nome: 'Adoção', descricao: 'Conheça pets de ONGs verificadas', fundo: colors.primarySurface, icone: 'pata', destino: () => '/adocao' },
+  { grupo: 'Descubra', nome: 'Lojas', descricao: 'Serviços e produtos com preço, perto de você', fundo: colors.primarySurface, icone: 'loja', destino: () => '/lojas' },
+  { grupo: 'Descubra', nome: 'Eventos', descricao: 'Encontros e feiras pet', fundo: colors.primarySurface, icone: 'calendario', destino: () => ({ pathname: '/mapa', params: { aba: 'eventos' } }) },
+  { grupo: 'Descubra', nome: 'Adoção', descricao: 'Conheça pets de ONGs verificadas', fundo: colors.primarySurface, icone: 'pata', destino: () => '/adocao' },
   { grupo: 'Passeios e lugares', nome: 'Lugares', descricao: 'Clínicas, petshops e mais', fundo: colors.primarySurface, icone: 'local', destino: () => '/mapa' },
   { grupo: 'Saúde', nome: 'Calculadoras', descricao: 'Ração, idade e peso', fundo: colors.healthSurface, icone: 'calculadora', destino: () => '/ferramentas/calculadoras' },
   { grupo: 'Saúde', nome: 'Academy', descricao: 'Artigos para cuidar melhor, sem internet também', fundo: colors.primarySurface, icone: 'livro', destino: (petId) => (petId ? { pathname: '/academy', params: { pet: petId } } : '/academy') },

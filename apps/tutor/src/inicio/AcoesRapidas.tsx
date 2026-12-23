@@ -9,7 +9,7 @@ import { fontFamily } from '../theme/typography';
 type Acao = { nome: string; sub: string; icone: NomeIcone; tom: Tom; destino: Href };
 
 /**
- * "Do que você precisa?": as quatro ações mais usadas em cartões grandes,
+ * "Do que você precisa?": as quatro ações de saúde mais usadas em cartões grandes,
  * cada uma com uma frase dizendo o que acontece ao tocar. O resto fica em
  * "Ver tudo", na tela de atalhos.
  */
@@ -18,7 +18,7 @@ export function AcoesRapidas({ petId, diarioHoje }: { petId: string | null; diar
   const acoes: Acao[] = [
     { nome: 'Vacinas', sub: 'Ver a carteira', icone: 'vacina', tom: 'azul', destino: doPet((id) => ({ pathname: '/pet/[id]/carteirinha', params: { id } })) },
     { nome: 'Veterinário', sub: 'Achar perto de mim', icone: 'local', tom: 'saude', destino: '/mapa' },
-    { nome: 'Passeio', sub: 'Começar agora', icone: 'passeio', tom: 'ok', destino: '/passeios' },
+    { nome: 'Remédios', sub: 'Doses e horários', icone: 'capsula', tom: 'roxo', destino: doPet((id) => ({ pathname: '/pet/[id]/medicamentos', params: { id } })) },
     {
       nome: 'Diário',
       sub: diarioHoje ? 'Ver o de hoje' : 'Anotar como foi o dia',

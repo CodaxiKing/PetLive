@@ -6,6 +6,7 @@ import { carregarAcessoLojista, PAPEL_LOJA, type LojaDaConta } from "@/lib/lojis
 import { menuDoPainel, recursosDoPainel, type ContaLojista, type Recursos } from "@/lib/lojista/modelo";
 import { carregarConta } from "@/lib/lojista/painel";
 import { lojistaConfigurado, supabaseLojista } from "@/lib/lojista/supabase";
+import { AtivarAvisos, CHAVE_LOJA, FaixaNovos, useAvisosDaLoja } from "./AvisosPainel";
 import { EscolherModelo } from "./EscolherModelo";
 
 type Acesso = NonNullable<Awaited<ReturnType<typeof carregarAcessoLojista>>> & { conta: ContaLojista };
@@ -21,7 +22,7 @@ export function useLojaPainel() {
   if (!valor) throw new Error("useLojaPainel fora do painel da loja");
   return valor;
 }
-const CHAVE_LOJA = "petlive-lojista-loja";
+const SEM_LOJAS: LojaDaConta[] = [];
 type Estado = { tipo: "carregando" } | { tipo: "erro"; mensagem: string } | { tipo: "pronto"; acesso: Acesso };
 export function PainelLojista({ children }: { children: ReactNode }) {
   const router = useRouter();
@@ -33,6 +34,7 @@ export function PainelLojista({ children }: { children: ReactNode }) {
   /** No celular o menu fica recolhido: o conteúdo aparece primeiro. */
   const [menuAberto, setMenuAberto] = useState(false);
   const [erroSaida, setErroSaida] = useState<string | null>(null);
+  const { pendentes, novos, dispensar } = useAvisosDaLoja(estado.tipo === "pronto" ? estado.acesso.lojas : SEM_LOJAS);
   function atualizar() { setEstado({ tipo: "carregando" }); setTentativa(n => n + 1); }
   useEffect(() => {
     if (!lojistaConfigurado) return;
@@ -104,6 +106,7 @@ export function PainelLojista({ children }: { children: ReactNode }) {
   const recursos = recursosDoPainel(conta, loja, lojas.length);
   const menu = menuDoPainel(recursos, !!loja);
   function selecionar(id: string) { setSelecionada(id); try { window.localStorage.setItem(CHAVE_LOJA, id); } catch { /* sem armazenamento: vale só nesta visita */ } }
+  const esperando = (href: string) => pendentes.filter(p => p.href === href).length;
   const ativo = (href: string) => href === "/lojista" ? caminho === "/lojista" : caminho === href || caminho.startsWith(`${href}/`);
   return <Contexto.Provider value={{ loja, lojas, conta, recursos, usuario, atualizar, selecionar }}>
     <a href="#conteudo-lojista" className="sr-only focus:not-sr-only focus:p-3">Ir para o conteúdo</a>
@@ -111,21 +114,24 @@ export function PainelLojista({ children }: { children: ReactNode }) {
       <aside className="flex flex-col bg-tinta px-5 py-3 text-white lg:sticky lg:top-0 lg:h-screen lg:py-6">
         <div className="flex items-center justify-between gap-3">
         <Link href="/lojista" onClick={() => setMenuAberto(false)} className="text-xl font-extrabold tracking-tight lg:text-2xl">PetLive <span className="rounded-full bg-azul px-2 py-1 text-[10px] tracking-wider text-tinta">LOJISTA</span></Link>
-        <button type="button" onClick={() => setMenuAberto(v => !v)} aria-expanded={menuAberto} aria-controls="menu-lojista" className="min-h-11 rounded-full border border-white/30 px-5 text-sm font-bold lg:hidden">{menuAberto ? "Fechar" : "Menu"}</button>
+        <button type="button" onClick={() => setMenuAberto(v => !v)} aria-expanded={menuAberto} aria-controls="menu-lojista" className="min-h-11 rounded-full border border-white/30 px-5 text-sm font-bold lg:hidden">{menuAberto ? "Fechar" : "Menu"}{!menuAberto && pendentes.length ? <span className="ml-2 rounded-full bg-perigo px-2 py-0.5 text-xs font-bold text-white">{pendentes.length}<span className="sr-only"> esperando resposta</span></span> : null}</button>
         </div>
         <div id="menu-lojista" className={`${menuAberto ? "flex" : "hidden"} flex-col pb-3 lg:flex lg:flex-1 lg:pb-0`}>
         <p className="mt-2 hidden text-xs text-white/60 lg:block">Seu espaço de trabalho</p>
         <nav aria-label="Menu da loja" className="mt-4 flex flex-col gap-1 lg:mt-7 lg:gap-2">
           {menu.map(item => <Link key={item.href} href={item.href} onClick={() => setMenuAberto(false)} aria-current={ativo(item.href) ? "page" : undefined}
-            className={`rounded-2xl px-4 py-3 text-sm ${ativo(item.href) ? "bg-azul font-bold text-tinta" : "text-white/80 hover:bg-white/10 hover:text-white"}`}>{item.nome}</Link>)}
+            className={`rounded-2xl px-4 py-3 text-sm ${ativo(item.href) ? "bg-azul font-bold text-tinta" : "text-white/80 hover:bg-white/10 hover:text-white"}`}>
+            <span className="flex items-center justify-between gap-3">{item.nome}{esperando(item.href) ? <span className="min-w-6 rounded-full bg-perigo px-2 py-0.5 text-center text-xs font-bold text-white">{esperando(item.href)}<span className="sr-only"> esperando resposta</span></span> : null}</span></Link>)}
         </nav>
         <div className="mt-6 border-t border-white/15 pt-4 lg:mt-auto"><p className="break-all text-xs text-white/70">{usuario.email}</p><button onClick={sair} disabled={saindo} className="mt-3 rounded-full border border-white/30 px-5 py-2 text-sm font-semibold disabled:opacity-50">{saindo ? "Saindo…" : "Sair desta sessão"}</button>{erroSaida ? <p role="alert" className="mt-3 text-sm text-rosa-fundo">{erroSaida}</p> : null}</div>
         </div>
       </aside>
       <div className="min-w-0">
+        <FaixaNovos novos={novos} dispensar={dispensar} selecionar={selecionar} />
         <header className="flex flex-wrap items-center justify-between gap-4 border-b border-borda bg-white px-5 py-5 md:px-9">
           <div><p className="text-xs font-semibold text-cinza">Painel da loja</p><p className="mt-1 text-lg font-bold">{loja?.name ?? "Sua conta"}</p></div>
-          {loja && (lojas.length > 1 || recursos.variasLojas) ? <label className="flex flex-col gap-1 text-xs font-semibold text-cinza">Loja<select aria-label="Selecionar loja" value={loja.id} onChange={e => selecionar(e.target.value)} className="max-w-full rounded-xl border border-borda bg-white p-2 text-sm text-tinta">{lojas.map(l => <option key={l.id} value={l.id}>{l.name} · {PAPEL_LOJA[l.role]}</option>)}</select></label> : null}
+          <div className="flex flex-wrap items-end gap-3">{loja ? <AtivarAvisos /> : null}
+          {loja && (lojas.length > 1 || recursos.variasLojas) ? <label className="flex flex-col gap-1 text-xs font-semibold text-cinza">Loja<select aria-label="Selecionar loja" value={loja.id} onChange={e => selecionar(e.target.value)} className="max-w-full rounded-xl border border-borda bg-white p-2 text-sm text-tinta">{lojas.map(l => <option key={l.id} value={l.id}>{l.name} · {PAPEL_LOJA[l.role]}</option>)}</select></label> : null}</div>
         </header>
         <main id="conteudo-lojista" className="mx-auto max-w-6xl px-5 py-8 md:px-9">{children}</main>
       </div>

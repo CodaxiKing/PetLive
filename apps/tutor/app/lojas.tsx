@@ -2,11 +2,11 @@ import { type ReactNode, useCallback, useState } from 'react'
 import { ActivityIndicator, FlatList, Image, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { router, useFocusEffect } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { Tocavel } from '../../src/components/Animacoes'
-import { Etiqueta, PILULA } from '../../src/components/Design'
-import { HeroiOnda } from '../../src/components/HeroiOnda'
-import { Icone } from '../../src/components/Icone'
-import { textoDeErro } from '../../src/lib/erros'
+import { Tocavel } from '../src/components/Animacoes'
+import { Etiqueta, PILULA } from '../src/components/Design'
+import { HeroiOnda } from '../src/components/HeroiOnda'
+import { Icone } from '../src/components/Icone'
+import { textoDeErro } from '../src/lib/erros'
 import {
   categoriaDaLoja,
   localDaLoja,
@@ -19,17 +19,17 @@ import {
   TIPOS_LOJA,
   type LojaPerto,
   type TipoLoja,
-} from '../../src/loja/lojasAba'
-import { FolhaRota } from '../../src/mapa/FolhaRota'
-import { IlustracaoLugar } from '../../src/mapa/IlustracaoLugar'
-import { formatarDistancia } from '../../src/mapa/lugares'
-import { useLocalizacao } from '../../src/mapa/useLocalizacao'
-import { colors } from '../../src/theme/colors'
-import { radius, shadow } from '../../src/theme/tokens'
-import { fontFamily, typography } from '../../src/theme/typography'
+} from '../src/loja/lojasAba'
+import { FolhaRota } from '../src/mapa/FolhaRota'
+import { IlustracaoLugar } from '../src/mapa/IlustracaoLugar'
+import { formatarDistancia } from '../src/mapa/lugares'
+import { useLocalizacao } from '../src/mapa/useLocalizacao'
+import { colors } from '../src/theme/colors'
+import { radius, shadow } from '../src/theme/tokens'
+import { fontFamily, typography } from '../src/theme/typography'
 
 /**
- * Aba Lojas: vitrine dos estabelecimentos cadastrados no PetLive (clínicas,
+ * Lojas: vitrine dos estabelecimentos cadastrados no PetLive (clínicas,
  * petshops, banho e tosa, creches, hotelzinhos, passeadores) que estão no
  * raio escolhido e têm serviços com preço. Cada cartão abre a página da loja
  * e tem atalhos para vê-la no mapa do app e traçar a rota (Waze, Maps...).
@@ -80,12 +80,12 @@ export default function Lojas() {
     setTentativa((n) => n + 1)
   }
 
-  const rodape = Math.max(insets.bottom, 20) + 68 + 24
+  const rodape = Math.max(insets.bottom, 20) + 24
 
   const topo = (
     <View>
       <View style={estilos.sangria}>
-        <HeroiOnda semVoltar icone="loja" titulo="Lojas" subtitulo="Perto de você" />
+        <HeroiOnda icone="loja" titulo="Lojas" subtitulo="Perto de você" />
       </View>
       <Text style={estilos.subtitulo}>
         Estabelecimentos cadastrados no PetLive, com serviços e preços.
@@ -121,7 +121,7 @@ export default function Lojas() {
     corpo = (
       <Aviso
         titulo={permissao === 'negada' ? 'Precisamos da sua localização' : 'Não achamos sua localização'}
-        texto="A aba Lojas mostra só os estabelecimentos dentro do raio em volta de você."
+        texto="Esta tela mostra só os estabelecimentos dentro do raio em volta de você."
         acao="Usar minha localização"
         onAcao={localizar}
       />

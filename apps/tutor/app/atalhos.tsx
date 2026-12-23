@@ -17,6 +17,7 @@ const DESTAQUES = ['Carteirinha', 'Medicamentos', 'Minha Saúde', 'Relatório ve
 const CORES: Record<Grupo, { fundo: string; icone: string; tom: 'saude' | 'roxo' | 'azul' }> = {
   'Saúde': { fundo: colors.healthSurface, icone: colors.healthText, tom: 'saude' },
   'Dia a dia': { fundo: colors.premiumSurface, icone: colors.premiumText, tom: 'roxo' },
+  'Descubra': { fundo: colors.primarySurface, icone: colors.primaryDeep, tom: 'azul' },
   'Passeios e lugares': { fundo: colors.primarySurface, icone: colors.primaryDeep, tom: 'azul' },
 };
 
@@ -57,7 +58,7 @@ export default function TodosAtalhos() {
               return (
                 <View key={grupo} style={estilos.grupo}>
                   <SecaoRotulo texto={grupo} />
-                  <View style={estilos.grade}>
+                  {doGrupo.some((a) => DESTAQUES.includes(a.nome)) ? <View style={estilos.grade}>
                     {doGrupo.filter((a) => DESTAQUES.includes(a.nome)).map((a) => (
                       <Tocavel key={a.nome} accessibilityRole="button" accessibilityLabel={`${a.nome}: ${a.descricao}`} onPress={() => abrir(a)} estiloExterno={estilos.celula} style={[estilos.bloco, { backgroundColor: cores.fundo }]}>
                         <Icone nome={a.icone} size={24} cor={cores.icone} espessura={2.2} />
@@ -65,7 +66,7 @@ export default function TodosAtalhos() {
                         <Text style={estilos.descricao}>{a.descricao}</Text>
                       </Tocavel>
                     ))}
-                  </View>
+                  </View> : null}
                   <Lista>
                     {doGrupo.filter((a) => !DESTAQUES.includes(a.nome)).map((a) => <Linha key={a.nome} icone={a.icone} tom={cores.tom} titulo={a.nome} sub={a.descricao} onPress={() => abrir(a)} />)}
                   </Lista>

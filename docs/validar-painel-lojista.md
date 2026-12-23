@@ -38,7 +38,7 @@ Para cada tarefa, marque: **sozinho**, **com ajuda** ou **não conseguiu**, e qu
 
 - Quantos pedidos chegaram, quantos foram respondidos no prazo e quantos expiraram.
 - Se a pessoa abriu o painel no celular ou no computador.
-- Se ela percebeu os pedidos sozinha ou só quando abriu o painel. Hoje o painel não avisa por notificação no celular: este é o ponto que mais pode justificar um app.
+- Se ela percebeu os pedidos sozinha ou só quando abriu o painel. Com o painel aberto, ele toca um som, conta os pedidos no menu e no título da aba e, no computador, mostra a notificação do navegador (botão "Avisar pedidos novos"). Com o painel fechado, o aviso só chega no celular de quem também tem o app PetLive instalado e entra com a mesma conta da loja.
 
 ## Perguntas do fim
 

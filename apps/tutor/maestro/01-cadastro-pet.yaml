@@ -1,4 +1,4 @@
-# Boas-vindas -> criar conta -> primeiro pet -> Início, começando do zero.
+# Boas-vindas -> criar conta -> primeiro pet -> primeiro lembrete -> Início, começando do zero.
 # Também confere que "Continuar" explica o que falta.
 appId: app.petlive.tutor
 name: 01 cadastro e pet
@@ -46,6 +46,14 @@ name: 01 cadastro e pet
     visible: "Salvar pet"
     timeout: 10000
 - tapOn: "Salvar pet"
+- extendedWaitUntil:
+    visible: "Quando foi a última vacina.*"
+    timeout: 60000
+- tapOn: "Neste mês"
+- extendedWaitUntil:
+    visible: "Vamos avisar em .*"
+    timeout: 5000
+- tapOn: "Criar lembrete"
 - extendedWaitUntil:
     visible: "Hoje"
     timeout: 60000

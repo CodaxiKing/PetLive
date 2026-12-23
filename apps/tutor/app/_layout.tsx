@@ -110,6 +110,7 @@ function RaizProtegida() {
                 <Stack.Screen name="ong/cadastro" />
                 <Stack.Screen name="(app)" options={{ animation: 'fade' }} />
                 <Stack.Screen name="pet/novo" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
+                <Stack.Screen name="pet/[id]/primeiro-lembrete" options={{ animation: 'fade_from_bottom' }} />
                 <Stack.Screen name="pet/[id]/index" />
                 <Stack.Screen name="pet/[id]/carteirinha" />
                 <Stack.Screen name="pet/[id]/compartilhar" />
@@ -121,6 +122,7 @@ function RaizProtegida() {
                 <Stack.Screen name="perfil" />
                 <Stack.Screen name="achei/index" />
                 <Stack.Screen name="comunidade/index" />
+                <Stack.Screen name="lojas" />
                 <Stack.Screen name="loja/[id]" />
                 <Stack.Screen name="loja/produto/[id]" />
                 <Stack.Screen name="loja/solicitar" />
@@ -201,7 +203,6 @@ function RaizProtegida() {
                 <Stack.Screen name="pet/[id]/editar" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
                 <Stack.Screen name="pet/[id]/vacina/nova" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
                 <Stack.Screen name="pet/[id]/remedio/novo" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
-                <Stack.Screen name="lembretes/index" />
                 <Stack.Screen name="lembretes/novo" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
                 <Stack.Screen name="lembretes/rotina" />
                 <Stack.Screen name="cuidados/index" />

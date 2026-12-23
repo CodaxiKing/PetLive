@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect, type Href } from 'expo-router';
 import { useAuth } from '../../src/auth/AuthProvider';
 import { Surgir, Tocavel } from '../../src/components/Animacoes';
@@ -7,6 +7,7 @@ import { Aviso as AvisoCartao, Linha, Lista, SecaoRotulo } from '../../src/compo
 import { HeroiOnda } from '../../src/components/HeroiOnda';
 import { Icone, type NomeIcone } from '../../src/components/Icone';
 import { carregarAvisos, marcarLido, type Aviso } from '../../src/notificacoes/caixa';
+import { painelDaLoja } from '../../src/notificacoes/destino';
 import { colors } from '../../src/theme/colors';
 import { fontFamily } from '../../src/theme/typography';
 import { textoDeErro } from '../../src/lib/erros';
@@ -87,7 +88,10 @@ export default function CaixaAvisos() {
       if (!aviso.read_at) await marcarLido(aviso.id, user.id);
       if (token !== versao.current) return;
       setAvisos((atual) => atual.map((a) => a.id === aviso.id ? { ...a, read_at: a.read_at ?? new Date().toISOString() } : a));
-      if (aviso.deep_link) router.push(aviso.deep_link as Href);
+      if (!aviso.deep_link) return;
+      const painel = painelDaLoja(aviso.deep_link);
+      if (painel) await Linking.openURL(painel);
+      else router.push(aviso.deep_link as Href);
     } catch (e) {
       if (token === versao.current) Alert.alert('Não foi possível abrir o aviso', textoDeErro(e));
     } finally {

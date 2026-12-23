@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
+import { Linking } from 'react-native';
 import { router, useRootNavigationState } from 'expo-router';
 import * as Notifications from 'expo-notifications';
 import { useAuth } from '../auth/AuthProvider';
 import { supabase } from '../lib/supabase';
 import { atualizarPacoteEmergencia } from '../sos/pacote';
 import { marcarLido } from './caixa';
-import { destinoNotificacao } from './destino';
+import { destinoNotificacao, painelDaLoja } from './destino';
 import { registrarCategoriaDose, tratarRespostaDose } from './doses';
 import { registrarTarefaDose } from './tarefaDose';
 
@@ -48,7 +49,10 @@ export function ObservadorNotificacoes() {
       const dados = resposta.notification.request.content.data ?? {};
       if (typeof dados.aviso_id === 'string') void marcarLido(dados.aviso_id).catch(() => undefined);
       const destino = destinoNotificacao(dados);
-      if (destino) router.push(destino as never);
+      if (!destino) return;
+      const painel = painelDaLoja(destino);
+      if (painel) await Linking.openURL(painel);
+      else router.push(destino as never);
     }
     void tratar().catch(() => undefined);
   }, [carregando, user, navegacao?.key, pendente]);

@@ -182,6 +182,7 @@ export default function Lembretes() {
   return (
     <View style={estilos.tela}>
       <HeroiOnda
+        semVoltar
         titulo="Lembretes"
         subtitulo={`${MESES[hoje.getMonth()]} ${hoje.getFullYear()}`}
         direita={
@@ -371,7 +372,7 @@ const estilos = StyleSheet.create({
   diaHoje: { backgroundColor: colors.black },
   diaNumero: { fontSize: 18, fontFamily: fontFamily.bold, color: colors.black },
   diaNumeroHoje: { color: colors.white },
-  conteudo: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 48, gap: 16 },
+  conteudo: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 140, gap: 16 },
   banner: { backgroundColor: colors.warningSurface, borderRadius: 24, padding: 16, gap: 2 },
   bannerTitulo: { fontSize: 15, fontFamily: fontFamily.bold, color: colors.warningText },
   bannerTexto: { ...typography.caption, color: colors.warningText },

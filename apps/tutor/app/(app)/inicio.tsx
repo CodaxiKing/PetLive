@@ -13,6 +13,10 @@ import { AvisoOffline } from '../../src/components/AvisoOffline';
 import { itensEmAndamento, type ItemAndamento } from '../../src/inicio/emAndamento';
 import { CartaoClima } from '../../src/clima/CartaoClima';
 import { AcoesRapidas } from '../../src/inicio/AcoesRapidas';
+import { CartaoComecar } from '../../src/inicio/CartaoComecar';
+import { conviteDaVez } from '../../src/inicio/explorar';
+import { useExplorar } from '../../src/inicio/useExplorar';
+import { useRecurso } from '../../src/lib/configApp';
 import { PrimeirosPassos } from '../../src/inicio/CartaoPrimeirosPassos';
 import { SeletorPet } from '../../src/inicio/SeletorPet';
 import { primeirosPassos } from '../../src/inicio/primeirosPassos';
@@ -83,14 +87,22 @@ function quandoHoje(iso: string): string {
 /**
  * Início (redesenho, canvas "telas do app"): topo azul da marca com o menu, os
  * pets e o sino, a foto do pet e uma frase dizendo quantos cuidados faltam.
- * Abaixo, a lista do dia, com o próximo cuidado em destaque, as quatro ações
- * mais usadas e uma leitura da Academy. Os outros atalhos ficam numa tela própria.
+ * Abaixo, a lista do dia, com o próximo cuidado em destaque, e as quatro ações
+ * de saúde mais usadas. Depois da primeira semana entram um convite por vez
+ * (lojas, eventos, adoção) e uma leitura da Academy. O resto fica em "Ver tudo".
  */
 export default function Inicio() {
   const router = useRouter();
   const { user } = useAuth();
 
-  const { pets, petAtivo } = usePets();
+  const { pets, petsMemoria, petAtivo, carregando: carregandoPets, erro: erroPets } = usePets();
+  // Lojas, eventos e adoção entram depois do essencial, um convite por vez.
+  const explorar = useExplorar();
+  const comComunidade = useRecurso('comunidade', false);
+  const [abertura] = useState(() => Date.now());
+  const convite = conviteDaVez(user?.created_at, comComunidade, abertura);
+  // Só afirma que não há pet depois de consultar com sucesso.
+  const semPet = !carregandoPets && !erroPets && pets.length === 0 && petsMemoria.length === 0;
   const { lembretes, concluirLembrete, carregando: carregandoLembretes } = useLembretes();
   const { remedios } = useRemedios();
   const [doses, setDoses] = useState<DoseHoje[]>([]);
@@ -239,7 +251,9 @@ export default function Inicio() {
     hoje.length === 0
       ? petAtivo
         ? `${petAtivo.nome} está com tudo em dia`
-        : 'Nada pendente hoje'
+        : semPet
+          ? 'Que bom ter você aqui'
+          : 'Nada pendente hoje'
       : hoje.length === 1
         ? `Falta 1 cuidado${paraQuem}`
         : `Faltam ${hoje.length} cuidados${paraQuem}`;
@@ -284,7 +298,9 @@ export default function Inicio() {
         <AvisoOffline />
         <CartaoClima />
 
-        <Surgir indice={0}>
+        {semPet ? <CartaoComecar /> : null}
+
+        {semPet && hoje.length === 0 ? null : <Surgir indice={0}>
           <View style={estilos.cartao}>
             <View style={estilos.cabecaHoje}>
               <View style={estilos.flex}>
@@ -333,7 +349,7 @@ export default function Inicio() {
               })
             )}
           </View>
-        </Surgir>
+        </Surgir>}
 
         {/* Só depois de carregar: um passo já feito não aparece como pendente. */}
         {petAtivo && !carregandoVacinas && !carregandoLembretes ? (
@@ -366,7 +382,16 @@ export default function Inicio() {
           <AcoesRapidas petId={petAtivo?.id ?? null} diarioHoje={diarioHoje} />
         </Surgir>
 
-        {sugestao && petAtivo ? (
+        {explorar && petAtivo ? (
+          <>
+            <SecaoRotulo texto="Conheça também" />
+            <Lista>
+              <Linha titulo={convite.titulo} sub={convite.sub} icone={convite.icone} tom={convite.tom} onPress={() => router.push(convite.destino)} />
+            </Lista>
+          </>
+        ) : null}
+
+        {explorar && sugestao && petAtivo ? (
           <>
             <SecaoRotulo texto={`Para ${pronome} ${petAtivo.nome}`} />
             <Lista>

@@ -7,30 +7,29 @@ import { Bell } from 'phosphor-react-native/src/icons/Bell';
 import { House } from 'phosphor-react-native/src/icons/House';
 import { MapTrifold } from 'phosphor-react-native/src/icons/MapTrifold';
 import { PawPrint } from 'phosphor-react-native/src/icons/PawPrint';
-import { Storefront } from 'phosphor-react-native/src/icons/Storefront';
 import { colors } from '../theme/colors';
 import { fontFamily } from '../theme/typography';
 
-type Ícone = 'inicio' | 'pets' | 'mapa' | 'lojas' | 'avisos';
+type Ícone = 'inicio' | 'pets' | 'mapa' | 'lembretes';
 
 /** Ícones das abas (Phosphor), como na versão 2 do protótipo. */
 const ÍCONES: Record<Ícone, ComponentType<IconProps>> = {
   inicio: House,
   pets: PawPrint,
   mapa: MapTrifold,
-  lojas: Storefront,
-  avisos: Bell,
+  lembretes: Bell,
 };
 
 const RÓTULOS: Record<string, string> = {
   inicio: 'Início',
   pets: 'Pets',
   mapa: 'Mapa',
-  lojas: 'Lojas',
-  avisos: 'Avisos',
+  lembretes: 'Lembretes',
 };
 
 /**
+ * O essencial em um toque: pets (saúde), SOS, mapa e lembretes.
+ *
  * Barra de abas do redesenho (canvas TabBar): branca, de ponta a ponta, com
  * ícone e nome em cada aba e o SOS vermelho saltado no meio. O SOS não é uma
  * aba: abre a tela de emergência por cima.
