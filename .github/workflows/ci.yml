@@ -138,18 +138,9 @@ jobs:
       - name: Testar frete, worker, limpeza e métricas sem produção
         run: node --test supabase/tests/*.test.mjs
 
-      - name: Testar fila de exclusão e permissões no PostgreSQL isolado
-        env:
-          PGLITE_MODULE: ${{ github.workspace }}/node_modules/@electric-sql/pglite/dist/index.js
-        run: |
-          node supabase/tests/testar-lgpd-worker.mjs
-          node supabase/tests/testar-limites-plano.mjs
-          node supabase/tests/testar-admin-integracoes.mjs
-          node supabase/tests/testar-campanhas-revisao.mjs
-          node supabase/tests/testar-guarda-permissoes.mjs
-          node supabase/tests/testar-fotos-lugar.mjs
-          node supabase/tests/testar-clima.mjs
-          node supabase/tests/testar-funil-cadastro.mjs
+      # Roda todos os testar-*.mjs; os que ficam de fora têm o motivo no script.
+      - name: Testar as regras do banco no PostgreSQL isolado
+        run: node supabase/tests/rodar-todos.mjs
 
       - name: Configurar Supabase CLI
         uses: supabase/setup-cli@v1

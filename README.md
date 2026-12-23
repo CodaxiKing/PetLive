@@ -48,7 +48,7 @@
 - **Lançamento:** Rio de Janeiro, para cães e gatos.
 
 > [!IMPORTANT]
-> **Em desenvolvimento.** O app do tutor, o site, o painel admin e o backend têm código neste repositório; o painel do lojista está no início. O escopo e os fluxos completos estão em [BUSINESS.md](BUSINESS.md).
+> **Em desenvolvimento.** O app do tutor, o site, o painel admin e o backend têm código neste repositório; o painel do lojista funciona no site e ainda precisa ser validado com lojas. O escopo e os fluxos completos estão em [BUSINESS.md](BUSINESS.md).
 
 ## ✨ Recursos
 
@@ -77,7 +77,7 @@ O que já existe no app do tutor:
 | App do tutor | [apps/tutor](apps/tutor/README.md) | React Native com Expo | 🟢 Em desenvolvimento |
 | Site, páginas públicas (QR, ficha, cuidador, convite) e `/status` | [apps/web](apps/web/README.md) | Next.js | 🟢 Em desenvolvimento |
 | Painel admin (`/admin`) | [apps/web](apps/web/README.md) | Next.js, com 2FA | 🟢 Em desenvolvimento |
-| Painel do lojista (`/lojista`) | [apps/web](apps/web/README.md) | Next.js | 🟡 Login e visão geral da loja |
+| Painel do lojista (`/lojista`) | [apps/web](apps/web/README.md) | Next.js | 🟡 Cadastro, catálogo, solicitações, agenda e configurações; falta [validar com lojas](docs/validar-painel-lojista.md) |
 | App do lojista (celular) | [apps/lojista](apps/lojista/README.md) | PWA ou nativo, a decidir | ⚪ Ainda sem código |
 | Backend | [supabase](supabase/README.md) | Supabase | 🟢 Em desenvolvimento |
 
@@ -141,6 +141,7 @@ O que já existe no app do tutor:
 | `pnpm --filter petlive-tutor test` | Testes unitários do app (Vitest) |
 | `pnpm --filter web lint` | ESLint do site |
 | `pnpm --filter web build` | Build de produção do site |
+| `pnpm testes:banco` | Testes das regras do banco, em memória e em paralelo |
 | `pnpm backup` | Backup do banco local |
 | `pnpm monitor` | Confere a saúde do Supabase e regras de segurança |
 | `pnpm guard:chaves-google` | Procura chaves do Google commitadas |
@@ -186,7 +187,9 @@ O [CI](.github/workflows/ci.yml) roda em todo pull request e em todo push na `ma
 | [Table.md](Table.md) | Tabelas do banco e quem usa cada uma (levantamento anterior às migrações mais recentes) |
 | [docs/dados-abertos.md](docs/dados-abertos.md) | Fontes abertas dos lugares do mapa e como atualizar |
 | [docs/google-maps-platform.md](docs/google-maps-platform.md) | Uso opcional do Google no mapa |
-| [docs/deploy/](docs/deploy) | Registros das publicações |
+| [docs/antes-de-publicar.md](docs/antes-de-publicar.md) | O que fazer, em ordem, antes de publicar |
+| [docs/validar-painel-lojista.md](docs/validar-painel-lojista.md) | Como testar o painel com 2 ou 3 lojas |
+| [docs/deploy/](docs/deploy/README.md) | Registros das publicações, por assunto |
 | [apps/tutor/lojas/](apps/tutor/lojas/README.md) | Roteiro de publicação na App Store e no Google Play |
 | [prototipo/](prototipo/README.md) | Código-fonte das telas do protótipo, como referência de layout |
 | [docs/backlog/](docs/backlog) | Tasks em arquivo, e o script que cria os itens no GitHub Project |
