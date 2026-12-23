@@ -2,7 +2,8 @@
 flows:
   - "0*.yaml"
 executionOrder:
-  continueOnFailure: false
+  # Um roteiro com falha não esconde o resultado dos outros.
+  continueOnFailure: true
   flowsOrder:
     - 01 cadastro e pet
     - 02 vacina

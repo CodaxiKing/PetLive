@@ -26,6 +26,11 @@ name: 02 vacina
 - inputText: "Vacina E2E"
 - hideKeyboard
 - tapOn: "Salvar vacina"
+# A primeira vacina rende uma conquista, e o aviso abre por cima da lista.
+- extendedWaitUntil:
+    visible: "Nova conquista"
+    timeout: 30000
+- tapOn: "Depois"
 - extendedWaitUntil:
     visible: "Vacina E2E"
     timeout: 30000
