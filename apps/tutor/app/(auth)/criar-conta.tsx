@@ -19,6 +19,7 @@ import { ControleSegmentado } from '../../src/components/ControleSegmentado';
 import * as AppleAuthentication from 'expo-apple-authentication';
 import { appleDisponivel, entrarComApple } from '../../src/auth/apple';
 import { entrarComGoogle } from '../../src/auth/google';
+import { MINIMO_SENHA, REGRA_SENHA, faltaNaSenhaNova } from '../../src/auth/regraSenha';
 import { pedirNovaSenha } from '../../src/auth/senha';
 import { etapaCadastro } from '../../src/lib/etapasCadastro';
 import { supabase, supabaseConfigurado } from '../../src/lib/supabase';
@@ -31,7 +32,6 @@ import { textoDeErro } from '../../src/lib/erros';
 
 type Modo = 'criar' | 'entrar';
 
-const MINIMO_SENHA = 8;
 
 function IconeUser() {
   return (
@@ -92,11 +92,8 @@ export default function CriarConta() {
   const emailValido = /.+@.+\..+/.test(email.trim());
   const faltaNome = criando && nome.trim().length < 2 ? 'Escreva o seu nome.' : null;
   const faltaEmail = !email.trim() ? 'Escreva o seu e-mail.' : emailValido ? null : 'Confira o e-mail. Ele deve ser como voce@email.com.';
-  const faltaSenha = !senha
-    ? criando ? 'Crie uma senha.' : 'Digite a sua senha.'
-    : senha.length < MINIMO_SENHA
-      ? `A senha precisa de pelo menos ${MINIMO_SENHA} caracteres. Faltam ${MINIMO_SENHA - senha.length}.`
-      : null;
+  // Ao entrar vale a senha que a pessoa já tem, mesmo de uma regra antiga.
+  const faltaSenha = criando ? faltaNaSenhaNova(senha) : senha ? null : 'Digite a sua senha.';
   const faltaAceite = criando && !aceite ? 'Marque a caixa para aceitar os termos.' : null;
 
   async function enviar() {
@@ -268,7 +265,7 @@ export default function CriarConta() {
           rotulo="Senha"
           variante="verde"
           icone={<IconeSenha />}
-          placeholder={`Mínimo ${MINIMO_SENHA} caracteres`}
+          placeholder={criando ? `Mínimo ${MINIMO_SENHA} caracteres` : 'Sua senha'}
           secureTextEntry
           autoComplete={criando ? 'new-password' : 'current-password'}
           ref={campoSenha}
@@ -278,6 +275,7 @@ export default function CriarConta() {
           value={senha}
           onChangeText={setSenha}
         />
+        {criando && !(tentou && faltaSenha) ? <Text style={estilos.dicaSenha}>{REGRA_SENHA}</Text> : null}
 
         {!criando ? (
           <Pressable accessibilityRole="button" onPress={esqueciSenha} disabled={carregando} hitSlop={8} style={estilos.esqueci}>
@@ -398,7 +396,7 @@ function traduzirErro(mensagem: string): string {
   const m = mensagem.toLowerCase();
   if (m.includes('invalid login')) return 'E-mail ou senha incorretos.';
   if (m.includes('already registered')) return 'Este e-mail já tem uma conta. Use "Entrar".';
-  if (m.includes('password should be')) return `A senha precisa de pelo menos ${MINIMO_SENHA} caracteres.`;
+  if (m.includes('password should') || m.includes('weak')) return `Essa senha não foi aceita. ${REGRA_SENHA}`;
   if (m.includes('email not confirmed')) return 'Confirme o e-mail antes de entrar.';
   if (m.includes('unable to validate') || m.includes('provider')) return 'Falha no acesso com Google. Tente novamente.';
   if (m.includes('fetch') || m.includes('network')) return 'Sem conexão com o servidor. Verifique sua internet.';
@@ -406,6 +404,7 @@ function traduzirErro(mensagem: string): string {
 }
 
 const estilos = StyleSheet.create({
+  dicaSenha: { ...typography.small, color: colors.textMuted, marginTop: -4 },
   esqueci: { alignSelf: 'flex-end', marginTop: -4 },
   tela: {
     flex: 1,

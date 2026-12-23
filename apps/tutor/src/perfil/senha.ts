@@ -1,7 +1,7 @@
 import type { User } from '@supabase/supabase-js';
+import { faltaNaSenhaNova } from '../auth/regraSenha';
 import { supabase } from '../lib/supabase';
 
-export const MINIMO_SENHA = 8;
 
 /** A conta tem senha própria (cadastro por e-mail), e não só Google ou Apple. */
 export function temSenha(user: User | null | undefined): boolean {
@@ -13,7 +13,8 @@ export function temSenha(user: User | null | undefined): boolean {
 /** Confere os campos antes de falar com o servidor; devolve a mensagem do problema ou null. */
 export function validarTrocaSenha(atual: string, nova: string, confirmacao: string): string | null {
   if (!atual) return 'Digite a senha atual.';
-  if (nova.length < MINIMO_SENHA) return `A senha nova precisa ter pelo menos ${MINIMO_SENHA} caracteres.`;
+  const falta = faltaNaSenhaNova(nova);
+  if (falta) return falta;
   if (nova !== confirmacao) return 'As duas senhas novas não são iguais.';
   if (nova === atual) return 'Use uma senha diferente da atual.';
   return null;

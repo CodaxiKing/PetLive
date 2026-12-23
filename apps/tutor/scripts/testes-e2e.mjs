@@ -41,7 +41,7 @@ async function fluxoCadastro() {
   const supa = anon();
   const { data: cadastro, error: erro } = await supa.auth.signUp({
     email: `e2e-a-${marca}@petlive.app`,
-    password: 'senha12345',
+    password: 'Petlive#2026',
   });
   checar('cadastro devolve sessão', Boolean(cadastro.session?.access_token), erro?.message);
   if (!cadastro.session) return { supa: null, tutorA: null, tutorB: null };
@@ -62,7 +62,7 @@ async function fluxoCadastro() {
   const supaB = anon();
   const { data: cadastroB } = await supaB.auth.signUp({
     email: `e2e-b-${marca}@petlive.app`,
-    password: 'senha12345',
+    password: 'Petlive#2026',
   });
   checar('segunda conta criada', Boolean(cadastroB.session?.access_token));
 

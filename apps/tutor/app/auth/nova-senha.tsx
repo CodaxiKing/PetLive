@@ -5,12 +5,11 @@ import * as Linking from 'expo-linking';
 import { BotaoPrimario } from '../../src/components/BotaoPrimario';
 import { Campo } from '../../src/components/Campo';
 import { HeroiOnda } from '../../src/components/HeroiOnda';
+import { MINIMO_SENHA, REGRA_SENHA, faltaNaSenhaNova } from '../../src/auth/regraSenha';
 import { sessaoDoLinkDeRecuperacao } from '../../src/auth/senha';
 import { supabase } from '../../src/lib/supabase';
 import { colors } from '../../src/theme/colors';
 import { fontFamily } from '../../src/theme/typography';
-
-const MINIMO_SENHA = 8;
 
 /**
  * Nova senha (link "Esqueci minha senha" do e-mail): cria a sessão de
@@ -38,8 +37,9 @@ export default function NovaSenha() {
 
   async function salvar() {
     setErro(null);
-    if (senha.length < MINIMO_SENHA) {
-      setErro(`A senha precisa ter pelo menos ${MINIMO_SENHA} caracteres.`);
+    const falta = faltaNaSenhaNova(senha);
+    if (falta) {
+      setErro(falta);
       return;
     }
     if (senha !== confirmacao) {
@@ -73,7 +73,7 @@ export default function NovaSenha() {
           </>
         ) : (
           <>
-            <Text style={estilos.texto}>Escolha uma senha nova para a sua conta.</Text>
+            <Text style={estilos.texto}>Escolha uma senha nova para a sua conta. {REGRA_SENHA}</Text>
             <Campo
               rotulo="Nova senha"
               variante="verde"

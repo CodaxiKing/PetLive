@@ -27,7 +27,7 @@ name: 01 cadastro e pet
 - inputText: ${output.email}
 - hideKeyboard
 - tapOn: "Mínimo .* caracteres"
-- inputText: "senha12345"
+- inputText: "Petlive#2026"
 - hideKeyboard
 - scrollUntilVisible:
     element: "Aceito os termos de uso.*"

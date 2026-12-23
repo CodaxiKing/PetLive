@@ -80,11 +80,11 @@ describe('troca de senha', () => {
     expect(temSenha(null)).toBe(false);
   });
   it('confere os campos', () => {
-    expect(validarTrocaSenha('', '12345678', '12345678')).toMatch('atual');
-    expect(validarTrocaSenha('a', '123', '123')).toMatch('8 caracteres');
-    expect(validarTrocaSenha('a', '12345678', '12345679')).toMatch('não são iguais');
-    expect(validarTrocaSenha('12345678', '12345678', '12345678')).toMatch('diferente');
-    expect(validarTrocaSenha('antiga', '12345678', '12345678')).toBeNull();
+    expect(validarTrocaSenha('', 'Petlive#1', 'Petlive#1')).toMatch('atual');
+    expect(validarTrocaSenha('a', '123', '123')).toMatch('mais 5 caracteres');
+    expect(validarTrocaSenha('a', 'Petlive#1', 'Petlive#2')).toMatch('não são iguais');
+    expect(validarTrocaSenha('Petlive#1', 'Petlive#1', 'Petlive#1')).toMatch('diferente');
+    expect(validarTrocaSenha('antiga', 'Petlive#1', 'Petlive#1')).toBeNull();
   });
   it('não grava a nova quando a atual não confere', async () => {
     m.signIn.mockResolvedValue({ error: { message: 'Invalid login credentials' } });
