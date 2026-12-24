@@ -266,6 +266,7 @@ export default function PetDetalhe() {
       tom: 'atencao',
       acao: () => irPara('conquistas'),
     },
+    { titulo: 'Resumo do mês', sub: 'Peso, gastos e o que vence', icone: 'balanca', tom: 'atencao', acao: () => irPara('resumo-mensal') },
     { titulo: 'Retrospectiva do ano', sub: 'O ano em números', icone: 'coracao', tom: 'atencao', acao: () => irPara('retrospectiva') },
   ]
 

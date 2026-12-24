@@ -872,7 +872,7 @@ A divisão abaixo é uma **proposta para validar**. Regra geral: tudo que proteg
 
 | Recurso | Grátis | Premium |
 | --- | --- | --- |
-| Pets | 1 pet. Pets a mais ficam só em leitura (seção 5.13) | Vários pets |
+| Pets | 2 pets. Pets a mais ficam só em leitura (seção 5.13). Limite **desligado** até a compra funcionar na loja (`plano_limites_config`) | Sem limite |
 | Saúde: vacinas, peso, consultas, lembretes, remédios, rotina | Sim | Sim |
 | Mapa de lugares, pet friendly, SOS, primeiros socorros, intoxicação, calculadoras | Sim | Sim |
 | Botão Feito na notificação | Sim | Sim |
@@ -881,7 +881,7 @@ A divisão abaixo é uma **proposta para validar**. Regra geral: tudo que proteg
 | Passeios com GPS | Histórico dos últimos `[30]` dias | Histórico completo |
 | Despesas | Últimos `[3]` meses | Histórico completo e exportar CSV ou PDF |
 | Widget e atalhos | `[a definir]` | Sim |
-| Linha do tempo | Marcos e até `[x]` fotos | Fotos sem limite `[a definir]` |
+| Linha do tempo | Marcos e até 10 fotos | Fotos sem limite |
 | Cartão do pet | 1 tema | Todos os temas |
 | Retrospectiva do ano do pet (5.47) | Sim | Sim |
 | Conquistas e bordas da foto do pet (5.46) | Conquistas, 3 bordas livres e as 5 de conquista | Todas as 13 bordas |
@@ -892,7 +892,11 @@ A divisão abaixo é uma **proposta para validar**. Regra geral: tudo que proteg
 | Reconhecer o pet por foto (Fase 5) | Sim | Sim |
 | Checklist de viagem | Lista | Lista e PDF |
 | **Ler cartão de vacina por foto** | 1 leitura por conta, depois o convite | 10 leituras por mês |
-| Anexos de exames e carteira em PDF | Não | Sim |
+| Exames, receitas e laudos guardados | 5 documentos por conta; os já salvos nunca são apagados. Também desligado até a compra funcionar | Sem limite |
+| Carteirinha em PDF | Não | Sim |
+| Relatório para o veterinário (período e pré-consulta) | Sim, com todas as seções | Sim, escolhendo as seções |
+| **Dossiê do veterinário**: 12 meses, vacinas e exames em um só PDF, com links que abrem por 7 dias | Não | Sim |
+| **Resumo do mês** do pet | Números do mês atual | Comparação, gastos, o que vence em 30 dias e 12 meses |
 | Guarda compartilhada (dividir os cuidados de um ou mais pets) | Não | Sim, até `[4]` pessoas por pet |
 | Cuidador temporário | `[1]` acesso ativo `[a definir]` | Vários acessos |
 | QR da coleira | `[a definir]` (recomendado: básico grátis, por segurança) | Completo, com o que mostrar escolhido |

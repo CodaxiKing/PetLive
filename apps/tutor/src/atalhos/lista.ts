@@ -132,6 +132,14 @@ export const ATALHOS: Atalho[] = [
   },
   {
     grupo: 'Dia a dia',
+    nome: 'Resumo do mês',
+    descricao: 'Peso, gastos e o que vence',
+    fundo: colors.warningSurface,
+    icone: 'balanca',
+    destino: (petId) => (petId ? { pathname: '/pet/[id]/resumo-mensal', params: { id: petId } } : '/pet/novo'),
+  },
+  {
+    grupo: 'Dia a dia',
     nome: 'Retrospectiva',
     descricao: 'O ano do pet para compartilhar',
     fundo: colors.premiumSurface,

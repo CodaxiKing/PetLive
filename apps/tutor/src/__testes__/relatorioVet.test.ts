@@ -207,3 +207,21 @@ describe('relatório veterinário', () => {
     expect(estatisticas([reg('c', hoje, { glicemia: 90 }), reg('c', hoje, { glicemia: 110 })], 'glicemia')).toEqual({ min: 90, max: 110, media: 100, total: 2 })
   })
 })
+
+describe('dossiê do veterinário', () => {
+  const doc = { titulo: 'Hemograma <1>', tipo: 'Exame', data: '2026-11-02', pdf: false, url: 'https://x.test/a.jpg?a=1&b=2', imagem: true }
+  it('traz os exames com foto, os PDFs como link e o que ficou sem link', () => {
+    const html = htmlRelatorio(base({ dias: 365 }), null, { documentos: [doc, { ...doc, titulo: 'Laudo', pdf: true, imagem: false }, { ...doc, titulo: 'Receita', url: null, imagem: false }] })
+    expect(html).toContain('Dossiê do veterinário')
+    expect(html).toContain('Hemograma &lt;1&gt;')
+    expect(html.match(/<figure class="exame">/g)).toHaveLength(1)
+    expect(html).toContain('Abrir PDF')
+    expect(html).toContain('Peça ao tutor')
+    expect(html).toContain('a=1&amp;b=2')
+    expect(html).toContain('7 dias')
+  })
+  it('o relatório comum continua sem a seção de documentos', () => {
+    expect(htmlRelatorio(base())).not.toContain('Exames e documentos')
+    expect(htmlRelatorio(base())).toContain('Relatório de saúde')
+  })
+})

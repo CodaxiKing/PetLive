@@ -12,19 +12,23 @@ import { registrarEvento } from '../src/lib/eventos';
 import { useEstadoPlano } from '../src/lib/plano';
 import { comprarNaLoja, economiaAnual, lojaDisponivel, NOME_LOJA, ofertasDaLoja, restaurarNaLoja, type OfertaLoja } from '../src/premium/loja';
 import { conviteDe } from '../src/premium/convite';
+import { useLimitesPlano } from '../src/premium/useLimitesPlano';
 import { planosPremium, precoTexto, type PlanoPremium } from '../src/premium/oferta';
 import { colors } from '../src/theme/colors';
 import { fontFamily } from '../src/theme/typography';
 
+/** Pets e documentos sem limite só entram na lista quando o plano grátis tem limite de verdade. */
+const RECURSOS_COM_LIMITE = ['Todos os seus pets na mesma conta', 'Exames, receitas e laudos sem limite'];
 const RECURSOS = [
-  'Vários pets na mesma conta',
-  'Guarda compartilhada com a família (até 4 pessoas por pet), com jornadas, dieta e diários em comum',
-  'Ler o cartão de vacina por foto',
-  'Carteirinha em PDF e anexos de exames',
-  'Escolher as seções do relatório veterinário',
-  'Histórico completo de passeios e despesas',
-  'Todos os temas do cartão do pet',
-  'Todas as bordas da foto do pet',
+  'Cuidados divididos com a família: até 4 pessoas por pet',
+  'Dossiê do veterinário: 12 meses de saúde e os exames em um só PDF',
+  'Resumo do mês com comparação, gastos e o que vence',
+  '10 leituras do cartão de vacina por foto, todo mês',
+  'Fotos sem limite na linha do tempo',
+  'Histórico completo de passeios e despesas, com CSV e PDF',
+  'Carteirinha e checklist de viagem em PDF',
+  'Comparar fotos de marcas no corpo ao longo do tempo',
+  'Todas as bordas de foto e temas do cartão do pet',
 ];
 
 /**
@@ -35,6 +39,8 @@ const RECURSOS = [
 export default function Premium() {
   const { user } = useAuth();
   const plano = useEstadoPlano();
+  const limites = useLimitesPlano()?.dados;
+  const recursos = limites?.ativos ? [...RECURSOS_COM_LIMITE, ...RECURSOS] : RECURSOS;
   const insets = useSafeAreaInsets();
   const premium = plano.plano === 'premium';
   // De onde o tutor veio: o recurso bloqueado abre a tela e vai nos eventos do funil.
@@ -137,7 +143,7 @@ export default function Premium() {
 
     <SecaoRotulo texto="O que vem no Premium" />
     <Lista>
-      {RECURSOS.map((r) => <Linha key={r} titulo={r} icone="check" tom="ok" />)}
+      {recursos.map((r) => <Linha key={r} titulo={r} icone="check" tom="ok" />)}
     </Lista>
     <View style={s.cartao}>
       <Text style={s.subtitulo}>Continua grátis, sempre</Text>

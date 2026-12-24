@@ -16,14 +16,16 @@ const NO_GRATIS = [
   "Remédios e lembretes sem limite",
   "Mapa pet, SOS e primeiros socorros",
   "QR da coleira com aviso de leitura",
+  "Relatório para o veterinário em PDF",
   "1 leitura do cartão de vacina por foto",
   "Passeios dos últimos 30 dias e despesas dos últimos 3 meses",
 ];
 const NO_PREMIUM = [
   "Cuidados divididos com a família, até 4 pessoas por pet",
+  "Dossiê do veterinário: 12 meses de saúde e os exames em um só PDF",
+  "Resumo do mês com comparação, gastos e o que vence",
   "10 leituras do cartão de vacina por foto, todo mês",
-  "Carteirinha, checklist de viagem e resumo para o veterinário em PDF",
-  "Relatório veterinário com as seções que você escolher",
+  "Carteirinha e checklist de viagem em PDF",
   "Histórico completo de passeios e despesas, com exportação em CSV e PDF",
   "Fotos sem limite na linha do tempo (10 no grátis)",
   "Comparador de fotos para acompanhar marcas no corpo",
