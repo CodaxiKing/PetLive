@@ -1,6 +1,6 @@
 // Rode com: deno test supabase/functions/revenuecat-webhook/evento.test.ts
 import { assertEquals } from 'jsr:@std/assert@1';
-import { traduzirEvento } from './evento.ts';
+import { traduzirEvento, traduzirFinanceiro } from './evento.ts';
 
 const base = {
   app_user_id: '4b000000-0000-4000-8000-000000000001',
@@ -43,4 +43,24 @@ Deno.test('ignora teste do painel, loja desconhecida e usuário anônimo', () =>
   assertEquals(traduzirEvento({ ...base, type: 'RENEWAL', store: 'STRIPE' }), null);
   assertEquals(traduzirEvento({ ...base, type: 'RENEWAL', app_user_id: '$RCAnonymousID:abc', original_app_user_id: undefined }), null);
   assertEquals(traduzirEvento({ ...base, type: 'RENEWAL', expiration_at_ms: null }), null);
+});
+
+Deno.test('cobrança recusada não é cancelamento, e só a compra define o preço do contrato', () => {
+  assertEquals(traduzirEvento({ ...base, type: 'CANCELLATION', cancel_reason: 'BILLING_ERROR' })?.status, 'pagamento_falhou');
+  assertEquals(traduzirEvento({ ...base, type: 'CANCELLATION', price_in_purchased_currency: 0, currency: 'BRL' })?.valorCentavos, null);
+  assertEquals(traduzirEvento({ ...base, type: 'CANCELLATION', price_in_purchased_currency: -19.9, currency: 'BRL' })?.valorCentavos, null);
+});
+
+Deno.test('dinheiro: renovação, reembolso, teste grátis e compra de teste da loja', () => {
+  const pago = { ...base, transaction_id: 'GPA.1234..0', product_id: 'premium_mensal', price_in_purchased_currency: 19.9, currency: 'BRL', commission_percentage: 0.15, tax_percentage: 0 };
+  assertEquals(traduzirFinanceiro({ ...pago, type: 'RENEWAL', environment: 'PRODUCTION' }), {
+    sandbox: false, motivo: null,
+    pagamento: { transacao: 'GPA.1234..0', valorCentavos: 1990, liquidoCentavos: 1692, pagoEm: '2026-11-01T12:00:00.000Z', descricao: 'Renovação do Premium mensal' },
+  });
+  const volta = traduzirFinanceiro({ ...pago, type: 'CANCELLATION', cancel_reason: 'CUSTOMER_SUPPORT', price_in_purchased_currency: -19.9 });
+  assertEquals([volta.motivo, volta.pagamento?.transacao, volta.pagamento?.valorCentavos], ['Pediu reembolso', 'GPA.1234..0:reembolso', -1990]);
+  assertEquals(traduzirFinanceiro({ ...pago, type: 'INITIAL_PURCHASE', price_in_purchased_currency: 0 }).pagamento, null);
+  assertEquals(traduzirFinanceiro({ ...pago, type: 'UNCANCELLATION' }).pagamento, null);
+  assertEquals(traduzirFinanceiro({ ...pago, type: 'RENEWAL', environment: 'SANDBOX' }).sandbox, true);
+  assertEquals(traduzirFinanceiro({ ...pago, type: 'RENEWAL', commission_percentage: null }).pagamento?.liquidoCentavos, null);
 });
