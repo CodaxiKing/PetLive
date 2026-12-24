@@ -26,11 +26,16 @@ import {
   textoComparacaoConsulta,
   type ConsultaAnterior,
   type DadosRelatorio,
+  type DocumentoRelatorio,
   type SecaoRelatorio,
 } from '../../../src/saude/relatorioVet'
-import { carregarPreConsulta, carregarRelatorio } from '../../../src/saude/relatorioVetDados'
+import { irParaPremium } from '../../../src/premium/convite'
+import { carregarDossie, carregarPreConsulta, carregarRelatorio } from '../../../src/saude/relatorioVetDados'
 import { colors } from '../../../src/theme/colors'
 import { fontFamily } from '../../../src/theme/typography'
+
+const TIPOS = ['periodo', 'preConsulta', 'dossie'] as const
+type TipoRelatorio = (typeof TIPOS)[number]
 
 const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`
 
@@ -63,17 +68,21 @@ function conteudo(d: DadosRelatorio, ocultas: SecaoRelatorio[]): string[] {
  * seções. O documento só reúne o que foi registrado.
  */
 export default function TelaRelatorio() {
-  const { id, condicao: condicaoParam } = useLocalSearchParams<{ id: string; condicao?: string }>()
+  const { id, condicao: condicaoParam, tipo: tipoParam } = useLocalSearchParams<{ id: string; condicao?: string; tipo?: string }>()
   const { user } = useAuth()
   const { pets } = usePets()
   const pet = pets.find((p) => p.id === id) ?? null
 
   const [periodo, setPeriodo] = useState(0)
-  const [tipo, setTipo] = useState<'periodo' | 'preConsulta'>('periodo')
+  const [tipo, setTipo] = useState<TipoRelatorio>(tipoParam === 'dossie' ? 'dossie' : 'periodo')
+  const [documentos, setDocumentos] = useState<DocumentoRelatorio[] | null>(null)
   const [dados, setDados] = useState<DadosRelatorio | null>(null)
   const [consulta, setConsulta] = useState<ConsultaAnterior | null>(null)
   const [semConsulta, setSemConsulta] = useState(false)
   const plano = useEstadoPlano()
+  const premium = plano.plano === 'premium'
+  // O dossiê só é lido por quem tem o Premium; os outros veem o que ele traz.
+  const dossieFechado = tipo === 'dossie' && !premium
   /** Null enquanto a escolha guardada não foi lida. */
   const [guardadas, setGuardadas] = useState<SecaoRelatorio[] | null>(null)
   const [erro, setErro] = useState<string | null>(null)
@@ -90,12 +99,16 @@ export default function TelaRelatorio() {
       setErro(null)
       setConsulta(null)
       setSemConsulta(false)
-      const leitura = tipo === 'preConsulta' ? carregarPreConsulta(pet, user.id) : carregarRelatorio(pet, user.id, dias).then((d) => ({ dados: d, consulta: null }))
+      setDocumentos(null)
+      if (dossieFechado) return
+      const leitura: Promise<{ dados: DadosRelatorio; consulta: ConsultaAnterior | null; documentos?: DocumentoRelatorio[] } | null> =
+        tipo === 'dossie' ? carregarDossie(pet, user.id).then((r) => ({ ...r, consulta: null })) : tipo === 'preConsulta' ? carregarPreConsulta(pet, user.id) : carregarRelatorio(pet, user.id, dias).then((d) => ({ dados: d, consulta: null }))
       leitura.then(
         (r) => {
           if (!vivo) return
           setDados(r?.dados ?? null)
           setConsulta(r?.consulta ?? null)
+          setDocumentos(r?.documentos ?? null)
           setSemConsulta(r == null)
         },
         (e) => vivo && setErro(mensagemDeErro(textoDeErro(e))),
@@ -105,7 +118,7 @@ export default function TelaRelatorio() {
       }
       // O pet é procurado a cada render; o que importa aqui é o id dele.
       // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [pet?.id, user?.id, tipo, tipo === 'periodo' ? dias : 0]),
+    }, [pet?.id, user?.id, tipo, dossieFechado, tipo === 'periodo' ? dias : 0]),
   )
 
   const usuarioId = user?.id
@@ -124,13 +137,12 @@ export default function TelaRelatorio() {
 
   // A condição pedida na rota pode não existir mais: nesse caso sai o relatório completo.
   const escolhida = tipo === 'periodo' ? (dados?.condicoes.find((c) => c.condicao.id === condicaoId) ?? null) : null
-  const premium = plano.plano === 'premium'
   const ocultas = premium ? (guardadas ?? []) : []
   const mudancasVisiveis = mudancas.filter((g) => !ocultas.includes(g.secao))
   // Enquanto o plano e a escolha não chegam, o PDF poderia sair com uma seção que o tutor tirou.
   const pronto = guardadas != null && !plano.carregando
-  const temDados = dados != null && pronto && (mudancasVisiveis.length > 0 || relatorioTemDados(dados, escolhida?.condicao.id, ocultas))
-  const linhas = dados ? conteudo(dados, ocultas) : []
+  const temDados = dados != null && pronto && (mudancasVisiveis.length > 0 || (documentos?.length ?? 0) > 0 || relatorioTemDados(dados, escolhida?.condicao.id, ocultas))
+  const linhas = dados ? [...conteudo(dados, ocultas), ...(documentos?.length ? [`${plural(documentos.length, 'documento', 'documentos')}, com as fotos dos exames no PDF`] : [])] : []
 
   function alternarSecao(secao: SecaoRelatorio) {
     if (!usuarioId || !guardadas) return
@@ -144,8 +156,8 @@ export default function TelaRelatorio() {
     ocupado.current = true
     setGerando(modo)
     try {
-      const html = htmlRelatorio(dados, escolhida?.condicao.id, { ocultas, preConsulta: consulta ? { consulta, mudancas } : null })
-      const resultado = await (modo === 'enviar' ? compartilharPdf(html, 'Enviar relatório em PDF') : abrirPdf(html))
+      const html = htmlRelatorio(dados, escolhida?.condicao.id, { ocultas, documentos, preConsulta: consulta ? { consulta, mudancas } : null })
+      const resultado = await (modo === 'enviar' ? compartilharPdf(html, documentos ? 'Enviar dossiê em PDF' : 'Enviar relatório em PDF') : abrirPdf(html))
       if (resultado === 'sem-modulo') Alert.alert('Atualize o app', 'O PDF precisa da versão mais nova do PetLive na loja de apps.')
       if (resultado === 'indisponivel') Alert.alert('Envio indisponível', 'Use "Imprimir ou salvar" para gerar o PDF neste aparelho.')
     } catch {
@@ -163,12 +175,26 @@ export default function TelaRelatorio() {
         <AvisoOffline />
         <Text style={estilos.intro}>Um PDF com o que você registrou, para levar à consulta ou enviar ao veterinário.</Text>
 
-        <ControleSegmentado opcoes={['Por período', 'Pré-consulta']} ativo={tipo === 'periodo' ? 0 : 1} onSelecionar={(i) => setTipo(i === 0 ? 'periodo' : 'preConsulta')} />
+        <ControleSegmentado opcoes={['Período', 'Pré-consulta', 'Dossiê']} ativo={TIPOS.indexOf(tipo)} onSelecionar={(i) => setTipo(TIPOS[i] ?? 'periodo')} />
         {tipo === 'periodo' ? (
           <>
             <RotuloCampo texto="Período" />
             <ControleSegmentado opcoes={PERIODOS_RELATORIO.map((p) => p.rotulo)} ativo={periodo} onSelecionar={setPeriodo} />
           </>
+        ) : null}
+
+        {tipo === 'dossie' ? <Text style={estilos.intro}>Para uma consulta nova ou uma segunda opinião: os últimos 12 meses de {pet.nome}, todas as vacinas e os exames guardados, em um só PDF. Quem receber o arquivo abre os exames pelos links por 7 dias.</Text> : null}
+        {dossieFechado ? (
+          plano.carregando ? <ActivityIndicator color={colors.primaryDeep} /> : plano.erro ? (
+            <View style={estilos.card}>
+              <Text style={estilos.item}>Não deu para confirmar seu plano.</Text>
+              <Pressable accessibilityRole="button" onPress={plano.recarregar} style={estilos.link}>
+                <Text style={estilos.linkTexto}>Tentar de novo</Text>
+              </Pressable>
+            </View>
+          ) : (
+            <Aviso tom="roxo" titulo="O dossiê faz parte do Premium" sub="Os relatórios por período e pré-consulta continuam grátis." acao="Conhecer" onAcao={() => irParaPremium('dossie')} />
+          )
         ) : null}
 
         {semConsulta ? (
@@ -180,7 +206,7 @@ export default function TelaRelatorio() {
           </View>
         ) : null}
 
-        {dados == null && !erro && !semConsulta ? (
+        {dados == null && !erro && !semConsulta && !dossieFechado ? (
           <View style={estilos.centro}>
             <ActivityIndicator color={colors.primaryDeep} />
           </View>

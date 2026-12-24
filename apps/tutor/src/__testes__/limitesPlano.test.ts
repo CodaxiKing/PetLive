@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { conferirLimites, limiteCadastroAtingido } from '../premium/limites';
+import { conferirLimites, documentosRestantes, limiteCadastroAtingido } from '../premium/limites';
 describe('limites reais do servidor', () => {
   it('só bloqueia novo cadastro com quota confirmada pelo servidor', () => {
     const quota = { limites_ativos: true, pets_limite: 1, pets_somente_leitura: [], pets_ativos: 1, pode_cadastrar_pet: false };
@@ -24,5 +24,13 @@ describe('limites reais do servidor', () => {
   });
   it('não interpreta erro, resposta parcial ou inconsistente como permissão', () => {
     for (const v of [null, {}, { limites_ativos: true, pets_limite: 0, pets_somente_leitura: [] }, { limites_ativos: false, pets_limite: null, pets_somente_leitura: ['pet'] }]) expect(() => conferirLimites(v)).toThrow();
+  });
+  it('conta os documentos que ainda cabem e recusa quota contraditória', () => {
+    const q = { limites_ativos: true, pets_limite: 2, pets_somente_leitura: [], documentos_limite: 5, documentos_usados: 3 };
+    expect(documentosRestantes(conferirLimites(q))).toBe(2);
+    expect(documentosRestantes(conferirLimites({ ...q, documentos_usados: 9 }))).toBe(0);
+    expect(documentosRestantes(conferirLimites({ ...q, documentos_limite: null }))).toBeNull();
+    expect(documentosRestantes(conferirLimites({ limites_ativos: true, pets_limite: 1, pets_somente_leitura: [] }))).toBeNull();
+    for (const e of [{ documentos_limite: 0 }, { documentos_usados: -1 }, { limites_ativos: false, pets_limite: null }]) expect(() => conferirLimites({ ...q, ...e })).toThrow();
   });
 });

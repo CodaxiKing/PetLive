@@ -9,10 +9,13 @@ import { carregarDiario } from './diario'
 import { isoLocal, somarDiasIso } from './diarioRegras'
 import { carregarPesos } from './peso'
 import { ultimaConsulta } from './preConsulta'
-import { inicioDoPeriodo, type CondicaoRelatorio, type ConsultaAnterior, type DadosRelatorio, type TratamentoRelatorio } from './relatorioVet'
+import { carregarDocumentosSaude, ehPdf, ROTULOS_DOCUMENTO } from './documentos'
+import { DIAS_DOSSIE, DIAS_LINK_DOSSIE, inicioDoPeriodo, type CondicaoRelatorio, type ConsultaAnterior, type DadosRelatorio, type DocumentoRelatorio, type TratamentoRelatorio } from './relatorioVet'
 
 /** No máximo esta quantidade de fotos tem o endereço gerado para o PDF. */
 const LIMITE_FOTOS = 48
+/** Fotos de exame que entram inteiras no dossiê; as outras ficam só como link. */
+const LIMITE_EXAMES = 12
 
 type LinhaTratamento = {
   id: string
@@ -122,4 +125,25 @@ export async function carregarPreConsulta(pet: Pet, usuarioId: string): Promise<
   const anterior = ultimaConsulta(await carregarConsultas(pet.id), isoLocal(new Date()))
   if (!anterior) return null
   return { dados: await carregarRelatorio(pet, usuarioId, anterior.dias, anterior.dias), consulta: anterior.consulta }
+}
+
+/**
+ * Dossiê do veterinário (Premium): um ano de registros e todos os documentos
+ * salvos. As fotos mais novas entram inteiras; PDFs e o resto vão como link.
+ */
+export async function carregarDossie(pet: Pet, usuarioId: string): Promise<{ dados: DadosRelatorio; documentos: DocumentoRelatorio[] }> {
+  const [dados, salvos] = await Promise.all([carregarRelatorio(pet, usuarioId, DIAS_DOSSIE), carregarDocumentosSaude(pet.id)])
+  const links = new Map<string, string>()
+  if (salvos.length > 0) {
+    // Sem link o documento continua listado, com o aviso para pedir ao tutor.
+    const { data } = await supabase.storage.from('anexos').createSignedUrls(salvos.map((d) => d.arquivo_path), DIAS_LINK_DOSSIE * 86400)
+    for (const l of data ?? []) if (l.path && l.signedUrl) links.set(l.path, l.signedUrl)
+  }
+  let imagens = 0
+  const documentos = salvos.map((d) => {
+    const pdf = ehPdf(d.arquivo_path)
+    const url = links.get(d.arquivo_path) ?? null
+    return { titulo: d.titulo, tipo: ROTULOS_DOCUMENTO[d.tipo] ?? 'Documento', data: d.realizado_em, pdf, url, imagem: !pdf && url !== null && imagens++ < LIMITE_EXAMES }
+  })
+  return { dados, documentos }
 }

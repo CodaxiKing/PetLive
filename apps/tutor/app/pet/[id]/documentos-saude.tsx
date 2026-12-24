@@ -4,7 +4,7 @@ import * as DocumentPicker from 'expo-document-picker'
 import { useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { Campo } from '../../../src/components/Campo'
 import { HeroiOnda } from '../../../src/components/HeroiOnda'
-import { alturaRodape, Apoio, Linha, Lista, RodapeFixo, SecaoRotulo, PILULA } from '../../../src/components/Design'
+import { alturaRodape, Apoio, Aviso, Linha, Lista, RodapeFixo, SecaoRotulo, PILULA } from '../../../src/components/Design'
 import { escolherFoto } from '../../../src/pets/CampoFoto'
 import { usePets } from '../../../src/pets/PetsProvider'
 import { useAuth } from '../../../src/auth/AuthProvider'
@@ -25,6 +25,9 @@ import { hojeComoCampo, dataParaIso, dataParaExibicao } from '../../../src/saude
 import { colors } from '../../../src/theme/colors'
 import { FotografarCartao } from '../../../src/saude/FotografarCartao'
 import { textoDeErro } from '../../../src/lib/erros'
+import { irParaPremium } from '../../../src/premium/convite'
+import { documentosRestantes } from '../../../src/premium/limites'
+import { useLimitesPlano } from '../../../src/premium/useLimitesPlano'
 
 const ROTULOS = ROTULOS_DOCUMENTO
 
@@ -42,6 +45,11 @@ export default function DocumentosSaude() {
   // Filtro da lista de salvos: null mostra todos.
   const [filtro, setFiltro] = useState<TipoDocumentoSaude | null>(null)
 
+  const quota = documentosRestantes(useLimitesPlano()?.dados)
+  // Quantos entraram ou saíram desde a última leitura da quota.
+  const [diferenca, setDiferenca] = useState(0)
+  const restantes = quota === null ? null : Math.max(0, quota - diferenca)
+
   const recarregar = useCallback(() => {
     if (!id) return
     let ativo = true
@@ -54,6 +62,7 @@ export default function DocumentosSaude() {
   }, [id])
 
   useFocusEffect(recarregar)
+  useFocusEffect(useCallback(() => setDiferenca(0), []))
 
   const escolherPdf = async (): Promise<{ uri: string; mimeType?: string; nome?: string } | null> => {
     const r = await DocumentPicker.getDocumentAsync({ type: 'application/pdf', copyToCacheDirectory: true, multiple: false })
@@ -91,6 +100,7 @@ export default function DocumentosSaude() {
       })
       setTitulo('')
       setData(hojeComoCampo())
+      setDiferenca((n) => n + 1)
       recarregar()
     } catch (erro) {
       if (caminho) await supabase.storage.from('anexos').remove([caminho])
@@ -122,6 +132,7 @@ export default function DocumentosSaude() {
       try {
         await apagarDocumentoSaude(doc)
         setDocumentos((lista) => lista.filter((item) => item.id !== doc.id))
+        setDiferenca((n) => n - 1)
       } catch (erro) {
         Alert.alert('Não foi possível remover', textoDeErro(erro, 'Tente novamente.'))
       }
@@ -173,10 +184,17 @@ export default function DocumentosSaude() {
         </View>
         <Campo rotulo="Nome (opcional)" placeholder={EXEMPLOS_DOCUMENTO[tipo]} value={titulo} onChangeText={setTitulo} />
         <Campo rotulo="Data do documento" mascara="data" placeholder="dd/mm/aaaa" value={data} onChangeText={setData} />
-        {tipo === 'cartao_vacina' && user && pet?.tutor_id === user.id ? <FotografarCartao key={`${user.id}:${id}`} tutorId={user.id} petId={id} titulo={titulo} data={data} onSalvo={() => { setTitulo(''); setData(hojeComoCampo()); recarregar(); }} /> : null}
+        {restantes !== 0 && tipo === 'cartao_vacina' && user && pet?.tutor_id === user.id ? <FotografarCartao key={`${user.id}:${id}`} tutorId={user.id} petId={id} titulo={titulo} data={data} onSalvo={() => { setDiferenca((n) => n + 1); setTitulo(''); setData(hojeComoCampo()); recarregar(); }} /> : null}
+        {restantes !== null ? (
+          <Aviso
+            tom="roxo"
+            titulo={restantes === 0 ? 'Você chegou ao limite do plano grátis' : `Cabem mais ${restantes} no plano grátis`}
+            sub="Os documentos já salvos continuam disponíveis. No Premium não há limite."
+          />
+        ) : null}
         <Apoio texto="Cartão de vacina, exames, receitas, laudos e certificados. Os arquivos ficam privados e só você pode acessá-los. Segure um documento para remover." />
       </ScrollView>
-      <RodapeFixo titulo="Adicionar foto ou PDF" onPress={perguntarImagem} carregando={enviando} />
+      <RodapeFixo titulo={restantes === 0 ? 'Guardar mais com o Premium' : 'Adicionar foto ou PDF'} onPress={restantes === 0 ? () => irParaPremium('documentos') : perguntarImagem} carregando={enviando} />
     </View>
   )
 }

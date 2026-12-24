@@ -57,7 +57,26 @@ export type ConsultaAnterior = {
 /** O que mudou em uma parte dos registros (ver preConsulta.ts). */
 export type GrupoMudanca = { secao: SecaoRelatorio; titulo: string; itens: string[] }
 
+/** O dossiê cobre um ano, com os exames junto. */
+export const DIAS_DOSSIE = 365
+/** Dias que os links dos arquivos do dossiê continuam abrindo. */
+export const DIAS_LINK_DOSSIE = 7
+
+export type DocumentoRelatorio = {
+  titulo: string
+  tipo: string
+  /** 'YYYY-MM-DD'. */
+  data: string
+  pdf: boolean
+  /** Link temporário; null quando não deu para gerar. */
+  url: string | null
+  /** Foto que entra inteira no PDF. */
+  imagem: boolean
+}
+
 export type OpcoesRelatorio = {
+  /** Dossiê do veterinário (Premium): exames e documentos no fim. */
+  documentos?: DocumentoRelatorio[] | null
   /** Seções que o tutor tirou; o PDF diz quais foram. */
   ocultas?: SecaoRelatorio[]
   /** Pré-consulta: as mudanças vão no começo do documento. */
@@ -293,6 +312,20 @@ function secaoConsultas(d: DadosRelatorio, desde: string): string {
     .join('')}</tbody></table>`
 }
 
+function secaoDocumentos(documentos: DocumentoRelatorio[]): string {
+  if (documentos.length === 0) return ''
+  const comLink = documentos.some((d) => d.url)
+  const linhas = documentos
+    .map((d) => `<tr><td class="quando">${e(data(d.data))}</td><td>${e(d.titulo)}</td><td>${e(d.tipo)}</td><td>${d.url ? `<a href="${e(d.url)}">Abrir ${d.pdf ? 'PDF' : 'foto'}</a>` : 'Peça ao tutor'}</td></tr>`)
+    .join('')
+  const imagens = documentos
+    .filter((d) => d.imagem && d.url)
+    .map((d) => `<figure class="exame"><figcaption>${e(d.titulo)} · ${e(d.tipo)} · ${e(data(d.data))}</figcaption><img src="${e(d.url)}" alt=""></figure>`)
+    .join('')
+  return `<h2>Exames e documentos</h2>${comLink ? `<p class="sub">Os links abrem por ${DIAS_LINK_DOSSIE} dias a partir da geração deste documento.</p>` : ''}
+    <table><thead><tr><th>Dia</th><th>Documento</th><th>Tipo</th><th>Arquivo</th></tr></thead><tbody>${linhas}</tbody></table>${imagens}`
+}
+
 /** Uma frase sobre com o que as mudanças são comparadas. */
 export function textoComparacaoConsulta(c: ConsultaAnterior, dias: number): string {
   const quando = `Última consulta: ${data(c.realizada_em)}, ${c.motivo}.`
@@ -321,6 +354,7 @@ tr{page-break-inside:avoid}.quando{white-space:nowrap}
 .grafico{margin:8px 0;page-break-inside:avoid}.rotulo{font-weight:bold;margin-bottom:3px}.rotulo span{font-weight:normal;color:#566070;margin-left:6px}
 .fotos{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}figure{margin:0;width:31%;page-break-inside:avoid}figure img{width:100%;height:120px;object-fit:cover;border-radius:6px}
 figcaption{font-size:10px;color:#566070;text-align:center}.aviso{margin-top:26px;color:#566070;font-size:10px;border-top:1px solid #e1e6ee;padding-top:8px}
+figure.exame{width:100%;page-break-before:always}figure.exame img{height:auto;max-height:235mm;object-fit:contain}figure.exame figcaption{font-size:12px;text-align:left;margin-bottom:6px}
 @media print{body{margin:14mm}}`
 
 /**
@@ -329,7 +363,7 @@ figcaption{font-size:10px;color:#566070;text-align:center}.aviso{margin-top:26px
  * sem nenhum dado no período não aparecem, e as que o tutor tirou são citadas
  * no fim, para quem lê saber que o documento não traz tudo.
  */
-export function htmlRelatorio(d: DadosRelatorio, condicaoId?: string | null, { ocultas = [], preConsulta = null }: OpcoesRelatorio = {}): string {
+export function htmlRelatorio(d: DadosRelatorio, condicaoId?: string | null, { ocultas = [], preConsulta = null, documentos = null }: OpcoesRelatorio = {}): string {
   const tem = (s: SecaoRelatorio) => !ocultas.includes(s)
   const desde = inicioDoPeriodo(d.hoje, d.dias)
   const { pet } = d
@@ -359,9 +393,10 @@ export function htmlRelatorio(d: DadosRelatorio, condicaoId?: string | null, { o
         tem('peso') ? secaoPeso(d, desde) : '',
         tem('vacinas') ? secaoVacinas(d) : '',
         tem('consultas') ? secaoConsultas(d, desde) : '',
+        documentos ? secaoDocumentos(documentos) : '',
       ].join('')
   const retiradas = umaSo ? [] : SECOES_RELATORIO.filter((s) => !tem(s.chave)).map((s) => s.rotulo)
-  const titulo = umaSo?.[0] ? `Relatório de ${umaSo[0].definicao.nome}` : preConsulta ? 'Relatório pré-consulta' : 'Relatório de saúde'
+  const titulo = umaSo?.[0] ? `Relatório de ${umaSo[0].definicao.nome}` : preConsulta ? 'Relatório pré-consulta' : documentos ? 'Dossiê do veterinário' : 'Relatório de saúde'
 
   return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>${ESTILO}</style></head><body>
     <header><h1>${e(pet.nome)}</h1><div class="sub">${e([identidade, titulo].filter(Boolean).join(' · '))}</div>
