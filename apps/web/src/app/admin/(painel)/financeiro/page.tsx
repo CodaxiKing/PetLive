@@ -1,211 +1,213 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Cabecalho, CartaoNumero, haQuanto, numero } from "@/components/admin/Painel";
+import Link from "next/link";
+import { useCallback, useEffect, useState } from "react";
+import { GraficoBarras } from "@/components/admin/Graficos";
+import { Cabecalho, numero, useAdmin } from "@/components/admin/Painel";
+import { Erro, Esqueleto, Segmentos, SITUACOES, Situacao } from "@/components/admin/Pecas";
+import { baixarCsv, PERIODOS, reais, rotuloDoDia, type Monitor } from "@/lib/admin/dinheiro";
 import { rpcAdmin } from "@/lib/admin/supabase";
+import { HistoricoMensal } from "./HistoricoMensal";
+import { Movimentos } from "./Movimentos";
 
-type Origem = "premium" | "comissao_produtos" | "comissao_servicos";
-type Mes = { mes: string; total: number; premium: number; comissao_produtos: number; comissao_servicos: number; pagamentos: number };
-type Faturamento = {
-  por_mes: Mes[];
-  mes_atual: number;
-  mes_anterior: number;
-  ultimos_30d: number;
-  estornos_30d: number;
-  assinantes: number;
-  ultimas: { origem: Origem; valor: number; status: "pago" | "estornado"; pago_em: string; descricao: string | null; tutor: string | null }[];
-};
-
-const ORIGENS: { chave: Origem; rotulo: string; cor: string; chip: string }[] = [
-  { chave: "premium", rotulo: "Premium", cor: "bg-azul", chip: "bg-roxo-fundo text-roxo-texto" },
-  { chave: "comissao_produtos", rotulo: "Comissão de produtos", cor: "bg-roxo-fundo", chip: "bg-azul-fundo text-azul-escuro" },
-  { chave: "comissao_servicos", rotulo: "Comissão de serviços", cor: "bg-verde-fundo", chip: "bg-verde-fundo text-verde-texto" },
-];
-const MESES = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
-const PERIODOS = [6, 12, 24];
-
-function reais(centavos: number, inteiro = false): string {
-  return (centavos / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: inteiro ? 0 : 2 });
-}
-const mesCurto = (chave: string) => MESES[Number(chave.slice(5, 7)) - 1];
-const mesLongo = (chave: string) =>
-  new Date(`${chave}-15T12:00:00`).toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
-
-function variacao(atual: number, anterior: number): string {
-  if (!anterior) return atual ? "Primeiro mês com receita" : "Sem receita ainda";
-  const pct = Math.round(((atual - anterior) / anterior) * 100);
-  return `${pct >= 0 ? "+" : ""}${pct}% vs. mês anterior`;
-}
+const TODO_MINUTO = 60_000;
 
 /**
- * Financeiro (protótipo AdminFinanceiro): faturamento mês a mês, por origem.
- * Hoje só o Premium gera receita (Fase 2); as comissões entram com o
- * marketplace (Fase 3). Repasses às lojas também chegam na Fase 3.
+ * Financeiro: o dinheiro num lugar só. Quanto entrou, o que ainda está ativo,
+ * o que está em risco e quem saiu, com o extrato embaixo. Atualiza sozinho a
+ * cada minuto enquanto a aba está à vista.
  */
 export default function FinanceiroPagina() {
-  const [meses, setMeses] = useState(12);
-  const [dados, setDados] = useState<Faturamento | null>(null);
-  const [selecionado, setSelecionado] = useState<string | null>(null);
+  const admin = useAdmin();
+  if (!["super", "financeiro", "leitura"].includes(admin.papel)) return <Erro>Sua função não permite ver o financeiro.</Erro>;
+  return <Financeiro />;
+}
+
+function Financeiro() {
+  const [dias, setDias] = useState(30);
+  const [vez, setVez] = useState(0);
+  const [dados, setDados] = useState<Monitor | null>(null);
   const [erro, setErro] = useState<string | null>(null);
+  const atualizar = useCallback(() => setVez((v) => v + 1), []);
 
   useEffect(() => {
-    rpcAdmin<Faturamento>("admin_faturamento", { p_meses: meses }).then(setDados, (e: Error) => setErro(e.message));
-  }, [meses]);
+    let vivo = true;
+    rpcAdmin<Monitor>("admin_monitor", { p_dias: dias }).then(
+      (d) => { if (vivo) { setDados(d); setErro(null); } },
+      (e: Error) => { if (vivo) setErro(e.message); },
+    );
+    return () => { vivo = false; };
+  }, [dias, vez]);
+
+  useEffect(() => {
+    const relogio = setInterval(() => { if (document.visibilityState === "visible") atualizar(); }, TODO_MINUTO);
+    return () => clearInterval(relogio);
+  }, [atualizar]);
 
   function exportar() {
     if (!dados) return;
-    const campo = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
-    const linhas = [
-      ["Mês", "Total", "Premium", "Comissão de produtos", "Comissão de serviços", "Pagamentos"],
-      ...dados.por_mes.map((m) => [m.mes, m.total / 100, m.premium / 100, m.comissao_produtos / 100, m.comissao_servicos / 100, m.pagamentos]),
-    ];
-    const csv = "﻿" + linhas.map((l) => l.map((v) => campo(typeof v === "number" ? String(v).replace(".", ",") : v)).join(";")).join("\n");
-    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `petlive-faturamento-${new Date().toISOString().slice(0, 10)}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
+    baixarCsv(`petlive-financeiro-${dados.dias}-dias`, [
+      ["Início", "Recebido", "Devolvido", "Assinantes que entraram", "Assinantes que saíram"],
+      ...dados.serie.map((s) => [s.dia, s.recebido / 100, s.estornado / 100, s.entraram, s.sairam]),
+    ]);
   }
-
-  if (!dados) {
-    return (
-      <>
-        <Cabecalho titulo="Financeiro" subtitulo="Faturamento do PetLive mês a mês, por origem" />
-        <p role={erro ? "alert" : "status"} className={erro ? "rounded-2xl bg-perigo-fundo p-3 text-sm text-perigo" : "text-sm text-cinza"}>
-          {erro ?? "Carregando…"}
-        </p>
-        {erro ? <p className="mt-2 text-sm text-cinza">Confira se as migrations financeiras do Supabase foram aplicadas neste ambiente.</p> : null}
-      </>
-    );
-  }
-  const porMes = Array.isArray(dados.por_mes) ? dados.por_mes : [];
-  const ultimas = Array.isArray(dados.ultimas) ? dados.ultimas : [];
-  const maior = Math.max(...porMes.map((m) => m.total), 1);
-  const totalPeriodo = porMes.reduce((s, m) => s + m.total, 0);
-  const atual = porMes[porMes.length - 1];
-  const foco = porMes.find((m) => m.mes === selecionado) ?? atual;
-  if (!foco) return <p role="alert" className="text-sm text-perigo">O Supabase retornou um resumo financeiro incompleto. Verifique as migrations financeiras.</p>;
-  const semReceita = totalPeriodo === 0;
 
   return (
     <>
-      <Cabecalho titulo="Financeiro" subtitulo="Faturamento do PetLive mês a mês, por origem">
-        <button onClick={exportar} className="h-10 rounded-full border border-[#DDE1E8] bg-fundo px-5 text-[13px] font-bold">
-          Exportar CSV
-        </button>
-        <label className="sr-only" htmlFor="periodo">Período</label>
-        <select id="periodo" value={meses} onChange={(e) => setMeses(Number(e.target.value))} className="h-10 rounded-full border border-[#DDE1E8] bg-fundo px-4 text-[13px] font-bold">
-          {PERIODOS.map((p) => (
-            <option key={p} value={p}>Últimos {p} meses</option>
-          ))}
-        </select>
+      <Cabecalho titulo="Financeiro" subtitulo="Quanto entrou, o que está ativo e o que saiu">
+        {dados ? <span className="admin-atualizado">Atualizado às {new Date(dados.gerado_em).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</span> : null}
+        <button type="button" className="admin-botao" onClick={atualizar}>Atualizar</button>
+        <button type="button" className="admin-botao" onClick={exportar} disabled={!dados}>Exportar CSV</button>
+        <Segmentos rotulo="Período" valor={dias} opcoes={PERIODOS.map((p) => ({ valor: p.dias, rotulo: p.rotulo }))} aoMudar={setDias} />
       </Cabecalho>
-      {erro ? <p className="mb-3 rounded-2xl bg-perigo-fundo p-3 text-sm text-perigo">{erro}</p> : null}
+      {erro ? <div className="mb-4"><Erro tentar={atualizar}>Não foi possível ler o financeiro. {erro}</Erro></div> : null}
+      {dados ? (
+        <div className={`admin-pilha ${dados.dias === dias ? "" : "admin-carregando"}`} aria-busy={dados.dias !== dias}>
+          <Resumo d={dados} />
+        </div>
+      ) : erro ? null : (
+        <div className="admin-grade admin-grade-larga"><Esqueleto linhas={4} altura={420} /><Esqueleto linhas={5} altura={420} /></div>
+      )}
+      <Movimentos dias={dias} vez={vez} />
+      <HistoricoMensal vez={vez} />
+    </>
+  );
+}
 
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        <CartaoNumero rotulo="Faturamento do mês" valor={reais(dados.mes_atual, true)} apoio={variacao(dados.mes_atual, dados.mes_anterior)} fundo="bg-verde-fundo" cor="text-verde-texto" />
-        <CartaoNumero rotulo="Mês anterior" valor={reais(dados.mes_anterior, true)} apoio={atual ? mesLongo(porMes[porMes.length - 2]?.mes ?? atual.mes) : ""} fundo="bg-azul-fundo" cor="text-azul-escuro" />
-        <CartaoNumero rotulo={`Total (${meses} meses)`} valor={reais(totalPeriodo, true)} apoio={`Média ${reais(Math.round(totalPeriodo / meses), true)} por mês`} fundo="bg-roxo-fundo" cor="text-roxo-texto" />
-        <CartaoNumero
-          rotulo="Assinantes Premium"
-          valor={numero(dados.assinantes)}
-          apoio={dados.estornos_30d ? `${reais(dados.estornos_30d)} estornados em 30 dias` : "Sem estornos em 30 dias"}
-          fundo="bg-amarelo-fundo"
-          cor="text-amarelo-texto"
-        />
+function comparar(atual: number, anterior: number, dias: number): string {
+  const periodo = dias === 365 ? "12 meses anteriores" : `${dias} dias anteriores`;
+  if (!anterior) return atual ? `Nada recebido nos ${periodo}` : "Nenhuma cobrança neste período";
+  const pct = Math.round(((atual - anterior) / anterior) * 100);
+  return `${pct > 0 ? "+" : ""}${pct}% em relação aos ${periodo} (${reais(anterior)})`;
+}
+
+function Resumo({ d }: { d: Monitor }) {
+  const { agora, periodo, movimento, pix_lojas: pix } = d;
+  const barras = d.serie.map((s) => ({ chave: s.dia, ...rotuloDoDia(s.dia, d.passo), ...s }));
+  const contratos = [
+    { status: "ativa", ...agora.ativas, valor: `${reais(agora.ativas.mensal)}/mês` },
+    { status: "em_teste", ...agora.em_teste, valor: "ainda sem cobrança" },
+    { status: "pagamento_falhou", ...agora.falhou, valor: `${reais(agora.falhou.mensal)}/mês em risco` },
+    { status: "cancelando", ...agora.cancelando, valor: `${reais(agora.cancelando.mensal)}/mês de saída` },
+  ];
+  const total = contratos.reduce((s, c) => s + c.n, 0);
+
+  return (
+    <>
+      {agora.sem_aviso ? (
+        <p className="admin-aviso">
+          <span><b>{numero(agora.sem_aviso)} {agora.sem_aviso === 1 ? "assinatura venceu" : "assinaturas venceram"} sem aviso da loja.</b> Confira no RevenueCat se renovou ou encerrou: até lá, não conta como ativa.</span>
+          <Link href="/admin/assinaturas?status=expirada">Ver assinaturas</Link>
+        </p>
+      ) : null}
+
+      <div className="admin-grade admin-grade-larga">
+        <section className="admin-bloco" aria-labelledby="titulo-recebido">
+          <div className="admin-destaque">
+            <div>
+              <h2 id="titulo-recebido">Recebido de clientes</h2>
+              <strong>{reais(periodo.recebido)}</strong>
+              <p>{comparar(periodo.recebido, d.anterior.recebido, d.dias)}</p>
+            </div>
+            <dl>
+              <div><dt>Cobranças</dt><dd>{numero(periodo.pagamentos)}</dd></div>
+              <div><dt>Devolvido</dt><dd>{reais(periodo.estornado)}</dd></div>
+              <div><dt>Líquido estimado</dt><dd>{reais(periodo.liquido)}</dd></div>
+            </dl>
+          </div>
+          <GraficoBarras
+            barras={barras.map((b) => ({ ...b, valor: b.recebido }))}
+            formato={(v) => reais(v)}
+            eixo={(v) => reais(v, v % 100 === 0)}
+            rotulo="Recebido"
+            altura={220}
+            vazio="As cobranças aparecem aqui assim que a loja confirmar a primeira venda."
+          />
+          <p className="admin-nota">
+            Líquido estimado: já sem os reembolsos, a comissão da loja e os impostos que ela informa. Google e Apple repassam o dinheiro depois, em lotes.
+            {periodo.sem_comissao ? ` Em ${numero(periodo.sem_comissao)} ${periodo.sem_comissao === 1 ? "lançamento" : "lançamentos"} a comissão não foi informada e entrou o valor cheio.` : ""}
+          </p>
+        </section>
+
+        <section className="admin-bloco" aria-labelledby="titulo-ativo">
+          <div className="admin-destaque" style={{ marginBottom: 0 }}>
+            <div>
+              <h2 id="titulo-ativo">Ativo agora, por mês</h2>
+              <strong>{reais(agora.ativas.mensal)}</strong>
+              <p>
+                {agora.ativas.n ? `${numero(agora.ativas.n)} ${agora.ativas.n === 1 ? "assinante pagando" : "assinantes pagando"}` : "Nenhum assinante pagando ainda"}
+                {agora.anuais ? `, ${numero(agora.anuais)} no plano anual (dividido por 12)` : ""}
+              </p>
+            </div>
+          </div>
+          {total ? (
+            <div className="admin-faixa" aria-hidden="true">
+              {contratos.filter((c) => c.n).map((c) => <i key={c.status} style={{ flex: c.n, background: SITUACOES[c.status].cor }} />)}
+            </div>
+          ) : null}
+          <div className="admin-linhas">
+            {contratos.map((c) => (
+              <Link key={c.status} href={`/admin/assinaturas?status=${c.status}`}>
+                <Situacao status={c.status} />
+                <b>{numero(c.n)}</b>
+                <small />
+                <small>{c.valor}</small>
+              </Link>
+            ))}
+          </div>
+          {d.compras_de_teste ? <p className="admin-nota">{numero(d.compras_de_teste)} {d.compras_de_teste === 1 ? "compra de teste da equipe ficou" : "compras de teste da equipe ficaram"} fora destes números.</p> : null}
+        </section>
       </div>
 
-      <div className="mt-4 grid gap-4 xl:grid-cols-[1.6fr_1fr]">
-        <section className="min-w-0 admin-surface border border-borda bg-fundo shadow-sm p-6">
-          <div className="flex items-baseline justify-between gap-3">
-            <h2 className="font-bold">Faturamento por mês</h2>
-            <span className="text-xs text-cinza">Toque num mês para ver o detalhe</span>
-          </div>
-          {semReceita ? (
-            <p className="mt-3 rounded-2xl bg-amarelo-fundo px-4 py-3 text-[13px] text-amarelo-texto">
-              Ainda não há receita registrada. O faturamento entra sozinho quando o Premium começar a ser vendido (webhook do Asaas ou das lojas de apps).
-            </p>
-          ) : null}
-          <div className="mt-4 flex h-64 items-end gap-2" role="img" aria-label={`Faturamento dos últimos ${meses} meses`}>
-            {porMes.map((m) => {
-              const ativo = m.mes === foco.mes;
-              return (
-                <button
-                  key={m.mes}
-                  onClick={() => setSelecionado(m.mes)}
-                  title={`${mesLongo(m.mes)}: ${reais(m.total)}`}
-                  className="group flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1.5"
-                >
-                  <span className={`text-[10px] font-bold ${ativo ? "text-tinta" : "text-transparent group-hover:text-cinza"}`}>
-                    {m.total ? reais(m.total, true).replace("R$", "").trim() : ""}
-                  </span>
-                  <span className="flex w-full flex-col-reverse overflow-hidden rounded-xl" style={{ height: `${Math.max((m.total / maior) * 100, m.total ? 4 : 2)}%` }}>
-                    {ativo ? (
-                      <span className="h-full w-full bg-tinta" />
-                    ) : m.total ? (
-                      ORIGENS.map((o) => (m[o.chave] > 0 ? <span key={o.chave} className={o.cor} style={{ height: `${(m[o.chave] / m.total) * 100}%` }} /> : null))
-                    ) : (
-                      <span className="h-full w-full bg-suave" />
-                    )}
-                  </span>
-                  <span className={`text-[11px] ${ativo ? "font-bold text-tinta" : "text-cinza"}`}>{mesCurto(m.mes)}</span>
-                </button>
-              );
-            })}
-          </div>
-          <div className="mt-4 flex flex-wrap gap-2">
-            {ORIGENS.map((o) => {
-              const valor = porMes.reduce((s, m) => s + m[o.chave], 0);
-              return (
-                <span key={o.chave} className={`rounded-full px-3 py-1 text-[11px] font-bold ${o.chip}`}>
-                  {o.rotulo} {totalPeriodo ? `${Math.round((valor / totalPeriodo) * 100)}%` : "0%"}
-                </span>
-              );
-            })}
+      <div className="admin-grade admin-grade-larga">
+        <section className="admin-bloco">
+          <div className="admin-bloco-titulo"><h2>Assinantes que entraram e saíram</h2><span>No período escolhido</span></div>
+          <GraficoBarras
+            barras={barras.map((b) => ({ ...b, valor: b.entraram, abaixo: b.sairam }))}
+            formato={numero}
+            eixo={(v) => (Number.isInteger(v) ? numero(v) : "")}
+            rotulo="Entraram"
+            rotuloAbaixo="Saíram"
+            altura={235}
+            vazio="Ainda não houve entrada nem saída de assinantes."
+          />
+          <div className="admin-legenda">
+            <span>Ganho <b>{reais(movimento.entrou_mensal)}/mês</b></span>
+            <span>Perda <b>{reais(movimento.saiu_mensal)}/mês</b></span>
+            <span>Testes grátis iniciados <b>{numero(movimento.testes)}</b></span>
+            <span>Testes que não viraram compra <b>{numero(movimento.testes_sem_compra)}</b></span>
           </div>
         </section>
 
-        <div className="flex min-w-0 flex-col gap-4">
-          <section className="admin-surface border border-borda bg-fundo shadow-sm p-6">
-            <h2 className="font-bold first-letter:uppercase">{mesLongo(foco.mes)}</h2>
-            <p className="mt-1 text-4xl font-medium tracking-tight">{reais(foco.total)}</p>
-            <p className="text-xs text-cinza">{numero(foco.pagamentos)} {foco.pagamentos === 1 ? "pagamento" : "pagamentos"}</p>
-            <dl className="mt-4 space-y-2 text-[13px]">
-              {ORIGENS.map((o) => (
-                <div key={o.chave} className="flex items-center justify-between gap-3 rounded-2xl bg-suave px-4 py-2.5">
-                  <dt className="flex items-center gap-2">
-                    <span className={`h-2.5 w-2.5 rounded-full ${o.cor}`} />
-                    {o.rotulo}
-                  </dt>
-                  <dd className="font-semibold">{reais(foco[o.chave])}</dd>
-                </div>
-              ))}
-            </dl>
-          </section>
-
-          <section className="admin-surface border border-borda bg-fundo shadow-sm p-6">
-            <h2 className="font-bold">Últimos pagamentos</h2>
-            {ultimas.length === 0 ? (
-              <p className="mt-2 text-sm text-cinza">Nenhum pagamento ainda.</p>
-            ) : (
-              <ul className="mt-3 space-y-2">
-                {ultimas.slice(0, 8).map((u, i) => (
-                  <li key={i} className="flex items-center justify-between gap-3 text-[13px]">
-                    <div className="min-w-0">
-                      <p className="truncate font-semibold">{u.descricao ?? ORIGENS.find((o) => o.chave === u.origem)?.rotulo}</p>
-                      <p className="truncate text-xs text-cinza">
-                        {u.tutor ?? "—"} · {haQuanto(u.pago_em)}
-                      </p>
-                    </div>
-                    <span className={`flex-none font-semibold ${u.status === "estornado" ? "text-perigo" : ""}`}>{reais(u.valor)}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-        </div>
+        <section className="admin-bloco">
+          <div className="admin-bloco-titulo"><h2>Próximos 7 dias</h2></div>
+          <div className="admin-linhas">
+            <div><span>Renovações previstas</span><b>{reais(agora.renovam_7d.valor)}</b><small>{numero(agora.renovam_7d.n)} {agora.renovam_7d.n === 1 ? "assinatura" : "assinaturas"}</small><small /></div>
+            <div><span>Testes grátis que acabam</span><b>{numero(agora.testes_acabam_7d)}</b><small>Viram cobrança se ninguém cancelar</small><small /></div>
+            <div><span>Saídas já agendadas</span><b>{numero(agora.saem_7d.n)}</b><small>{reais(agora.saem_7d.mensal)}/mês a menos</small><small /></div>
+          </div>
+          <div className="admin-bloco-titulo" style={{ margin: "22px 0 4px" }}><h2>Cobranças recusadas</h2><span>No período</span></div>
+          <div className="admin-linhas">
+            <div><span>Falharam</span><b>{numero(movimento.falharam)}</b></div>
+            <div><span>Recuperadas depois</span><b>{numero(movimento.recuperaram)}</b></div>
+          </div>
+        </section>
       </div>
+
+      {pix.pagos || pix.abertos || pix.perdidos || pix.a_devolver || pix.devolvido ? (
+        <section className="admin-bloco">
+          <div className="admin-bloco-titulo"><h2>Pix dos pedidos nas lojas parceiras</h2><span>Não entra na receita do PetLive</span></div>
+          <div className="admin-destaque" style={{ marginBottom: 0 }}>
+            <dl>
+              <div><dt>Pago ({numero(pix.pagos)})</dt><dd>{reais(pix.pago)}</dd></div>
+              <div><dt>Aguardando ({numero(pix.abertos)})</dt><dd>{reais(pix.aberto)}</dd></div>
+              <div><dt>A devolver ({numero(pix.a_devolver)})</dt><dd>{reais(pix.devolver)}</dd></div>
+              <div><dt>Devolvido</dt><dd>{reais(pix.devolvido)}</dd></div>
+              <div><dt>Vencidos ou cancelados</dt><dd>{numero(pix.perdidos)}</dd></div>
+            </dl>
+          </div>
+        </section>
+      ) : null}
     </>
   );
 }

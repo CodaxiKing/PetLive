@@ -29,6 +29,13 @@ const ICONES: Record<string, string[]> = {
   financeiro: ["M3 7h18v12H3z", "M12 10a3 3 0 1 0 0 6 3 3 0 0 0 0-6z", "M6 10v.01M18 16v.01"],
   campanhas: ["M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9", "M10.3 21a1.94 1.94 0 0 0 3.4 0"],
   avaliacoes: ["M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"],
+  assinaturas: ["M4 6h16v12H4z", "M4 10.5h16", "M7.5 14.5h4"],
+  planos: ["M4 12V5h7l9 9-7 7z", "M8 9h.01"],
+  contas: ["M5 4h14v16H5z", "M12 11.5a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4z", "M8.5 16.5c.4-1.8 1.7-2.7 3.5-2.7s3.1.9 3.5 2.7"],
+  lojistas: ["M4 9.5 5.5 4h13L20 9.5", "M4 9.5a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0", "M5.5 12.5V20h13v-7.5"],
+  eventos: ["M4 6h16v14H4z", "M4 10.5h16", "M8.5 3.5V7M15.5 3.5V7"],
+  adocao: ["M12 20s-7.5-4.5-7.5-10A4 4 0 0 1 12 7.5 4 4 0 0 1 19.5 10c0 5.5-7.5 10-7.5 10z"],
+  integracoes: ["M9 4v5M15 4v5", "M6.5 9h11v3a5.5 5.5 0 0 1-11 0z", "M12 17.5V21"],
   breve: ["M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z", "M12 8v4l2.5 1.5"],
 };
 
@@ -36,21 +43,21 @@ const ICONES: Record<string, string[]> = {
 const AREAS: { rotulo: string; href?: string; icone: keyof typeof ICONES; papeis?: Papel[] }[] = [
   { rotulo: "Visão geral", href: "/admin", icone: "visao" },
   { rotulo: "Relatórios", href: "/admin/relatorios", icone: "relatorios", papeis: ["financeiro", "marketing", "leitura"] },
-  { rotulo: "Assinaturas", href: "/admin/assinaturas", icone: "financeiro", papeis: ["financeiro", "leitura"] },
-  { rotulo: "Planos e cupons", href: "/admin/planos", icone: "financeiro", papeis: ["financeiro", "leitura"] },
+  { rotulo: "Assinaturas", href: "/admin/assinaturas", icone: "assinaturas", papeis: ["financeiro", "leitura"] },
+  { rotulo: "Planos e cupons", href: "/admin/planos", icone: "planos", papeis: ["financeiro", "leitura"] },
   { rotulo: "Financeiro", href: "/admin/financeiro", icone: "financeiro", papeis: ["financeiro", "leitura"] },
-  { rotulo: "Contas", href: "/admin/contas", icone: "usuarios", papeis: ["financeiro", "suporte", "moderacao", "leitura"] },
+  { rotulo: "Contas", href: "/admin/contas", icone: "contas", papeis: ["financeiro", "suporte", "moderacao", "leitura"] },
   { rotulo: "Usuários e pets", href: "/admin/usuarios", icone: "usuarios", papeis: ["suporte", "moderacao", "leitura"] },
-  { rotulo: "Lojistas", href: "/admin/lojistas", icone: "moderacao", papeis: ["moderacao", "suporte", "leitura"] },
+  { rotulo: "Lojistas", href: "/admin/lojistas", icone: "lojistas", papeis: ["moderacao", "suporte", "leitura"] },
   { rotulo: "Suporte", href: "/admin/suporte", icone: "suporte", papeis: ["suporte", "leitura"] },
   { rotulo: "Equipe", href: "/admin/equipe", icone: "equipe", papeis: [] },
   { rotulo: "Avaliações", href: "/admin/avaliacoes", icone: "avaliacoes", papeis: ["suporte", "marketing", "leitura"] },
   { rotulo: "Moderação", href: "/admin/moderacao", icone: "moderacao", papeis: ["moderacao", "leitura"] },
-  { rotulo: "Eventos", href: "/admin/eventos", icone: "moderacao", papeis: ["moderacao", "leitura"] },
-  { rotulo: "Adoção e ONGs", href: "/admin/adocao", icone: "moderacao", papeis: ["moderacao", "leitura"] },
+  { rotulo: "Eventos", href: "/admin/eventos", icone: "eventos", papeis: ["moderacao", "leitura"] },
+  { rotulo: "Adoção e ONGs", href: "/admin/adocao", icone: "adocao", papeis: ["moderacao", "leitura"] },
   { rotulo: "Campanhas", href: "/admin/campanhas", icone: "campanhas", papeis: ["marketing", "leitura"] },
   { rotulo: "Conteúdo mestre", href: "/admin/conteudo", icone: "conteudo" },
-  { rotulo: "Integrações", href: "/admin/integracoes", icone: "sistema", papeis: ["leitura"] },
+  { rotulo: "Integrações", href: "/admin/integracoes", icone: "integracoes", papeis: ["leitura"] },
   { rotulo: "Sistema", href: "/admin/sistema", icone: "sistema" },
   { rotulo: "Privacidade e LGPD", href: "/admin/lgpd", icone: "lgpd", papeis: ["suporte", "leitura"] },
 ];
@@ -64,6 +71,14 @@ function Icone({ caminhos }: { caminhos: string[] }) {
     </svg>
   );
 }
+
+const GRUPOS = [
+  { nome: "Visão", itens: ["Visão geral", "Relatórios"] },
+  { nome: "Receita", itens: ["Financeiro", "Assinaturas", "Planos e cupons"] },
+  { nome: "Pessoas", itens: ["Contas", "Usuários e pets", "Lojistas", "Suporte", "Equipe"] },
+  { nome: "Conteúdo", itens: ["Avaliações", "Moderação", "Eventos", "Adoção e ONGs", "Campanhas", "Conteúdo mestre"] },
+  { nome: "Sistema", itens: ["Integrações", "Sistema", "Privacidade e LGPD"] },
+];
 
 /**
  * Moldura do painel (protótipo AdminVisao): menu preto à esquerda com as
@@ -104,25 +119,22 @@ export function Painel({ children }: { children: ReactNode }) {
   return (
     <ContextoAdmin.Provider value={admin}>
       <div className="admin-v2 flex min-h-screen bg-suave">
-        <aside aria-label="Navegação administrativa" className="sticky top-0 flex h-screen w-[232px] flex-none flex-col gap-0.5 overflow-y-auto bg-tinta px-4 py-5 text-white">
+        <a href="#conteudo" className="admin-pular">Pular para o conteúdo</a>
+        <aside aria-label="Navegação administrativa" className="sticky top-0 flex h-screen w-[240px] flex-none flex-col gap-0.5 overflow-y-auto bg-tinta px-4 py-5 text-white">
           <Link href="/admin" className="admin-marca">
             <Image src="/logo-petlive.png" alt="" width={36} height={36} />
             <span><b>PetLive</b><small>Painel admin</small></span>
           </Link>
           <nav className="admin-navegacao" aria-label="Áreas do painel">
-          {[
-            { nome: "Visão", itens: ["Visão geral", "Relatórios"] },
-            { nome: "Receita", itens: ["Assinaturas", "Planos e cupons", "Financeiro"] },
-            { nome: "Pessoas", itens: ["Usuários e pets", "Lojistas", "Suporte", "Equipe"] },
-            { nome: "Conteúdo", itens: ["Avaliações", "Moderação", "Eventos", "Adoção e ONGs", "Campanhas", "Conteúdo mestre"] },
-            { nome: "Sistema", itens: ["Integrações", "Sistema", "Privacidade e LGPD"] },
-          ].map(grupo => {
-            const areas = AREAS.filter(area => grupo.itens.includes(area.rotulo) && pode(area.papeis));
+          {GRUPOS.map(grupo => {
+            const areas = AREAS.filter(area => grupo.itens.includes(area.rotulo) && pode(area.papeis))
+              .sort((x, y) => grupo.itens.indexOf(x.rotulo) - grupo.itens.indexOf(y.rotulo));
             if (!areas.length) return null;
             const atual = (href?: string) => Boolean(href && (href === "/admin" ? caminho === href : caminho.startsWith(href)));
-            return <details key={`${grupo.nome}:${caminho}`} className="admin-menu-dropdown" open={areas.some(area => atual(area.href))}>
+            // Todos abertos: dá para ver o painel inteiro de uma vez, e quem fecha um grupo continua com ele fechado.
+            return <details key={grupo.nome} className="admin-menu-dropdown" open>
               <summary>{grupo.nome}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></summary>
-              <div className="admin-menu-links">{areas.map(area => area.href ? <Link key={area.rotulo} href={area.href} aria-current={atual(area.href) ? "page" : undefined} className={`flex h-8 items-center gap-3 rounded-full px-3.5 text-[13px] ${atual(area.href) ? "bg-azul font-bold text-tinta" : "font-semibold text-[#C9D0DB] hover:text-white"}`}><Icone caminhos={ICONES[area.icone]} />{area.rotulo}</Link> : null)}</div>
+              <div className="admin-menu-links">{areas.map(area => area.href ? <Link key={area.rotulo} href={area.href} aria-current={atual(area.href) ? "page" : undefined}><Icone caminhos={ICONES[area.icone]} />{area.rotulo}</Link> : null)}</div>
             </details>;
           })}
           </nav>
@@ -140,7 +152,7 @@ export function Painel({ children }: { children: ReactNode }) {
             </button>
           </div>
         </aside>
-        <main className="admin-v2-conteudo min-w-0 flex-1"><div className="admin-rota" key={caminho}>{children}</div></main>
+        <main id="conteudo" className="admin-v2-conteudo min-w-0 flex-1"><div className="admin-rota" key={caminho}>{children}</div></main>
       </div>
     </ContextoAdmin.Provider>
   );

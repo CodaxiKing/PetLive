@@ -58,7 +58,7 @@ const SITUACAO: Record<Conta["situacao"], { rotulo: string; classe: string }> = 
 
 const data = (iso: string | null | undefined) => (iso ? new Date(iso).toLocaleDateString("pt-BR") : "—");
 const valor = (a: Assinatura) =>
-  a.valor_centavos == null ? "—" : `${(a.valor_centavos / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}/${a.ciclo === "anual" ? "ano" : "mês"}`;
+  a.valor_centavos == null ? "—" : a.valor_centavos === 0 ? "sem cobrança ainda" : `${(a.valor_centavos / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}/${a.ciclo === "anual" ? "ano" : "mês"}`;
 const ultimoAcesso = (c: Conta) => {
   const datas = [c.ultimo_uso, c.ultimo_login].filter(Boolean) as string[];
   return datas.sort().at(-1) ?? null;

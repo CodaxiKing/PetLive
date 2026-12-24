@@ -3,8 +3,11 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Cabecalho, numero, useAdmin } from "@/components/admin/Painel";
-import { rpcAdmin } from "@/lib/admin/supabase";
+import { GraficoBarras } from "@/components/admin/Graficos";
+import { Erro, Esqueleto, SITUACOES, Situacao } from "@/components/admin/Pecas";
 import { UsoSos } from "@/components/admin/UsoSos";
+import { reais, rotuloDoDia, type Monitor } from "@/lib/admin/dinheiro";
+import { rpcAdmin } from "@/lib/admin/supabase";
 
 type Visao = {
   tutores: number;
@@ -39,51 +42,55 @@ export default function VisaoGeral() {
   const admin = useAdmin();
   // Receita só para quem vê o financeiro (super, financeiro e leitura).
   const veFinanceiro = ["super", "financeiro", "leitura"].includes(admin.papel);
-  const [receita, setReceita] = useState<{ mes_atual: number; mes_anterior: number } | null>(null);
+  const [dinheiro, setDinheiro] = useState<Monitor | null>(null);
+  const [erroDinheiro, setErroDinheiro] = useState<string | null>(null);
 
   useEffect(() => {
     rpcAdmin<Visao>("admin_visao").then(setVisao, (e: Error) => setErro(e.message));
   }, []);
 
   useEffect(() => {
-    if (veFinanceiro) rpcAdmin<{ mes_atual: number; mes_anterior: number }>("admin_receita_resumo").then(setReceita, () => undefined);
+    if (veFinanceiro) rpcAdmin<Monitor>("admin_monitor", { p_dias: 30 }).then(setDinheiro, (e: Error) => setErroDinheiro(e.message));
   }, [veFinanceiro]);
 
-  if (erro) return <><Cabecalho titulo="Visão geral" subtitulo="Resumo do PetLive" /><p role="alert" className="rounded-2xl bg-perigo-fundo p-4 text-perigo">{erro}</p></>;
-  if (!visao) return <><Cabecalho titulo="Visão geral" subtitulo="Resumo do PetLive" /><p role="status" className="admin-bloco text-sm text-cinza">Carregando indicadores…</p></>;
+  if (erro) return <><Cabecalho titulo="Visão geral" subtitulo="Resumo do PetLive" /><Erro>Não foi possível ler o resumo. {erro}</Erro></>;
+  if (!visao) return <><Cabecalho titulo="Visão geral" subtitulo="Resumo do PetLive" /><div className="admin-grade admin-grade-larga"><Esqueleto linhas={4} altura={340} /><Esqueleto linhas={4} altura={340} /></div></>;
 
-  const maior = Math.max(1, ...visao.ativos_por_semana.map(s => s.tutores));
   const atencao = [
     { n: visao.atencao.lgpd_pendentes, texto: "Pedidos de privacidade em aberto", href: "/admin/lgpd", fundo: "bg-rosa-fundo text-rosa-texto", icone: "◎", papeis: ["super", "suporte", "leitura"] },
     { n: visao.atencao.indicacoes_em_analise, texto: "Indicações de lugares para analisar", href: "/admin/moderacao", fundo: "bg-amarelo-fundo text-amarelo-texto", icone: "⚑", papeis: ["super", "moderacao", "leitura"] },
     { n: visao.atencao.contatos_7d, texto: "Mensagens do site em 7 dias", href: "/admin/suporte", fundo: "bg-azul-fundo text-azul-escuro", icone: "✉", papeis: ["super", "suporte", "leitura"] },
     { n: visao.atencao.lojistas_interessados, texto: "Lojas interessadas no PetLive", href: "/admin/suporte", fundo: "bg-roxo-fundo text-roxo-texto", icone: "⌂", papeis: ["super", "suporte", "leitura"] },
     { n: visao.atencao.perdidos_ativos, texto: "Alertas de pet perdido ativos", href: "/admin/moderacao", fundo: "bg-rosa-fundo text-rosa-texto", icone: "!", papeis: ["super", "moderacao", "leitura"] },
-  ].filter(a => a.papeis.includes(admin.papel));
-  const moeda = (v: number) => (v / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    { n: dinheiro?.agora.falhou.n ?? 0, texto: "Assinaturas com pagamento recusado", href: "/admin/assinaturas?status=pagamento_falhou", fundo: "bg-rosa-fundo text-rosa-texto", icone: "$", papeis: ["super", "financeiro", "leitura"] },
+  ].filter(a => a.n > 0 && a.papeis.includes(admin.papel));
 
   return <>
-    <Cabecalho titulo="Visão geral" subtitulo="Acompanhe o PetLive · últimos 30 dias">
-      <span className="rounded-full bg-white px-4 py-2.5 text-xs font-semibold text-cinza">Últimos 30 dias</span>
-      <span aria-label={admin.nome} className="flex h-10 w-10 items-center justify-center rounded-full bg-roxo-fundo text-sm font-bold text-roxo-texto">{admin.nome.trim().charAt(0).toUpperCase()}</span>
-    </Cabecalho>
-    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-      <div className="admin-kpi admin-kpi-escuro"><p className="admin-kpi-rotulo">Assinantes Premium</p><p className="mt-1 text-[28px] font-bold tracking-tight">{numero(visao.assinantes)}</p><p className="admin-kpi-apoio">{pct(visao.assinantes, visao.tutores)} da base de tutores</p></div>
-      {receita ? <Link className="admin-kpi" href="/admin/financeiro"><p className="admin-kpi-rotulo">Faturamento do mês</p><p className="mt-1 text-[28px] font-bold tracking-tight">{moeda(receita.mes_atual)}</p><p className="admin-kpi-apoio text-verde-texto">Anterior: {moeda(receita.mes_anterior)} →</p></Link> : <div className="admin-kpi"><p className="admin-kpi-rotulo">Tutores cadastrados</p><p className="mt-1 text-[28px] font-bold tracking-tight">{numero(visao.tutores)}</p><p className="admin-kpi-apoio text-verde-texto">+{numero(visao.tutores_novos_30d)} no mês</p></div>}
-      <div className="admin-kpi"><p className="admin-kpi-rotulo">Tutores ativos (30 dias)</p><p className="mt-1 text-[28px] font-bold tracking-tight">{numero(visao.ativos_30d)}</p><p className="admin-kpi-apoio">{pct(visao.ativos_30d, visao.tutores)} da base</p></div>
-      <div className="admin-kpi"><p className="admin-kpi-rotulo">Tutores ativos (7 dias)</p><p className="mt-1 text-[28px] font-bold tracking-tight">{numero(visao.ativos_7d)}</p><p className="admin-kpi-apoio">{pct(visao.com_lembrete_ativo, visao.tutores)} da base com lembrete ativo</p></div>
-    </div>
-    <div className="mt-4 grid gap-4 xl:grid-cols-[1.6fr_1fr]">
+    <Cabecalho titulo="Visão geral" subtitulo="Os últimos 30 dias do PetLive" />
+    {veFinanceiro ? <div className="mb-4">{erroDinheiro ? <Erro>Não foi possível ler os valores. {erroDinheiro}</Erro> : dinheiro ? <Dinheiro d={dinheiro} /> : <Esqueleto linhas={3} altura={260} />}</div> : null}
+    <div className="admin-grade admin-grade-larga">
       <section className="admin-bloco">
-        <div className="admin-bloco-titulo"><h2>Tutores ativos por semana</h2><span>Abriram o app ao menos uma vez</span></div>
-        {visao.ativos_por_semana.length ? <div className="admin-chart" role="img" aria-label={`Tutores ativos por semana: ${visao.ativos_por_semana.map(s => `${s.semana}: ${s.tutores}`).join("; ")}`}>
-          {visao.ativos_por_semana.map(s => <div key={s.semana}><b>{numero(s.tutores)}</b><span className="admin-chart-barra" style={{height: `${Math.max(4, s.tutores / maior * 140)}px`}} /><small>{new Date(`${s.semana}T12:00:00`).toLocaleDateString("pt-BR", {day:"2-digit",month:"2-digit"})}</small></div>)}
-        </div> : <p className="py-16 text-center text-sm text-cinza">Ainda não há atividade registrada neste período.</p>}
-        <div className="admin-legenda"><span>Base total <b>{numero(visao.tutores)}</b></span><span>Novos no mês <b>{numero(visao.tutores_novos_30d)}</b></span><span>Ativos em 30 dias <b>{pct(visao.ativos_30d, visao.tutores)}</b></span></div>
+        <div className="admin-destaque">
+          <div><h2>Tutores ativos em 30 dias</h2><strong>{numero(visao.ativos_30d)}</strong><p>{pct(visao.ativos_30d, visao.tutores)} dos {numero(visao.tutores)} cadastrados abriram o app</p></div>
+          <dl>
+            <div><dt>Ativos em 7 dias</dt><dd>{numero(visao.ativos_7d)}</dd></div>
+            <div><dt>Novos cadastros</dt><dd>{numero(visao.tutores_novos_30d)}</dd></div>
+            <div><dt>Com lembrete ativo</dt><dd>{pct(visao.com_lembrete_ativo, visao.tutores)}</dd></div>
+            {veFinanceiro ? null : <div><dt>No Premium</dt><dd>{numero(visao.assinantes)}</dd></div>}
+          </dl>
+        </div>
+        <GraficoBarras
+          barras={visao.ativos_por_semana.map(s => ({ chave: s.semana, ...rotuloDoDia(s.semana, "week"), valor: s.tutores }))}
+          formato={numero}
+          eixo={v => Number.isInteger(v) ? numero(v) : ""}
+          rotulo="Tutores ativos"
+          altura={170}
+          vazio="Ainda não há atividade registrada nestas semanas."
+        />
       </section>
       <section className="admin-bloco"><div className="admin-bloco-titulo"><h2>Precisa de atenção</h2><span>Agora</span></div>
         {atencao.map(a => <Link key={a.texto} href={a.href} className="admin-atencao"><span aria-hidden="true" className={a.fundo}>{a.icone}</span><b>{numero(a.n)} · {a.texto}</b><span aria-hidden="true">›</span></Link>)}
-        {!atencao.length ? <p className="py-8 text-sm text-cinza">As pendências são exibidas conforme as permissões da sua função.</p> : null}
+        {!atencao.length ? <p className="admin-vazio"><b>Nada pendente</b>Pedidos, denúncias e alertas aparecem aqui quando precisarem de alguém.</p> : null}
       </section>
     </div>
     <div className="mt-4 grid gap-4 md:grid-cols-3">
@@ -96,4 +103,33 @@ export default function VisaoGeral() {
     </div>
     <div className="mt-4"><UsoSos /></div>
   </>;
+}
+
+/** Resumo do dinheiro: o que entrou, o que está ativo e o que está de saída. O detalhe fica no Financeiro. */
+function Dinheiro({ d }: { d: Monitor }) {
+  const linhas = [
+    { status: "ativa", n: d.agora.ativas.n, valor: `${reais(d.agora.ativas.mensal)}/mês` },
+    { status: "em_teste", n: d.agora.em_teste.n, valor: "ainda sem cobrança" },
+    { status: "pagamento_falhou", n: d.agora.falhou.n, valor: `${reais(d.agora.falhou.mensal)}/mês em risco` },
+    { status: "cancelando", n: d.agora.cancelando.n, valor: `${reais(d.agora.cancelando.mensal)}/mês de saída` },
+  ];
+  const total = linhas.reduce((s, l) => s + l.n, 0);
+  return (
+    <div className="admin-grade admin-grade-larga">
+      <section className="admin-bloco">
+        <div className="admin-destaque">
+          <div><h2>Recebido de clientes em 30 dias</h2><strong>{reais(d.periodo.recebido)}</strong><p>{d.periodo.pagamentos ? `${numero(d.periodo.pagamentos)} ${d.periodo.pagamentos === 1 ? "cobrança" : "cobranças"}, ${reais(d.periodo.liquido)} líquidos estimados` : "Nenhuma cobrança nos últimos 30 dias"}</p></div>
+          <Link href="/admin/financeiro" className="admin-botao">Abrir o Financeiro</Link>
+        </div>
+        <GraficoBarras barras={d.serie.map(s => ({ chave: s.dia, ...rotuloDoDia(s.dia, d.passo), valor: s.recebido }))} formato={v => reais(v)} eixo={v => reais(v, v % 100 === 0)} rotulo="Recebido" altura={150} vazio="As cobranças aparecem aqui quando a loja confirmar a primeira venda." />
+      </section>
+      <section className="admin-bloco">
+        <div className="admin-bloco-titulo" style={{ marginBottom: 0 }}><h2>Assinaturas agora</h2><span>{numero(total)} no total</span></div>
+        {total ? <div className="admin-faixa" aria-hidden="true">{linhas.filter(l => l.n).map(l => <i key={l.status} style={{ flex: l.n, background: SITUACOES[l.status].cor }} />)}</div> : null}
+        <div className="admin-linhas">
+          {linhas.map(l => <Link key={l.status} href={`/admin/assinaturas?status=${l.status}`}><Situacao status={l.status} /><b>{numero(l.n)}</b><small /><small>{l.valor}</small></Link>)}
+        </div>
+      </section>
+    </div>
+  );
 }
