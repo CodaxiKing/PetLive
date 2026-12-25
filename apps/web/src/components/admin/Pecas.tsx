@@ -30,9 +30,15 @@ export const SITUACOES: Record<string, { rotulo: string; cor: string }> = {
   cancelada: { rotulo: "Cancelada", cor: "#8a93a3" },
   expirada: { rotulo: "Expirada", cor: "#8a93a3" },
 };
+const OUTRAS: typeof SITUACOES = {
+  cortesia_terminou: { rotulo: "Terminou", cor: "#8a93a3" },
+  cortesia_encerrada: { rotulo: "Encerrada antes", cor: "#8a93a3" },
+  limite_ligado: { rotulo: "Limites ligados", cor: "#2f8f5b" },
+  limite_desligado: { rotulo: "Limites desligados", cor: "#8a93a3" },
+};
 
 export function Situacao({ status }: { status: string }) {
-  const s = SITUACOES[status] ?? { rotulo: status, cor: "#8a93a3" };
+  const s = SITUACOES[status] ?? OUTRAS[status] ?? { rotulo: status, cor: "#8a93a3" };
   return <span className="admin-situacao"><i style={{ background: s.cor }} aria-hidden="true" />{s.rotulo}</span>;
 }
 

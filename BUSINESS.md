@@ -234,6 +234,8 @@ Uso interno da equipe PetLive, com login e verificação em duas etapas. A colun
 | Relatórios | Funil até o Premium, retenção e bairros | 2 |
 | Assinaturas | Quem paga, em teste, com falha ou cancelou, e motivos de cancelamento | 2 |
 | Planos e cupons | Preço do Premium, teste grátis, cupons e comissão das lojas | 2 |
+| Limites do grátis | Liga, desliga e muda quantos pets e documentos cabem no grátis, mostrando antes quantas contas seriam afetadas. Só o super admin salva | 2 |
+| Premium cortesia | Premium de graça de 1 dia a 1 ano, com tipo, motivo e quem deu. Pode prorrogar ou encerrar antes | 2 |
 | Pedidos e disputas | Todos os pedidos, estornos e conflitos entre tutor e loja | 3 |
 | Financeiro | Receita por origem, comissões e repasses às lojas | 3 |
 | Avaliações dos apps | Notas e comentários do Google Play e da App Store, com resposta | 2 |
@@ -362,6 +364,7 @@ O PetLive organiza informações e não substitui o atendimento veterinário. Es
 - **A validar:** a Apple e o Google costumam exigir a compra da própria loja para recursos digitais vendidos dentro do app, e essas regras mudaram no Brasil. Confirmar a política vigente antes de lançar o Premium. A regra vale só para o Premium: pedidos de produtos e serviços físicos não são afetados.
 - Falha de cobrança: novas tentativas por `[3]` dias. Sem sucesso, o plano volta a Grátis no fim do período já pago.
 - Cancelar mantém o Premium até o fim do período pago.
+- **Premium cortesia:** a equipe pode liberar o Premium por um prazo (testadores, parceiros, compensação), sem cobrança e sem passar pela loja. Quem já assina não recebe cortesia. O plano segue o que durar mais entre a assinatura e a cortesia. Cortesia não conta como receita nem como assinante.
 - Pets além do limite do plano grátis ficam **somente leitura**, sem serem apagados.
 - **Acesso da família:** primeira versão da **guarda compartilhada** (5.45). Hoje o tutor Premium compartilha cada pet com o e-mail de uma conta PetLive existente. O acesso começa na hora e pode ser revogado pelo tutor. A família pode ler e atualizar o pet, saúde e lembretes ligados a ele; não pode apagar o pet, transferir sua propriedade, gerenciar outros familiares nem acessar o perfil e pagamentos do tutor. Se o Premium do tutor acabar, o acesso familiar fica suspenso e volta quando o plano for reativado.
 - O que é grátis e o que é Premium, recurso por recurso, está na tabela da seção 10 (proposta a validar).
