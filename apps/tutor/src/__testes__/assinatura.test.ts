@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { lerAssinatura, podeCancelar, resumoAssinatura, type Assinatura } from '../perfil/assinatura';
+import { cortesiaAte, lerAssinatura, podeCancelar, resumoAssinatura, type Assinatura } from '../perfil/assinatura';
 vi.mock('../lib/supabase', () => ({ supabase: {} }));
 const assinatura: Assinatura = { id: 'a', ciclo: 'anual', status: 'ativa', periodo_inicio: '2026-01-01T00:00:00Z', periodo_fim: '2027-01-01T00:00:00Z', forma_pagamento: 'pix', valor_centavos: 9900, moeda: 'BRL', provedor: 'asaas' };
 describe('minha assinatura', () => {
@@ -26,6 +26,15 @@ describe('minha assinatura', () => {
   it('não inventa valor ou forma de pagamento ausentes', () => {
     const r = resumoAssinatura({ ...assinatura, valor_centavos: null, forma_pagamento: null });
     expect(r.valor).toBe('Valor não informado'); expect(r.pagamento).toBe('Não informado');
+  });
+  it('mostra a cortesia só quando é ela que libera o Premium', () => {
+    const agora = Date.parse('2026-06-01T12:00:00Z');
+    const base = { plano: 'premium' as const, assinatura: null, gestao_disponivel: false, cortesia_ate: '2026-07-10T12:00:00Z' };
+    expect(cortesiaAte(lerAssinatura(base), agora)).toBe('10/07/2026');
+    expect(cortesiaAte({ ...base, assinatura: { ...assinatura, status: 'expirada' } }, agora)).toBe('10/07/2026');
+    expect(cortesiaAte({ ...base, assinatura }, agora)).toBeNull();
+    expect(cortesiaAte(base, Date.parse('2026-08-01'))).toBeNull();
+    expect(lerAssinatura({ ...base, cortesia_ate: 'x' }).cortesia_ate).toBeNull();
   });
   it('cancela pelo app só assinatura do PetLive, vigente e renovando', () => {
     const agora = Date.parse('2026-10-25');

@@ -23,11 +23,12 @@ type Conta = {
   ultimo_uso: string | null;
   situacao: "ativa" | "inativa" | "suspensa";
   pagando: boolean;
+  cortesia_ate: string | null;
   pets: Pet[];
   assinatura: Assinatura | null;
 };
 type Resposta = {
-  resumo: { total: number; ativas: number; inativas: number; suspensas: number; pagantes: number; sem_pet: number; pets: number };
+  resumo: { total: number; ativas: number; inativas: number; suspensas: number; pagantes: number; cortesia: number; sem_pet: number; pets: number };
   contas: Conta[];
 };
 
@@ -36,6 +37,7 @@ const FILTROS: [valor: string, rotulo: string][] = [
   ["ativas", "Ativas"],
   ["inativas", "Inativas"],
   ["pagantes", "Pagantes"],
+  ["cortesia", "Premium sem pagar"],
   ["gratis", "Grátis"],
   ["suspensas", "Suspensas"],
   ["sem_pet", "Sem pet"],
@@ -71,10 +73,10 @@ const idade = (nascimento: string | null) => {
 
 function csv(contas: Conta[]): string {
   const campo = (v: string) => `"${v.replace(/"/g, '""')}"`;
-  const cabecalho = ["Nome", "E-mail", "Situação", "Plano", "Pagando", "Assinatura", "Provedor", "Valor", "Fim do período", "Pets", "Desde", "Último acesso"];
+  const cabecalho = ["Nome", "E-mail", "Situação", "Plano", "Pagando", "Cortesia até", "Assinatura", "Provedor", "Valor", "Fim do período", "Pets", "Desde", "Último acesso"];
   const corpo = contas.map((c) =>
     [
-      c.nome, c.email, SITUACAO[c.situacao].rotulo, c.plano === "premium" ? "Premium" : "Grátis", c.pagando ? "sim" : "não",
+      c.nome, c.email, SITUACAO[c.situacao].rotulo, c.plano === "premium" ? "Premium" : "Grátis", c.pagando ? "sim" : "não", c.cortesia_ate ? data(c.cortesia_ate) : "",
       c.assinatura ? STATUS[c.assinatura.status] ?? c.assinatura.status : "", c.assinatura ? PROVEDOR[c.assinatura.provedor] ?? c.assinatura.provedor : "",
       c.assinatura ? valor(c.assinatura) : "", c.assinatura ? data(c.assinatura.periodo_fim) : "",
       c.pets.map((p) => p.nome).join(", "), data(c.criado_em), data(ultimoAcesso(c)),
@@ -147,12 +149,13 @@ export default function Contas() {
       {erro ? <p className="mb-3 rounded-2xl bg-perigo-fundo p-3 text-sm text-perigo">{erro}</p> : null}
 
       {resumo ? (
-        <div className="mb-4 grid gap-3 sm:grid-cols-3 xl:grid-cols-6">
+        <div className="mb-4 grid gap-3 sm:grid-cols-3 xl:grid-cols-7">
           {[
             ["Contas", resumo.total],
             ["Ativas (30 dias)", resumo.ativas],
             ["Inativas", resumo.inativas],
             ["Pagantes", resumo.pagantes],
+            ["Premium sem pagar", resumo.cortesia],
             ["Suspensas", resumo.suspensas],
             ["Pets cadastrados", resumo.pets],
           ].map(([rotulo, n]) => (
@@ -222,6 +225,8 @@ export default function Contas() {
                           <p className={`font-semibold ${c.assinatura.status === "pagamento_falhou" ? "text-perigo" : ""}`}>{STATUS[c.assinatura.status] ?? c.assinatura.status}</p>
                           <p className="text-xs text-cinza">{valor(c.assinatura)} · até {data(c.assinatura.periodo_fim)}</p>
                         </>
+                      ) : c.cortesia_ate ? (
+                        <span className="text-cinza">Cortesia até {data(c.cortesia_ate)}</span>
                       ) : (
                         <span className="text-cinza">Nunca pagou</span>
                       )}
@@ -241,6 +246,7 @@ export default function Contas() {
                             {[
                               ["Situação", `${situacao.rotulo}${c.situacao === "inativa" ? " (não abre o app há mais de 30 dias)" : ""}`],
                               ["Pagando agora", c.pagando ? "Sim" : "Não"],
+                              ["Premium cortesia", c.cortesia_ate ? `até ${data(c.cortesia_ate)}` : c.plano === "premium" && !c.pagando ? "Sem prazo definido" : "Não"],
                               ["Forma de pagamento", c.assinatura ? (c.assinatura.forma_pagamento === "pix" ? "Pix" : c.assinatura.forma_pagamento === "cartao" ? "Cartão" : c.assinatura.forma_pagamento === "loja_apps" ? "Loja de apps" : "—") : "—"],
                               ["Onde assinou", c.assinatura ? PROVEDOR[c.assinatura.provedor] ?? c.assinatura.provedor : "—"],
                               ["Último uso do app", data(c.ultimo_uso)],

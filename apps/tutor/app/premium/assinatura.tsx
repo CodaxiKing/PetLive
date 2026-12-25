@@ -10,7 +10,7 @@ import { Sparkle } from 'phosphor-react-native/src/icons/Sparkle';
 import { useAuth } from '../../src/auth/AuthProvider';
 import { BotaoPrimario } from '../../src/components/BotaoPrimario';
 import { HeroiOnda } from '../../src/components/HeroiOnda';
-import { lerAssinatura, podeCancelar, podeManter, reativarAssinatura, resumoAssinatura, type MinhaAssinatura } from '../../src/perfil/assinatura';
+import { cortesiaAte, lerAssinatura, podeCancelar, podeManter, reativarAssinatura, resumoAssinatura, type MinhaAssinatura } from '../../src/perfil/assinatura';
 import { supabase } from '../../src/lib/supabase';
 import { gerenciarNaLoja } from '../../src/premium/loja';
 import { colors } from '../../src/theme/colors';
@@ -41,7 +41,8 @@ function Consulta({ tutorId }: { tutorId: string }) {
   // O contador dispara uma nova consulta quando o tutor pede para tentar novamente.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tutorId, tentativa]));
-  const contrato = dados?.assinatura;
+  const cortesia = dados ? cortesiaAte(dados) : null;
+  const contrato = cortesia ? null : dados?.assinatura;
   const resumo = contrato ? resumoAssinatura(contrato) : null;
   const premium = dados?.plano === 'premium';
   return <ScrollView style={s.tela} contentContainerStyle={s.rolagem}>
@@ -59,6 +60,7 @@ function Consulta({ tutorId }: { tutorId: string }) {
           <Text style={s.planoTitulo}>{contrato ? `Premium ${contrato.ciclo}` : premium ? 'Premium' : 'Plano Grátis'}</Text>
           <Text style={s.planoTexto}>
             {resumo ? `${resumo.periodo} · ${resumo.valor}`
+              : cortesia ? `Liberado de presente até ${cortesia}, sem nenhuma cobrança. Depois, sua conta volta ao plano grátis e seus dados continuam aqui.`
               : premium ? 'Seu acesso Premium está liberado, mas não há dados de cobrança para exibir.'
               : 'Nenhuma assinatura de cobrança registrada para esta conta.'}
           </Text>

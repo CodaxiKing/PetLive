@@ -7,15 +7,17 @@ export type Assinatura = {
   valor_centavos: number | null; moeda: 'BRL'; provedor: 'asaas' | 'google_play' | 'app_store';
 };
 /** gestao_disponivel: o cancelamento é feito pelo PetLive (assinatura no Asaas); pela loja de apps, não. */
-export type MinhaAssinatura = { plano: 'gratis' | 'premium'; assinatura: Assinatura | null; gestao_disponivel: boolean };
+/** cortesia_ate: Premium dado pela equipe, sem cobrança, até esta data. */
+export type MinhaAssinatura = { plano: 'gratis' | 'premium'; assinatura: Assinatura | null; gestao_disponivel: boolean; cortesia_ate?: string | null };
 const estados = { em_teste: 'Em teste', ativa: 'Ativa', pagamento_falhou: 'Pagamento pendente', cancelando: 'Cancelamento agendado', cancelada: 'Cancelada', expirada: 'Expirada' };
 
 export function lerAssinatura(valor: unknown): MinhaAssinatura {
   if (!valor || typeof valor !== 'object') throw new Error('Resposta de assinatura inválida.');
-  const bruto = valor as Omit<MinhaAssinatura, 'gestao_disponivel'> & { gestao_disponivel: boolean | null };
+  const bruto = valor as Omit<MinhaAssinatura, 'gestao_disponivel' | 'cortesia_ate'> & { gestao_disponivel: boolean | null; cortesia_ate?: unknown };
   // Sem contrato nenhum o servidor devolvia null aqui; isso é "sem gestão", não erro.
   if (bruto.gestao_disponivel !== null && typeof bruto.gestao_disponivel !== 'boolean') throw new Error('Resposta de assinatura inválida.');
-  const r: MinhaAssinatura = { ...bruto, gestao_disponivel: bruto.gestao_disponivel === true };
+  const r: MinhaAssinatura = { ...bruto, gestao_disponivel: bruto.gestao_disponivel === true,
+    cortesia_ate: typeof bruto.cortesia_ate === 'string' && Number.isFinite(Date.parse(bruto.cortesia_ate)) ? bruto.cortesia_ate : null };
   if (!['gratis', 'premium'].includes(r.plano)) throw new Error('Resposta de assinatura inválida.');
   const a = r.assinatura;
   if (a !== null && (!a || typeof a.id !== 'string' || !['mensal', 'anual'].includes(a.ciclo)
@@ -25,6 +27,14 @@ export function lerAssinatura(valor: unknown): MinhaAssinatura {
     || !Number.isFinite(Date.parse(a.periodo_inicio)) || !Number.isFinite(Date.parse(a.periodo_fim))
     || Date.parse(a.periodo_inicio) >= Date.parse(a.periodo_fim))) throw new Error('Dados da assinatura indisponíveis.');
   return r;
+}
+
+/** Data da cortesia quando é ela que libera o Premium: uma assinatura vigente vem primeiro. */
+export function cortesiaAte(m: MinhaAssinatura, agora = Date.now()): string | null {
+  const a = m.assinatura;
+  if (m.plano !== 'premium' || !m.cortesia_ate || Date.parse(m.cortesia_ate) <= agora) return null;
+  if (a && !['cancelada', 'expirada'].includes(a.status) && Date.parse(a.periodo_fim) > agora) return null;
+  return new Date(m.cortesia_ate).toLocaleDateString('pt-BR');
 }
 
 export function resumoAssinatura(a: Assinatura, agora = Date.now()) {

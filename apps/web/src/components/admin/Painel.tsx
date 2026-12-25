@@ -31,6 +31,8 @@ const ICONES: Record<string, string[]> = {
   avaliacoes: ["M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"],
   assinaturas: ["M4 6h16v12H4z", "M4 10.5h16", "M7.5 14.5h4"],
   planos: ["M4 12V5h7l9 9-7 7z", "M8 9h.01"],
+  limites: ["M4 18a8 8 0 1 1 16 0", "M12 18l4-6"],
+  cortesias: ["M4 9h16v4H4z", "M6 13v7h12v-7", "M12 9v11", "M12 9c-4 0-5-5-2.5-5 1.7 0 2.5 2.5 2.5 5zM12 9c4 0 5-5 2.5-5C12.8 4 12 6.5 12 9z"],
   contas: ["M5 4h14v16H5z", "M12 11.5a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4z", "M8.5 16.5c.4-1.8 1.7-2.7 3.5-2.7s3.1.9 3.5 2.7"],
   lojistas: ["M4 9.5 5.5 4h13L20 9.5", "M4 9.5a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0", "M5.5 12.5V20h13v-7.5"],
   eventos: ["M4 6h16v14H4z", "M4 10.5h16", "M8.5 3.5V7M15.5 3.5V7"],
@@ -45,6 +47,8 @@ const AREAS: { rotulo: string; href?: string; icone: keyof typeof ICONES; papeis
   { rotulo: "Relatórios", href: "/admin/relatorios", icone: "relatorios", papeis: ["financeiro", "marketing", "leitura"] },
   { rotulo: "Assinaturas", href: "/admin/assinaturas", icone: "assinaturas", papeis: ["financeiro", "leitura"] },
   { rotulo: "Planos e cupons", href: "/admin/planos", icone: "planos", papeis: ["financeiro", "leitura"] },
+  { rotulo: "Premium cortesia", href: "/admin/cortesias", icone: "cortesias", papeis: ["financeiro", "suporte", "leitura"] },
+  { rotulo: "Limites do grátis", href: "/admin/limites", icone: "limites", papeis: ["financeiro", "leitura"] },
   { rotulo: "Financeiro", href: "/admin/financeiro", icone: "financeiro", papeis: ["financeiro", "leitura"] },
   { rotulo: "Contas", href: "/admin/contas", icone: "contas", papeis: ["financeiro", "suporte", "moderacao", "leitura"] },
   { rotulo: "Usuários e pets", href: "/admin/usuarios", icone: "usuarios", papeis: ["suporte", "moderacao", "leitura"] },
@@ -74,7 +78,7 @@ function Icone({ caminhos }: { caminhos: string[] }) {
 
 const GRUPOS = [
   { nome: "Visão", itens: ["Visão geral", "Relatórios"] },
-  { nome: "Receita", itens: ["Financeiro", "Assinaturas", "Planos e cupons"] },
+  { nome: "Receita", itens: ["Financeiro", "Assinaturas", "Premium cortesia", "Limites do grátis", "Planos e cupons"] },
   { nome: "Pessoas", itens: ["Contas", "Usuários e pets", "Lojistas", "Suporte", "Equipe"] },
   { nome: "Conteúdo", itens: ["Avaliações", "Moderação", "Eventos", "Adoção e ONGs", "Campanhas", "Conteúdo mestre"] },
   { nome: "Sistema", itens: ["Integrações", "Sistema", "Privacidade e LGPD"] },
