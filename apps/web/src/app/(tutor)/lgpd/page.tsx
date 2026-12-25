@@ -34,9 +34,11 @@ const SECOES = [
     itens: [
       "Editar dados: tela do perfil e tela de edição de cada pet (nome, peso, foto, histórico).",
       "Excluir um pet: na tela do pet, opção de exclusão — remove também arquivos enviados ao armazenamento.",
-      "Sair da conta ou excluir a conta: menu da conta, com confirmação explícita.",
+      "Exportar os dados: Perfil › Privacidade e dados › Exportar meus dados.",
+      "Excluir a conta: Perfil › Privacidade e dados › Excluir minha conta. Os dados são apagados em 30 dias.",
       "Revogar notificações: configurações do celular revogam permissões de push a qualquer momento.",
     ],
+    link: { texto: "Excluir a conta sem o app", href: "/excluir-conta" },
   },
   {
     titulo: "Como exercer fora do app",
@@ -72,7 +74,7 @@ export default function PaginaLgpd() {
       foto={{ src: "/fotos/tutora.jpg", alt: "Tutora sorrindo com o cão no colo, em casa" }}
       titulo="Direitos na LGPD"
       resumo="Um guia prático dos seus direitos sobre os dados pessoais no PetLive e do passo a passo para usá-los."
-      atualizado="20 de outubro de 2026"
+      atualizado="25 de dezembro de 2026"
       secoes={SECOES}
     />
   );

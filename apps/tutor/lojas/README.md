@@ -124,34 +124,53 @@ Medicamentos · Mapa · SOS · Carteirinha · Pet friendly.
 
 ## 4. Segurança dos dados (Play) e Privacidade do app (Apple)
 
-Respostas conforme o que o app faz hoje (conferir se algo mudar):
+Respostas conforme o que o app faz em 25/12/2026. Precisam bater com
+`https://petlive.app/privacidade`: se a coleta mudar, atualize os dois.
 
-| Dado | Coletado | Para quê | Obrigatório | Compartilhado |
-| --- | --- | --- | --- | --- |
-| Nome e e-mail | Sim | Conta | Sim | Não |
-| ID do usuário | Sim | Conta | Sim | Não |
-| Fotos (do pet) | Sim | Funcionalidade | Não | Não |
-| Localização aproximada e precisa | Sim, só na hora da busca (não fica guardada) | Mapa e SOS | Não | Não* |
-| Dados dos pets (vacinas, remédios, peso, consultas) | Sim — declarar em "Outras informações do app" (não é saúde de pessoa) | Funcionalidade | Não | Não |
-| Falhas e diagnóstico (Sentry, sem dados pessoais) | Sim | Análise de falhas | Não | Não |
-| Anúncios, contatos, SMS, histórico de navegação | Não | — | — | — |
+**Perguntas gerais (Play)**
 
-\* A posição vai ao Google só para buscar lugares, como prestador de serviço — no Play isso não conta como compartilhamento.
+- Coleta ou compartilha dados: **sim**. Criptografados em trânsito: **sim**.
+- Criação de conta: **nome de usuário e senha** e **OAuth** (Google).
+- Link para excluir a conta: `https://petlive.app/excluir-conta`.
+- Excluir parte dos dados sem excluir a conta: **sim**, mesmo link.
 
-- **Criptografia em trânsito:** sim (HTTPS).
-- **Exclusão da conta:** sim, no app (Perfil › Privacidade e dados) e pela web em
-  `https://petlive.app/lgpd` (o Play exige o link da web).
-- **Apple:** nenhum dado é usado para rastreamento (sem ATT); "Dados vinculados a você":
-  contato, ID do usuário, fotos, conteúdo do usuário; "Não vinculados": diagnóstico.
+**Tipos de dados.** Todos são **coletados**, **não compartilhados** e **não efêmeros**.
+Prestadores de serviço e envios que a pessoa pede (loja, link, comunidade) não contam
+como compartilhamento no Play.
+
+| Tipo no formulário | Obrigatório | Finalidade |
+| --- | --- | --- |
+| Nome; Endereço de e-mail; IDs de usuário | Sim | Funcionalidade, gerenciamento da conta |
+| Endereço (entrega); Número de telefone | Não | Funcionalidade |
+| Outras informações pessoais (contato de emergência, CPF no Pix) | Não | Funcionalidade |
+| Histórico de compras (Premium e pedidos) | Não | Funcionalidade |
+| Local aproximado; Local exato | Não | Funcionalidade |
+| Outras mensagens no app (chat com a loja) | Não | Funcionalidade |
+| Fotos | Não | Funcionalidade |
+| Arquivos e documentos (exames e recibos) | Não | Funcionalidade |
+| Interações com o app | Sim | Análise |
+| Outro conteúdo gerado pelo usuário (dados do pet, posts, comentários) | Não | Funcionalidade |
+| Registros de falhas; Diagnóstico (só com `EXPO_PUBLIC_SENTRY_DSN` no build) | Sim | Análise |
+| IDs do dispositivo ou outros (token de notificação) | Não | Funcionalidade |
+
+Não marcar: saúde e condicionamento (os dados são do pet, não de pessoas), dados do
+cartão (ficam no Google Play), contatos, SMS, áudio, agenda, navegação e publicidade.
+
+- **Apple:** nenhum dado é usado para rastreamento (sem ATT). Todos os tipos acima são
+  "vinculados a você", menos falhas e diagnóstico.
 
 ## 5. Classificação e permissões
 
-- **Classificação indicativa:** livre (sem violência, compras, chat ou conteúdo gerado
-  público na Fase 1). Questionário IARC no Play; 4+ na App Store.
+- **Classificação indicativa (IARC):** há interação entre usuários e conteúdo publicado
+  (comunidade e chat com lojas, com denúncia), compra digital (Premium) e
+  compartilhamento de localização. Sem violência, sexo, drogas ou apostas.
+- **Público-alvo:** 18 anos ou mais.
 - **Permissões e por quê:**
-  - Localização (só em uso): clínicas e lugares por perto e a clínica 24 h do SOS.
+  - Localização em uso: clínicas e lugares por perto e a clínica 24 h do SOS.
+  - Localização em segundo plano: gravar o trajeto do passeio com a tela apagada, só
+    depois que a pessoa liga a opção e inicia o passeio. O Play pede declaração e vídeo.
   - Notificações: lembretes de vacina, remédio e rotina.
-  - Câmera e fotos: só quando o tutor escolhe a foto do pet.
+  - Câmera e fotos: fotos do pet e documentos de saúde escolhidos pela pessoa.
 - **Consultas de pacotes (Android):** Google Maps e Waze, para a folha "Traçar rota com"
   (justificativa no formulário de permissões do Play, se pedirem).
 

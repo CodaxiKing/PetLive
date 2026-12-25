@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Foto } from "@/components/site/Foto";
 
 export type SecaoLegal = {
   titulo: string;
   paragrafos?: string[];
   itens?: string[];
+  /** Link no fim da seção: página do site ou mailto. */
+  link?: { texto: string; href: string };
 };
 
 type Props = {
@@ -82,6 +85,13 @@ export function PaginaLegal({ titulo, resumo, atualizado, secoes, foto = FOTO_PA
                       </li>
                     ))}
                   </ul>
+                )}
+                {secao.link && (
+                  <p className="mt-5">
+                    <Link href={secao.link.href} className="link-sublinhado text-[17px] font-semibold">
+                      {secao.link.texto}
+                    </Link>
+                  </p>
                 )}
               </section>
             ))}

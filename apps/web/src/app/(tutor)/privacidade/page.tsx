@@ -17,17 +17,38 @@ const SECOES = [
   {
     titulo: "Dados que coletamos",
     itens: [
-      "Cadastro: nome, e-mail e, se você fornecer, telefone.",
-      "Dados do pet: nome, espécie, raça, data de nascimento, peso, foto, histórico de vacinas, vermífugos, medicamentos, consultas e lembretes.",
-      "Uso do app: quando você abre o app, conclui lembretes e usa o SOS e os guias de emergência (para medir se o app ajuda; ficam só no PetLive e são apagados em 13 meses), além das preferências de notificação.",
-      "Técnicos: identificadores de dispositivo e tokens de push notification (Expo), necessários para entregar lembretes.",
+      "Cadastro: nome e e-mail. Se você fornecer, também foto do perfil, telefone, cidade e o nome e telefone de um contato de emergência. Quem entra com Google ou Apple nos envia o nome e o e-mail dessa conta.",
+      "Dados do pet: nome, espécie, raça, data de nascimento, peso, fotos, vacinas, vermífugos, medicamentos, consultas, alimentação, comportamento, documentos, despesas e lembretes.",
+      "Localização: explicada na próxima seção.",
+      "Conteúdo que você publica: posts, comentários, fotos, eventos, avaliações e alertas de pet perdido. Outras pessoas podem ver esse conteúdo. As mensagens trocadas com uma loja são vistas por você e pela loja.",
+      "Pedidos e reservas em lojas: itens, endereço de entrega, mensagens, valor e situação do pagamento. No Pix, pedimos nome e CPF, que vão direto ao provedor de pagamento. O PetLive não guarda o seu CPF.",
+      "Assinatura Premium: plano, período, valor e situação. O pagamento é feito pela loja de aplicativos, e não recebemos os dados do seu cartão.",
+      "Uso do app: quando você abre o app, conclui lembretes e usa funções como o SOS e os guias de emergência, para medir se o app ajuda.",
+      "Técnicos: identificador do aparelho para enviar notificações e, quando a coleta de falhas está ativa, dados do erro, como modelo do celular e versão do app.",
+    ],
+  },
+  {
+    titulo: "Localização",
+    paragrafos: [
+      "A localização é opcional e só é usada com a sua permissão. Você pode desligá-la nas configurações do celular, e o restante do app continua funcionando.",
+    ],
+    itens: [
+      "Mapa e SOS: usamos a sua posição para buscar clínicas, lojas e lugares por perto.",
+      "Passeios, inclusive em segundo plano: se você ligar a opção Gravar com a tela apagada e iniciar um passeio, o PetLive coleta a sua localização precisa para registrar o trajeto, mesmo com a tela apagada ou o app em segundo plano. Uma notificação fica visível durante a gravação. Pausar ou finalizar o passeio encerra a coleta.",
+      "O trajeto fica no seu aparelho. Ele só vai para a sua conta se você escolher sincronizar os passeios. Você pode apagar os dois na tela de passeios.",
+      "Avisos da sua região (pets perdidos, eventos e clima): se você ligar esses avisos, guardamos só uma posição aproximada da sua região. Você pode desligá-los quando quiser.",
+      "Pet perdido e QR da coleira: o local informado no alerta aparece para quem ajuda na busca. Quem encontra o pet pode enviar a própria posição pela página do QR, e nós a mostramos aos responsáveis pelo pet.",
+      "Não usamos a sua localização para publicidade nem a vendemos.",
     ],
   },
   {
     titulo: "Para que usamos os dados",
     itens: [
       "Fornecer o serviço: criar sua conta, sincronizar a carteira de saúde do pet e enviar lembretes que você cadastrou.",
-      "Agendamentos: mostrar seus horários e comunicar prestadores envolvidos.",
+      "Mapa, SOS e passeios: mostrar lugares por perto e registrar o trajeto que você decidir gravar.",
+      "Pedidos, reservas e pagamentos: enviar a sua solicitação à loja, entregar, cobrar e atender você.",
+      "Comunidade e pet perdido: publicar o que você envia e analisar denúncias.",
+      "Assinatura: liberar os recursos do Premium e cuidar de renovação e cancelamento.",
       "Segurança e prevenção a fraude.",
       "Cumprir obrigações legais e responder a ordens de autoridade.",
       "Melhorar o produto, sempre que possível com dados agregados ou anonimizados.",
@@ -43,10 +64,25 @@ const SECOES = [
   {
     titulo: "Compartilhamento",
     itens: [
-      "Com prestadores de serviço (hospedagem, banco de dados, envio de notificações), mediante contrato e apenas para executar o serviço.",
-      "Com a clínica ou petshop quando você agenda um serviço — apenas os dados necessários ao atendimento.",
+      "Com as pessoas que você escolher: família, cuidadores e quem recebe a ficha, a carteirinha ou lê o QR da coleira. Você pode encerrar esses acessos no app.",
+      "Com a clínica ou loja, quando você faz um pedido, uma reserva ou avisa que está a caminho: apenas os dados necessários ao atendimento.",
       "Com autoridades públicas, quando exigido por lei.",
-      "Nunca vendemos seus dados pessoais.",
+      "Nunca vendemos os seus dados pessoais nem os usamos para publicidade de terceiros.",
+    ],
+  },
+  {
+    titulo: "Empresas que nos ajudam",
+    paragrafos: [
+      "Estas empresas tratam dados em nosso nome ou para concluir algo que você pediu, e recebem só o necessário. Algumas ficam fora do Brasil, então pode haver transferência internacional de dados.",
+    ],
+    itens: [
+      "Supabase: conta, banco de dados e arquivos.",
+      "Google: login, mapas, busca de lugares, notificações no Android e assinatura pelo Google Play. A Apple faz o login e a assinatura no iPhone.",
+      "Expo: envio de notificações e atualizações do app.",
+      "RevenueCat: controle da assinatura Premium.",
+      "Asaas: cobrança por Pix nos pedidos.",
+      "Anthropic: leitura da foto do cartão de vacina e comparação da foto de um pet encontrado, só quando você usa essas funções. Não guardamos a foto enviada para a leitura.",
+      "Sentry: registro de falhas do app, quando ativo.",
     ],
   },
   {
@@ -59,8 +95,21 @@ const SECOES = [
   {
     titulo: "Retenção e descarte",
     paragrafos: [
-      "Mantemos seus dados enquanto a conta estiver ativa e pelo período necessário ao cumprimento de obrigações legais. Após a exclusão da conta, os dados são removidos ou anonimizados em prazo razoável, salvo obrigação legal de guarda.",
+      "Mantemos os seus dados enquanto a conta existir. Alguns têm prazo menor:",
     ],
+    itens: [
+      "Registros de uso do app: 13 meses.",
+      "Histórico de notificações: 30 dias.",
+      "Localização enviada por quem leu o QR da coleira: 30 dias.",
+    ],
+  },
+  {
+    titulo: "Exclusão da conta",
+    paragrafos: [
+      "Você pode excluir a conta no app, em Perfil › Privacidade e dados › Excluir minha conta, ou pelo site, mesmo sem o app instalado. A conta e os dados são apagados 30 dias depois do pedido, e até lá você pode cancelar.",
+      "Depois da exclusão, guardamos apenas registros financeiros de assinaturas, sem ligação com a sua conta no PetLive, e o comprovante de que a exclusão foi feita. Lojas e provedores de pagamento podem manter os próprios registros quando a lei exige.",
+    ],
+    link: { texto: "Como excluir a sua conta", href: "/excluir-conta" },
   },
   {
     titulo: "Site: cookies e formulários",
@@ -74,6 +123,12 @@ const SECOES = [
     titulo: "Seus direitos",
     paragrafos: [
       "Você pode solicitar confirmação de tratamento, acesso, correção, anonimização, portabilidade, eliminação e revogação do consentimento. A página Direitos na LGPD explica como exercer cada um.",
+    ],
+  },
+  {
+    titulo: "Idade mínima",
+    paragrafos: [
+      "O PetLive é para maiores de 18 anos. Se soubermos que uma conta é de criança ou adolescente, apagaremos os dados.",
     ],
   },
   {
@@ -96,7 +151,7 @@ export default function PaginaPrivacidade() {
       foto={{ src: "/fotos/gato-janela.jpg", alt: "Gatinho laranja sentado junto à janela" }}
       titulo="Política de privacidade"
       resumo="Como coletamos, usamos, compartilhamos e protegemos os dados de você e do seu pet."
-      atualizado="21 de outubro de 2026"
+      atualizado="25 de dezembro de 2026"
       secoes={SECOES}
     />
   );
