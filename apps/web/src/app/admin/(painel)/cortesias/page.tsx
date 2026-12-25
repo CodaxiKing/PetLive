@@ -40,7 +40,10 @@ function Lista({ podeEditar }: { podeEditar: boolean }) {
   const [dados, setDados] = useState<Resposta | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [aviso, setAviso] = useState("");
-  const [nova, setNova] = useState(false);
+  // Quem veio da ficha do tutor já chega com a pessoa na busca.
+  const [para, setPara] = useState(() => (podeEditar && typeof window !== "undefined" ? sessionStorage.getItem("petlive-cortesia-para") ?? "" : ""));
+  const [nova, setNova] = useState(Boolean(para));
+  useEffect(() => sessionStorage.removeItem("petlive-cortesia-para"), []);
   const [acao, setAcao] = useState<{ id: string; tipo: "prorrogar" | "encerrar" } | null>(null);
 
   useEffect(() => {
@@ -65,10 +68,10 @@ function Lista({ podeEditar }: { podeEditar: boolean }) {
     <>
       <Cabecalho titulo="Premium cortesia" subtitulo="Premium de graça por um prazo, para testadores, parceiros e compensações">
         <button type="button" className="admin-botao" onClick={() => setRepetir((n) => n + 1)}>Atualizar</button>
-        {podeEditar && !nova ? <button type="button" className="admin-botao admin-botao-forte" onClick={() => { setNova(true); setAviso(""); }}>Dar cortesia</button> : null}
+        {podeEditar && !nova ? <button type="button" className="admin-botao admin-botao-forte" onClick={() => { setPara(""); setNova(true); setAviso(""); }}>Dar cortesia</button> : null}
       </Cabecalho>
       {aviso ? <p role="status" className="admin-aviso admin-aviso-bom">{aviso}</p> : null}
-      {nova ? <Nova pronto={pronto} cancelar={() => setNova(false)} /> : null}
+      {nova ? <Nova para={para} pronto={pronto} cancelar={() => setNova(false)} /> : null}
 
       {r ? (
         <section className="admin-bloco" aria-label="Resumo das cortesias">
@@ -165,8 +168,8 @@ function Acao({ cortesia, tipo, pronto, cancelar }: { cortesia: Cortesia; tipo: 
   );
 }
 
-function Nova({ pronto, cancelar }: { pronto: (m: string) => void; cancelar: () => void }) {
-  const [busca, setBusca] = useState("");
+function Nova({ para, pronto, cancelar }: { para: string; pronto: (m: string) => void; cancelar: () => void }) {
+  const [busca, setBusca] = useState(para);
   const [achados, setAchados] = useState<{ termo: string; contas: Conta[]; erro?: string } | null>(null);
   const [conta, setConta] = useState<Conta | null>(null);
   const [dias, setDias] = useState(30);

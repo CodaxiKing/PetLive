@@ -1,238 +1,164 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { Cabecalho, EstadoPainel, haQuanto, numero, useAdmin } from "@/components/admin/Painel";
+import { useEffect, useState } from "react";
+import { Cabecalho, haQuanto, numero } from "@/components/admin/Painel";
+import { Erro, Esqueleto, Segmentos, Situacao } from "@/components/admin/Pecas";
 import { rpcAdmin } from "@/lib/admin/supabase";
+import { Ficha } from "./Ficha";
+import { PilhaPets, type PetResumo } from "./FotoPet";
 
-type Linha = {
-  id: string;
-  nome: string;
-  email: string;
-  plano: string;
-  pets: string;
-  criado_em: string;
-  ultimo_acesso: string | null;
-  suspenso: boolean;
+type Filtro = "todos" | "ativos" | "inativos" | "premium" | "gratis" | "sem_pet" | "pendencia" | "suspensos";
+type Tutor = {
+  id: string; nome: string; email: string | null; cidade: string | null; plano: string; criado_em: string; ultimo_uso: string | null;
+  situacao: "ativa" | "inativa" | "suspensa"; equipe: boolean; lojista: boolean; pendencias: string[]; n_pets: number; pets: PetResumo[];
 };
+type Resposta = { total: number; pagina: number; por_pagina: number; resumo: Record<Filtro | "novos_30d" | "pets", number>; itens: Tutor[] };
 
-type Ficha = Omit<Linha, "pets"> & {
-  pets: { nome: string; especie: string; raca: string | null }[];
-  vacinas: number;
-  lembretes_ativos: number;
-  remedios: number;
-  lugares_salvos: number;
-  indicacoes: number;
-  pedidos_lgpd: { tipo: string; status: string; criado_em: string }[];
-};
+const POR_PAGINA = 24;
+const FILTROS: [Filtro, string][] = [
+  ["todos", "Todos"], ["ativos", "Ativos"], ["inativos", "Inativos"], ["premium", "Premium"], ["gratis", "Grátis"],
+  ["sem_pet", "Sem pet"], ["pendencia", "Com pendência"], ["suspensos", "Suspensos"],
+];
+const PENDENCIAS: Record<string, string> = { pet_perdido: "Pet perdido agora", lgpd: "Pedido de privacidade", pagamento: "Pagamento falhou" };
+const data = (v: string) => new Date(v).toLocaleDateString("pt-BR");
 
-const CORES_AVATAR = ["bg-roxo-fundo", "bg-azul-fundo", "bg-amarelo-fundo", "bg-rosa-fundo", "bg-verde-fundo"];
-
-function csv(linhas: Linha[]): string {
-  const campo = (v: string) => `"${v.replace(/"/g, '""')}"`;
-  const cabecalho = ["Nome", "E-mail", "Plano", "Pets", "Desde", "Último acesso", "Suspenso"];
-  const corpo = linhas.map((l) =>
-    [l.nome, l.email, l.plano, l.pets, new Date(l.criado_em).toLocaleDateString("pt-BR"), l.ultimo_acesso ? new Date(l.ultimo_acesso).toLocaleDateString("pt-BR") : "", l.suspenso ? "sim" : "não"]
-      .map((v) => campo(String(v)))
-      .join(";"),
-  );
-  return "﻿" + [cabecalho.join(";"), ...corpo].join("\n");
+function csv(linhas: Tutor[]): string {
+  // Aspas dobradas e um apóstrofo no começo de fórmulas, para a planilha não executar nada.
+  const campo = (v: string) => `"${v.replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""')}"`;
+  const situacao = { ativa: "Ativa", inativa: "Inativa", suspensa: "Suspensa" };
+  return "\uFEFF" + [
+    ["Nome", "E-mail", "Cidade", "Plano", "Situação", "Pets", "Desde", "Último uso", "Pendências"],
+    ...linhas.map((l) => [l.nome, l.email ?? "", l.cidade ?? "", l.plano === "premium" ? "Premium" : "Grátis", situacao[l.situacao], String(l.n_pets), data(l.criado_em),
+      l.ultimo_uso ? data(l.ultimo_uso) : "", l.pendencias.map((p) => PENDENCIAS[p] ?? p).join(", ")]),
+  ].map((l) => l.map(campo).join(";")).join("\n");
 }
 
 /**
- * Usuários e pets (protótipo AdminUsuarios): busca por nome, e-mail ou pet,
- * a ficha do tutor (sem dados de saúde, BUSINESS.md 17.3) e suspender conta
- * (super e moderação), que fica no registro de ações.
+ * Usuários e pets: um card por tutor, com as fotos dos pets, filtros e
+ * pendências. O card abre a ficha (sem dados de saúde, BUSINESS.md 17.3).
  */
 export default function Usuarios() {
-  const admin = useAdmin();
-  const [busca, setBusca] = useState("");
-  const [lista, setLista] = useState<Linha[]>([]);
+  const [texto, setTexto] = useState("");
+  // Mudar a busca, o filtro ou a ordem sempre volta para a primeira página.
+  const [consulta, setConsulta] = useState<{ busca: string; filtro: Filtro; ordem: string; pagina: number }>({ busca: "", filtro: "todos", ordem: "recentes", pagina: 0 });
+  const [dados, setDados] = useState<Resposta | null>(null);
+  const [erro, setErro] = useState("");
   const [carregando, setCarregando] = useState(true);
-  const [ficha, setFicha] = useState<Ficha | null>(null);
-  const [erro, setErro] = useState<string | null>(null);
-  const podeSuspender = admin.papel === "super" || admin.papel === "moderacao";
-
-  const buscar = useCallback((termo: string) => {
-    setCarregando(true);
-    rpcAdmin<Linha[]>("admin_usuarios", { p_busca: termo || null, p_limite: 100 }).then(
-      (linhas) => {
-        setLista(linhas);
-        setCarregando(false);
-      },
-      (e: Error) => {
-        setErro(e.message);
-        setCarregando(false);
-      },
-    );
-  }, []);
+  const [repetir, setRepetir] = useState(0);
+  const [aberto, setAberto] = useState<string | null>(null);
+  const [exportando, setExportando] = useState(false);
 
   useEffect(() => {
-    buscar("");
-  }, [buscar]);
-
-  // Busca enquanto digita, sem pedir a cada tecla.
-  useEffect(() => {
-    const t = setTimeout(() => buscar(busca.trim()), 350);
+    const busca = texto.trim();
+    const t = setTimeout(() => setConsulta((c) => (c.busca === busca ? c : { ...c, busca, pagina: 0 })), 300);
     return () => clearTimeout(t);
-  }, [busca, buscar]);
+  }, [texto]);
 
-  function abrir(id: string) {
-    setErro(null);
-    rpcAdmin<Ficha>("admin_usuario", { p_id: id }).then(setFicha, (e: Error) => setErro(e.message));
-  }
+  useEffect(() => {
+    let ativo = true;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- a lista anterior fica na tela, esmaecida
+    setCarregando(true);
+    rpcAdmin<Resposta>("admin_tutores", { p_busca: consulta.busca || null, p_filtro: consulta.filtro, p_ordem: consulta.ordem, p_pagina: consulta.pagina, p_por_pagina: POR_PAGINA }).then(
+      (d) => { if (ativo) { setDados(d); setErro(""); setCarregando(false); } },
+      (e: Error) => { if (ativo) { setErro(e.message); setCarregando(false); } },
+    );
+    return () => { ativo = false; };
+  }, [consulta, repetir]);
 
-  async function suspender(suspender: boolean) {
-    if (!ficha) return;
-    const motivo = suspender ? window.prompt(`Motivo para suspender ${ficha.nome} (fica no registro de ações):`) : "";
-    if (suspender && !motivo) return;
+  const mudar = (parte: Partial<typeof consulta>) => setConsulta((c) => ({ ...c, pagina: 0, ...parte }));
+
+  async function exportar() {
+    setExportando(true);
     try {
-      await rpcAdmin("admin_suspender", { p_id: ficha.id, p_suspender: suspender, p_motivo: motivo });
-      abrir(ficha.id);
-      buscar(busca.trim());
+      const tudo = await rpcAdmin<Resposta>("admin_tutores", { p_busca: consulta.busca || null, p_filtro: consulta.filtro, p_ordem: consulta.ordem, p_pagina: 0, p_por_pagina: 2000 });
+      const url = URL.createObjectURL(new Blob([csv(tudo.itens)], { type: "text/csv;charset=utf-8" }));
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `petlive-tutores-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
     } catch (e) {
       setErro((e as Error).message);
     }
+    setExportando(false);
   }
 
-  function exportar() {
-    const url = URL.createObjectURL(new Blob([csv(lista)], { type: "text/csv;charset=utf-8" }));
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `petlive-tutores-${new Date().toISOString().slice(0, 10)}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
-  }
+  const r = dados?.resumo;
+  const paginas = Math.max(1, Math.ceil((dados?.total ?? 0) / POR_PAGINA));
 
   return (
     <>
-      <Cabecalho titulo="Usuários e pets" subtitulo="Tutores, pets cadastrados e suporte">
-        <button onClick={exportar} className="h-10 rounded-full border border-[#DDE1E8] bg-fundo px-5 text-[13px] font-bold">
-          Exportar CSV
-        </button>
-        <label className="flex h-10 w-72 items-center gap-2 rounded-full bg-fundo px-4">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6A7484" strokeWidth="2" aria-hidden="true">
-            <circle cx="11" cy="11" r="7" />
-            <path d="M20 20l-4-4" />
-          </svg>
-          <span className="sr-only">Buscar tutor</span>
-          <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar tutor, e-mail ou pet" className="w-full bg-transparent text-[13px] outline-none" />
-        </label>
+      <Cabecalho titulo="Usuários e pets" subtitulo="Quem usa o PetLive, seus pets e o que precisa de atenção">
+        <button type="button" className="admin-botao" onClick={() => setRepetir((n) => n + 1)}>Atualizar</button>
+        <button type="button" className="admin-botao" disabled={exportando || !dados?.total} onClick={exportar}>{exportando ? "Exportando…" : "Exportar CSV"}</button>
       </Cabecalho>
 
-      {erro ? <p className="mb-3 rounded-2xl bg-perigo-fundo p-3 text-sm text-perigo">{erro}</p> : null}
-
-      <div className="grid gap-4 xl:grid-cols-[1.7fr_1fr]">
-        <section className="overflow-hidden admin-surface border border-borda bg-fundo shadow-sm">
-          <table className="w-full text-left text-[13px]">
-            <thead className="text-[11px] font-bold uppercase tracking-wider text-[#6A7484]">
-              <tr>
-                <th className="px-5 py-3">Tutor</th>
-                <th className="px-3 py-3">Pets</th>
-                <th className="px-3 py-3">Plano</th>
-                <th className="px-3 py-3">Último acesso</th>
-              </tr>
-            </thead>
-            <tbody>
-              {carregando && lista.length === 0 ? (
-                <tr>
-                  <td colSpan={4} className="px-5 py-6 text-cinza">Carregando…</td>
-                </tr>
-              ) : lista.length === 0 ? (
-                <tr>
-                  <td colSpan={4} className="px-5 py-6 text-cinza">Ninguém encontrado.</td>
-                </tr>
-              ) : (
-                lista.map((l, i) => (
-                  <tr
-                    key={l.id}
-                    onClick={() => abrir(l.id)}
-                    className={`cursor-pointer border-t border-[#EEF0F4] hover:bg-suave ${ficha?.id === l.id ? "bg-azul-fundo" : ""}`}
-                  >
-                    <td className="px-5 py-3">
-                      <div className="flex items-center gap-3">
-                        <span className={`flex h-8 w-8 flex-none items-center justify-center rounded-full text-xs font-bold ${CORES_AVATAR[i % CORES_AVATAR.length]}`}>
-                          {l.nome.charAt(0).toUpperCase()}
-                        </span>
-                        <div className="min-w-0">
-                          <p className="truncate font-semibold">
-                            {l.nome} {l.suspenso ? <span className="ml-1 rounded-full bg-perigo-fundo px-2 py-0.5 text-[10px] font-bold text-perigo">Suspenso</span> : null}
-                          </p>
-                          <p className="truncate text-xs text-cinza">{l.email}</p>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="max-w-40 truncate px-3 py-3">{l.pets || "—"}</td>
-                    <td className="px-3 py-3">
-                      <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${l.plano === "premium" ? "bg-roxo-fundo text-roxo-texto" : "bg-suave"}`}>
-                        {l.plano === "premium" ? "Premium" : "Grátis"}
-                      </span>
-                    </td>
-                    <td className="px-3 py-3 text-cinza">{haQuanto(l.ultimo_acesso)}</td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
+      {r ? (
+        <section className="admin-bloco" aria-label="Resumo dos tutores">
+          <div className="admin-destaque" style={{ marginBottom: 0 }}>
+            <div><h2>{consulta.busca ? "Tutores na busca" : "Tutores"}</h2><strong>{numero(r.todos)}</strong><p>{numero(r.ativos)} {r.ativos === 1 ? "usou" : "usaram"} o app nos últimos 30 dias.</p></div>
+            <dl>
+              <div><dt>Pets</dt><dd>{numero(r.pets)}</dd></div>
+              <div><dt>Novos em 30 dias</dt><dd>{numero(r.novos_30d)}</dd></div>
+              <div><dt>Premium</dt><dd>{numero(r.premium)}</dd></div>
+              <div><dt>Com pendência</dt><dd>{numero(r.pendencia)}</dd></div>
+            </dl>
+          </div>
         </section>
+      ) : null}
 
-        <section className="h-fit min-w-0 admin-surface border border-borda bg-fundo shadow-sm p-6">
-          {!ficha ? (
-            <EstadoPainel titulo="Ficha do tutor">Escolha um tutor na lista para ver a ficha.</EstadoPainel>
-          ) : (
-            <>
-              <h2 className="font-bold">Tutor selecionado</h2>
-              <div className="mt-3 flex items-center gap-3">
-                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-roxo-fundo font-bold">{ficha.nome.charAt(0).toUpperCase()}</span>
-                <div className="min-w-0">
-                  <p className="truncate text-lg font-bold">{ficha.nome}</p>
-                  <p className="text-xs text-cinza">
-                    Desde {new Date(ficha.criado_em).toLocaleDateString("pt-BR", { month: "short", year: "numeric" })} · {ficha.plano === "premium" ? "Premium" : "Grátis"} · {ficha.email}
-                  </p>
-                </div>
-              </div>
-              <dl className="mt-4 space-y-2 text-[13px]">
-                {[
-                  ["Pets", ficha.pets.map((p) => `${p.nome} (${p.especie === "gato" ? "gato" : "cão"})`).join(", ") || "—"],
-                  ["Vacinas registradas", numero(ficha.vacinas)],
-                  ["Lembretes ativos", numero(ficha.lembretes_ativos)],
-                  ["Remédios", numero(ficha.remedios)],
-                  ["Lugares salvos", numero(ficha.lugares_salvos)],
-                  ["Último acesso", haQuanto(ficha.ultimo_acesso)],
-                ].map(([rotulo, valor]) => (
-                  <div key={rotulo} className="flex justify-between gap-4 rounded-2xl bg-suave px-4 py-3">
-                    <dt className="text-cinza">{rotulo}</dt>
-                    <dd className="text-right font-semibold">{valor}</dd>
-                  </div>
-                ))}
-              </dl>
-              {ficha.pedidos_lgpd.length > 0 ? (
-                <p className="mt-3 text-xs text-cinza">
-                  Pedidos de privacidade: {ficha.pedidos_lgpd.map((p) => `${p.tipo} (${p.status})`).join(", ")}
-                </p>
-              ) : null}
-              <div className="mt-4 flex flex-wrap gap-2">
-                <a href={`mailto:${ficha.email}`} className="rounded-full border border-[#DDE1E8] px-4 py-2 text-[13px] font-bold">
-                  Enviar e-mail
-                </a>
-                {podeSuspender ? (
-                  ficha.suspenso ? (
-                    <button onClick={() => suspender(false)} className="rounded-full bg-verde-fundo px-4 py-2 text-[13px] font-bold text-verde-texto">
-                      Reativar conta
-                    </button>
-                  ) : (
-                    <button onClick={() => suspender(true)} className="rounded-full border border-[#DDE1E8] px-4 py-2 text-[13px] font-bold text-perigo">
-                      Suspender conta
-                    </button>
-                  )
-                ) : null}
-              </div>
-              <p className="mt-4 text-[11px] leading-relaxed text-cinza">
-                Dados de saúde do pet só aparecem com autorização do tutor e ficam no registro de auditoria.
-              </p>
-            </>
-          )}
-        </section>
+      <div className="admin-barra">
+        <label className="admin-barra-busca"><span className="sr-only">Buscar tutor</span><input type="search" value={texto} maxLength={120} onChange={(e) => setTexto(e.target.value)} placeholder="Buscar por nome, e-mail, cidade ou pet" /></label>
+        <label><span className="sr-only">Ordem</span><select value={consulta.ordem} onChange={(e) => mudar({ ordem: e.target.value })}><option value="recentes">Mais novos</option><option value="uso">Uso mais recente</option><option value="pets">Mais pets</option><option value="nome">Nome, de A a Z</option></select></label>
+        <Segmentos rotulo="Filtrar tutores" valor={consulta.filtro} aoMudar={(filtro) => mudar({ filtro })} opcoes={FILTROS.map(([valor, rotulo]) => ({ valor, rotulo, n: r?.[valor] }))} />
       </div>
+
+      {erro ? <div className="mb-4"><Erro tentar={() => setRepetir((n) => n + 1)}>Não foi possível consultar os tutores. {erro}</Erro></div> : null}
+      {!dados ? (erro ? null : <Esqueleto linhas={5} />) : !dados.itens.length ? (
+        <section className="admin-bloco"><p className="admin-vazio"><b>Ninguém encontrado</b>{consulta.busca ? "Confira a busca ou escolha outro filtro." : "Nenhum tutor neste filtro."}</p></section>
+      ) : (
+        <>
+          <ul className={`admin-tutores ${carregando ? "admin-carregando" : ""}`} aria-busy={carregando}>
+            {dados.itens.map((t) => <li key={t.id}><Cartao t={t} abrir={() => setAberto(t.id)} /></li>)}
+          </ul>
+          <nav aria-label="Páginas de tutores" className="admin-paginas">
+            <span>{numero(dados.total)} {dados.total === 1 ? "tutor" : "tutores"}, página {consulta.pagina + 1} de {paginas}</span>
+            <div>
+              <button type="button" className="admin-botao" disabled={consulta.pagina === 0 || carregando} onClick={() => mudar({ pagina: consulta.pagina - 1 })}>Anterior</button>
+              <button type="button" className="admin-botao" disabled={consulta.pagina + 1 >= paginas || carregando} onClick={() => mudar({ pagina: consulta.pagina + 1 })}>Próxima</button>
+            </div>
+          </nav>
+        </>
+      )}
+      {aberto ? <Ficha key={aberto} id={aberto} fechar={() => setAberto(null)} mudou={() => setRepetir((n) => n + 1)} /> : null}
     </>
+  );
+}
+
+function Cartao({ t, abrir }: { t: Tutor; abrir: () => void }) {
+  const nomes = t.pets.map((p) => p.nome).join(", ");
+  return (
+    <button type="button" className="admin-tutor" onClick={abrir}>
+      <span className="admin-tutor-topo">
+        <span className="admin-avatar" aria-hidden="true">{t.nome.charAt(0).toUpperCase()}</span>
+        <span className="admin-tutor-nome"><b>{t.nome}</b><small>{t.email ?? "Sem e-mail"}</small></span>
+        <span className="admin-plano" data-premium={t.plano === "premium" || undefined}>{t.plano === "premium" ? "Premium" : "Grátis"}</span>
+      </span>
+      <span className="admin-tutor-dados">
+        <span><small>Situação</small><Situacao status={`conta_${t.situacao}`} /></span>
+        <span><small>Último uso</small>{haQuanto(t.ultimo_uso)}</span>
+        <span><small>Desde</small>{data(t.criado_em)}</span>
+      </span>
+      {t.pendencias.length || t.equipe || t.lojista ? (
+        <span className="admin-tutor-marcas">
+          {t.pendencias.map((p) => <span key={p} data-alerta>{PENDENCIAS[p] ?? p}</span>)}
+          {t.equipe ? <span>Equipe</span> : null}
+          {t.lojista ? <span>Lojista</span> : null}
+        </span>
+      ) : null}
+      <span className="admin-tutor-pets">
+        {t.n_pets ? <><PilhaPets pets={t.pets} total={t.n_pets} /><small>{nomes}</small></> : <small>Nenhum pet cadastrado</small>}
+      </span>
+    </button>
   );
 }

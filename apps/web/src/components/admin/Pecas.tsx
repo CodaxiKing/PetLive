@@ -33,6 +33,9 @@ export const SITUACOES: Record<string, { rotulo: string; cor: string }> = {
 const OUTRAS: typeof SITUACOES = {
   cortesia_terminou: { rotulo: "Terminou", cor: "#8a93a3" },
   cortesia_encerrada: { rotulo: "Encerrada antes", cor: "#8a93a3" },
+  conta_ativa: { rotulo: "Ativa", cor: "#2f8f5b" },
+  conta_inativa: { rotulo: "Inativa", cor: "#8a93a3" },
+  conta_suspensa: { rotulo: "Suspensa", cor: "#c62828" },
   limite_ligado: { rotulo: "Limites ligados", cor: "#2f8f5b" },
   limite_desligado: { rotulo: "Limites desligados", cor: "#8a93a3" },
 };
