@@ -200,3 +200,73 @@
   .admin-grafico-datas { margin-left: 48px; }
   .admin-grafico-datas span[data-extra] { visibility: hidden; }
 }
+
+/* Usuários e pets: um card por tutor, com as fotos dos pets no fim */
+.admin-barra { display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0; }
+.admin-barra-busca { flex: 1 1 260px; max-width: 420px; }
+.admin-barra :is(input, select) { width: 100%; height: 40px; }
+.admin-tutores { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(310px, 100%), 1fr)); }
+.admin-tutores > li { display: grid; min-width: 0; }
+.admin-tutor { display: flex; flex-direction: column; gap: 16px; min-width: 0; padding: 18px 20px; border-radius: 18px; background: white; box-shadow: 0 0 0 1px #0e17260f; text-align: left; font-size: 13px; transition: box-shadow .15s; }
+.admin-tutor:hover { box-shadow: 0 0 0 1px #aab2bf; }
+.admin-tutor small { font-size: 12px; color: var(--adm-cinza); }
+.admin-tutor-topo { display: flex; align-items: center; gap: 12px; }
+.admin-tutor-nome { display: grid; flex: 1; min-width: 0; }
+.admin-tutor-nome > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.admin-tutor-nome b { font-size: 15px; letter-spacing: -.01em; }
+.admin-avatar { display: grid; place-items: center; flex: none; width: 42px; height: 42px; border-radius: 14px; background: #e2f2fb; color: #14506f; font-size: 16px; font-weight: 700; }
+.admin-plano { flex: none; align-self: start; padding: 4px 9px; border-radius: 8px; background: #f2f4f7; font-size: 12px; font-weight: 600; }
+.admin-plano[data-premium] { background: #ece2fb; color: #5b3e8a; }
+.admin-tutor-dados { display: grid; grid-template-columns: 1.1fr 1fr 1fr; gap: 12px; }
+.admin-tutor-dados > span { display: grid; gap: 2px; align-content: start; }
+.admin-tutor-marcas { display: flex; flex-wrap: wrap; gap: 6px; }
+.admin-tutor-marcas span { padding: 3px 8px; border-radius: 7px; background: #e3e7ee; color: var(--adm-cinza); font-size: 12px; font-weight: 600; }
+.admin-tutor-marcas [data-alerta] { background: #fff0c9; color: #5f4a07; }
+.admin-tutor-pets { display: flex; align-items: center; gap: 12px; min-height: 57px; margin-top: auto; padding-top: 16px; border-top: 1px solid var(--adm-linha); }
+.admin-tutor-pets > small { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.4; }
+.admin-pets-pilha { display: inline-flex; flex: none; isolation: isolate; }
+.admin-pets-pilha > span { position: relative; border-radius: 50%; }
+.admin-pets-pilha > span + span { margin-left: -10px; }
+.admin-pet-foto { display: grid; place-items: center; flex: none; width: 40px; height: 40px; overflow: hidden; border-radius: 50%; box-shadow: 0 0 0 2px white; background: #fff0c9; color: #5f4a07; font-size: 14px; font-weight: 700; }
+.admin-pet-foto[data-especie="gato"] { background: #fce3e9; color: #8a2e5c; }
+.admin-pet-foto img { width: 100%; height: 100%; object-fit: cover; }
+.admin-pet-foto[data-memoria] { filter: grayscale(1); }
+.admin-pet-foto[data-perdido] { box-shadow: 0 0 0 2px white, 0 0 0 4px #c62828; }
+.admin-pet-mais { background: #dfe4eb; color: var(--adm-tinta); font-size: 12px; font-variant-numeric: tabular-nums; }
+.admin-pets-pilha .admin-pet-mais { padding-left: 6px; }
+
+/* Ficha em painel lateral */
+.admin-gaveta { position: fixed; inset: 0 0 0 auto; width: min(560px, 100vw); max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; background: white; color: var(--adm-tinta); overflow-y: auto; overscroll-behavior: contain; }
+html:has(.admin-gaveta[open]) { overflow: hidden; }
+.admin-gaveta::backdrop { background: #0e172673; }
+.admin-gaveta-corpo { display: grid; gap: 22px; align-content: start; min-height: 100%; padding: 24px 28px 40px; }
+.admin-gaveta-corpo > * { min-width: 0; }
+.admin-gaveta-corpo > button { justify-self: start; }
+.admin-gaveta-corpo > .admin-gaveta-fechar { justify-self: end; }
+.admin-gaveta .admin-aviso, .admin-gaveta .admin-nota { margin: 0; }
+.admin-gaveta .admin-bloco { box-shadow: none; padding: 0; }
+.admin-ficha-topo { display: flex; align-items: center; gap: 16px; margin-top: -10px; }
+.admin-ficha-topo > div { min-width: 0; overflow-wrap: anywhere; }
+.admin-ficha-topo .admin-avatar { width: 56px; height: 56px; border-radius: 18px; font-size: 22px; }
+.admin-ficha-topo h2 { font-size: 22px; font-weight: 700; letter-spacing: -.03em; line-height: 1.25; }
+.admin-ficha-topo p { font-size: 13px; line-height: 1.5; color: var(--adm-cinza); }
+.admin-ficha-acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.admin-ficha-parte { display: grid; gap: 12px; padding-top: 20px; border-top: 1px solid var(--adm-linha); }
+.admin-ficha-parte h3 { font-size: 15px; font-weight: 700; letter-spacing: -.01em; }
+.admin-ficha-vazio { font-size: 13px; color: var(--adm-cinza); }
+.admin-ficha-itens { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr)); gap: 10px 32px; font-size: 13px; }
+.admin-ficha-itens > div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.admin-ficha-itens dt { color: var(--adm-cinza); }
+.admin-ficha-itens dd { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.admin-ficha-pets { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr)); gap: 14px 24px; }
+.admin-ficha-pets li { display: flex; align-items: center; gap: 14px; min-width: 0; font-size: 14px; }
+.admin-ficha-pets li > div { display: grid; min-width: 0; overflow-wrap: anywhere; }
+.admin-ficha-pets small, .admin-ficha-historico small { font-size: 12px; line-height: 1.45; color: var(--adm-cinza); }
+.admin-ficha-pets small.text-perigo { color: #a32020; font-weight: 600; }
+.admin-ficha-pets .admin-pet-foto { width: 56px; height: 56px; font-size: 18px; }
+.admin-ficha-historico { display: grid; gap: 12px; font-size: 13px; }
+.admin-ficha-historico li { display: grid; gap: 2px; overflow-wrap: anywhere; }
+.admin-ficha-historico b { font-weight: 600; }
+@media (prefers-reduced-motion: no-preference) { .admin-gaveta[open] { animation: admin-gaveta .2s ease-out; } }
+@keyframes admin-gaveta { from { transform: translateX(32px); opacity: 0; } }
+@media (max-width: 700px) { .admin-gaveta-corpo { padding: 18px 18px 32px; } .admin-barra-busca { max-width: none; } }

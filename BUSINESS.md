@@ -239,7 +239,7 @@ Uso interno da equipe PetLive, com login e verificação em duas etapas. A colun
 | Pedidos e disputas | Todos os pedidos, estornos e conflitos entre tutor e loja | 3 |
 | Financeiro | Receita por origem, comissões e repasses às lojas | 3 |
 | Avaliações dos apps | Notas e comentários do Google Play e da App Store, com resposta | 2 |
-| Usuários e pets | Busca de tutor, ficha e ações de suporte | 2 |
+| Usuários e pets | Um card por tutor com as fotos dos pets (até 5, e "+" se houver mais), filtros, pendências (pet perdido, pedido de privacidade, pagamento que falhou), ficha e suspensão. Só contagens de saúde, nunca o conteúdo; valor pago só para super e leitura | 2 |
 | Lojistas | Aprovação de cadastro e análise de documentos | 3 |
 | Suporte | Fila de chamados, prioridade e respostas prontas | 2 |
 | Moderação | Denúncias, anúncios e pets encontrados | 3 |
