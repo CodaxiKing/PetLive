@@ -99,25 +99,10 @@ e [recuperação no EAS Update](https://docs.expo.dev/eas-update/rollbacks/).
 **Categoria:** Estilo de vida (Play) · Estilo de vida (App Store)
 **Palavras-chave (App Store, 100):** pet,cachorro,gato,vacina,veterinário,remédio,lembrete,clínica 24h,carteira de vacinação,saúde
 
-**Descrição completa:**
+**Descrição completa:** [play/descricao.txt](play/descricao.txt).
 
-> A carteira de saúde do seu pet, no celular.
->
-> O PetLive guarda vacinas, vermífugos, remédios, peso e consultas do seu cão ou gato e
-> avisa na hora certa. Na notificação da dose, toque em "Dei" e pronto.
->
-> • Carteira de vacinação com a próxima dose sugerida e aviso de vacina vencendo
-> • Remédios com horários, dias de tratamento e confirmação da dose
-> • Lembretes de banho, antipulgas, vermífugo, consulta e aniversário
-> • Peso com gráfico e histórico de consultas
-> • Mapa de clínicas, petshops, banho e tosa e lugares pet friendly perto de você
-> • SOS: a clínica 24 h mais perto, primeiros socorros e o que intoxica o pet, mesmo sem internet
-> • Calculadoras de idade, ração e água
-> • Carteirinha do pet para mostrar ou enviar ao veterinário
->
-> Seus dados são seus: exporte ou apague a conta quando quiser, direto no app.
->
-> O PetLive não substitui o atendimento veterinário. Em emergência, procure uma clínica.
+**Imagens do Play:** [ícone 512](play/icone-512.png) e [destaque 1024 × 500](play/destaque-1024x500.png),
+gerados por `python apps/tutor/lojas/play/gerar.py`.
 
 **Capturas (1080 × 2400, nesta ordem):** Início · Tela do pet (vacinas) · Lembretes ·
 Medicamentos · Mapa · SOS · Carteirinha · Pet friendly.

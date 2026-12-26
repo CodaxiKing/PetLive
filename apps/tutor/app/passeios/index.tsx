@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { ActivityIndicator, Alert, AppState, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, AppState, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../../src/auth/AuthProvider';
@@ -7,6 +7,7 @@ import { BotaoPrimario } from '../../src/components/BotaoPrimario';
 import { Apoio, Aviso, Etiqueta, Linha, Lista, Numeros, SecaoRotulo, PILULA } from '../../src/components/Design';
 import { HeroiOnda } from '../../src/components/HeroiOnda';
 import { Interruptor } from '../../src/components/Interruptor';
+import { pedirPermissao } from '../../src/notificacoes/notificacoes';
 import { usePets } from '../../src/pets/PetsProvider';
 import { gravadorPasseioLocal } from '../../src/passeios/sessaoLocal';
 import { gpsPasseio } from '../../src/passeios/gps';
@@ -17,6 +18,8 @@ import { apagarPasseiosNuvem, limparControlePasseios, sincronizadorPasseios } fr
 import { colors } from '../../src/theme/colors';
 import { spacing } from '../../src/theme/tokens';
 import { typography } from '../../src/theme/typography';
+
+const SAIU_DO_APP = 'O app saiu do primeiro plano. Retome o passeio para voltar a gravar.';
 
 export default function Passeios() {
   const { user, carregando } = useAuth();
@@ -43,7 +46,8 @@ function GravarPasseio({ tutorId }: { tutorId: string }) {
   useEffect(() => { vivo.current = true; void gravador.carregar(); return () => { vivo.current = false; }; }, [gravador]);
   useFocusEffect(useCallback(() => {
     const assinatura = AppState.addEventListener('change', (proximo) => {
-      if (proximo !== 'active' && !gravador.permiteSegundoPlano()) void gravador.pausar('O app saiu do primeiro plano. Retome o passeio para voltar a gravar.');
+      // Enquanto liga o GPS, a troca vem do próprio pedido de permissão; ligarPasseio confere no fim.
+      if (proximo !== 'active' && !gravador.permiteSegundoPlano() && !gravador.snapshot().ocupado) void gravador.pausar(SAIU_DO_APP);
     });
     const relogio = setInterval(() => setAgora(Date.now()), 1000);
     const checkpoint = setInterval(() => { void gravador.checkpoint(); }, 10000);
@@ -53,13 +57,22 @@ function GravarPasseio({ tutorId }: { tutorId: string }) {
     };
   }, [gravador]));
 
+  /** Inicia ou retoma; se a pessoa saiu do app enquanto o GPS ligava, pausa. */
+  async function ligarPasseio(ligar: () => Promise<boolean>) {
+    if (await ligar() && AppState.currentState !== 'active' && !gravador.permiteSegundoPlano()) await gravador.pausar(SAIU_DO_APP);
+  }
+
   function escolherSegundoPlano(ativar: boolean) {
     const aplicar = () => {
       if (gravador.configurarGps(ativar ? gpsSegundoPlano : gpsPasseio, ativar)) setSegundoPlano(ativar);
     };
     if (!ativar) { aplicar(); return; }
     Alert.alert('Gravar com a tela apagada?', 'Durante o passeio, o PetLive usará sua localização precisa mesmo em segundo plano. O sistema mostrará um indicador de localização ou aviso permanente. Ao iniciar, autorize a localização em segundo plano nas configurações do aparelho. O trajeto fica neste aparelho; o envio à nuvem continua opcional. Pausar ou sair desta tela encerra a gravação.', [
-      { text: 'Agora não', style: 'cancel' }, { text: 'Ativar', onPress: aplicar },
+      { text: 'Agora não', style: 'cancel' }, { text: 'Ativar', onPress: () => {
+        aplicar();
+        // Sem essa permissão o Android 13+ esconde o aviso de passeio em andamento. Recusar não impede gravar.
+        if (Platform.OS === 'android') void pedirPermissao().catch(() => undefined);
+      } },
     ]);
   }
 
@@ -103,7 +116,7 @@ function GravarPasseio({ tutorId }: { tutorId: string }) {
       {atual ? <>
         {atual.status === 'gravando'
           ? <BotaoPrimario titulo="Pausar passeio" carregando={estado.ocupado} onPress={() => { void gravador.pausar(); }} />
-          : <BotaoPrimario titulo="Retomar passeio" desabilitado={!podeRetomar || carregandoPets} carregando={estado.ocupado} onPress={() => { void gravador.retomar(); }} />}
+          : <BotaoPrimario titulo="Retomar passeio" desabilitado={!podeRetomar || carregandoPets} carregando={estado.ocupado} onPress={() => { void ligarPasseio(() => gravador.retomar()); }} />}
         {!podeRetomar && !carregandoPets ? <Text style={s.texto}>Este pet não está ativo nesta conta. Você ainda pode finalizar o passeio salvo.</Text> : null}
         <Lista>
           <Linha titulo="Encerrar e revisar passeio" sub="Confira o resumo, escolha uma foto e salve" icone="check" tom="ok" onPress={estado.ocupado ? undefined : finalizar} />
@@ -112,7 +125,7 @@ function GravarPasseio({ tutorId }: { tutorId: string }) {
       </> : carregandoPets ? <ActivityIndicator accessibilityLabel="Carregando pets" /> : meusPets.length ? <>
         <SecaoRotulo texto="Quem vai passear?" />
         <View style={s.opcoes}>{meusPets.map((p) => <Pressable key={p.id} accessibilityRole="radio" accessibilityState={{ checked: pet?.id === p.id, disabled: estado.ocupado }} disabled={estado.ocupado} onPress={() => setPetId(p.id)} style={[s.opcao, pet?.id === p.id && s.selecionado]}><Text style={[s.opcaoTexto, pet?.id === p.id && s.opcaoTextoAtivo]}>{p.nome}</Text></Pressable>)}</View>
-        <BotaoPrimario titulo="Iniciar passeio" carregando={estado.ocupado} onPress={() => { if (pet) void gravador.iniciar(pet); }} />
+        <BotaoPrimario titulo="Iniciar passeio" carregando={estado.ocupado} onPress={() => { if (pet) void ligarPasseio(() => gravador.iniciar(pet)); }} />
       </> : <BotaoPrimario titulo="Cadastrar um pet" onPress={() => router.push('/pet/novo')} />}
 
       <Lista>

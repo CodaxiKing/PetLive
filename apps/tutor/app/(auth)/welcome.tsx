@@ -11,7 +11,7 @@ import { Surgir } from '../../src/components/Animacoes';
 import { appleDisponivel, entrarComApple } from '../../src/auth/apple';
 import { entrarComGoogle } from '../../src/auth/google';
 import { etapaCadastro } from '../../src/lib/etapasCadastro';
-import { textoDeErro } from '../../src/lib/erros';
+import { semInternet } from '../../src/auth/erros';
 import { supabaseConfigurado } from '../../src/lib/supabase';
 import { colors } from '../../src/theme/colors';
 import { fontFamily } from '../../src/theme/typography';
@@ -20,8 +20,7 @@ const FOTO = require('../../assets/fotos/boas-vindas.jpg');
 
 /** Sem detalhe interno: só diferencia falta de internet. */
 function mensagemDeErro(e: unknown): string {
-  const m = textoDeErro(e).toLowerCase();
-  if (m.includes('fetch') || m.includes('network')) return 'Sem conexão com o servidor. Verifique sua internet.';
+  if (semInternet(e)) return 'Sem conexão com o servidor. Verifique sua internet.';
   return 'Não foi possível entrar agora. Tente de novo ou use o e-mail.';
 }
 
