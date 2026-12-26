@@ -58,9 +58,10 @@ export const MapaPasseio = memo(function MapaPasseio({ pontos, aoVivo = false }:
           <Layer id="linha-passeio" type="line" paint={{ 'line-color': colors.primaryDeep, 'line-width': 4 }} layout={{ 'line-cap': 'round', 'line-join': 'round' }} />
         </GeoJSONSource> : null}
         <Marker id="inicio-passeio" lngLat={[primeiro.lng, primeiro.lat]}><View style={s.marcador}><Text style={s.rotulo}>Início</Text></View></Marker>
+        {/* A key separa os dois: o Marker lança erro se o id mudar, e pausar derrubava a tela. */}
         {aoVivo
-          ? <Marker id="atual-passeio" lngLat={[ultimo.lng, ultimo.lat]} anchor="center"><View accessibilityLabel="Você está aqui" style={s.ponto} /></Marker>
-          : pontos.length > 1 ? <Marker id="fim-passeio" lngLat={[ultimo.lng, ultimo.lat]}><View style={s.marcador}><Text style={s.rotulo}>Fim</Text></View></Marker> : null}
+          ? <Marker key="atual" id="atual-passeio" lngLat={[ultimo.lng, ultimo.lat]} anchor="center"><View accessibilityLabel="Você está aqui" style={s.ponto} /></Marker>
+          : pontos.length > 1 ? <Marker key="fim" id="fim-passeio" lngLat={[ultimo.lng, ultimo.lat]}><View style={s.marcador}><Text style={s.rotulo}>Fim</Text></View></Marker> : null}
       </Map>
     </View>}
     {Platform.OS !== 'web' ? <Pressable accessibilityRole="button" style={s.acao} onPress={() => { if (falhou) { setFalhou(false); setDesenho(false); setEstilo(0); } else setDesenho(!desenho); }}><Text style={s.link}>{falhou ? 'Tentar carregar mapa novamente' : desenho ? 'Ver mapa de ruas' : 'Ver desenho sem mapa de ruas'}</Text></Pressable> : null}

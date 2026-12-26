@@ -28,7 +28,7 @@ import { colors } from '../../src/theme/colors';
 import { spacing } from '../../src/theme/tokens';
 import { fontFamily, typography } from '../../src/theme/typography';
 import { HeroiOnda } from '../../src/components/HeroiOnda';
-import { textoDeErro } from '../../src/lib/erros';
+import { textoDeErroAcesso } from '../../src/auth/erros';
 
 type Modo = 'criar' | 'entrar';
 
@@ -145,7 +145,7 @@ export default function CriarConta() {
         // Com sessão ativa o layout raiz redireciona sozinho para o Início.
       }
     } catch (e) {
-      setErro(traduzirErro(textoDeErro(e)));
+      setErro(textoDeErroAcesso(e));
     } finally {
       setCarregando(false);
     }
@@ -163,7 +163,7 @@ export default function CriarConta() {
       await pedirNovaSenha(email.trim());
       setAviso('Se houver uma conta com esse e-mail, enviamos um link para criar uma nova senha. Abra-o neste celular.');
     } catch (e) {
-      setErro(traduzirErro(textoDeErro(e)));
+      setErro(textoDeErroAcesso(e));
     } finally {
       setCarregando(false);
     }
@@ -178,7 +178,7 @@ export default function CriarConta() {
       await entrarComApple();
       void etapaCadastro('cadastro_enviado');
     } catch (e) {
-      setErro(traduzirErro(textoDeErro(e)));
+      setErro(textoDeErroAcesso(e));
     } finally {
       setCarregando(false);
     }
@@ -199,7 +199,7 @@ export default function CriarConta() {
       await entrarComGoogle();
       void etapaCadastro('cadastro_enviado');
     } catch (e) {
-      setErro(traduzirErro(textoDeErro(e)));
+      setErro(textoDeErroAcesso(e));
     } finally {
       setCarregando(false);
     }
@@ -389,18 +389,6 @@ export default function CriarConta() {
       </Modal>
     </KeyboardAvoidingView>
   );
-}
-
-/** Mensagens do Supabase em português, sem expor detalhes internos. */
-function traduzirErro(mensagem: string): string {
-  const m = mensagem.toLowerCase();
-  if (m.includes('invalid login')) return 'E-mail ou senha incorretos.';
-  if (m.includes('already registered')) return 'Este e-mail já tem uma conta. Use "Entrar".';
-  if (m.includes('password should') || m.includes('weak')) return `Essa senha não foi aceita. ${REGRA_SENHA}`;
-  if (m.includes('email not confirmed')) return 'Confirme o e-mail antes de entrar.';
-  if (m.includes('unable to validate') || m.includes('provider')) return 'Falha no acesso com Google. Tente novamente.';
-  if (m.includes('fetch') || m.includes('network')) return 'Sem conexão com o servidor. Verifique sua internet.';
-  return 'Não foi possível continuar. Tente de novo em instantes.';
 }
 
 const estilos = StyleSheet.create({
