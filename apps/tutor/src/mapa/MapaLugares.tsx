@@ -89,6 +89,8 @@ type Props = {
   posicaoCredito?: StyleProp<ViewStyle>;
   /** Mapa do Google com lugares de dados abertos na lista: mostra o crédito do OSM. */
   creditoOsm?: boolean;
+  /** Mapa coberto por outros elementos: mantém o centro e o logo do Google na parte à vista. */
+  margens?: { top: number; bottom: number };
   ref?: Ref<ControleMapa>;
 };
 
@@ -105,6 +107,7 @@ export function MapaLugares({
   mostrarUsuario = false,
   posicaoCredito,
   creditoOsm = false,
+  margens,
   ref,
 }: Props) {
   const camera = useRef<CameraRef>(null);
@@ -176,6 +179,7 @@ export function MapaLugares({
           onSelecionarPonto?.({ lat: e.nativeEvent.coordinate.latitude, lng: e.nativeEvent.coordinate.longitude });
           onToqueMapa?.();
         }}
+        mapPadding={margens ? { ...margens, left: 0, right: 0 } : undefined}
         scrollEnabled={interativo}
         zoomEnabled={interativo}
         rotateEnabled={false}

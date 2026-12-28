@@ -9,8 +9,12 @@ name: 04 mapa
     timeout: 60000
 - tapOn: "Mapa"
 - extendedWaitUntil:
-    visible: "Mais perto"
+    visible: "Ver lista"
     timeout: 90000
+- tapOn: "Ver lista"
+- extendedWaitUntil:
+    visible: "Mais perto"
+    timeout: 15000
 - assertNotVisible: "Não foi possível carregar"
 - tapOn: "Clínicas"
 - extendedWaitUntil:

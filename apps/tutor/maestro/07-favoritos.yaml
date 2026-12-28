@@ -8,8 +8,12 @@ name: 07 favoritos
     timeout: 60000
 - tapOn: "Mapa"
 - extendedWaitUntil:
-    visible: "Mais perto"
+    visible: "Ver lista"
     timeout: 90000
+- tapOn: "Ver lista"
+- extendedWaitUntil:
+    visible: "Mais perto"
+    timeout: 15000
 - tapOn: "Clínicas"
 - extendedWaitUntil:
     visible: "Clínica · .*"
