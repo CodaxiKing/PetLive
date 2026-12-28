@@ -199,8 +199,8 @@ Auth › URL Configuration › Redirect URLs; localmente já está em `config.to
 `site_contacts` guarda o formulário de contato e o interesse de lojistas do site
 (`apps/web`). Só grava pela função `registrar_contato_site` (valida, descarta robôs
 pelo campo isca, 3 por e-mail por dia e 500 por dia no total); a API não lê a
-tabela. A equipe consulta no painel do Supabase e apaga em até 12 meses
-(política de privacidade).
+tabela. A equipe consulta no painel do Supabase. O job `petlive-contatos-site-retencao`
+apaga todo dia as mensagens que completam 12 meses (política de privacidade).
 
 ## Indicações de lugares pet friendly (moderação)
 
