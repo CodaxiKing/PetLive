@@ -36,6 +36,7 @@ const SECOES = [
       "Mapa e SOS: usamos a sua posição para buscar clínicas, lojas e lugares por perto.",
       "Passeios, inclusive em segundo plano: se você ligar a opção Gravar com a tela apagada e iniciar um passeio, o PetLive coleta a sua localização precisa para registrar o trajeto, mesmo com a tela apagada ou o app em segundo plano. Uma notificação fica visível durante a gravação. Pausar ou finalizar o passeio encerra a coleta.",
       "O trajeto fica no seu aparelho. Ele só vai para a sua conta se você escolher sincronizar os passeios. Você pode apagar os dois na tela de passeios.",
+      "Passeio contratado em uma loja: quando a loja registra o trajeto, a posição do passeador durante o passeio é guardada na reserva e aparece para você e para a equipe da loja. O trajeto é apagado junto com a reserva ou com a exclusão da sua conta.",
       "Avisos da sua região (pets perdidos, eventos e clima): se você ligar esses avisos, guardamos só uma posição aproximada da sua região. Você pode desligá-los quando quiser.",
       "Pet perdido e QR da coleira: o local informado no alerta aparece para quem ajuda na busca. Quem encontra o pet pode enviar a própria posição pela página do QR, e nós a mostramos aos responsáveis pelo pet.",
       "Não usamos a sua localização para publicidade nem a vendemos.",
@@ -78,6 +79,11 @@ const SECOES = [
     itens: [
       "Supabase: conta, banco de dados e arquivos.",
       "Google: login, mapas, busca de lugares, notificações no Android e assinatura pelo Google Play. A Apple faz o login e a assinatura no iPhone.",
+      "Geoapify e Overpass (dados do OpenStreetMap): busca de clínicas, lojas e lugares. Recebem só a região aproximada da busca, sem dados da sua conta.",
+      "Nominatim (OpenStreetMap): localiza no mapa o endereço ou bairro que você digita, quando o celular não consegue. Recebe o texto digitado e, se houver, a posição usada no mapa, para achar primeiro o que está perto.",
+      "OpenFreeMap e VersaTiles: imagens do mapa. Recebem o endereço de internet (IP) do aparelho e a área do mapa que você abre.",
+      "MET Norway: previsão do tempo. Recebe só a região aproximada que você escolheu, sem dados da sua conta.",
+      "Cloudflare: entrega e proteção do site. Recebe o endereço de internet (IP) de quem visita.",
       "Expo: envio de notificações e atualizações do app.",
       "RevenueCat: controle da assinatura Premium.",
       "Asaas: cobrança por Pix nos pedidos.",
@@ -101,6 +107,7 @@ const SECOES = [
       "Registros de uso do app: 13 meses.",
       "Histórico de notificações: 30 dias.",
       "Localização enviada por quem leu o QR da coleira: 30 dias.",
+      "Mensagens dos formulários do site: até 12 meses.",
     ],
   },
   {
@@ -116,7 +123,7 @@ const SECOES = [
     itens: [
       "Cookies essenciais: guardam só a sua escolha sobre cookies. Não identificam você.",
       "Cookies de medição (Google Analytics): só são usados se você tocar em Aceitar no aviso do site, com IP anonimizado e sem publicidade. Você muda a escolha a qualquer momento em Preferências de cookies, no rodapé.",
-      "Formulários de contato e de interesse de lojistas: guardamos nome, e-mail e o que você escrever (e, no caso de lojas, nome, tipo e cidade da loja) só para responder. Apagamos em até 12 meses, ou antes, se você pedir.",
+      "Formulários de contato e de interesse de lojistas: guardamos nome, e-mail, telefone (se você informar) e o que você escrever (e, no caso de lojas, nome, tipo e cidade da loja) só para responder. Apagamos em até 12 meses, ou antes, se você pedir.",
     ],
   },
   {
@@ -151,7 +158,7 @@ export default function PaginaPrivacidade() {
       foto={{ src: "/fotos/gato-janela.jpg", alt: "Gatinho laranja sentado junto à janela" }}
       titulo="Política de privacidade"
       resumo="Como coletamos, usamos, compartilhamos e protegemos os dados de você e do seu pet."
-      atualizado="25 de dezembro de 2026"
+      atualizado="28 de dezembro de 2026"
       secoes={SECOES}
     />
   );
