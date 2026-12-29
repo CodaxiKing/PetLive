@@ -161,7 +161,6 @@ export default function Lugar() {
                 selecionado={lugar.id}
                 interativo={false}
                 mostrarUsuario
-                creditoOsm={lugar.fonte === 'osm' || lugar.fonte === 'overture'}
               />
             )}
           </View>
@@ -267,7 +266,7 @@ export default function Lugar() {
                 ? 'Indicado por tutores do PetLive e conferido pela equipe. Confirme com o local antes de ir.'
                 : lugar.fonte === 'overture'
                   ? 'Informações do Overture Maps (dados abertos). Confirme com o local antes de ir.'
-                  : 'Informações do OpenStreetMap. Confirme com o local antes de ir.'}
+                  : 'Informações: © OpenStreetMap. Confirme com o local antes de ir.'}
             </Text>
           )}
         </View>

@@ -1,4 +1,4 @@
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Linha, Lista } from '../components/Design';
 import { ICONE_CATEGORIA } from './filtros';
@@ -36,6 +36,12 @@ export function ListaMaisPerto({ lugares, nomes, onEscolher, rodape }: Props) {
         <Lista>
           <Linha icone="pata" titulo="Achei um pet" sub="Avise quem está procurando" onPress={() => router.push('/achei')} />
         </Lista>
+        {/* ODbL: crédito dos lugares de dados abertos, fora do mapa do Google. */}
+        {lugares.some((l) => l.fonte === 'osm' || l.fonte === 'overture') ? (
+          <Pressable accessibilityRole="link" hitSlop={8} onPress={() => Linking.openURL('https://petlive.app/creditos').catch(() => undefined)}>
+            <Text style={estilos.credito}>Lugares: © OpenStreetMap e Overture Maps</Text>
+          </Pressable>
+        ) : null}
       </ScrollView>
     </View>
   );
@@ -47,5 +53,6 @@ const estilos = StyleSheet.create({
   listaTitulo: { fontFamily: fontFamily.extraBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.black },
   listaLink: { minHeight: 44, justifyContent: 'center' },
   listaLinkTexto: { fontFamily: fontFamily.bold, fontSize: 15, color: colors.primaryDeep },
+  credito: { fontFamily: fontFamily.medium, fontSize: 12, textAlign: 'center', color: colors.textMuted },
   listaConteudo: { gap: 12, paddingBottom: 16 },
 });
