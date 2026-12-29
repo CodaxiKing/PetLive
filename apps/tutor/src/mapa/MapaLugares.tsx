@@ -87,8 +87,8 @@ type Props = {
   mostrarUsuario?: boolean;
   /** Onde fica o crédito "© OpenStreetMap" (padrão: canto de baixo à esquerda). */
   posicaoCredito?: StyleProp<ViewStyle>;
-  /** Mapa do Google com lugares de dados abertos na lista: mostra o crédito do OSM. */
-  creditoOsm?: boolean;
+  /** Mapa coberto por outros elementos: mantém o centro e o logo do Google na parte à vista. */
+  margens?: { top: number; bottom: number };
   ref?: Ref<ControleMapa>;
 };
 
@@ -104,7 +104,7 @@ export function MapaLugares({
   interativo = true,
   mostrarUsuario = false,
   posicaoCredito,
-  creditoOsm = false,
+  margens,
   ref,
 }: Props) {
   const camera = useRef<CameraRef>(null);
@@ -145,8 +145,8 @@ export function MapaLugares({
     posicaoUsuario: () => usuario,
   }));
 
-  // ODbL: o crédito do OpenStreetMap precisa ficar visível no mapa, mas pode
-  // ser discreto: texto pequeno, sem caixa, no canto oposto ao logo do Google.
+  // ODbL: no mapa desenhado com o OpenStreetMap o crédito fica visível sobre
+  // ele. No mapa do Google só os lugares são abertos: o crédito vai na lista e na ficha.
   const credito = (
     <Pressable
       accessibilityRole="link"
@@ -176,6 +176,7 @@ export function MapaLugares({
           onSelecionarPonto?.({ lat: e.nativeEvent.coordinate.latitude, lng: e.nativeEvent.coordinate.longitude });
           onToqueMapa?.();
         }}
+        mapPadding={margens ? { ...margens, left: 0, right: 0 } : undefined}
         scrollEnabled={interativo}
         zoomEnabled={interativo}
         rotateEnabled={false}
@@ -187,7 +188,6 @@ export function MapaLugares({
       >
         {pins.map((pin) => <PinGoogle key={pin.id} pin={pin} foto={fotos[pin.id]?.mini} selecionado={pin.id === selecionado} destaque={destaqueVigente(destaques, pin.id)} animar={animarCoroa} redesenhar={redesenhar} onPin={onPin} />)}
       </MapaGoogle>
-      {creditoOsm ? credito : null}
       </View>
     );
   }
